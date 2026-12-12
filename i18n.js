@@ -318,7 +318,7 @@ const P=[
 ['Cahaya','Bright'],['Hewan','Animal'],['Pita','Ribbon'],['Kasu','Chaff'],
 /* small words */
 ['Lawan (','Opponent ('],['Lawan','Opponent'],['Kamu','You'],['kamu','you'],['Bulan','Moon'],['lawan','opponent'],
-['menang ·','won ·'],['kalah ·','lost ·'],[' seri',' drawn'],
+['menang ·','won ·'],['menang','wins'],['kalah ·','lost ·'],[' seri',' drawn'],
 ['Selesai','Done'],['Belum','Not yet'],['Soal','Question'],['Kartu','Cards'],
 ['Koin','Coins'],['poin','pts'],['Total','Total'],['Menu','Menu']
 ];
