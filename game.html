@@ -646,8 +646,9 @@ function onlineErr(e){const m=(e&&e.message)||String(e);console.warn(m);const b=
 async function sendAct(body){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({...body,room:g.room});if(r&&r.view&&g===G)enqueue(r.view)}catch(e){onlineErr(e);busy=false;g.choose=null;g.pre=null;sync(true)}}
 function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
  // predict the move at once: onto its matching card(s), or into an empty spot on the table
- const ms=g.field.filter(x=>x.m===c.m);if(ms.length)g.land={c,on:t?[t]:ms};else g.field.push(c);
- SND.play('place');show();sendAct({action:'play',card:c.id,target:t?t.id:null})}
+ const ms=g.field.filter(x=>x.m===c.m),on=t?[t]:ms;if(ms.length)g.land={c,on};else g.field.push(c);
+ show();sendAct({action:'play',card:c.id,target:t?t.id:null});
+ if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},520)}
 async function startOnline(){SND.bgm(true);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
@@ -669,10 +670,17 @@ function setFromView(g,v){g.round=v.round;g.rounds=v.rounds;g.start=v.start;g.co
 async function animTake(g,p,c,take){if(!take||!take.length){g.field.push(c);show();await wait(450);return}
  const tk=take.map(id=>g.field.find(x=>x.id===id)).filter(Boolean);g.land={c,on:tk};show();await wait(520);
  g.land=null;g.field=g.field.filter(x=>!take.includes(x.id));g.cap[p].push(c,...tk);show();await wait(450)}
-async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;
- if(L.played!=null&&!(P&&P.played===L.played&&prev.phase==='choose')){const c=DECK[L.played];
-  if(p===0){g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);if(g.pre===c.id){g.field=g.field.filter(x=>x.id!==c.id);g.pre=null}}else{g.hands[1]=g.hands[1].slice(0,-1);SRC[c.id]='opp'}
-  g.sel=null;await animTake(g,p,c,L.playTake);
+async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;g.turn=p;
+ if(L.played!=null&&!(P&&P.played===L.played&&prev.phase==='choose')){const c=DECK[L.played],tk=L.playTake||[];g.sel=null;
+  if(p===0){g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
+   // the tapped card was already moved on screen: only finish or correct that prediction
+   const pd=g.preDone&&g.preDone.id===c.id?g.preDone:null,pre=g.pre===c.id;g.pre=null;g.preDone=null;
+   const same=pd&&pd.take.length===tk.length&&pd.take.every(id=>tk.includes(id));
+   if(same){}
+   else if(pre&&g.land&&g.land.c.id===c.id&&tk.length&&tk.every(id=>g.land.on.some(x=>x.id===id))){g.land=null;g.field=g.field.filter(x=>!tk.includes(x.id));g.cap[0].push(c,...tk.map(id=>DECK[id]));show();await wait(200)}
+   else if(pre&&!tk.length&&g.field.some(x=>x.id===c.id)){}
+   else{if(pd){g.cap[0]=g.cap[0].filter(x=>x.id!==c.id&&!pd.take.includes(x.id));g.field.push(...pd.take.map(id=>DECK[id]))}g.land=null;g.field=g.field.filter(x=>x.id!==c.id);await animTake(g,p,c,tk)}}
+  else{g.hands[1]=g.hands[1].slice(0,-1);SRC[c.id]='opp';await animTake(g,p,c,tk)}
   const d=DECK[L.drawn];g.drawn=d;g.deck=g.deck.slice(0,-1);SRC[d.id]='deck';show();await wait(700);
   if(L.drawTake){g.drawn=null;await animTake(g,p,d,L.drawTake)}}
  else if(prev.phase==='choose'&&L.drawTake){const d=DECK[L.drawn];g.drawn=null;await animTake(g,p,d,L.drawTake)}}
@@ -692,7 +700,7 @@ function clockLeft(g,p){const v=g.view;if(!v||!v.timed||!v.clock)return null;let
 let lastBeep=-1,lastT=performance.now();
 const tmBank=g=>g.online?(g.view&&g.view.bank)||60000:(g.tb?g.tb.bank:60000);
 const tmVal=(g,p)=>g.online?(clockLeft(g,p)??0):(g.tb?g.tb.clock:0);
-const tmAct=(g,p)=>g.online?(g.view&&g.view.actor===p):((g.turn===0&&!busy)||!!g.wait);
+const tmAct=(g,p)=>g.online?(!!g.view&&g.view.actor===p&&g.turn===p):((g.turn===0&&!busy)||!!g.wait);
 /* local time bank (free play, Advanced menu): runs only while it is your move */
 setInterval(()=>{const now=performance.now(),dt=now-lastT;lastT=now;const g=G;if(!g||g.online||!g.tb||g.ended||g.tb.dead)return;
  const mine=(g.turn===0&&!busy)||g.wait;if(mine){g.tb.clock-=dt;const s=Math.ceil(g.tb.clock/1000);if(g.tb.clock<10000&&g.tb.clock>0&&s!==lastBeep){lastBeep=s;SND.play('tick',.5);if(s<=5)SND.vib(20)}}
@@ -703,7 +711,7 @@ async function timeLoss(g){g.tb.dead=true;g.ended=true;busy=true;g.choose=null;s
  return a==='again'?startMatch(g.ai,-1):(EMB?toMenu():goHome())}
 setInterval(()=>{const g=G;if(!g||!g.online||!g.view||!g.view.timed)return;const v=g.view;if(v.phase==='over'||v.phase==='left')return;
  for(const p of [0,1]){const el=document.querySelector(`.tm[data-tm="${p}"]`);if(!el)continue;const c=clockLeft(g,p),s=Math.max(0,Math.ceil(c/1000));
-  el.firstElementChild.style.width=Math.max(0,Math.min(100,c/(v.bank||60000)*100))+'%';el.classList.toggle('low',c<10000);el.classList.toggle('act',v.actor===p);const ts=document.querySelector(`[data-tms="${p}"]`);if(ts){ts.textContent=s+'s';ts.classList.toggle('low',c<10000)}}
+  el.firstElementChild.style.width=Math.max(0,Math.min(100,c/(v.bank||60000)*100))+'%';el.classList.toggle('low',c<10000);el.classList.toggle('act',tmAct(g,p));const ts=document.querySelector(`[data-tms="${p}"]`);if(ts){ts.textContent=s+'s';ts.classList.toggle('low',c<10000)}}
  if(v.actor===0){const c=clockLeft(g,0),s=Math.ceil(c/1000);if(c<10000&&c>0&&s!==lastBeep){lastBeep=s;SND.play('tick',.5);if(s<=5)SND.vib(20)}}
  if(v.actor!=null&&v.actor>=0&&!(v.bot&&v.actor===1)){const c=clockLeft(g,v.actor);if(c<-3600&&g.claimed!==v.seq){g.claimed=v.seq;sendAct({action:'timeout'})}}},250);
 function ratedHTML(v){const R=v.rated;if(!R)return'';const o=R.old[0],n=R.r[0],d=R.d[0],t0=rkTier(o),t1=rkTier(n),up=t1.t>t0.t,dn=t1.t<t0.t;
