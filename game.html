@@ -644,7 +644,10 @@ $('#bBack').onclick=async()=>{const mo=$('#modal'),prev=mo.hidden?null:{h:mo.inn
 const playAct=(c,t)=>G&&G.online?onlinePlay(c,t):doTurn(0,c,t);
 function onlineErr(e){const m=(e&&e.message)||String(e);console.warn(m);const b=$('#banner');b.innerHTML=`<div><b>!</b><span>${m.replace(/[<>&]/g,'')}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 async function sendAct(body){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({...body,room:g.room});if(r&&r.view&&g===G)enqueue(r.view)}catch(e){onlineErr(e);busy=false;g.choose=null;g.pre=null;sync(true)}}
-function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);g.field.push(c);SND.play('place');show();sendAct({action:'play',card:c.id,target:t?t.id:null})}
+function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
+ // predict the move at once: onto its matching card(s), or into an empty spot on the table
+ const ms=g.field.filter(x=>x.m===c.m);if(ms.length)g.land={c,on:t?[t]:ms};else g.field.push(c);
+ SND.play('place');show();sendAct({action:'play',card:c.id,target:t?t.id:null})}
 async function startOnline(){SND.bgm(true);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
