@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hanafuda Play Online</title>
+<meta name="claude:search" content="Satu halaman untuk bermain Koi-Koi, permainan kartu bunga hanafuda dari Jepang, di browser. Judul dan kipas kartu hanafuda tradisional di atas meja pernis merah, langsung diikuti menu mode: Story melawan sensei, Main bebas, Tutorial, Tantangan harian, Koleksi kartu, Profil, dan Pengaturan. Also known as hanafuda, flower cards, Koi-Koi online.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--red:light-dark(#9a1f24,#3a0d10);--red2:light-dark(#7e171b,#2a090b);--washi:light-dark(#fbf5e8,#1d1512);--ink:light-dark(#1c1410,#f3e9d8);--cream:#f8efe0;--gold:#e9b84c;--seal:#b3262b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--washi);color:var(--ink);font:16px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.mc{font-family:"Shippori Mincho B1",serif}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,.btn{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid currentColor}
+.btn.pri{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
+.btn:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* nav */
+nav{background:var(--red2);color:var(--cream);position:sticky;top:0;z-index:5}
+nav .wrap{display:flex;align-items:center;gap:18px;min-height:60px;flex-wrap:wrap}
+nav .logo{font:800 20px/1 "Shippori Mincho B1",serif;text-decoration:none;display:flex;align-items:center;gap:10px;margin-right:auto}
+nav .logo i{font-style:normal;background:var(--cream);color:var(--seal);width:34px;height:34px;border-radius:8px;display:grid;place-items:center;transform:rotate(-4deg);font-size:20px}
+nav .links{display:flex;gap:16px;align-items:center}
+nav .links a{text-decoration:none;font-weight:700;opacity:.85;padding:8px 0}
+nav .links a.on,nav .links a:hover{opacity:1;box-shadow:inset 0 -2px var(--gold)}
+nav .links a.btn{opacity:1;min-height:40px;padding:0 16px;box-shadow:none}
+
+/* hero */
+.hero{background:var(--red);color:var(--cream);overflow:hidden;position:relative;min-height:calc(100vh - 60px)}
+.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 75% 55%,#ffffff1a,transparent 60%);pointer-events:none}
+.hero .wrap{padding-top:28px;padding-bottom:40px;position:relative;z-index:1}
+.hero .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:20px;align-items:end;margin-bottom:22px}
+.hero h1{font-size:clamp(40px,6vw,64px);line-height:1.05;margin:0 0 16px}
+.hero p{font-size:18px;max-width:30em;margin:0 0 26px;opacity:.92}
+.hero .cta{display:flex;gap:12px;flex-wrap:wrap}
+.hero .note{font-size:14px;opacity:.75;margin-top:18px}
+.fan{position:relative;height:190px;z-index:1}
+.fan img{position:absolute;left:50%;bottom:0;width:92px;border-radius:7px;box-shadow:0 18px 30px #0007,0 0 0 1px #ffffff30;transform-origin:50% 115%;transition:transform .35s cubic-bezier(.2,1.4,.4,1)}
+.fan:hover img{transform:translateX(-50%) rotate(var(--r)) translateY(-14px)}
+.fan img{transform:translateX(-50%) rotate(var(--r))}
+.kanji{position:absolute;right:-10px;top:-30px;font:800 220px/1 "Shippori Mincho B1",serif;color:#ffffff10;pointer-events:none}
+@media(max-width:640px){.hero .top{grid-template-columns:minmax(0,1fr)}.fan{order:-1;height:150px}.fan img{width:76px}}
+
+/* sections */
+section.band{padding:72px 0}
+section.band h2{font-size:clamp(30px,4vw,44px);line-height:1.1;margin:0 0 10px}
+.lead{font-size:18px;max-width:40em;margin:0 0 32px;opacity:.85}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px}
+.mode{background:var(--red);color:var(--cream);border-radius:20px;padding:26px;display:flex;flex-direction:column;gap:10px}
+.mode h3{font-size:26px;margin:0}
+.mode p{margin:0;opacity:.9}
+.mode .seals{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.mode .seals span{width:38px;height:38px;border-radius:9px;background:var(--cream);color:var(--seal);display:grid;place-items:center;font:800 20px/1 "Shippori Mincho B1",serif;box-shadow:0 2px 0 #0005}
+.mode .btn{margin-top:auto;align-self:flex-start}
+.mode.soon{background:transparent;color:var(--ink);border:2px dashed light-dark(#1c141040,#f3e9d840)}
+.tag{display:inline-block;background:var(--gold);color:#2a1a08;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;align-self:flex-start}
+
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:18px;counter-reset:s;margin:0;padding:0;list-style:none}
+.steps li{counter-increment:s;background:light-dark(#fff,#2a201b);border-radius:16px;padding:20px;box-shadow:0 1px 0 #0001,0 6px 20px #0000000d}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:40px;height:40px;border-radius:10px;background:var(--seal);color:#fff;font:800 22px/1 "Shippori Mincho B1",serif;margin-bottom:10px;transform:rotate(-3deg)}
+.steps b{display:block;font-size:17px;margin-bottom:4px}
+
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.mon{display:flex;flex-direction:column;gap:8px;background:light-dark(#fff,#2a201b);border-radius:14px;padding:14px}
+.mon header{display:flex;align-items:baseline;gap:8px}
+.mon header b{font:800 26px/1 "Shippori Mincho B1",serif;color:var(--seal)}
+.mon header span{font-weight:700}.mon header small{opacity:.7;margin-left:auto}
+.mon div{display:flex;gap:5px}.mon img{width:calc(25% - 4px);border-radius:4px;box-shadow:0 2px 5px #0003}
+
+.yaku{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:14px}
+.yk{background:light-dark(#fff,#2a201b);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.yk header{display:flex;align-items:baseline;gap:10px}
+.yk header b{font:800 22px/1.1 "Shippori Mincho B1",serif}
+.yk header em{font-style:normal;margin-left:auto;color:var(--seal);font-weight:700;white-space:nowrap}
+.yk p{margin:0;font-size:15px;opacity:.85}
+.yk div{display:flex;gap:5px;flex-wrap:wrap}.yk img{width:42px;border-radius:4px;box-shadow:0 2px 5px #0003}
+.tip{background:light-dark(#f3e4c4,#3a2a18);border-radius:14px;padding:16px 18px;margin-top:22px;max-width:46em}
+
+.cta-band{background:var(--red);color:var(--cream);text-align:center}
+.cta-band p{opacity:.9;margin:0 auto 24px;max-width:34em}
+footer{background:var(--red2);color:var(--cream);padding:30px 0;font-size:14px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;justify-content:space-between}
+footer p{margin:0;opacity:.8;max-width:46em}
+
+/* menu + sub views */
+.menu-band{background:var(--red);color:var(--cream);min-height:calc(100vh - 60px)}
+.menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:14px}
+.tile{display:flex;gap:14px;align-items:flex-start;text-decoration:none;background:#00000033;border:1px solid #ffffff22;border-radius:18px;padding:18px;min-height:110px;transition:transform .15s,background .15s}
+@media (hover:hover){a.tile:not(.big):hover{background:#00000055;transform:translateY(-2px)}a.tile.big:hover{filter:brightness(1.06);transform:translateY(-2px)}}
+a.tile:active{transform:scale(.98)}
+a.tile.big:active{filter:brightness(1.08)}
+a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.tile i{flex:none;font-style:normal;width:52px;height:52px;border-radius:12px;background:var(--cream);color:var(--seal);display:grid;place-items:center;font:800 28px/1 "Shippori Mincho B1",serif;transform:rotate(-3deg);box-shadow:0 3px 0 #0005}
+.tile b{display:block;font-size:19px;margin-bottom:2px}
+.tile span{font-size:15px;opacity:.85}
+.tile.big{grid-column:span 2;background:var(--gold);color:#2a1a08;border-color:var(--gold)}
+.tile.big i{background:var(--seal);color:#fff}
+@media(max-width:600px){.tile.big{grid-column:auto}}
+.tile.soon{opacity:.6;border-style:dashed}.tile.soon .tag{margin-top:6px}
+.small{font-size:14px;opacity:.75;margin-top:20px}
+.narrow{max-width:760px}
+.back{display:inline-block;font-weight:700;text-decoration:none;margin-bottom:14px;padding:8px 0}
+.panel{background:light-dark(#fff,#2a201b);border-radius:20px;padding:24px;box-shadow:0 6px 24px #0000000f}
+.panel h3{font-size:24px;margin:0 0 8px}
+.panel p{margin:0 0 12px}
+.cards{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.cards img{width:64px;border-radius:5px;box-shadow:0 3px 8px #0003}
+.q{font-weight:700;margin:16px 0 8px}
+.opts{display:flex;gap:10px;flex-wrap:wrap}
+.opt{min-height:48px;padding:6px 16px;border-radius:12px;border:2px solid light-dark(#1c141033,#f3e9d833);background:transparent;color:inherit;font-weight:700}
+.opt img{width:64px;display:block;border-radius:5px}
+.opt.img{padding:6px}
+.opt.ok{border-color:#2f7a46;background:#2f7a4622}.opt.no{border-color:var(--seal);background:#b3262b22}
+.opt:disabled{cursor:default}
+.opt:focus-visible,.nav2 button:focus-visible,.seg button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fb{min-height:1.6em;font-weight:700;margin:10px 0 0}
+.nav2{display:flex;gap:10px;justify-content:space-between;margin-top:22px}
+.nav2 button,.panel .btn{min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;border:2px solid currentColor;background:transparent;color:inherit}
+.nav2 button.pri,.panel .btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}
+.nav2 button:disabled{opacity:.35;cursor:default}
+.dots{display:flex;gap:6px;margin:0 0 14px}.dots span{flex:1;height:6px;border-radius:3px;background:light-dark(#1c141020,#f3e9d820)}.dots span.on{background:var(--seal)}
+.big-num{font:800 56px/1 "Shippori Mincho B1",serif;color:var(--seal)}
+h3.sub{font-size:24px;margin:34px 0 12px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.seg button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid light-dark(#1c141033,#f3e9d833);background:transparent;color:inherit;font-weight:700}
+.seg button.on{background:var(--seal);border-color:var(--seal);color:#fff}
+.kgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
+.kgrid figure{margin:0;text-align:center;font-size:13px}.kgrid img{width:100%;border-radius:6px;box-shadow:0 3px 8px #0003;margin-bottom:4px}
+.kgrid figcaption b{display:block;font-size:14px}
+.yk.lock{opacity:.5}.yk.lock img{filter:grayscale(1)}
+.yk .cnt{font-size:14px;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px}
+.stat{background:light-dark(#fff,#2a201b);border-radius:16px;padding:18px}
+.stat b{display:block;font:800 40px/1.05 "Shippori Mincho B1",serif;color:var(--seal)}
+.stat span{font-size:15px;opacity:.8}
+.dbars{display:flex;flex-direction:column;gap:8px;max-width:760px}
+.dbar{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:15px}
+.dbar div{height:14px;border-radius:7px;background:light-dark(#1c141014,#f3e9d814);overflow:hidden}.dbar div i{display:block;height:100%;background:var(--gold)}
+.dbar em{font-style:normal;font-weight:700;text-align:right;white-space:nowrap}
+.field{display:flex;flex-direction:column;gap:6px}
+.field input{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid light-dark(#1c141033,#f3e9d833);background:transparent;color:inherit}
+.field input:focus{outline:3px solid var(--gold);outline-offset:1px}
+.resets{display:flex;gap:10px;flex-wrap:wrap}
+.resets button.arm{background:var(--seal);border-color:var(--seal);color:#fff}
+
+#toMenu{min-height:40px;padding:0 16px}#toMenu[hidden]{display:none}
+body.home nav{display:none}
+body.home .hero{min-height:100vh}
+body.home #play{inset:0}
+.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.lang{display:inline-flex;background:#0003;border:1px solid #ffffff33;border-radius:999px;padding:3px;gap:2px}
+.lang button{min-height:36px;min-width:46px;padding:0 12px;border-radius:999px;border:0;background:transparent;color:var(--cream);font:700 14px/1 "Zen Kaku Gothic New",system-ui,sans-serif;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--cream);color:var(--seal)}
+.lang button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav .lang{margin-left:4px}
+.gbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:600 15px/1 "Zen Kaku Gothic New",system-ui,sans-serif;box-shadow:0 2px 6px #0004;cursor:not-allowed}
+.gbtn small{background:var(--gold);color:#2a1a08;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}
+@media(max-width:420px){.gbtn span{display:none}}
+/* donate */
+.dons{display:grid;gap:14px}
+.don{background:light-dark(#fff,#2a201b);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 24px #0000000f}
+.don header{display:flex;align-items:center;gap:12px}
+.don header i{flex:none;font-style:normal;width:46px;height:46px;border-radius:11px;background:var(--seal);color:#fff;display:grid;place-items:center;font:800 24px/1 "Shippori Mincho B1",serif;transform:rotate(-3deg)}
+.don h3{margin:0;font-size:21px}.don p{margin:0;opacity:.85}
+.don .btn{align-self:flex-start;margin-top:6px}
+.don.off{opacity:.6}.don .wait{font-size:14px;font-weight:700;color:var(--seal)}
+.wal{border-top:1px solid light-dark(#1c141018,#f3e9d818);padding-top:12px;margin-top:4px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center}
+.wal b{display:block}.wal code{display:block;font-size:13px;word-break:break-all;background:light-dark(#f3ead8,#1d1512);padding:8px 10px;border-radius:8px;margin:6px 0}
+.wal .warn{font-size:13px;color:var(--seal);font-weight:700}
+.wal .qr{width:112px;height:112px;background:#fff;padding:6px;border-radius:8px}.wal .qr img,.wal .qr canvas{width:100%!important;height:100%!important}
+.wal button{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:700}
+@media(max-width:480px){.wal{grid-template-columns:minmax(0,1fr)}.wal .qr{justify-self:start}}
+/* free play dialog */
+#fdlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
+#fdlg[hidden]{display:none}
+.fbox{background:#fbf5e8;color:#1c1410;border-radius:18px;padding:20px;width:100%;max-width:440px;box-shadow:0 20px 50px #0008;animation:frise .25s ease-out}
+@keyframes frise{from{transform:translateY(14px) scale(.97);opacity:0}}
+.fbox h2{font-size:28px;margin:0 0 6px}
+.fq{margin:12px 0 6px}
+.fseg{display:flex;gap:8px}.fseg button{flex:1;min-height:48px;border-radius:12px;border:2px solid #1c141026;background:transparent;color:#1c1410;font-weight:700}
+.fseg button.on{background:#b3262b;border-color:#b3262b;color:#fff}
+.fnote{font-size:14px;opacity:.7;margin:14px 0 0}
+.frow{display:flex;gap:10px;margin-top:16px}.frow button{flex:1;min-height:50px;border-radius:12px;border:2px solid #1c1410;background:transparent;color:#1c1410;font-weight:700}
+.frow button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
+.fseg button:focus-visible,.frow button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* loading screen over the game */
+#load{position:absolute;inset:0;z-index:2;background:#360c0f;color:#f8efe0;display:grid;place-items:center;align-content:center;gap:18px;transition:opacity .3s}
+#load.off{opacity:0;pointer-events:none}
+.lseal{width:72px;height:72px;border-radius:16px;background:#fbf5e8;color:#b3262b;display:grid;place-items:center;font:800 42px/1 "Shippori Mincho B1",serif;transform:rotate(-4deg);box-shadow:0 6px 0 #0006}
+.lfan{position:relative;width:90px;height:56px}
+.lfan i{position:absolute;left:33px;bottom:0;width:24px;height:40px;border-radius:4px;background:#111;box-shadow:0 0 0 1px #ffffff40;transform-origin:50% 120%;animation:lf 1.2s ease-in-out infinite}
+.lfan i:nth-child(1){--r:-22deg}.lfan i:nth-child(2){--r:0deg;animation-delay:.15s}.lfan i:nth-child(3){--r:22deg;animation-delay:.3s}
+@keyframes lf{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--r)) translateY(-4px)}}
+#load p{margin:0;font-weight:700;opacity:.85}
+@media (prefers-reduced-motion:reduce){.lfan i{animation:none;transform:rotate(var(--r))}}
+/* play view */
+#play{position:fixed;inset:0;background:#360c0f;z-index:6}
+body.playing nav{display:none}
+#play iframe{width:100%;height:100%;border:0;display:block}
+body.playing main,body.playing footer{display:none}
+#play[hidden]{display:none}
+[data-view][hidden]{display:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><script src="i18n.js"></script></head><body>
+<nav><div class="wrap">
+  <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
+  <a class="btn" id="toMenu" href="#menu">← Menu</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
+</div></nav>
+
+<main>
+<div data-view="menu">
+  <header class="hero"><div class="kanji">花札</div><div class="wrap">
+    <div class="bar"><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div><button class="gbtn" type="button" disabled aria-describedby="gsoon"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Masuk dengan Google</span><small id="gsoon">Segera hadir</small></button></div>
+    <div class="top">
+      <div>
+        <h1>Hanafuda Play Online</h1>
+        <p id="hello">Main Koi-Koi, kartu bunga dari Jepang, langsung di browser.</p>
+      </div>
+      <div class="fan" id="fan" aria-hidden="true"></div>
+    </div>
+    <div class="menu" id="menu"></div>
+    <p class="small">Progres dan pengaturan tersimpan di browser perangkat ini saja.</p>
+  </div></header>
+</div>
+<div data-view="tutorial" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#menu">← Menu</a>
+    <h2>Tutorial</h2>
+    <div class="dots" id="tdots"></div>
+    <div class="panel" id="tut"></div>
+  </div></section>
+</div>
+
+<div data-view="tantangan" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#menu">← Menu</a>
+    <h2>Tantangan harian</h2>
+    <p class="lead">5 soal baru setiap hari. Jawab semuanya benar untuk menjaga rentetanmu.</p>
+    <div class="panel" id="daily"></div>
+  </div></section>
+</div>
+
+<div data-view="koleksi" hidden>
+  <section class="band"><div class="wrap">
+    <a class="back" href="#menu">← Menu</a>
+    <h2>Koleksi kartu</h2>
+    <p class="lead">Semua 48 kartu dan yaku yang sudah pernah kamu buat saat bermain.</p>
+    <h3 class="sub">Yaku</h3>
+    <div class="yaku" id="kyaku"></div>
+    <h3 class="sub">Kartu</h3>
+    <div class="seg" id="kseg"></div>
+    <div class="kgrid" id="kgrid"></div>
+  </div></section>
+</div>
+
+<div data-view="profil" hidden>
+  <section class="band"><div class="wrap">
+    <a class="back" href="#menu">← Menu</a>
+    <h2 id="pname">Profil</h2>
+    <div class="stats" id="pstats"></div>
+    <h3 class="sub">Bintang per dojo</h3>
+    <div class="dbars" id="pdojo"></div>
+    <h3 class="sub">Yaku yang paling sering kamu buat</h3>
+    <div class="dbars" id="pyaku"></div>
+  </div></section>
+</div>
+
+<div data-view="dukung" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#menu">← Menu</a>
+    <h2>Dukung Hanafuda Play Online</h2>
+    <p class="lead">Game ini gratis dan tanpa iklan. Dukunganmu dipakai untuk biaya domain, server, dan pengembangan mode online. Terima kasih! ありがとう</p>
+    <div class="dons" id="dons"></div>
+    <p class="small">Donasi bersifat sukarela dan tidak membuka fitur apa pun di dalam game.</p>
+  </div></section>
+</div>
+
+<div data-view="pengaturan" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#menu">← Menu</a>
+    <h2>Pengaturan</h2>
+    <div class="panel">
+      <label class="field"><b>Nama pemain</b><input id="sname" maxlength="20" placeholder="Tulis namamu" autocomplete="nickname"></label>
+      <h3 class="sub">Hapus data</h3>
+      <p class="small">Tekan sekali, lalu tekan lagi untuk memastikan.</p>
+      <div class="resets" id="resets"></div>
+      <p class="small">Aturan rumah (jumlah ronde, bonus Koi-Koi) dan suara menyusul di versi berikutnya.</p>
+    </div>
+  </div></section>
+</div>
+</main>
+
+<div id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fdt"><div class="fbox"><h2 id="fdt">Main bebas</h2><div class="fbody"></div><div class="frow"><button data-f="x">Batal</button><button data-f="go" class="pri">Mulai</button></div></div></div>
+<div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p></div></div>
+
+<footer><div class="wrap">
+  <p><b class="mc">Hanafuda Play Online</b> · Koi-Koi di browser.</p>
+  <p>Gambar kartu Hanafuda karya Louie Mantia, Spenĉjo, dan すけじょ, dari <a href="https://commons.wikimedia.org/wiki/Category:SVG_Hanafuda_with_traditional_colors_(black_border)">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>.</p>
+</div></footer>
+
+<script>
+{
+const M=[['松','Januari','Pinus'],['梅','Februari','Plum'],['桜','Maret','Sakura'],['藤','April','Wisteria'],['菖','Mei','Iris'],['牡','Juni','Peony'],['萩','Juli','Semanggi'],['芒','Agustus','Ilalang'],['菊','September','Krisan'],['紅','Oktober','Maple'],['柳','November','Willow'],['桐','Desember','Paulownia']];
+const img=(id,alt='')=>`<img src="cards/${id}.webp" alt="${alt}" loading="lazy" draggable="false">`;
+const $=s=>document.querySelector(s);
+/* analytics hook (no network yet). On the own domain, set window.KK_TRACK=ev=>{...send to GA4 / Supabase...}; game.html (in the frame) reports here too. */
+const TQ=[];window.KK_EVENTS=TQ;const track=(name,data)=>{const ev={name,t:Date.now(),...data};TQ.push(ev);if(TQ.length>200)TQ.shift();try{if(typeof window.KK_SINK==='function')window.KK_SINK(ev)}catch(e){}};
+window.KK_TRACK=ev=>{TQ.push(ev);if(TQ.length>200)TQ.shift();try{if(typeof window.KK_SINK==='function')window.KK_SINK(ev)}catch(e){}};
+
+/* hero fan: the five Cahaya cards */
+const F=[0,8,28,40,44],n=F.length;
+$('#fan').innerHTML=F.map((id,i)=>`<img src="cards/${id}.webp" alt="" style="--r:${((i-(n-1)/2)*13).toFixed(1)}deg;z-index:${i}">`).join('');
+
+
+
+const Y=[['五光 Gokō',10,'Kelima kartu Cahaya.',[0,8,28,40,44]],
+ ['四光 Shikō',8,'4 Cahaya tanpa orang hujan.',[0,8,28,44]],
+ ['雨四光 Ame-Shikō',7,'4 Cahaya termasuk orang hujan.',[0,8,28,40]],
+ ['三光 Sankō',5,'3 Cahaya tanpa orang hujan.',[0,8,28]],
+ ['花見酒 Hanami-zake',5,'Tirai sakura + cawan sake. Minum sake sambil melihat sakura.',[8,32]],
+ ['月見酒 Tsukimi-zake',5,'Bulan + cawan sake. Minum sake sambil melihat bulan.',[28,32]],
+ ['猪鹿蝶 Inoshikachō',5,'Babi hutan, rusa, dan kupu-kupu.',[24,36,20]],
+ ['赤短 Akatan',5,'3 pita merah bertulisan puisi (Januari, Februari, Maret).',[1,5,9]],
+ ['青短 Aotan',5,'3 pita biru (Juni, September, Oktober).',[21,33,37]],
+ ['赤短青短 Akatan-Aotan',10,'Akatan dan Aotan sekaligus.',[1,5,9,21,33,37]],
+ ['タネ Tane','1+','5 kartu Hewan, tambah 1 poin tiap kartu lebih.',[4,12,16,20,24]],
+ ['タン Tanzaku','1+','5 kartu Pita, tambah 1 poin tiap kartu lebih.',[1,13,17,25,42]],
+ ['カス Kasu','1+','10 kartu Kasu, tambah 1 poin tiap kartu lebih.',[2,3,6,7,10,11,14,15,18,19]]];
+
+/* ---------- shared data ---------- */
+const TY={B:'Cahaya',A:'Hewan',R:'Pita',C:'Kasu'};
+const SP=[[['B','Bangau'],['R','Pita puisi']],[['A','Burung'],['R','Pita puisi']],[['B','Tirai'],['R','Pita puisi']],[['A','Kukuk'],['R','Pita merah']],[['A','Jembatan'],['R','Pita merah']],[['A','Kupu-kupu'],['R','Pita biru']],[['A','Babi hutan'],['R','Pita merah']],[['B','Bulan'],['A','Angsa']],[['A','Cawan sake'],['R','Pita biru']],[['A','Rusa'],['R','Pita biru']],[['B','Orang hujan'],['A','Walet'],['R','Pita merah'],['C','Petir']],[['B','Phoenix']]];
+const DECK=[];M.forEach((m,i)=>{for(let j=0;j<4;j++){const s=SP[i][j]||['C',''];DECK.push({id:i*4+j,m:i,t:s[0],nm:s[1]||'Kasu'})}});
+const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
+const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cimg=id=>`<img src="cards/${id}.webp" alt="${esc(M[DECK[id].m][1]+' · '+DECK[id].nm)}" draggable="false">`;
+const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris','Dojo Maple','Dojo Willow','Dojo Paulownia'];
+
+/* ---------- menu ---------- */
+const MENU=[['story','道','Story','Naik dari dojo ke dojo dan kalahkan 8 sensei.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['tutorial','学','Tutorial','Belajar aturan dan yaku langkah demi langkah.'],['tantangan','日','Tantangan harian','5 soal baru tiap hari. Jaga rentetanmu.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, main berdua.',1],['ranked','段','Ranked','Lawan pemain lain dan naik peringkat.',1],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['profil','人','Profil & statistik','Menang, kalah, bintang, dan yaku favorit.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.'],['dukung','援','Dukung','Bantu biaya domain dan pengembangan mode online.']];
+function renderMenu(){const n=ls.get('hpo-name','');
+ $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
+ $('#menu').onclick=e=>{const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}};
+ $('#menu').innerHTML=MENU.map(([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}</i><div><b>${t}</b><span>${d}</span></div></a>`).join('')}
+
+/* ---------- quiz helpers ---------- */
+function qMonth(r){const c=pick(DECK,r),same=pick(DECK.filter(x=>x.m===c.m&&x!==c),r),others=shuf(DECK.filter(x=>x.m!==c.m),r).slice(0,2);
+ return{q:'Kartu mana yang bulannya sama dengan kartu ini?',show:[c.id],opts:shuf([same,...others],r).map(x=>({h:cimg(x.id),img:1,ok:x===same})),why:`Keduanya bulan ${M[c.m][1]} (${M[c.m][2]}).`}}
+function qWhich(r){const c=pick(DECK,r),ms=shuf(M.map((m,i)=>i).filter(i=>i!==c.m),r).slice(0,3).concat(c.m);
+ return{q:'Kartu ini bulan apa?',show:[c.id],opts:shuf(ms,r).map(i=>({h:M[i][1],ok:i===c.m})),why:`Bunga ${M[c.m][2]} adalah bulan ${M[c.m][1]}.`}}
+function qType(r){const t=pick(['B','A','R','C'],r),c=pick(DECK.filter(x=>x.t===t),r);
+ return{q:'Kartu ini termasuk jenis apa?',show:[c.id],opts:['B','A','R','C'].map(x=>({h:TY[x],ok:x===c.t})),why:`${c.nm} adalah kartu ${TY[c.t]}.`}}
+function quizHTML(Q){return `${Q.show?`<div class="cards">${Q.show.map(cimg).join('')}</div>`:''}<p class="q">${Q.q}</p><div class="opts">${Q.opts.map((o,i)=>`<button class="opt${o.img?' img':''}" data-o="${i}">${o.h}</button>`).join('')}</div><p class="fb" aria-live="polite"></p>`}
+function bindQuiz(root,Q,done){root.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const o=Q.opts[+b.dataset.o];
+ root.querySelectorAll('.opt').forEach((x,i)=>{x.disabled=true;if(Q.opts[i].ok)x.classList.add('ok')});if(!o.ok)b.classList.add('no');
+ root.querySelector('.fb').textContent=(o.ok?'Benar! ':'Belum tepat. ')+(Q.why||'');done&&done(o.ok)})}
+
+/* ---------- tutorial ---------- */
+const TUT=[
+ {t:'Apa itu hanafuda?',b:'Hanafuda artinya "kartu bunga". Ada 48 kartu, dibagi ke 12 bulan, masing-masing 4 kartu. Kartu dengan bunga yang sama berarti bulan yang sama. Ini empat kartu bulan Januari (Pinus):',c:[0,1,2,3]},
+ {t:'Kenali bulan dari bunganya',b:'Kunci Koi-Koi adalah mencocokkan bulan. Coba tebak:',q:qMonth},
+ {t:'Empat jenis kartu',b:'Tiap kartu punya jenis: Cahaya (paling berharga), Hewan, Pita, dan Kasu (kartu biasa). Dari kiri: Cahaya, Hewan, Pita, Kasu.',c:[0,24,1,2],q:qType},
+ {t:'Cara mengambil kartu',b:'Di giliranmu, mainkan satu kartu dari tangan. Kalau ada kartu meja dengan bulan sama, kamu ambil keduanya. Setelah itu kartu teratas tumpukan dibuka dan dicocokkan juga.',q:r=>{const h=pick(DECK,r),ok=pick(DECK.filter(x=>x.m===h.m&&x!==h),r),no=shuf(DECK.filter(x=>x.m!==h.m),r).slice(0,2);return{q:'Kamu memainkan kartu ini. Kartu meja mana yang bisa kamu ambil?',show:[h.id],opts:shuf([ok,...no],r).map(x=>({h:cimg(x.id),img:1,ok:x===ok})),why:`Bulannya sama-sama ${M[h.m][1]}.`}}},
+ {t:'Kumpulkan yaku',b:'Kartu yang kamu ambil membentuk yaku, yaitu kombinasi bernilai poin. Contoh: Inoshikachō (babi hutan, rusa, kupu-kupu) bernilai 5 poin.',c:[24,36,20],q:()=>({q:'Kamu sudah punya babi hutan dan rusa. Kartu mana yang melengkapi Inoshikachō?',show:[24,36],opts:shuf([20,32,0]).map(id=>({h:cimg(id),img:1,ok:id===20})),why:'Kupu-kupu (Juni) melengkapi babi, rusa, kupu-kupu.'})},
+ {t:'Stop atau Koi-Koi?',b:'Begitu punya yaku, kamu memilih: Stop untuk ambil poin sekarang, atau Koi-Koi untuk terus main demi poin lebih besar. Hati-hati: kalau lawan dapat yaku duluan setelah kamu Koi-Koi, poin lawan dikali 2.',q:()=>({q:'Kamu punya 5 poin. Lawan sudah punya 2 kartu Cahaya dan tinggal 2 kartu di tanganmu. Pilihan yang lebih aman?',opts:[{h:'Stop',ok:true},{h:'Koi-Koi',ok:false}],why:'Lawan hampir dapat Sankō, jadi ambil poinmu sekarang.'})},
+ {t:'Kamu siap!',b:'Itu dasar-dasarnya. Skor 7 poin ke atas dikali 2, dan poin dibayar dengan koin. Daftar semua yaku ada di halaman Koleksi kartu. Saran: mulai dari Dojo Pinus di Story.',end:1}];
+let ti=0;
+function renderTut(){const s=TUT[ti],root=$('#tut');
+ $('#tdots').innerHTML=TUT.map((x,i)=>`<span class="${i<=ti?'on':''}"></span>`).join('');
+ const Q=s.q?s.q(Math.random):null;
+ root.innerHTML=`<h3>${ti+1}. ${s.t}</h3><p>${s.b}</p>${s.c?`<div class="cards">${s.c.map(cimg).join('')}</div>`:''}${Q?quizHTML(Q):''}${s.end?'<p><a class="btn pri" href="#story">Mulai story</a> <a class="btn" href="#koleksi">Lihat semua yaku</a></p>':''}<div class="nav2"><button id="tprev" ${ti?'':'disabled'}>Sebelumnya</button>${s.end?'<button id="tre">Ulangi</button>':'<button id="tnext" class="pri">Lanjut</button>'}</div>`;
+ if(Q)bindQuiz(root,Q);
+ $('#tprev').onclick=()=>{ti--;renderTut()};
+ if(s.end){if(!ls.get('hpo-tut',0))track('tutorial_done',{});ls.set('hpo-tut',1);$('#tre').onclick=()=>{ti=0;renderTut()}}else $('#tnext').onclick=()=>{ti++;renderTut()}}
+
+/* ---------- daily ---------- */
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+const seedR=str=>{let s=0;for(const ch of str)s=(s*31+ch.charCodeAt(0))%2147483647;s=s||1;return()=>(s=s*16807%2147483647)/2147483647};
+function renderDaily(){const D=ls.get('hpo-daily',{}),t=today(),root=$('#daily');
+ const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
+ const streak=D.last===t||D.last===yest?(D.streak||0):0;
+ if(D.last===t){root.innerHTML=`<p>Tantangan hari ini sudah selesai.</p><p class="big-num">${D.score}/5</p><p>Rentetan: <b>${streak} hari</b> · Rekor: <b>${D.best||0} hari</b></p><p class="small">Soal baru muncul besok.</p>`;return}
+ const r=seedR('hpo'+t),gens=[qWhich,qMonth,qType,qMonth,qWhich],Qs=gens.map(g=>g(r));let i=0,score=0;
+ const step=()=>{if(i>=Qs.length){const perfect=score===5,ns=perfect?streak+1:0,best=Math.max(D.best||0,ns);ls.set('hpo-daily',{last:t,score,streak:ns,best});track('daily_done',{score,streak:ns});
+   root.innerHTML=`<p>${perfect?'Sempurna!':'Selesai!'} Skor hari ini:</p><p class="big-num">${score}/5</p><p>${perfect?`Rentetan sekarang <b>${ns} hari</b>.`:'Rentetan kembali ke 0. Coba lagi besok.'} Rekor: <b>${best} hari</b></p>`;return}
+  root.innerHTML=`<div class="dots">${Qs.map((x,k)=>`<span class="${k<=i?'on':''}"></span>`).join('')}</div><p class="small" style="margin:0">Soal ${i+1} dari 5 · Rentetan ${streak} hari</p>${quizHTML(Qs[i])}<div class="nav2"><span></span><button class="pri" id="dnext" disabled>${i<4?'Soal berikutnya':'Lihat hasil'}</button></div>`;
+  bindQuiz(root,Qs[i],ok=>{if(ok)score++;$('#dnext').disabled=false});$('#dnext').onclick=()=>{i++;step()}};
+ step()}
+
+/* ---------- collection ---------- */
+let kf='all';
+function renderKoleksi(){const Yc=ls.get('kk-yaku',{});
+ $('#kyaku').innerHTML=Y.map(y=>{const k=y[0].split(' ').pop(),n=Yc[k]||0;return `<article class="yk${n?'':' lock'}"><header><b>${y[0]}</b><em>${y[1]} poin</em></header><p class="cnt">${n?`Sudah dibuat ${n}×`:'Belum pernah dibuat'}</p><div>${y[3].map(id=>img(id)).join('')}</div></article>`}).join('');
+ $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
+ $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};
+ $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure>${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}</figcaption></figure>`).join('')}
+
+/* ---------- profile ---------- */
+function renderProfil(){const n=ls.get('hpo-name',''),P=ls.get('kk-prog',{u:0,st:{}}),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
+ const stars=Object.values(P.st||{}).reduce((a,b)=>a+b,0),ytot=Object.values(Yc).reduce((a,b)=>a+b,0);
+ $('#pname').textContent=n?`Profil ${n}`:'Profil';
+ const T=[[`${Math.min(P.u+1,8)}/8`,'Dojo terbuka'],[`${stars}/24`,'Bintang story'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian'],[ls.get('hpo-tut',0)?'Selesai':'Belum','Tutorial']];
+ $('#pstats').innerHTML=T.map(t=>`<div class="stat"><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
+ $('#pdojo').innerHTML=DOJOS.map((d,i)=>{const s=(P.st||{})[i]||0;return `<div class="dbar"><span>${i+1}. ${d}</span><div><i style="width:${s/3*100}%"></i></div><em>${'★'.repeat(s)||(i>P.u?'Terkunci':'–')}</em></div>`}).join('');
+ const top=Object.entries(Yc).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
+ $('#pyaku').innerHTML=top.length?top.map(([k,v])=>`<div class="dbar"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><em>${v}×</em></div>`).join(''):'<p class="small" style="margin:0">Belum ada. Menangkan ronde di Story atau Main bebas untuk mulai mengisi.</p>'}
+
+/* ---------- settings ---------- */
+const RS=[['Progres story',['kk-prog']],['Statistik & yaku',['kk-stats','kk-yaku']],['Tantangan harian',['hpo-daily']],['Status tutorial',['hpo-tut']]];
+function renderSet(){const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};
+ $('#resets').innerHTML=RS.map((r,i)=>`<button class="btn" data-r="${i}">Hapus ${r[0].toLowerCase()}</button>`).join('');
+ $('#resets').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=RS[+b.dataset.r];
+  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
+  r[1].forEach(ls.del);b.classList.remove('arm');b.textContent=r[0]+' dihapus';b.disabled=true;if(frame.src){frame.removeAttribute('src');lastGame=''}}}
+
+/* ---------- free play dialog (on the home page, before the game loads) ---------- */
+function openFreeDlg(){const o=Object.assign({lv:1,r:6,c:30},ls.get('kk-free',{})),S=ls.get('kk-stats',{w:0,l:0,d:0}),d=$('#fdlg');
+ const LV=['Mudah','Sedang','Sulit'];
+ const draw=()=>{d.querySelector('.fbody').innerHTML=`<p class="fq">Tingkat lawan</p><div class="fseg">${LV.map((x,k)=>`<button data-v="lv:${k}" class="${o.lv===k?'on':''}">${x}</button>`).join('')}</div>
+  <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
+  <p class="fq">Modal koin (sama untuk kedua pemain)</p><div class="fseg">${[30,60].map(x=>`<button data-v="c:${x}" class="${o.c===x?'on':''}">${x}文</button>`).join('')}</div>
+  <p class="fnote">Rekor main bebas: ${S.w} menang · ${S.l} kalah · ${S.d} seri</p>`};
+ draw();d.hidden=false;d.querySelector('[data-f=go]').focus({preventScroll:true});
+ d.onclick=e=>{const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
+  const f=e.target.closest('[data-f]');if(f||e.target===d){d.hidden=true;if(f&&f.dataset.f==='go'){ls.set('kk-free',o);location.hash='lawan-bot'}}}}
+/* ---------- donate ----------
+   Fill these in when the accounts exist. Empty url/addr = shown as "belum dipasang".
+   crypto: one entry per address, always with its network. */
+const DONATE={
+ id:{name:'Saweria / Trakteer',url:''},
+ intl:{name:'Ko-fi',url:''},
+ crypto:[{coin:'USDT',net:'TRC20 (Tron)',addr:''},{coin:'Binance Pay',net:'Pay ID',addr:''}]
+};
+let qrLib=null;function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>res(window.QRCode);s.onerror=rej;document.head.appendChild(s)}))}
+function renderDukung(){const D=DONATE,ok=u=>/^https:\/\//.test(u||'');
+ const card=(k,t,sub,o)=>`<article class="don${ok(o.url)?'':' off'}"><header><i>${k}</i><div><h3>${t}</h3><p>${sub}</p></div></header>${ok(o.url)?`<a class="btn pri" href="${esc(o.url)}" target="_blank" rel="noopener">Buka ${esc(o.name)}</a>`:`<span class="wait">Link ${esc(o.name)} belum dipasang</span>`}</article>`;
+ const ws=D.crypto.filter(w=>w.addr);
+ $('#dons').innerHTML=card('印','Dari Indonesia','QRIS, GoPay, OVO, DANA, dan transfer bank, dalam rupiah.',D.id)+card('外','From abroad','Credit card or PayPal, from any country.',D.intl)+
+  `<article class="don${ws.length?'':' off'}"><header><i>暗</i><div><h3>Crypto</h3><p>Kirim ke alamat di bawah, pastikan jaringannya sama.</p></div></header>${ws.length?ws.map((w,k)=>`<div class="wal"><div><b>${esc(w.coin)} · ${esc(w.net)}</b><code id="wa${k}">${esc(w.addr)}</code><span class="warn">Kirim hanya ${esc(w.coin)} lewat ${esc(w.net)}. Jaringan lain bisa membuat dana hilang.</span><br><button data-copy="${k}">Salin alamat</button></div><div class="qr" id="wq${k}"></div></div>`).join(''):'<span class="wait">Alamat wallet belum dipasang</span>'}</article>`;
+ $('#dons').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(ws[+b.dataset.copy].addr);b.textContent='Tersalin ✓'}catch(err){const r=document.createRange();r.selectNodeContents($('#wa'+b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Pilih lalu salin'}};
+ if(ws.length)loadQR().then(Q=>ws.forEach((w,k)=>{const el=$('#wq'+k);if(el&&!el.childNodes.length)new Q(el,{text:w.addr,width:200,height:200,correctLevel:Q.CorrectLevel.M})})).catch(()=>ws.forEach((w,k)=>{const el=$('#wq'+k);if(el)el.remove()}))}
+/* ---------- views by hash ---------- */
+const frame=$('#frame'),VIEWS=['menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','story','lawan-bot'],GAME={story:'game.html#story','lawan-bot':'game.html#bebasgo'},R={dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet};
+let lastGame='';
+function route(){const h=location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
+ document.body.classList.toggle('playing',play);$('#play').hidden=!play;
+ if(play){showLoad();frame.src=GAME[v].replace('#','?r='+Date.now()+'#');lastGame=v}
+ document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
+ $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');
+ if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&window.HPO_I18N)HPO_I18N.set(b.dataset.lang)});
+addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);lto=setTimeout(hideLoad,5000)}
+function hideLoad(){clearTimeout(lto);const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>$('#load').classList.add('off'),w)}
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='ready')hideLoad()});
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(location.hash!=='#menu')location.hash='menu';else route()}});route();
+}
+</script>
+</body></html>
