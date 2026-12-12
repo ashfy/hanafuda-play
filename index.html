@@ -439,6 +439,9 @@ body.playing main,body.playing footer{display:none}
       <label class="field"><b>Nama pemain</b><input id="sname" maxlength="20" placeholder="Tulis namamu" autocomplete="nickname"></label>
       <h3 class="sub">Suara & tampilan</h3>
       <div id="setPanel"></div>
+      <h3 class="sub">Aplikasi</h3>
+      <p class="small" id="updInfo">Kalau game dibuka dari Home Screen, pakai tombol ini untuk memuat versi terbaru.</p>
+      <button class="btn" id="updBtn" type="button">Muat ulang aplikasi</button>
       <h3 class="sub">Hapus data</h3>
       <p class="small">Tekan sekali, lalu tekan lagi untuk memastikan.</p>
       <div class="resets" id="resets"></div>
@@ -617,7 +620,7 @@ function renderAcct(){const O=window.HPO_ON;if(!O)return;const u=O.user(),S=O.sy
 renderAcct();if(window.HPO_ON)HPO_ON.on(()=>{renderAcct();const v=location.hash.slice(1)||'menu';if(v==='profil')renderProfil();if(v==='menu')renderMenu();if(v==='pengaturan')renderSet();if(!GAME[v]&&frame.src){frame.removeAttribute('src');lastGame=''}});
 /* ---------- settings ---------- */
 const RS=[['Progres story',['kk-prog']],['Statistik & yaku',['kk-stats','kk-yaku']],['Tantangan harian',['hpo-daily']],['Status tutorial',['hpo-tut']]];
-function renderSet(){renderAcct();if(window.HPO_SND)HPO_SND.panel($('#setPanel'),{lang:false});const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};inp.onchange=()=>{const v=inp.value.trim();if(v&&window.HPO_FR)HPO_FR.saveName(v)};
+function renderSet(){renderAcct();$('#updBtn').onclick=async()=>{const b=$('#updBtn');b.disabled=true;b.textContent='Memeriksa…';await hardReload()};if(window.HPO_SND)HPO_SND.panel($('#setPanel'),{lang:false});const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};inp.onchange=()=>{const v=inp.value.trim();if(v&&window.HPO_FR)HPO_FR.saveName(v)};
  $('#resets').innerHTML=RS.map((r,i)=>`<button class="btn" data-r="${i}">Hapus ${r[0].toLowerCase()}</button>`).join('');
  $('#resets').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=RS[+b.dataset.r];
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
@@ -760,6 +763,18 @@ if(FR)FR.on((t,d)=>{if(t==='ready'){let pa='';try{pa=sessionStorage.getItem('hpo
   else if(d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender),d.kind!=='invite')}}
  if(t==='list'||t==='presence'||t==='ready'){frBadge();if(v==='teman')renderTeman();if(v==='chat')chHead();if(v==='profil'&&t==='ready')renderPcode()}
  if(t==='error'&&v==='teman')renderTeman()});
+
+/* ---------- update check (home-screen apps have no reload button) ---------- */
+const hashTxt=t=>{let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h};
+const verNow=async()=>{const r=await Promise.all(['index.html','game.html','sound.js','friends.js','online.js'].map(f=>fetch(f+'?v='+Date.now(),{cache:'no-store'}).then(x=>x.ok?x.text():'')));return hashTxt(r.join('|'))};
+let V0=null,vLast=0,vShown=false;
+async function checkUpdate(force){if(!navigator.onLine||vShown)return false;if(!force&&Date.now()-vLast<120000)return false;vLast=Date.now();
+ try{const v=await verNow();if(V0===null){V0=v;return false}if(v!==V0){vShown=true;showUpdate();return true}}catch(e){}return false}
+function showUpdate(){const el=$('#toast');el.innerHTML=`<div><b>Versi baru tersedia ✨</b><span>Ketuk untuk memuat ulang</span></div>`;el.hidden=false;clearTimeout(tto);el.onclick=hardReload}
+async function hardReload(){try{const r=await navigator.serviceWorker?.getRegistration();if(r)await r.update()}catch(e){}location.reload()}
+window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(true),4000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
+setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
 const frame=$('#frame'),VIEWS=['menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','teman','chat','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
 let lastGame='';
