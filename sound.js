@@ -17,7 +17,7 @@ function ac(){if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioC
  mSfx=ctx.createGain();mSfx.connect(comp);mBgm=ctx.createGain();mBgm.connect(comp);
  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  apply();return ctx}
-function apply(){if(!ctx)return;const t=ctx.currentTime;mSfx.gain.setTargetAtTime(S.sfxOn?S.sfx*S.sfx:0,t,.03);mBgm.gain.setTargetAtTime(S.bgmOn?S.bgm*S.bgm*.6*((STYLES[S.bgmStyle]||STYLES.matsuri).gain||1):0,t,.15);
+function apply(){if(!ctx)return;const t=ctx.currentTime;mSfx.gain.setTargetAtTime(S.sfxOn?S.sfx*S.sfx:0,t,.03);mBgm.gain.setTargetAtTime(S.bgmOn?S.bgm*S.bgm*.6*((FILES[S.bgmStyle]||STYLES[S.bgmStyle]||FILES.matsuri).gain||1):0,t,.15);if(!S.bgmOn||S.bgm<=0)stopLoop();
  if(bgmOn&&S.bgmOn&&S.bgm>0)startLoop();}
 /* iOS: Web Audio follows the silent switch and needs unlocking inside a tap.
    - audioSession 'playback' (iOS 17+) makes it play like music, even in silent mode
@@ -141,7 +141,7 @@ const STYLES={
    if(i===2||i===6)clack(t,.2);if(i%2)hat(t,.04);
    for(const[st,len,d]of this.ph[pi])if(st===half+i){const f=N(sc(MAJP,d,57+12));lead(f,t,E*len,.075,.8)}}},
  /* 1 — Matsuri: festival taiko, clackers, shamisen bass, bright yo-scale melody */
- matsuri:{name:'Matsuri',bpm:112,gain:1.3,init(){this.f=form8(2,9,[0,null,2,4,5,null,4,null])},
+ matsuriSynth:{name:'Matsuri (synth)',bpm:112,gain:1.3,init(){this.f=form8(2,9,[0,null,2,4,5,null,4,null])},
   step(i,fb,t,E){const sw=i%2?E*.08:0,fill=fb===7;if(fb===0&&i===0&&this.bar>0)this.init();
    if(i===0||i===4)taiko(t,1);if(i===3&&!fill)taiko(t+sw,0);if(i===6&&Math.random()<.5)taiko(t,0);if(fill&&i>=4){taiko(t,0);taiko(t+E/2,0)}
    if(i%2)clack(t+sw,i===7?.22:.16);hat(t+sw,i%2?.05:.03);
@@ -169,10 +169,19 @@ const STYLES={
    const m=this.f[fb][i];if(m!=null){shami(N(sc(IN,m,62)),t,.17,.3);if(i%4===0)flute(N(sc(IN,m,74)),t,E*1.6,.04)}}}
 };
 let style=null;
-function startLoop(){if(!ctx||ctx.state!=='running'||bgmTimer)return;style=STYLES[S.bgmStyle]||STYLES.matsuri;nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
-function stopLoop(){clearInterval(bgmTimer);bgmTimer=0}
+/* recorded/rendered BGM files (original compositions rendered with the FluidR3 GM soundfont, MIT) */
+const FILES={matsuri:{name:'Matsuri',src:'bgm/matsuri.mp3',ls:2.0689655172,le:2.0689655172+82.7586206897,gain:3}};
+let fileSrc=null;const fileBufs={};
+function loadFile(F){if(fileBufs[F.src])return fileBufs[F.src];
+ return fileBufs[F.src]=fetch(F.src).then(r=>{if(!r.ok)throw new Error('bgm');return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).catch(e=>{delete fileBufs[F.src];throw e})}
+function startFile(F){if(fileSrc)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||fileSrc)return;
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;src.loopStart=F.ls;src.loopEnd=Math.min(F.le,buf.duration);
+ const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,F.ls);fileSrc={src,g,F}}).catch(()=>{})}
+function stopFile(){if(!fileSrc)return;const{src,g}=fileSrc;fileSrc=null;try{const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||1,t);g.gain.exponentialRampToValueAtTime(.0001,t+.6);src.stop(t+.7)}catch(e){}}
+function startLoop(){if(!ctx||ctx.state!=='running')return;const F=FILES[S.bgmStyle]||(!STYLES[S.bgmStyle]&&FILES.matsuri);if(F){if(fileSrc&&fileSrc.F!==F)stopFile();startFile(F);return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
+function stopLoop(){clearInterval(bgmTimer);bgmTimer=0;stopFile()}
 function fill(until){const E=60/style.bpm/2;while(nextT<until){const i=step%8,bar=Math.floor(step/8);style.bar=bar;style.step(i,bar%8,nextT,E);nextT+=E;step++}}
-function sched(){if(!ctx||!bgmOn||!S.bgmOn||S.bgm<=0){stopLoop();return}if(style!==(STYLES[S.bgmStyle]||STYLES.matsuri)){stopLoop();startLoop();return}fill(ctx.currentTime+.5)}
+function sched(){if(!ctx||!bgmOn||!S.bgmOn||S.bgm<=0){stopLoop();return}if(style!==STYLES[S.bgmStyle]){stopLoop();startLoop();return}fill(ctx.currentTime+.5)}
 function bgm(on){bgmOn=!!on;if(bgmOn){ac();if(ctx&&ctx.state==='running')startLoop()}else stopLoop()}
 /* offline render (for previews): returns an AudioBuffer of `sec` seconds of the given style */
 async function renderFx(seq,sec=6){const O=new OfflineAudioContext(2,44100*sec,44100);const keep=[ctx,mBgm,mSfx,noiseBuf];
@@ -205,5 +214,5 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   else if(b.dataset.lg){[window.top&&window.top.HPO_I18N,window.HPO_I18N].forEach(x=>{try{x&&x.set(b.dataset.lg)}catch(err){}});play('tap');setTimeout(draw,30)}};
  draw();return draw}
 
-window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries(STYLES).map(([k,v])=>[k,v.name])};
+window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries({...FILES,...STYLES}).map(([k,v])=>[k,v.name])};
 })();

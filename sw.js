@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v3';
+const V='hpo-v4';
 const IMG=V+'-img', APP=V+'-app', EXT=V+'-ext';
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','sound.js','manifest.webmanifest','icon-192.png'];
@@ -31,7 +31,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin===location.origin){
-    if(/\.(webp|png|jpg|svg)$/.test(u.pathname))return e.respondWith(cacheFirst(r,IMG));
+    if(/\.(webp|png|jpg|svg|mp3)$/.test(u.pathname))return e.respondWith(cacheFirst(r,IMG));
     if(u.pathname.includes('/supabase/'))return;
     return e.respondWith(networkFirst(r,APP));
   }
