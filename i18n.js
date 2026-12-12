@@ -9,7 +9,7 @@ const P=[
 ['Main Hanafuda Online Free di mana saja.','Play Hanafuda Online Free, anywhere.'],['Main Hanafuda Online Free di mana saja','Play Hanafuda Online Free, anywhere'],
 ['Ruanganmu masih menunggu lawan','Your room is still waiting for an opponent'],['Pertandingan online belum selesai','You have an unfinished online match'],
 ['Masuk dengan Google agar progres tersimpan dan bisa dilanjutkan di HP atau laptop lain.','Sign in with Google to save your progress and continue on another phone or laptop.'],['Masuk dengan Google','Sign in with Google'],['Main sebagai tamu','Playing as guest'],['Progres tersimpan di akun','Progress saved to your account'],['Menyinkronkan…','Syncing…'],['Gagal sinkron:','Sync failed:'],['Akun Google','Google account'],['Keluar akun','Sign out'],
-['Tinggalkan','Leave'],['Lanjutkan','Continue'],['Kode ','Code '],
+['Kebijakan privasi','Privacy policy'],['Tinggalkan','Leave'],['Lanjutkan','Continue'],['Kode ','Code '],
 ['Bagikan kode ini ke temanmu. Pertandingan dimulai otomatis begitu dia bergabung.','Share this code with your friend. The match starts as soon as they join.'],
 ['Ronde berikutnya dimulai begitu lawan juga siap.','The next round starts when your opponent is ready too.'],
 ['Lawan keluar dari pertandingan.','Your opponent left the match.'],
