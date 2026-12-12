@@ -19,9 +19,24 @@ function ac(){if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioC
  apply();return ctx}
 function apply(){if(!ctx)return;const t=ctx.currentTime;mSfx.gain.setTargetAtTime(S.sfxOn?S.sfx*S.sfx:0,t,.03);mBgm.gain.setTargetAtTime(S.bgmOn?S.bgm*S.bgm*.6*((STYLES[S.bgmStyle]||STYLES.matsuri).gain||1):0,t,.15);
  if(bgmOn&&S.bgmOn&&S.bgm>0)startLoop();}
-function unlock(){const c=ac();if(c&&c.state==='suspended')c.resume();if(bgmOn)startLoop()}
-['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden)ctx.suspend();else ctx.resume()});
+/* iOS: Web Audio follows the silent switch and needs unlocking inside a tap.
+   - audioSession 'playback' (iOS 17+) makes it play like music, even in silent mode
+   - older iOS: a tiny silent <audio> loop puts the page in the media category
+   - a silent buffer played inside the tap unlocks the AudioContext */
+const IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let tag=null;
+function silentTag(){if(!IOS||navigator.audioSession||tag)return;try{
+ const sr=8000,n=sr/2,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,t)=>{for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,sr,true);v.setUint32(28,sr*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ tag=document.createElement('audio');tag.setAttribute('playsinline','');tag.setAttribute('x-webkit-airplay','deny');tag.loop=true;tag.preload='auto';tag.volume=.01;
+ tag.src=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));tag.play().catch(()=>{tag=null})}catch(e){tag=null}}
+function unlock(){const c=ac();if(!c)return;
+ if(c.state!=='running'){try{c.resume()}catch(e){}}
+ try{const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch(e){}
+ silentTag();if(bgmOn)startLoop()}
+['touchstart','touchend','pointerdown','mousedown','keydown','click'].forEach(ev=>addEventListener(ev,unlock,{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){ctx.suspend();if(tag)tag.pause()}else{ctx.resume();if(tag)tag.play().catch(()=>{})}});
 
 /* ---------- building blocks ---------- */
 function env(g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)}
@@ -60,7 +75,7 @@ const FX={
  open(t){pluck(N(deg(4)),t,.12,mSfx,.5);pluck(N(deg(7)),t+.06,.1,mSfx,.5)}
 };
 let lastAt={};
-function play(name,delay=0){const c=ac();if(!c||!S.sfxOn||S.sfx<=0||c.state!=='running')return;const f=FX[name];if(!f)return;const arg=play._arg;play._arg=undefined;
+function play(name,delay=0){const c=ac();if(!c||!S.sfxOn||S.sfx<=0)return;if(c.state!=='running'){try{c.resume()}catch(e){}if(c.state==='closed')return}const f=FX[name];if(!f)return;const arg=play._arg;play._arg=undefined;
  const now=performance.now();if(name!=='deal'&&lastAt[name]&&now-lastAt[name]<45)return;lastAt[name]=now;
  try{f(c.currentTime+.01+delay,arg)}catch(e){}}
 function playYaku(mine,pts){play._arg=pts>=5;play(mine?'yakuMe':'yakuOpp')}
@@ -190,5 +205,5 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   else if(b.dataset.lg){[window.top&&window.top.HPO_I18N,window.HPO_I18N].forEach(x=>{try{x&&x.set(b.dataset.lg)}catch(err){}});play('tap');setTimeout(draw,30)}};
  draw();return draw}
 
-window.HPO_SET=SET;window.HPO_SND={play,playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries(STYLES).map(([k,v])=>[k,v.name])};
+window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries(STYLES).map(([k,v])=>[k,v.name])};
 })();

@@ -284,12 +284,18 @@ window.KK_EVENTS=TQ;
 /* ---------- embedded in Hanafuda Play Online ---------- */
 const EMB=window.parent!==window;let ENTRY='';
 /* sound & settings: audio lives in the parent page when embedded (it already has the user's tap) */
-const SND=(()=>{try{if(EMB&&window.parent.HPO_SND)return window.parent.HPO_SND}catch(e){}return window.HPO_SND||{play(){},vib(){},bgm(){},panel(){}}})();
+/* use the parent's engine when it is already playing (desktop/Android); otherwise (e.g. iOS, where a tap in this frame
+   may not unlock the parent's audio) fall back to this frame's own engine */
+const SND=(()=>{const L=window.HPO_SND||{play(){},vib(){},bgm(){},panel(){},unlock(){},running:()=>false};let P=null;try{if(EMB)P=window.parent.HPO_SND||null}catch(e){}
+ let want=false;const eng=()=>P&&P.running&&P.running()?P:(L.running&&L.running()?L:(P||L));
+ const sync=()=>{const e=eng();[P,L].forEach(x=>{if(x)x.bgm(x===e&&want)})};
+ return{play:(...a)=>eng().play(...a),playYaku:(...a)=>eng().playYaku&&eng().playYaku(...a),vib:(...a)=>L.vib(...a),panel:(...a)=>(P||L).panel(...a),
+  bgm:on=>{want=!!on;sync()},unlock:()=>{try{P&&P.unlock()}catch(e){}if(!(P&&P.running&&P.running()))L.unlock();setTimeout(sync,60)}}})();
 const SETS=window.HPO_SET||{get:()=>({hint:true}),speed:()=>1,on(){}};
 const SPD=()=>SETS.speed();
 const applySet=()=>document.body.classList.toggle('nohint',SETS.get().hint===false);
 SETS.on(applySet);
-document.addEventListener('pointerdown',()=>{try{SND.unlock&&SND.unlock()}catch(e){}},{passive:true,capture:true});
+['touchstart','touchend','pointerdown','click'].forEach(ev=>document.addEventListener(ev,()=>{try{SND.unlock&&SND.unlock()}catch(e){}},{passive:true,capture:true}));
 function openSet(){const p=$('#setp');SND.panel($('#spBody'));p.hidden=false;SND.play('open')}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sp2]');if(b){$('#setp').hidden=true;if(b.dataset.sp2==='quit')$('#bBack').click();return}
  if(e.target.id==='setp'){$('#setp').hidden=true;return}
