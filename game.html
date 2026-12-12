@@ -232,7 +232,9 @@ function artOld(c){if(ART[c.id])return ART[c.id];const M=DEF[c.m];
  return ART[c.id]=s+'</svg>'}
 const BACK='<img src="cards/back.webp" alt="" draggable="false">';
 function art(c){return `<img src="cards/${c.id}.webp" alt="" draggable="false" decoding="async">`}
-DECK.concat({id:'back'}).forEach(c=>{const im=new Image();im.src=`cards/${c.id}.webp`});
+const CARDS=(()=>{const L=DECK.concat({id:'back'});let n=0;const tell=()=>{try{if(window.parent!==window)window.parent.postMessage({kk:'prog',n,t:L.length},'*')}catch(e){}};
+ const one=c=>new Promise(r=>{const im=new Image();const ok=()=>{n++;tell();r()};im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(ok,ok)};im.onerror=ok;im.src=`cards/${c.id}.webp`;(window.__KKIMG=window.__KKIMG||[]).push(im)});
+ return Promise.race([Promise.all(L.map(one)),new Promise(r=>setTimeout(r,15000))])})();
 
 
 /* ---------- rules ---------- */
@@ -589,7 +591,8 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
 const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=[30,60].includes(o.c)?o.c:30;$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c),-1),EMB?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome()};addEventListener('hashchange',hh);
 renderHome();hh();
-requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}}));
+CARDS.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
 }
 </script>
+<script>if('serviceWorker'in navigator&&window.parent===window)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
 </body></html>

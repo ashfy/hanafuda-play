@@ -10,6 +10,7 @@
 <meta property="og:description" content="Koi-Koi gratis di browser, tanpa install. Lawan sensei, lawan bot, atau ajak teman main online. Play Hanafuda online free, anywhere.">
 <meta property="og:image" content="https://ashfy.github.io/hanafuda-play/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://ashfy.github.io/hanafuda-play/og.png">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#8f1d21">
 <meta name="google-site-verification" content="dTBSoyVWqegVAN9-Ijs_ia9lFnuJJpA2Ck0labuCj7Q" />
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "VideoGame", "name": "Hanafuda Play Online", "alternateName": ["Main Hanafuda Online", "Koi-Koi Online", "Hanafuda Online Free"], "url": "https://ashfy.github.io/hanafuda-play/", "image": "https://ashfy.github.io/hanafuda-play/og.png", "description": "Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser, tanpa install.", "genre": ["Card game", "Hanafuda", "Koi-Koi"], "gamePlatform": ["Web browser", "Android", "iOS"], "applicationCategory": "Game", "operatingSystem": "Any", "inLanguage": ["id", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "playMode": ["SinglePlayer", "MultiPlayer"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Apa itu Hanafuda?", "acceptedAnswer": {"@type": "Answer", "text": "Hanafuda (花札, “kartu bunga”) adalah kartu tradisional Jepang berisi 48 kartu bergambar bunga, 4 kartu untuk tiap bulan. Permainan paling populernya adalah Koi-Koi."}}, {"@type": "Question", "name": "Apakah Hanafuda Play Online gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ya. Main Hanafuda Online Free di mana saja, tanpa iklan dan tanpa install. Cukup buka di browser HP atau laptop."}}, {"@type": "Question", "name": "Bisa main Hanafuda online dengan teman?", "acceptedAnswer": {"@type": "Answer", "text": "Bisa. Pilih Online lawan teman, buat ruangan, lalu bagikan kode 6 huruf atau link undangan ke temanmu."}}, {"@type": "Question", "name": "Bagaimana cara main Koi-Koi?", "acceptedAnswer": {"@type": "Answer", "text": "Mainkan satu kartu dan ambil kartu meja dengan bulan yang sama. Kumpulkan kombinasi (yaku) seperti Sankō atau Inoshikachō, lalu pilih Stop untuk mengambil poin atau Koi-Koi untuk melanjutkan demi poin lebih besar."}}, {"@type": "Question", "name": "Bisa main Hanafuda di HP?", "acceptedAnswer": {"@type": "Answer", "text": "Bisa, di Android maupun iPhone, langsung lewat browser. Di iPhone kamu juga bisa menambahkannya ke Layar Utama."}}]}]</script>
@@ -217,6 +218,7 @@ nav .lang{margin-left:4px}
 .lfan i:nth-child(1){--r:-22deg}.lfan i:nth-child(2){--r:0deg;animation-delay:.15s}.lfan i:nth-child(3){--r:22deg;animation-delay:.3s}
 @keyframes lf{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--r)) translateY(-4px)}}
 #load p{margin:0;font-weight:700;opacity:.85}
+.lbar{width:160px;height:4px;border-radius:2px;background:rgba(255,255,255,.15);overflow:hidden}.lbar i{display:block;height:100%;width:0;background:#e8b04a;transition:width .2s}
 @media (prefers-reduced-motion:reduce){.lfan i{animation:none;transform:rotate(var(--r))}}
 /* online lobby */
 #odlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
@@ -343,7 +345,7 @@ body.playing main,body.playing footer{display:none}
 <p class="oerr" aria-live="polite"></p>
 <div class="frow"><button data-o="x">Batal</button><button data-o="go" class="pri">Buat ruangan</button></div></div></div>
 <div id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fdt"><div class="fbox"><h2 id="fdt">Main bebas</h2><div class="fbody"></div><div class="frow"><button data-f="x">Batal</button><button data-f="go" class="pri">Mulai</button></div></div></div>
-<div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p></div></div>
+<div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p><div class="lbar"><i id="lbar"></i></div></div></div>
 
 <footer><div class="wrap">
   <p><b class="mc">Hanafuda Play Online</b> · Main Hanafuda Online Free di mana saja.</p>
@@ -539,10 +541,15 @@ function route(){const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm)
  $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');
  if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&window.HPO_I18N)HPO_I18N.set(b.dataset.lang)});
-addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);lto=setTimeout(hideLoad,5000)}
+addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);const b=document.getElementById('lbar');if(b)b.style.width=(window.__kkPre||0)+'%';lto=setTimeout(hideLoad,20000)}
 function hideLoad(){clearTimeout(lto);const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>$('#load').classList.add('off'),w)}
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='ready')hideLoad()});
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='prog'){const b=document.getElementById('lbar');if(b)b.style.width=Math.round(100*e.data.n/e.data.t)+'%'}});
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(location.hash!=='#menu')location.hash='menu';else route()}});route();
 }
+</script>
+<script>
+(function(){const ids=[...Array(48).keys(),'back'];let n=0;const go=()=>ids.forEach(id=>{const im=new Image();im.onload=im.onerror=()=>{n++;window.__kkPre=Math.round(100*n/ids.length)};im.src='cards/'+id+'.webp'});
+addEventListener('load',()=>{setTimeout(()=>(window.requestIdleCallback||setTimeout)(go),600);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})})();
 </script>
 </body></html>
