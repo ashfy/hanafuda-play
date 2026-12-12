@@ -45,11 +45,13 @@ async function loginGoogle(ret){
 async function logout(){await push(true).catch(()=>{});const c=await base();await c.auth.signOut({scope:'local'});USER=null;setSync('off');emit()}
 
 /* ---------- cloud save: merge so nothing is lost ---------- */
-const KEYS=['kk-prog','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set'];
+const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set'];
 const snap=()=>{const o={};KEYS.forEach(k=>{const v=J(k,null);if(v!=null)o[k]=v});return o};
 const maxMap=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
 function merge(L,C){const o={...C,...L};
  if(L['kk-prog']||C['kk-prog']){const a=L['kk-prog']||{},b=C['kk-prog']||{};o['kk-prog']={...b,...a,u:Math.max(a.u||0,b.u||0),st:maxMap(b.st,a.st)}}
+ if(L['kk-story']||C['kk-story']){const a=L['kk-story']||{},b=C['kk-story']||{},mm=(x,y)=>{const r={};for(const k of new Set([...Object.keys(x||{}),...Object.keys(y||{})]))r[k]=[0,1,2,3].map(j=>Math.max(((x||{})[k]||[])[j]||0,((y||{})[k]||[])[j]||0));return r};
+  o['kk-story']={v:2,m:mm(a.m,b.m),b:mm(a.b,b.b),cards:[...new Set([...(a.cards||[]),...(b.cards||[])])]}}
  if(L['kk-stats']||C['kk-stats'])o['kk-stats']=maxMap(C['kk-stats'],L['kk-stats']);
  if(L['kk-yaku']||C['kk-yaku'])o['kk-yaku']=maxMap(C['kk-yaku'],L['kk-yaku']);
  if(L['hpo-daily']||C['hpo-daily']){const a=L['hpo-daily']||{},b=C['hpo-daily']||{};const pick=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.score||0)>=(b.score||0))?a:b;o['hpo-daily']={...pick,best:Math.max(a.best||0,b.best||0)}}

@@ -107,7 +107,7 @@ body.inchat{overflow:hidden}
 .ptiles .tile{background:light-dark(#fff,#ffffff10);border-color:light-dark(#1c141018,#ffffff20);color:inherit;min-height:90px}
 .ptiles .tile i{background:var(--seal);color:#fff}
 .ptiles .tile .bdg{box-shadow:0 0 0 2px light-dark(#fff,#2a1c18)}
-.pcode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px;padding:10px 16px;border-radius:14px;background:light-dark(#f4ead6,#ffffff0c)}
+.pcode[hidden]{display:none}.pcode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px;padding:10px 16px;border-radius:14px;background:light-dark(#f4ead6,#ffffff0c)}
 .pcode span{font-size:14px;opacity:.75}.pcode b{font:800 20px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;flex:1}
 .ofl{max-height:46vh;overflow-y:auto;margin:0 -6px}.ofl .fr .go{font-size:20px}
 .fbox .fr{color:#1c1410}.fbox .dot{box-shadow:0 0 0 2.5px #fbf5e8}
@@ -116,6 +116,7 @@ body.inchat{overflow:hidden}
 .tile.rk i{filter:grayscale(1);opacity:.55}.tile.rk b,.tile.rk>div>span{opacity:.6}
 .tile.rk .glogin.sm{margin-top:10px;min-height:40px;padding:0 14px;font-size:14px}.tile.rk .glogin.sm span{opacity:1}
 .tile.rk .rkerr{display:block;margin-top:6px;color:#ffd0c8;font-size:13px}
+.kgrid figure.nown img{filter:grayscale(.85) opacity(.55)}
 .btn.pri{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 .btn:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
@@ -387,6 +388,7 @@ body.playing main,body.playing footer{display:none}
     <h3 class="sub">Yaku</h3>
     <div class="yaku" id="kyaku"></div>
     <h3 class="sub">Kartu</h3>
+    <p class="small" id="kown"></p>
     <div class="seg" id="kseg"></div>
     <div class="kgrid" id="kgrid"></div>
   </div></section>
@@ -506,10 +508,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cimg=id=>`<img src="cards/${id}.webp" alt="${esc(M[DECK[id].m][1]+' · '+DECK[id].nm)}" draggable="false">`;
-const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris','Dojo Maple','Dojo Willow','Dojo Paulownia'];
+const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris','Dojo Peony','Dojo Hagi','Dojo Susuki','Dojo Krisan','Dojo Maple','Dojo Willow','Dojo Paulownia'];
+const SENSEI=['Matsuo','Umeko','Haruma','Fujino','Shōbu','Botan','Hagimaru','Tsukikage','Kikumaro','Kaede','Yanagi','Kiri'];
+const CF=r=>({3:20,6:30,12:50})[r]||30;
+const storyGet=()=>{const st=ls.get('kk-story',null);if(st&&st.v===2)return st;const P=ls.get('kk-prog',{st:{}}),o={v:2,m:{},b:{},cards:[]},MAP=[0,1,2,3,4,9,10,11];for(const k in P.st||{}){const n=+P.st[k];if(n>0&&MAP[k]!=null){o.m[MAP[k]]=[n,n,n,n];for(let j=0;j<4;j++)o.cards.push(MAP[k]*4+j)}}return o};
+const stStars=st=>{let t=0;for(const i in st.m)t+=st.m[i].reduce((a,b)=>a+b,0);for(const i in st.b||{})t+=st.b[i].reduce((a,b)=>a+b,0);return t};
+const stCur=st=>{for(let i=0;i<12;i++)if(!((st.m[i]||[])[3]))return i;return 12};
 
 /* ---------- menu ---------- */
-const MENU=[['story','道','Story','Naik dari dojo ke dojo dan kalahkan 8 sensei.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, atau ajak temanmu langsung.']];
+const MENU=[['story','道','Story','12 dojo, 12 sensei, dan 48 kartu untuk dikumpulkan.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, atau ajak temanmu langsung.']];
 const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();return u?`<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span><br><span class="tag">Segera hadir</span></div></div>`:`<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Login untuk main mode Ranked.</span><br><button class="glogin sm" data-rk="in">${GSVG}<span>Masuk dengan Google</span></button></div></div>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung']];
@@ -537,8 +544,8 @@ function renderMenu(){checkResume();const n=ls.get('hpo-name','');
  const Dy=ls.get('hpo-daily',{}),dueD=Dy.last!==today();
  $('#menu').innerHTML=MENU.map(tileHTML).join('')+rankedHTML();
  $('#minirow').innerHTML=SUB.map(([h,k,t])=>`<a class="mini2" href="#${h}"><i>${k}</i><span>${t}</span>${h==='tantangan'&&dueD?'<em class="ddot" title="Belum dikerjakan hari ini"></em>':''}</a>`).join('');
- const P=ls.get('kk-prog',{u:0,st:{}}),stars=Object.values(P.st||{}).reduce((a,b)=>a+b,0),sb=$('#resume2');
- if(P.u>0||stars>0){const u=Math.min(P.u,7),done=P.u>=7&&(P.st||{})[7];sb.innerHTML=`<i>道</i><div><b>${done?'Story tamat! Ulangi dojo favoritmu':'Lanjutkan Story'}</b><span>Dojo ${u+1}: ${DOJOS[u]} · ${stars}/24 ★</span></div><div class="rbtn"><a class="pri" href="#${done?'story':'storygo'}">${done?'Pilih dojo':'Lanjut main'}</a></div>`;sb.hidden=false}else sb.hidden=true;
+ const SP=storyGet(),stars=stStars(SP),sb=$('#resume2'),cu=stCur(SP);
+ if(stars>0){const done=cu>=12,u=Math.min(cu,11),nx=[0,1,2,3].find(j=>!((SP.m[u]||[])[j]));sb.innerHTML=`<i style="background:none;padding:0;overflow:hidden"><img src="sensei/${u+1}.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.3);transform-origin:50% 20%"></i><div><b>${done?'Story tamat! Kamu Master Hanafuda':'Lanjutkan Story'}</b><span>${done?`${stars} ★ · ${SP.cards.length}/48 kartu`:`${DOJOS[u]} · ${nx===3||nx===undefined?'Sensei '+SENSEI[u]:'Lawan '+(nx+1)+'/4'} · ${stars} ★`}</span></div><div class="rbtn"><a class="pri" href="#${done?'story':'storygo'}">${done?'Pilih dojo':'Lanjut main'}</a></div>`;sb.hidden=false}else sb.hidden=true;
  {const sn=$('#saveNote'),uu=window.HPO_ON&&HPO_ON.user();if(sn)sn.textContent=uu?'Progresmu tersimpan otomatis di akun Google.':'Progres dan pengaturan tersimpan di browser perangkat ini saja. Masuk dengan Google di Profil agar bisa dilanjutkan di perangkat lain.'}
  if(typeof frBadge==='function')frBadge()}
 
@@ -592,15 +599,16 @@ function renderKoleksi(){const Yc=ls.get('kk-yaku',{});
  $('#kyaku').innerHTML=Y.map(y=>{const k=y[0].split(' ').pop(),n=Yc[k]||0;return `<article class="yk${n?'':' lock'}"><header><b>${y[0]}</b><em>${y[1]} poin</em></header><p class="cnt">${n?`Sudah dibuat ${n}×`:'Belum pernah dibuat'}</p><div>${y[3].map(id=>img(id)).join('')}</div></article>`}).join('');
  $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
  $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};
- $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure>${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}</figcaption></figure>`).join('')}
+ const OWN=new Set(storyGet().cards);$('#kown').textContent=`Terkumpul dari Story: ${OWN.size}/48 kartu`;
+ $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure class="${OWN.has(c.id)?'own':'nown'}">${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓':''}</figcaption></figure>`).join('')}
 
 /* ---------- profile ---------- */
-function renderProfil(){renderAcct();$('#ptiles').innerHTML=PTILES.map(tileHTML).join('');renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),P=ls.get('kk-prog',{u:0,st:{}}),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
- const stars=Object.values(P.st||{}).reduce((a,b)=>a+b,0),ytot=Object.values(Yc).reduce((a,b)=>a+b,0);
+function renderProfil(){renderAcct();$('#ptiles').innerHTML=PTILES.map(tileHTML).join('');renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
+ const stars=stStars(SP),ytot=Object.values(Yc).reduce((a,b)=>a+b,0),cu=stCur(SP);
  $('#pname').textContent=n?`Profil ${n}`:'Profil';
- const T=[[`${Math.min(P.u+1,8)}/8`,'Dojo terbuka'],[`${stars}/24`,'Bintang story'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian'],[ls.get('hpo-tut',0)?'Selesai':'Belum','Tutorial']];
+ const T=[[['Pemula','Murid Pinus','Murid Plum','Pendekar Sakura','Pendekar Wisteria','Penantang Iris','Penantang Peony','Ahli Hagi','Ahli Susuki','Ahli Krisan','Master Maple','Master Willow','Master Hanafuda'][Math.min(cu,12)],'Gelar'],[`${Math.min(cu,12)}/12`,'Dojo ditamatkan'],[`${stars} ★`,'Bintang story'],[`${SP.cards.length}/48`,'Kartu terkumpul'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian'],[ls.get('hpo-tut',0)?'Selesai':'Belum','Tutorial']];
  $('#pstats').innerHTML=T.map(t=>`<div class="stat"><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
- $('#pdojo').innerHTML=DOJOS.map((d,i)=>{const s=(P.st||{})[i]||0;return `<div class="dbar"><span>${i+1}. ${d}</span><div><i style="width:${s/3*100}%"></i></div><em>${'★'.repeat(s)||(i>P.u?'Terkunci':'–')}</em></div>`}).join('');
+ $('#pdojo').innerHTML=DOJOS.map((d,i)=>{const s=(SP.m[i]||[]).reduce((a,b)=>a+b,0);return `<div class="dbar"><span>${i+1}. ${d}</span><div><i style="width:${s/12*100}%"></i></div><em>${s?s+'/12 ★':(i>cu?'Terkunci':'–')}</em></div>`}).join('');
  const top=Object.entries(Yc).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
  $('#pyaku').innerHTML=top.length?top.map(([k,v])=>`<div class="dbar"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><em>${v}×</em></div>`).join(''):'<p class="small" style="margin:0">Belum ada. Menangkan ronde di Story atau Main bebas untuk mulai mengisi.</p>'}
 
@@ -631,11 +639,11 @@ function openFreeDlg(){const o=Object.assign({lv:1,r:6,c:30},ls.get('kk-free',{}
  const LV=['Mudah','Sedang','Sulit'];
  const draw=()=>{d.querySelector('.fbody').innerHTML=`<p class="fq">Tingkat lawan</p><div class="fseg">${LV.map((x,k)=>`<button data-v="lv:${k}" class="${o.lv===k?'on':''}">${x}</button>`).join('')}</div>
   <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
-  <p class="fq">Modal koin (sama untuk kedua pemain)</p><div class="fseg">${[30,60].map(x=>`<button data-v="c:${x}" class="${o.c===x?'on':''}">${x}文</button>`).join('')}</div>
+  <p class="fnote">Modal koin otomatis: <b>${CF(o.r)}文</b> untuk tiap pemain (3 ronde 20文 · 6 ronde 30文 · 12 ronde 50文)</p>
   <p class="fnote">Rekor main bebas: ${S.w} menang · ${S.l} kalah · ${S.d} seri</p>`};
  draw();d.hidden=false;d.querySelector('[data-f=go]').focus({preventScroll:true});
  d.onclick=e=>{const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
-  const f=e.target.closest('[data-f]');if(f||e.target===d){d.hidden=true;if(f&&f.dataset.f==='go'){ls.set('kk-free',o);location.hash='lawan-bot'}}}}
+  const f=e.target.closest('[data-f]');if(f||e.target===d){d.hidden=true;if(f&&f.dataset.f==='go'){o.c=CF(o.r);ls.set('kk-free',o);location.hash='lawan-bot'}}}}
 /* ---------- donate ----------
    Fill these in when the accounts exist. Empty url/addr = shown as "belum dipasang".
    crypto: one entry per address, always with its network. */
@@ -658,7 +666,7 @@ function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30},ls.ge
  const canFr=!!(window.HPO_FR&&HPO_FR.me());$('#otfr').hidden=!canFr;
  const draw=()=>{d.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('on',b.dataset.ot===mode));$('#onew').hidden=mode!=='new';$('#ojoin').hidden=mode!=='join';$('#ofr').hidden=mode!=='fr';d.querySelector('[data-o=go]').hidden=mode==='fr';$('#oname').closest('.fbox').classList.toggle('frmode',mode==='fr');
   if(mode==='fr'){const rk=f=>({playing:1,online:0}[HPO_FR.presence(f.user_id)]??2),L=HPO_FR.list().filter(f=>f.status==='accepted').sort((a,b)=>rk(a)-rk(b));$('#ofr').innerHTML=L.length?`<p class="fq">Pilih teman untuk diajak duel</p><ul class="frl ofl">${L.map(f=>`<li><button class="fr" data-fr="${f.user_id}">${avHTML(f,HPO_FR.presence(f.user_id))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></span><span class="go">⚔</span></button></li>`).join('')}</ul>`:`<p class="fq">Belum ada teman.</p><p><a class="mini" href="#teman" data-close>Tambah teman</a></p>`}
-  $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div><p class="fq">Modal koin (sama untuk kedua pemain)</p><div class="fseg">${[30,60].map(x=>`<button data-v="c:${x}" class="${o.c===x?'on':''}">${x}文</button>`).join('')}</div>`;
+  $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div><p class="fnote">Modal koin otomatis: <b>${CF(o.r)}文</b> untuk tiap pemain (3 ronde 20文 · 6 ronde 30文 · 12 ronde 50文)</p>`;
   d.querySelector('[data-o=go]').textContent=mode==='new'?'Buat ruangan':'Gabung'};
  draw();d.querySelector('.oerr').textContent='';d.hidden=false;
  d.onclick=async e=>{const t=e.target.closest('[data-ot]');if(t){mode=t.dataset.ot;draw();return}
@@ -671,8 +679,8 @@ function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30},ls.ge
   if(!name){err.textContent='Tulis namamu dulu.';$('#oname').focus();return}
   const cd=$('#ocode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(mode==='join'&&cd.length!==6){err.textContent='Kode ruangan harus 6 huruf.';return}
-  ls.set('hpo-name',name);ls.set('kk-online-set',{r:o.r,c:o.c});b.disabled=true;const old=b.textContent;b.textContent='Menghubungkan…';err.textContent='';
-  try{const r=await HPO_ON.call(mode==='new'?{action:'create',name,rounds:o.r,coins:o.c}:{action:'join',name,code:cd});
+  ls.set('hpo-name',name);ls.set('kk-online-set',{r:o.r,c:CF(o.r)});b.disabled=true;const old=b.textContent;b.textContent='Menghubungkan…';err.textContent='';
+  try{const r=await HPO_ON.call(mode==='new'?{action:'create',name,rounds:o.r,coins:CF(o.r)}:{action:'join',name,code:cd});
    ls.set('kk-online',{room:r.room,code:r.code});track(mode==='new'?'online_create':'online_join',{});d.hidden=true;location.hash='main-online'}
   catch(x){err.textContent=x.message||String(x)}finally{b.disabled=false;b.textContent=old}}}
 /* ---------- friends & chat UI ---------- */
@@ -716,7 +724,7 @@ function openChat(id,duel){try{sessionStorage.setItem('hpo-chat',id)}catch(e){}C
 function invState(m){const end=CH.msgs.find(x=>x.kind==='invite_end'&&x.meta&&x.meta.ref===m.id);if(end)return end.meta.why;if(Date.now()-new Date(m.created_at)>600000)return'expired';return'open'}
 function msgHTML(m,me){if(m.kind==='invite_end')return'';const mine=m.sender===me.id,t=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  if(m.kind==='invite'){const s=invState(m),M=m.meta||{},lbl={accepted:'Diterima ✓',declined:'Ditolak',cancelled:'Dibatalkan',expired:'Kedaluwarsa',failed:'Tidak berlaku lagi'}[s];
-  return`<div class="inv${s!=='open'?' done':''}"><b>⚔ ${mine?'Kamu mengajak duel':'Ajakan duel!'}</b><p>${M.r||6} ronde · ${M.c||30}文 · ${t}</p>${s==='open'?(mine?`<div class="row"><span style="opacity:.85;font-size:14px;align-self:center">Menunggu jawaban…</span><button class="mini" data-c="cancel" data-m="${m.id}">Batalkan</button></div>`:`<div class="row"><button class="mini pri" data-c="accept" data-m="${m.id}">Terima</button><button class="mini" data-c="decline" data-m="${m.id}">Tolak</button></div>`):`<p style="margin:0;font-weight:700">${lbl}</p>`}</div>`}
+  return`<div class="inv${s!=='open'?' done':''}"><b>⚔ ${mine?'Kamu mengajak duel':'Ajakan duel!'}</b><p>${M.r||6} ronde · ${CF(M.r||6)}文 · ${t}</p>${s==='open'?(mine?`<div class="row"><span style="opacity:.85;font-size:14px;align-self:center">Menunggu jawaban…</span><button class="mini" data-c="cancel" data-m="${m.id}">Batalkan</button></div>`:`<div class="row"><button class="mini pri" data-c="accept" data-m="${m.id}">Terima</button><button class="mini" data-c="decline" data-m="${m.id}">Tolak</button></div>`):`<p style="margin:0;font-weight:700">${lbl}</p>`}</div>`}
  return`<div class="bub ${mine?'me':'them'}"><span translate="no">${esc(m.body)}</span><small>${t}</small></div>`}
 function drawMsgs(){const me=FR.me(),b=$('#chBody');if(!b||!me)return;let day='',h='';
  for(const m of CH.msgs){const d=new Date(m.created_at).toLocaleDateString([],{day:'numeric',month:'short'});if(d!==day&&m.kind!=='invite_end'){day=d;h+=`<div class="chday">${d}</div>`}h+=msgHTML(m,me)}
@@ -735,7 +743,7 @@ async function renderChat(){const root=$('#chRoot');let id=CH.id;if(!id){try{id=
  <form class="chfoot" id="chForm"><button type="button" class="duel" data-c="duel" aria-label="Ajak duel" title="Ajak duel">⚔</button><input id="chIn" maxlength="300" placeholder="Tulis pesan…" autocomplete="off" aria-label="Pesan"><button class="snd" type="submit">Kirim</button></form>`;
  const sendText=async t=>{t=t.trim();if(!t)return;try{const m=await FR.send(id,t);CH.msgs.push(m);drawMsgs()}catch(x){toast('Gagal mengirim',x.message)}};
  $('#chForm').onsubmit=e=>{e.preventDefault();const i=$('#chIn'),v=i.value;i.value='';sendText(v)};
- const drawDuel=()=>{$('#chDuel').innerHTML=CH.duel?`<div class="duelbox"><p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div><p class="fq">Modal koin</p><div class="fseg">${[30,60].map(x=>`<button data-v="c:${x}" class="${o.c===x?'on':''}">${x}文</button>`).join('')}</div><div class="row"><button class="mini" data-c="duelx">Batal</button><button class="mini pri" data-c="duelgo">Kirim ajakan ⚔</button></div></div>`:''};
+ const drawDuel=()=>{$('#chDuel').innerHTML=CH.duel?`<div class="duelbox"><p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div><p class="fnote" style="margin:8px 0 0">Modal: <b>${CF(o.r)}文</b></p><div class="row"><button class="mini" data-c="duelx">Batal</button><button class="mini pri" data-c="duelgo">Kirim ajakan ⚔</button></div></div>`:''};
  if(CH.duel)drawDuel();
  root.onclick=async e=>{const q=e.target.closest('[data-q]');if(q){sendText(q.dataset.q);return}
   const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;drawDuel();return}
@@ -746,8 +754,8 @@ async function renderChat(){const root=$('#chRoot');let id=CH.id;if(!id){try{id=
   if(c==='duel'){CH.duel=!CH.duel;drawDuel();return}
   if(c==='duelx'){CH.duel=false;drawDuel();return}
   if(c==='duelgo'){b.disabled=true;b.textContent='Membuat meja…';
-   try{const name=ls.get('hpo-name','')||'Pemain';const r=await HPO_ON.call({action:'create',name,rounds:o.r,coins:o.c});ls.set('kk-online-set',{r:o.r,c:o.c});
-    await FR.invite(id,{code:r.code,room:r.room,r:o.r,c:o.c});ls.set('kk-online',{room:r.room,code:r.code});track('duel_invite',{});location.hash='main-online'}
+   try{const name=ls.get('hpo-name','')||'Pemain';const r=await HPO_ON.call({action:'create',name,rounds:o.r,coins:CF(o.r)});ls.set('kk-online-set',{r:o.r,c:CF(o.r)});
+    await FR.invite(id,{code:r.code,room:r.room,r:o.r,c:CF(o.r)});ls.set('kk-online',{room:r.room,code:r.code});track('duel_invite',{});location.hash='main-online'}
    catch(x){b.disabled=false;b.textContent='Kirim ajakan ⚔';toast('Gagal membuat ajakan',x.message)}return}
   const m=CH.msgs.find(x=>String(x.id)===b.dataset.m);if(!m)return;b.disabled=true;
   if(c==='cancel'||c==='decline'){try{const e2=await FR.endInvite(id,m.id,c==='cancel'?'cancelled':'declined');CH.msgs.push(e2);drawMsgs()}catch(x){toast('Gagal',x.message)}return}
