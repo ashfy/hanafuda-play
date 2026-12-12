@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v11';
+const V='hpo-v12';
 const IMG=V+'-img', APP=V+'-app', EXT=V+'-ext';
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','sound.js','manifest.webmanifest','icon-192.png'];
