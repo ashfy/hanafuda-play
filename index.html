@@ -28,6 +28,14 @@ a{color:inherit}
 .wrap{max-width:1240px;margin:0 auto;padding:0 20px}
 button,.btn{font:inherit;cursor:pointer}
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid currentColor}
+.acct{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0 20px;padding:14px 16px;border-radius:14px;background:light-dark(#fff,#ffffff10);border:1px solid light-dark(#1c141018,#ffffff20)}
+.acct .who{display:flex;align-items:center;gap:12px;flex:1;min-width:200px}
+.acct .av{width:44px;height:44px;border-radius:50%;object-fit:cover;background:var(--gold);color:#2a1a08;display:grid;place-items:center;font-weight:800;flex:none}
+.acct b{display:block}.acct small{display:block;opacity:.8;font-size:13px;line-height:1.35}
+.acct .err{color:light-dark(#b3261e,#ffb4a8)}
+.glogin{display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:0 18px;border-radius:999px;background:#fff;color:#1f1f1f;border:1px solid #dadce0;font-weight:700;box-shadow:0 1px 3px #0002}
+.glogin svg{width:20px;height:20px}.glogin[disabled]{opacity:.6}
+.acct .out{background:none;border:1.5px solid currentColor;color:inherit;border-radius:999px;min-height:40px;padding:0 16px;font-weight:700}
 .btn.pri{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 .btn:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
@@ -179,7 +187,8 @@ body.home #play{inset:0}
 .lang button[aria-pressed=true]{background:var(--cream);color:var(--seal)}
 .lang button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 nav .lang{margin-left:4px}
-.gbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:600 15px/1 "Zen Kaku Gothic New",system-ui,sans-serif;box-shadow:0 2px 6px #0004;cursor:not-allowed}
+.gbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:600 15px/1 "Zen Kaku Gothic New",system-ui,sans-serif;box-shadow:0 2px 6px #0004;cursor:pointer}
+.gbtn svg{width:20px;height:20px;flex:none}.gbtn img{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-4px}.gbtn .av0{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1a08;display:grid;place-items:center;font-weight:800;font-size:14px;margin-left:-4px}
 .gbtn small{background:var(--gold);color:#2a1a08;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}
 @media(max-width:420px){.gbtn span{display:none}}
 /* donate */
@@ -245,7 +254,7 @@ body.playing main,body.playing footer{display:none}
 <main>
 <div data-view="menu">
   <header class="hero"><div class="kanji">花札</div><div class="wrap">
-    <div class="bar"><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div><button class="gbtn" type="button" disabled aria-describedby="gsoon"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Masuk dengan Google</span><small id="gsoon">Segera hadir</small></button></div>
+    <div class="bar"><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div><button class="gbtn" id="topG" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Masuk dengan Google</span></button></div>
     <div class="top">
       <div>
         <h1>Hanafuda Play Online</h1>
@@ -304,6 +313,7 @@ body.playing main,body.playing footer{display:none}
   <section class="band"><div class="wrap">
     <a class="back" href="#menu">← Menu</a>
     <h2 id="pname">Profil</h2>
+    <div class="acct" data-acct></div>
     <div class="stats" id="pstats"></div>
     <h3 class="sub">Bintang per dojo</h3>
     <div class="dbars" id="pdojo"></div>
@@ -326,6 +336,7 @@ body.playing main,body.playing footer{display:none}
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#menu">← Menu</a>
     <h2>Pengaturan</h2>
+    <div class="acct" data-acct></div>
     <div class="panel">
       <label class="field"><b>Nama pemain</b><input id="sname" maxlength="20" placeholder="Tulis namamu" autocomplete="nickname"></label>
       <h3 class="sub">Hapus data</h3>
@@ -468,7 +479,7 @@ function renderKoleksi(){const Yc=ls.get('kk-yaku',{});
  $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure>${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}</figcaption></figure>`).join('')}
 
 /* ---------- profile ---------- */
-function renderProfil(){const n=ls.get('hpo-name',''),P=ls.get('kk-prog',{u:0,st:{}}),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
+function renderProfil(){renderAcct();const n=ls.get('hpo-name',''),P=ls.get('kk-prog',{u:0,st:{}}),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
  const stars=Object.values(P.st||{}).reduce((a,b)=>a+b,0),ytot=Object.values(Yc).reduce((a,b)=>a+b,0);
  $('#pname').textContent=n?`Profil ${n}`:'Profil';
  const T=[[`${Math.min(P.u+1,8)}/8`,'Dojo terbuka'],[`${stars}/24`,'Bintang story'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian'],[ls.get('hpo-tut',0)?'Selesai':'Belum','Tutorial']];
@@ -477,13 +488,27 @@ function renderProfil(){const n=ls.get('hpo-name',''),P=ls.get('kk-prog',{u:0,st
  const top=Object.entries(Yc).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
  $('#pyaku').innerHTML=top.length?top.map(([k,v])=>`<div class="dbar"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><em>${v}×</em></div>`).join(''):'<p class="small" style="margin:0">Belum ada. Menangkan ronde di Story atau Main bebas untuk mulai mengisi.</p>'}
 
+
+/* ---------- Google account (Profil & Pengaturan) ---------- */
+const GSVG='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.2-.1-2.3-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.9 1.2 8 3.1l5.7-5.7C34.1 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.2-.1-2.3-.4-3.5z"/></svg>';
+function renderAcct(){const O=window.HPO_ON;if(!O)return;const u=O.user(),S=O.sync();
+ const tm=t=>t?new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'';
+ const st=!u?'':S.state==='busy'?'Menyinkronkan…':S.state==='err'?`<span class="err">Gagal sinkron: ${esc(S.err)}</span>`:S.at?`Progres tersimpan di akun · ${tm(S.at)}`:'Progres tersimpan di akun';
+ const html=u?`<div class="who">${u.avatar?`<img class="av" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((u.name||u.email||'?')[0].toUpperCase())}</span>`}<div><b>${esc(u.name||'Akun Google')}</b><small>${esc(u.email)}</small><small>${st}</small></div></div><button class="out" data-a="out">Keluar akun</button>`
+  :`<div class="who"><span class="av">花</span><div><b>Main sebagai tamu</b><small>Masuk dengan Google agar progres tersimpan dan bisa dilanjutkan di HP atau laptop lain.</small>${S.state==='err'?`<small class="err">${esc(S.err)}</small>`:''}</div></div><button class="glogin" data-a="in">${GSVG}<span>Masuk dengan Google</span></button>`;
+ const tg=document.getElementById('topG');if(tg){tg.innerHTML=u?(u.avatar?`<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span class="av0">${esc((u.name||u.email||'?')[0].toUpperCase())}</span>`)+`<span>${esc(u.first||u.name||'Akun')}</span>`:GSVG+'<span>Masuk dengan Google</span>';
+  tg.onclick=async()=>{if(u){location.hash='profil';return}tg.disabled=true;try{track('google_login',{});await O.loginGoogle()}catch(err){tg.disabled=false;location.hash='profil';setTimeout(()=>{const w=document.querySelector('[data-view="profil"] .acct .who div');if(w)w.insertAdjacentHTML('beforeend',`<small class="err">${esc(err.message||String(err))}</small>`)},50)}}}
+ document.querySelectorAll('[data-acct]').forEach(el=>{el.innerHTML=html;el.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;b.disabled=true;
+  try{if(b.dataset.a==='in'){track('google_login',{});await O.loginGoogle()}else{await O.logout();renderAcct()}}
+  catch(err){b.disabled=false;const sm=el.querySelector('.who div');if(sm)sm.insertAdjacentHTML('beforeend',`<small class="err">${esc(err.message||String(err))}</small>`)}}})}
+renderAcct();if(window.HPO_ON)HPO_ON.on(()=>{renderAcct();const v=location.hash.slice(1)||'menu';if(v==='profil')renderProfil();if(v==='menu')renderMenu();if(v==='pengaturan')renderSet();if(!GAME[v]&&frame.src){frame.removeAttribute('src');lastGame=''}});
 /* ---------- settings ---------- */
 const RS=[['Progres story',['kk-prog']],['Statistik & yaku',['kk-stats','kk-yaku']],['Tantangan harian',['hpo-daily']],['Status tutorial',['hpo-tut']]];
-function renderSet(){const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};
+function renderSet(){renderAcct();const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};
  $('#resets').innerHTML=RS.map((r,i)=>`<button class="btn" data-r="${i}">Hapus ${r[0].toLowerCase()}</button>`).join('');
  $('#resets').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=RS[+b.dataset.r];
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
-  r[1].forEach(ls.del);b.classList.remove('arm');b.textContent=r[0]+' dihapus';b.disabled=true;if(frame.src){frame.removeAttribute('src');lastGame=''}}}
+  r[1].forEach(ls.del);if(window.HPO_ON)HPO_ON.push(true);b.classList.remove('arm');b.textContent=r[0]+' dihapus';b.disabled=true;if(frame.src){frame.removeAttribute('src');lastGame=''}}}
 
 /* ---------- free play dialog (on the home page, before the game loads) ---------- */
 function openFreeDlg(){const o=Object.assign({lv:1,r:6,c:30},ls.get('kk-free',{})),S=ls.get('kk-stats',{w:0,l:0,d:0}),d=$('#fdlg');
@@ -545,7 +570,7 @@ addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=
 function hideLoad(){clearTimeout(lto);const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>$('#load').classList.add('off'),w)}
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='ready')hideLoad()});
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='prog'){const b=document.getElementById('lbar');if(b)b.style.width=Math.round(100*e.data.n/e.data.t)+'%'}});
-addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(location.hash!=='#menu')location.hash='menu';else route()}});route();
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(window.HPO_ON)HPO_ON.push();if(location.hash!=='#menu')location.hash='menu';else route()}});route();
 }
 </script>
 <script>

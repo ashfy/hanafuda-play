@@ -1,19 +1,94 @@
-/* Hanafuda Play Online — shared Supabase client (guest sign-in + room calls).
-   The publishable key is meant to be public; the server checks every move. */
+/* Hanafuda Play Online — shared Supabase client (guest sign-in, Google login, cloud save, room calls).
+   The publishable key is meant to be public; the server checks every move and RLS guards each save. */
 (function(){
 const SB_URL='https://kqlqewzwdbbupbewpbye.supabase.co',SB_KEY='sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03';
-let lib=null,cl=null;
+const BASE=location.origin+location.pathname.replace(/[^/]*$/,'');
+let lib=null,cl=null,clP=null;
 function load(){return lib||(lib=new Promise((res,rej)=>{if(window.supabase)return res(window.supabase);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=()=>res(window.supabase);s.onerror=()=>{lib=null;rej(new Error('Gagal memuat koneksi online. Periksa internetmu.'))};document.head.appendChild(s)}))}
 /* ?tab=1 on the page keeps the guest login per browser tab (for testing two players in one browser) */
 try{if(/[?&]tab=1/.test(location.search))sessionStorage.setItem('hpo-tab','1')}catch(e){}
 const tabOnly=()=>{try{return sessionStorage.getItem('hpo-tab')==='1'}catch(e){return false}};
-async function client(){if(cl)return cl;const L=await load();
- cl=L.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'hpo-auth',storage:tabOnly()?sessionStorage:localStorage}});
- const{data}=await cl.auth.getSession();
- if(!data.session){const r=await cl.auth.signInAnonymously();if(r.error){const m=/anonymous/i.test(r.error.message)?'Login tamu belum diaktifkan di server.':r.error.message;throw new Error(m)}}
- return cl}
+const store=()=>tabOnly()?sessionStorage:localStorage;
+const isTop=window.parent===window;
+
+async function base(){if(cl)return cl;if(clP)return clP;
+ clP=(async()=>{const L=await load();
+  cl=L.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:isTop,flowType:'pkce',storageKey:'hpo-auth',storage:store()}});
+  await cl.auth.getSession();return cl})();
+ try{return await clP}finally{clP=null}}
+async function client(){const c=await base();const{data}=await c.auth.getSession();
+ if(!data.session){const r=await c.auth.signInAnonymously();if(r.error){const m=/anonymous/i.test(r.error.message)?'Login tamu belum diaktifkan di server.':r.error.message;throw new Error(m)}}
+ return c}
 async function call(body){const c=await client();const{data,error}=await c.functions.invoke('room',{body});
  if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}
  if(data&&data.error)throw new Error(data.error);return data}
-window.HPO_ON={client,call};
+
+/* ---------- Google account ---------- */
+const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+/* is there a stored Google (non-guest) session? read without loading the library */
+function storedUser(){try{const s=JSON.parse(store().getItem('hpo-auth'));const u=s&&(s.user||(s.currentSession&&s.currentSession.user));return u&&!u.is_anonymous?u:null}catch(e){return null}}
+let USER=storedUser(),listeners=[];
+const emit=()=>listeners.forEach(f=>{try{f(USER,SYNC)}catch(e){}});
+const SYNC={state:USER?'idle':'off',at:J('hpo-sync-at',0),err:''};
+function setSync(st,err){SYNC.state=st;SYNC.err=err||'';if(st==='ok'){SYNC.at=Date.now();JS('hpo-sync-at',SYNC.at)}emit()}
+function profileOf(u){if(!u)return null;const m=u.user_metadata||{};return{id:u.id,name:m.full_name||m.name||'',first:(m.given_name||m.full_name||m.name||'').split(' ')[0],email:u.email||m.email||'',avatar:m.avatar_url||m.picture||''}}
+
+async function loginGoogle(){
+ try{sessionStorage.setItem('hpo-ret',location.hash||'#profil')}catch(e){}
+ const c=await base();const{data}=await c.auth.getSession();const u=data.session&&data.session.user;
+ const opts={redirectTo:BASE,queryParams:{prompt:'select_account'}};
+ /* a guest keeps the same account (and its online rooms) by linking Google to it */
+ if(u&&u.is_anonymous){const r=await c.auth.linkIdentity({provider:'google',options:opts});if(!r.error)return;
+  if(!/already|exists|linked/i.test(r.error.message))throw new Error(r.error.message)}
+ const r=await c.auth.signInWithOAuth({provider:'google',options:opts});if(r.error)throw new Error(r.error.message)}
+async function logout(){await push(true).catch(()=>{});const c=await base();await c.auth.signOut({scope:'local'});USER=null;setSync('off');emit()}
+
+/* ---------- cloud save: merge so nothing is lost ---------- */
+const KEYS=['kk-prog','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name'];
+const snap=()=>{const o={};KEYS.forEach(k=>{const v=J(k,null);if(v!=null)o[k]=v});return o};
+const maxMap=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
+function merge(L,C){const o={...C,...L};
+ if(L['kk-prog']||C['kk-prog']){const a=L['kk-prog']||{},b=C['kk-prog']||{};o['kk-prog']={...b,...a,u:Math.max(a.u||0,b.u||0),st:maxMap(b.st,a.st)}}
+ if(L['kk-stats']||C['kk-stats'])o['kk-stats']=maxMap(C['kk-stats'],L['kk-stats']);
+ if(L['kk-yaku']||C['kk-yaku'])o['kk-yaku']=maxMap(C['kk-yaku'],L['kk-yaku']);
+ if(L['hpo-daily']||C['hpo-daily']){const a=L['hpo-daily']||{},b=C['hpo-daily']||{};const pick=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.score||0)>=(b.score||0))?a:b;o['hpo-daily']={...pick,best:Math.max(a.best||0,b.best||0)}}
+ if(L['hpo-tut']||C['hpo-tut'])o['hpo-tut']=1;
+ o['hpo-name']=L['hpo-name']||C['hpo-name'];if(!o['hpo-name'])delete o['hpo-name'];
+ return o}
+let lastSent='',pulledFor='';
+async function pull(){if(!USER)return;pulledFor=USER.id;setSync('busy');
+ try{const c=await base();const{data,error}=await c.from('saves').select('data').eq('user_id',USER.id).maybeSingle();if(error)throw error;
+  const C=(data&&data.data)||{},L=snap();const M=merge(L,C);
+  if(!M['hpo-name']){const p=profileOf(USER);if(p.first)M['hpo-name']=p.first.slice(0,20)}
+  KEYS.forEach(k=>JS(k,M[k]??null));
+  await send(M);setSync('ok');return M}
+ catch(e){setSync('err',e.message||String(e))}}
+async function send(M){const body=JSON.stringify(M);if(body===lastSent)return;const c=await base();
+ const{error}=await c.from('saves').upsert({user_id:USER.id,data:M,updated_at:new Date().toISOString()});if(error)throw error;lastSent=body}
+/* push local as-is; force=true overwrites the cloud (used after "Hapus data") */
+async function push(force){if(!USER)return;const M=snap();const body=JSON.stringify(M);if(!force&&body===lastSent)return;
+ try{if(force)lastSent='';await send(M);setSync('ok')}catch(e){setSync('err',e.message||String(e))}}
+
+async function boot(){
+ const q=new URLSearchParams(location.search),hasCode=q.has('code'),errc=q.get('error_code')||q.get('error');
+ if(!isTop||!(hasCode||errc||USER))return;
+ try{const c=await base();
+  c.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user;const nu=u&&!u.is_anonymous?u:null;const changed=(nu&&nu.id)!==(USER&&USER.id);USER=nu;if(!USER)setSync('off');else if(changed||pulledFor!==USER.id){lastSent='';pull()}emit()});
+  const{data}=await c.auth.getSession();const u=data.session&&data.session.user;USER=u&&!u.is_anonymous?u:null;
+  if(errc){/* this Google account already belongs to another save: sign into that one and merge */
+   if(/identity_already_exists|already/i.test(errc+(q.get('error_description')||''))){clean();await c.auth.signInWithOAuth({provider:'google',options:{redirectTo:BASE}});return}
+   SYNC.err=decodeURIComponent(q.get('error_description')||errc).replace(/\+/g,' ');SYNC.state='err'}
+  clean();if(USER&&pulledFor!==USER.id)await pull();emit()}
+ catch(e){setSync('err',e.message||String(e))}}
+function clean(){let h='';try{h=sessionStorage.getItem('hpo-ret')||'';sessionStorage.removeItem('hpo-ret')}catch(e){}
+ if(location.search){history.replaceState(null,'',BASE+(h||location.hash||''));if(h)dispatchEvent(new HashChangeEvent('hashchange'))}}
+
+window.HPO_ON={client,call,loginGoogle,logout,pull,push,
+ user:()=>profileOf(USER),sync:()=>SYNC,on:f=>{listeners.push(f);return()=>{listeners=listeners.filter(x=>x!==f)}}};
+if(isTop){if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else boot();
+ /* keep the cloud copy fresh */
+ setInterval(()=>{if(USER&&navigator.onLine)push()},30000);
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&USER)push()});
+ addEventListener('online',()=>{if(USER)push()})}
 })();
