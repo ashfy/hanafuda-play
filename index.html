@@ -637,7 +637,8 @@ let frMsg='',frErr=false;
 const SHARE=c=>location.origin+location.pathname+'#add='+c;
 function renderTeman(){const root=$('#frRoot');if(!root)return;const u=window.HPO_ON&&HPO_ON.user();
  if(!u){root.innerHTML=`<div class="acct" data-acct></div><p class="small">Teman & chat hanya untuk pemain yang masuk dengan Google, supaya daftar teman dan obrolanmu tidak hilang.</p>`;renderAcct();return}
- const me=FR.me();if(!me){root.innerHTML='<p class="frempty">Menyiapkan daftar teman…</p>';FR.start().catch(e=>{root.innerHTML=`<p class="frmsg err">${esc(e.message||e)}</p>`});return}
+ if(!FR.me()&&FR.err()){root.innerHTML=`<p class="frmsg err">${esc(FR.err())}</p><button class="mini" id="frRetry">Coba lagi</button>`;$('#frRetry').onclick=()=>{FR.retry().catch(()=>{});renderTeman()};return}
+ const me=FR.me();if(!me){root.innerHTML='<p class="frempty">Menyiapkan daftar teman…</p>';setTimeout(()=>FR.start().catch(()=>{}),0);return}
  const L=FR.list(),inc=L.filter(f=>f.status==='pending'&&f.requested_by!==me.id),out=L.filter(f=>f.status==='pending'&&f.requested_by===me.id),blk=L.filter(f=>f.status==='blocked');
  const rank=f=>({playing:1,online:2}[FR.presence(f.user_id)]||3);
  const fr=L.filter(f=>f.status==='accepted').sort((a,b)=>rank(a)-rank(b)||(new Date(b.last_at||0)-new Date(a.last_at||0)));
@@ -706,7 +707,7 @@ if(FR)FR.on((t,d)=>{if(t==='ready'){let pa='';try{pa=sessionStorage.getItem('hpo
  if(t==='msg'){if(v==='chat'&&CH.id===d.sender){CH.msgs.push(d);drawMsgs();if(document.visibilityState==='visible')FR.read(d.sender)}
   else if(d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender))}}
  if(t==='list'||t==='presence'||t==='ready'){frBadge();if(v==='teman')renderTeman();if(v==='chat')chHead()}
- if(t==='error'&&v==='teman'){frMsg=d;frErr=true;renderTeman()}});
+ if(t==='error'&&v==='teman')renderTeman()});
 /* ---------- views by hash ---------- */
 const frame=$('#frame'),VIEWS=['menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','teman','chat','story','lawan-bot','main-online'],GAME={story:'game.html#story','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
 let lastGame='';

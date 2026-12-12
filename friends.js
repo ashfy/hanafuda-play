@@ -2,14 +2,14 @@
    Data goes through security-definer RPCs; RLS lets each player read only their own rows. */
 (function(){
 const O=()=>window.HPO_ON;
-let me=null,cl=null,LIST=[],PRES={},chan=null,rt=null,status='online',hb=0,ready=null,subs=[];
+let lastErr='',me=null,cl=null,LIST=[],PRES={},chan=null,rt=null,status='online',hb=0,ready=null,subs=[];
 const emit=(t,d)=>subs.forEach(f=>{try{f(t,d)}catch(e){}});
 const rpc=async(fn,args)=>{const c=await O().client();const{data,error}=await c.rpc(fn,args||{});if(error)throw new Error(error.message);return data};
 const lsget=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 
 async function start(){const u=O()&&O().user();if(!u){stop();return}
- if(me&&me.id===u.id)return ready;
- stop();me={id:u.id};
+ if(me&&me.id===u.id&&ready)return ready;
+ if(me)stop(true);me={id:u.id};
  ready=(async()=>{cl=await O().client();
   const p=await rpc('me_upsert',{p_name:lsget('hpo-name','')||u.first||u.name||'Pemain',p_avatar:u.avatar||null});me={...me,...p};
   await refresh();
@@ -24,9 +24,9 @@ async function start(){const u=O()&&O().user();if(!u){stop();return}
   const sync=()=>{const s=chan.presenceState(),o={};for(const k in s){const x=s[k];o[k]=x.some(y=>y.st==='playing')?'playing':'online'}PRES=o;emit('presence',PRES)};
   chan.on('presence',{event:'sync'},sync).subscribe(st=>{if(st==='SUBSCRIBED')chan.track({st:status})});
   clearInterval(hb);hb=setInterval(()=>{if(document.visibilityState==='visible')rpc('me_touch').catch(()=>{})},60000);
-  emit('ready',me);return me})().catch(e=>{me=null;emit('error',e.message||String(e));throw e});
+  lastErr='';emit('ready',me);return me})().catch(e=>{me=null;ready=null;lastErr=e.message||String(e);emit('error',lastErr);throw e});
  return ready}
-function stop(){clearInterval(hb);try{if(cl&&rt)cl.removeChannel(rt);if(cl&&chan)cl.removeChannel(chan)}catch(e){}rt=chan=null;me=null;LIST=[];PRES={};ready=null;emit('list',LIST)}
+function stop(quiet){const was=!!me;clearInterval(hb);try{if(cl&&rt)cl.removeChannel(rt);if(cl&&chan)cl.removeChannel(chan)}catch(e){}rt=chan=null;me=null;LIST=[];PRES={};ready=null;if(was&&!quiet)emit('list',LIST)}
 async function refresh(){if(!me)return LIST;try{LIST=(await rpc('friends_list'))||[];emit('list',LIST)}catch(e){emit('error',e.message)}return LIST}
 function setStatus(s){if(s===status)return;status=s;if(chan)chan.track({st:s}).catch(()=>{})}
 async function history(other){const c=await O().client();
@@ -38,7 +38,7 @@ const endInvite=(to,ref,why)=>rpc('msg_send',{p_to:to,p_kind:'invite_end',p_body
 async function saveName(n){if(!me)return;const u=O().user();try{const p=await rpc('me_upsert',{p_name:n,p_avatar:(u&&u.avatar)||null});me={...me,...p}}catch(e){}}
 
 window.HPO_FR={start,stop,refresh,setStatus,history,send,invite,endInvite,saveName,
- me:()=>me,list:()=>LIST,presence:id=>PRES[id]||null,
+ me:()=>me&&me.code?me:null,err:()=>lastErr,retry:()=>{lastErr='';return start()},list:()=>LIST,presence:id=>PRES[id]||null,
  add:code=>rpc('friend_add',{p_code:code}).then(r=>{refresh();return r}),
  respond:(id,ok)=>rpc('friend_respond',{p_other:id,p_accept:ok}).then(refresh),
  remove:id=>rpc('friend_remove',{p_other:id}).then(refresh),
