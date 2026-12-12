@@ -5,6 +5,19 @@
 (function(){
 const P=[
 /* ---- long sentences: home / menu ---- */
+['Bagikan kode ini ke temanmu. Pertandingan dimulai otomatis begitu dia bergabung.','Share this code with your friend. The match starts as soon as they join.'],
+['Ronde berikutnya dimulai begitu lawan juga siap.','The next round starts when your opponent is ready too.'],
+['Lawan keluar dari pertandingan.','Your opponent left the match.'],
+['Kamu keluar dari pertandingan','You left the match'],
+['Login tamu belum diaktifkan di server.','Guest sign-in is not enabled on the server yet.'],
+['Gagal memuat koneksi online. Periksa internetmu.','Could not load the online connection. Check your internet.'],
+['kode ruangan tidak ditemukan','room code not found'],['ruangan sudah penuh','room is already full'],['bukan giliranmu','not your turn'],
+['server sibuk, coba lagi','server busy, try again'],['pertandingan sudah selesai','the match is over'],['belum masuk','not signed in'],
+['Kode ruangan harus 6 huruf.','The room code must be 6 characters.'],['Tulis namamu dulu.','Enter your name first.'],
+['Salin link undangan','Copy invite link'],['Batalkan ruangan','Cancel room'],['Salin kode','Copy code'],
+['Menunggu lawan…','Waiting for opponent…'],['Menghubungkan…','Connecting…'],['Kode ruangan','Room code'],['Kode 6 huruf','6-letter code'],
+['Buat ruangan','Create room'],['Gabung','Join'],['Namamu','Your name'],['Menunggu','Waiting for'],
+
 ['Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.','Play Koi-Koi, the Japanese flower-card game, right in your browser. Pick a mode below.'],
 ['Main Koi-Koi, kartu bunga dari Jepang, langsung di browser.','Play Koi-Koi, the Japanese flower-card game, right in your browser.'],
 ['! Mau main apa hari ini?','! What do you want to play today?'],

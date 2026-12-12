@@ -196,6 +196,14 @@ nav .lang{margin-left:4px}
 @keyframes lf{0%,100%{transform:rotate(0)}50%{transform:rotate(var(--r)) translateY(-4px)}}
 #load p{margin:0;font-weight:700;opacity:.85}
 @media (prefers-reduced-motion:reduce){.lfan i{animation:none;transform:rotate(var(--r))}}
+/* online lobby */
+#odlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
+#odlg[hidden],#odlg [hidden]{display:none}
+.oin{width:100%;font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:12px;border:2px solid #1c141026;background:#fff;color:#1c1410}
+.oin:focus{outline:3px solid var(--gold);outline-offset:1px}
+.ocode{font:800 28px/1 "Shippori Mincho B1",serif;letter-spacing:.3em;text-transform:uppercase;text-align:center}
+.oerr{min-height:1.4em;margin:10px 0 0;color:#b3262b;font-weight:700;font-size:14px}
+.frow button:disabled{opacity:.5}
 /* play view */
 #play{position:fixed;inset:0;background:#360c0f;z-index:6}
 body.playing nav{display:none}
@@ -204,7 +212,7 @@ body.playing main,body.playing footer{display:none}
 #play[hidden]{display:none}
 [data-view][hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style><script src="i18n.js"></script></head><body>
+</style><script src="i18n.js"></script><script src="online.js"></script></head><body>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
   <a class="btn" id="toMenu" href="#menu">← Menu</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
@@ -293,6 +301,13 @@ body.playing main,body.playing footer{display:none}
 </div>
 </main>
 
+<div id="odlg" hidden role="dialog" aria-modal="true" aria-labelledby="odt"><div class="fbox"><h2 id="odt">Online lawan teman</h2>
+<p class="fq">Namamu</p><input id="oname" class="oin" maxlength="20" autocomplete="nickname" placeholder="Tulis namamu">
+<div class="fseg otab" style="margin-top:14px"><button data-ot="new" class="on">Buat ruangan</button><button data-ot="join">Gabung</button></div>
+<div id="onew"></div>
+<div id="ojoin" hidden><p class="fq">Kode ruangan</p><input id="ocode" class="oin ocode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Kode 6 huruf"></div>
+<p class="oerr" aria-live="polite"></p>
+<div class="frow"><button data-o="x">Batal</button><button data-o="go" class="pri">Buat ruangan</button></div></div></div>
 <div id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fdt"><div class="fbox"><h2 id="fdt">Main bebas</h2><div class="fbody"></div><div class="frow"><button data-f="x">Batal</button><button data-f="go" class="pri">Mulai</button></div></div></div>
 <div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p></div></div>
 
@@ -342,10 +357,10 @@ const cimg=id=>`<img src="cards/${id}.webp" alt="${esc(M[DECK[id].m][1]+' · '+D
 const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris','Dojo Maple','Dojo Willow','Dojo Paulownia'];
 
 /* ---------- menu ---------- */
-const MENU=[['story','道','Story','Naik dari dojo ke dojo dan kalahkan 8 sensei.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['tutorial','学','Tutorial','Belajar aturan dan yaku langkah demi langkah.'],['tantangan','日','Tantangan harian','5 soal baru tiap hari. Jaga rentetanmu.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, main berdua.',1],['ranked','段','Ranked','Lawan pemain lain dan naik peringkat.',1],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['profil','人','Profil & statistik','Menang, kalah, bintang, dan yaku favorit.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.'],['dukung','援','Dukung','Bantu biaya domain dan pengembangan mode online.']];
+const MENU=[['story','道','Story','Naik dari dojo ke dojo dan kalahkan 8 sensei.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['tutorial','学','Tutorial','Belajar aturan dan yaku langkah demi langkah.'],['tantangan','日','Tantangan harian','5 soal baru tiap hari. Jaga rentetanmu.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, main berdua.'],['ranked','段','Ranked','Lawan pemain lain dan naik peringkat.',1],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['profil','人','Profil & statistik','Menang, kalah, bintang, dan yaku favorit.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.'],['dukung','援','Dukung','Bantu biaya domain dan pengembangan mode online.']];
 function renderMenu(){const n=ls.get('hpo-name','');
  $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
- $('#menu').onclick=e=>{const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}};
+ $('#menu').onclick=e=>{const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
  $('#menu').innerHTML=MENU.map(([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}</i><div><b>${t}</b><span>${d}</span></div></a>`).join('')}
 
 /* ---------- quiz helpers ---------- */
@@ -444,10 +459,30 @@ function renderDukung(){const D=DONATE,ok=u=>/^https:\/\//.test(u||'');
   `<article class="don${ws.length?'':' off'}"><header><i>暗</i><div><h3>Crypto</h3><p>Kirim ke alamat di bawah, pastikan jaringannya sama.</p></div></header>${ws.length?ws.map((w,k)=>`<div class="wal"><div><b>${esc(w.coin)} · ${esc(w.net)}</b><code id="wa${k}">${esc(w.addr)}</code><span class="warn">Kirim hanya ${esc(w.coin)} lewat ${esc(w.net)}. Jaringan lain bisa membuat dana hilang.</span><br><button data-copy="${k}">Salin alamat</button></div><div class="qr" id="wq${k}"></div></div>`).join(''):'<span class="wait">Alamat wallet belum dipasang</span>'}</article>`;
  $('#dons').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(ws[+b.dataset.copy].addr);b.textContent='Tersalin ✓'}catch(err){const r=document.createRange();r.selectNodeContents($('#wa'+b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Pilih lalu salin'}};
  if(ws.length)loadQR().then(Q=>ws.forEach((w,k)=>{const el=$('#wq'+k);if(el&&!el.childNodes.length)new Q(el,{text:w.addr,width:200,height:200,correctLevel:Q.CorrectLevel.M})})).catch(()=>ws.forEach((w,k)=>{const el=$('#wq'+k);if(el)el.remove()}))}
+/* ---------- online lobby ---------- */
+function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30},ls.get('kk-online-set',{}));let mode=code?'join':'new';
+ $('#oname').value=ls.get('hpo-name','');if(code)$('#ocode').value=code;
+ const draw=()=>{d.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('on',b.dataset.ot===mode));$('#onew').hidden=mode!=='new';$('#ojoin').hidden=mode!=='join';
+  $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div><p class="fq">Modal koin (sama untuk kedua pemain)</p><div class="fseg">${[30,60].map(x=>`<button data-v="c:${x}" class="${o.c===x?'on':''}">${x}文</button>`).join('')}</div>`;
+  d.querySelector('[data-o=go]').textContent=mode==='new'?'Buat ruangan':'Gabung'};
+ draw();d.querySelector('.oerr').textContent='';d.hidden=false;
+ d.onclick=async e=>{const t=e.target.closest('[data-ot]');if(t){mode=t.dataset.ot;draw();return}
+  const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
+  const b=e.target.closest('[data-o]');if(!b&&e.target!==d)return;
+  if(!b||b.dataset.o==='x'){d.hidden=true;return}
+  const name=$('#oname').value.trim(),err=d.querySelector('.oerr');
+  if(!name){err.textContent='Tulis namamu dulu.';$('#oname').focus();return}
+  const cd=$('#ocode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(mode==='join'&&cd.length!==6){err.textContent='Kode ruangan harus 6 huruf.';return}
+  ls.set('hpo-name',name);ls.set('kk-online-set',{r:o.r,c:o.c});b.disabled=true;const old=b.textContent;b.textContent='Menghubungkan…';err.textContent='';
+  try{const r=await HPO_ON.call(mode==='new'?{action:'create',name,rounds:o.r,coins:o.c}:{action:'join',name,code:cd});
+   ls.set('kk-online',{room:r.room,code:r.code});track(mode==='new'?'online_create':'online_join',{});d.hidden=true;location.hash='main-online'}
+  catch(x){err.textContent=x.message||String(x)}finally{b.disabled=false;b.textContent=old}}}
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','story','lawan-bot'],GAME={story:'game.html#story','lawan-bot':'game.html#bebasgo'},R={dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet};
+const frame=$('#frame'),VIEWS=['menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','story','lawan-bot','main-online'],GAME={story:'game.html#story','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet};
 let lastGame='';
-function route(){const h=location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
+function route(){const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
+ const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
  document.body.classList.toggle('playing',play);$('#play').hidden=!play;
  if(play){showLoad();frame.src=GAME[v].replace('#','?r='+Date.now()+'#');lastGame=v}
  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);

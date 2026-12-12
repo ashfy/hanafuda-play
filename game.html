@@ -20,7 +20,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Zen Kak
 button{font:inherit;color:inherit;cursor:pointer}
 .mc{font-family:"Shippori Mincho B1",serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script></head><body>
+</style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="online.js"></script></head><body>
 <style>
 #home{max-width:560px;margin:0 auto;padding:22px 14px calc(24px + env(safe-area-inset-bottom))}
 html:not(.emb) .emb-only{display:none}.emb .emb-only{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.emb #bFree{display:none}
@@ -133,6 +133,7 @@ header .btn{min-height:40px;padding:0 12px}
 .yl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1c141018}
 .yl b{white-space:nowrap;color:#b3262b}
 .note{font-size:13px;opacity:.75}
+.rcode{font:800 44px/1 "Shippori Mincho B1",serif;letter-spacing:.18em;color:#b3262b;margin:4px 0 10px!important;text-align:center;user-select:all}
 .quote{font:700 18px/1.35 "Shippori Mincho B1",serif;border-left:3px solid #b3262b;padding-left:10px;margin:10px 0}
 .big-stars{font-size:34px;color:#c9962c;letter-spacing:4px}.big-stars i{font-style:normal;opacity:.25}
 .months{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;align-items:center;margin:10px 0}
@@ -496,10 +497,10 @@ function show(){const prev=new Map();document.querySelectorAll('[data-k]').forEa
  for(const k in SRC)delete SRC[k];G.dealing=false}
 
 function onHand(c){const g=G;if(busy||g.turn!==0||g.choose)return;const ms=g.field.filter(x=>x.m===c.m);
- if(g.sel===c){if(ms.length===2){setMsg('Ada dua pasangan — ketuk kartu meja yang ingin kamu ambil.');return}return doTurn(0,c,null)}
+ if(g.sel===c){if(ms.length===2){setMsg('Ada dua pasangan — ketuk kartu meja yang ingin kamu ambil.');return}return playAct(c,null)}
  g.sel=c;setMsg(ms.length===0?'Tidak ada pasangan. Ketuk lagi untuk menaruhnya di meja.':ms.length===2?'Dua kartu cocok — ketuk kartu meja yang ingin kamu ambil.':ms.length===3?'Tiga kartu sebulan! Ketuk lagi untuk mengambil semuanya.':'Ketuk lagi, atau ketuk kartu meja ber-border kuning, untuk mengambil.');show()}
 function onField(c){const g=G;if(g.choose){if(c.m===g.choose.m){const r=g.choose.r;g.choose=null;r(c)}return}
- if(busy||g.turn!==0||!g.sel||c.m!==g.sel.m)return;doTurn(0,g.sel,c)}
+ if(busy||g.turn!==0||!g.sel||c.m!==g.sel.m)return;playAct(g.sel,c)}
 document.addEventListener('click',e=>{if(!G||!$('#modal').hidden)return;const k=e.target.closest('[data-koi]');if(k){showKoi(+k.dataset.koi);return}const cp=e.target.closest('[data-cap]');if(cp)showPile(+cp.dataset.cap)});
 document.addEventListener('pointerdown',()=>{if(G&&G.hideHand)G.fast=true});
 function unsel(){const g=G;if(!g||!g.sel||busy||g.choose)return;g.sel=null;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show()}
@@ -508,8 +509,83 @@ document.addEventListener('click',e=>{if(!G||!$('#modal').hidden||!$('#kbar').hi
 $('#ladder').onclick=e=>{const b=e.target.closest('.dj');if(b&&!b.disabled)openDojo(+b.dataset.l)};
 $('#bFree').onclick=openFree;$('#bSite').onclick=e=>{e.preventDefault();toMenu()};$('#bRules').onclick=showHelp;$('#bHelp').onclick=showHelp;
 $('#bBack').onclick=async()=>{const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHTML,c:mo.onclick};const a=await modal(`<h2>Keluar dari pertandingan?</h2><p>Pertandingan ini tidak akan disimpan.</p><div class="row"><button data-act="stay">Lanjut main</button><button data-act="quit" class="pri">Keluar</button></div>`,true);
- if(a==='quit'){if(EMB&&ENTRY.startsWith('bebas'))toMenu();else goHome()}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
-const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=[30,60].includes(o.c)?o.c:30;$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c),-1),EMB?480:0)}
+ if(a==='quit'){if(G&&G.online){sendAct({action:'leave'});stopOnline();toMenu()}else if(EMB&&ENTRY.startsWith('bebas'))toMenu();else goHome()}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
+/* ---------- online match (server is the referee; this only shows its views) ---------- */
+const playAct=(c,t)=>G&&G.online?onlinePlay(c,t):doTurn(0,c,t);
+function onlineErr(e){const m=(e&&e.message)||String(e);console.warn(m);const b=$('#banner');b.innerHTML=`<div><b>!</b><span>${m.replace(/[<>&]/g,'')}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
+async function sendAct(body){const g=G;if(!g||!g.online)return;try{await HPO_ON.call({...body,room:g.room})}catch(e){onlineErr(e);busy=false;g.choose=null;sync(true)}}
+function onlinePlay(c,t){const g=G;busy=true;g.sel=null;show();sendAct({action:'play',card:c.id,target:t?t.id:null})}
+async function startOnline(){let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
+ if(!o.room)return toMenu();
+ $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
+ G={online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
+ busy=true;const g=G;show();
+ try{const sb=await HPO_ON.client();if(g!==G)return;
+  g.chan=sb.channel('room-'+o.room).on('postgres_changes',{event:'*',schema:'public',table:'room_views',filter:'room_id=eq.'+o.room},p=>{if(p.new&&p.new.view)enqueue(p.new.view)}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
+  g.poll=setInterval(()=>sync(),8000);await sync()}catch(e){onlineErr(e)}}
+function stopOnline(){const g=G;if(g&&g.online){clearInterval(g.poll);try{g.chan&&g.chan.unsubscribe()}catch(e){}}}
+async function sync(force){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({action:'sync',room:g.room});if(g===G){if(force)g.qseq=-1;enqueue(r.view)}}catch(e){if(g===G)onlineErr(e)}}
+function enqueue(v){const g=G;if(!g||!g.online||!v||v.seq<=g.qseq)return;g.qseq=v.seq;g.q=g.q.then(()=>applyView(g,v)).catch(e=>console.error(e))}
+const ids=a=>(a||[]).map(id=>DECK[id]);
+function setFromView(g,v){g.round=v.round;g.rounds=v.rounds;g.start=v.start;g.coins=v.coins.slice();g.dealer=v.dealer;g.turn=v.turn;g.ai.s=v.names[1]||'…';
+ g.hands=[ids(v.hand).sort((a,b)=>a.id-b.id),v.oppHand?ids(v.oppHand):Array.from({length:v.oppCount},(_,i)=>({id:-1-i}))];
+ g.field=ids(v.field);g.deck=Array(v.deckCount).fill(0);g.cap=[ids(v.cap[0]),ids(v.cap[1])];g.koi=v.koi.slice();g.klog=v.klog.map(a=>a.map(ids));
+ g.lift=v.lift&&v.lift.length?new Set(v.lift):null;g.reveal=!!v.oppHand;g.ended=v.phase==='roundEnd'||v.phase==='over';
+ g.drawn=v.pending?DECK[v.pending.card]:null;g.choose=null;g.land=null}
+async function animTake(g,p,c,take){if(!take||!take.length){g.field.push(c);show();await wait(450);return}
+ const tk=take.map(id=>g.field.find(x=>x.id===id)).filter(Boolean);g.land={c,on:tk};show();await wait(520);
+ g.land=null;g.field=g.field.filter(x=>!take.includes(x.id));g.cap[p].push(c,...tk);show();await wait(450)}
+async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;
+ if(L.played!=null&&!(P&&P.played===L.played&&prev.phase==='choose')){const c=DECK[L.played];
+  if(p===0)g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);else{g.hands[1]=g.hands[1].slice(0,-1);SRC[c.id]='opp'}
+  g.sel=null;await animTake(g,p,c,L.playTake);
+  const d=DECK[L.drawn];g.drawn=d;g.deck=g.deck.slice(0,-1);SRC[d.id]='deck';show();await wait(700);
+  if(L.drawTake){g.drawn=null;await animTake(g,p,d,L.drawTake)}}
+ else if(prev.phase==='choose'&&L.drawTake){const d=DECK[L.drawn];g.drawn=null;await animTake(g,p,d,L.drawTake)}}
+async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;
+  for(const y of yaku(cs)){await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(cs,y[0]));if(g!==G)return}}}}
+function inviteLink(code){let base=location.href;try{if(EMB)base=window.parent.location.href}catch(e){}return base.split('#')[0].replace(/game\.html.*$/,'').replace(/\?.*$/,'')+'#join='+code}
+function waitingBox(g,v){const code=g.code||'';
+ modal(`<h2>Menunggu lawan…</h2><p>Kode ruangan</p><p class="rcode">${code}</p><p class="note">Bagikan kode ini ke temanmu. Pertandingan dimulai otomatis begitu dia bergabung.</p><p class="note">${v.rounds} ronde · ${v.start}文</p><div class="row"><button data-act="code">Salin kode</button><button data-act="link" class="pri">Salin link undangan</button></div><div class="row"><button data-act="quit">Batalkan ruangan</button></div>`).then(async a=>{if(g!==G)return;
+  if(a==='quit'){await sendAct({action:'leave'});stopOnline();return toMenu()}
+  const txt=a==='code'?code:inviteLink(code);try{await navigator.clipboard.writeText(txt)}catch(e){}
+  if(g===G&&g.view&&g.view.phase==='waiting'){waitingBox(g,g.view);const b=$(`#modal [data-act="${a}"]`);if(b)b.textContent='Tersalin ✓'}})}
+async function applyView(g,v){if(g!==G)return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';
+ if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
+ if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
+ if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;
+  await modal(`<h2>${me?'Kamu keluar dari pertandingan':'Lawan keluar dari pertandingan.'}</h2><div class="row"><button data-act="ok" class="pri">Menu</button></div>`);return toMenu()}
+ const newRound=!prev||prev.round!==v.round||prev.phase==='waiting';
+ if(newRound){g.last=[0,0];g.endDone=null;$('#modal').hidden=true;
+  Object.assign(g,{hands:[[],[]],field:[],cap:[[],[]],koi:[0,0],lift:null,reveal:false,drawn:null,ended:false,deck:Array(48).fill(0),round:v.round,rounds:v.rounds,coins:v.coins.slice(),dealer:v.dealer,turn:-1});
+  busy=true;show();await wait(300);if(g!==G)return;
+  setFromView(g,v);if(v.result&&v.result.special){g.lift=null;g.reveal=false;g.hands[1]=Array.from({length:8},(_,i)=>({id:-1-i}))}
+  g.dealing=true;show();await wait(1100);if(g!==G)return;
+  await banner(`${g.round}月`,`${MON[(g.round-1)%12]} · ronde ${g.round} dari ${g.rounds} · ${v.dealer===0?'kamu':g.ai.s} jalan duluan`,1250);if(g!==G)return}
+ else if(prev&&v.last&&JSON.stringify(prev.last)!==JSON.stringify(v.last)){busy=true;await animateAction(g,prev,v);if(g!==G)return}
+ if(prev&&!newRound)for(const p of [0,1])if(v.koi[p]>prev.koi[p]){setFromView(g,v);show();await banner('こいこい',p?g.ai.s+' melanjutkan!':'Kamu melanjutkan!',1200);if(g!==G)return}
+ setFromView(g,v);busy=true;show();
+ if(!v.result||!v.result.special)await yakuBanners(g,v);if(g!==G)return;
+ if(v.phase==='play'){busy=v.turn!==0;show();return}
+ if(v.phase==='choose'){if(v.pending&&v.pending.mine){busy=true;g.choose={m:DECK[v.pending.card].m,r:c=>{g.choose=null;show();sendAct({action:'choose',target:c.id})}};show()}return}
+ if(v.phase==='decide'){if(v.decide&&v.decide.mine){const stop=await askKoi0(g,score(g.cap[0]));if(g!==G)return;await sendAct({action:'decide',stop})}return}
+ if(v.phase==='roundEnd'||v.phase==='over')return onlineRoundEnd(g,v)}
+async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':g.ai.s;busy=true;
+ if(g.endDone!==g.round){g.endDone=g.round;
+  if(r.special){g.lift=new Set(r.cards||[]);if(w===1&&v.oppHand)g.reveal=true;show();await wait(1100);if(g!==G)return;await banner('手役',r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan',1600,ids(r.cards))}
+  else if(w!==null)await banner(w===0?'勝':'負',`${who} menang ronde ini · ${r.pay}文`,1100);
+  if(g!==G)return;
+  if(w!==null&&r.pay){const before=g.coins.slice();g.coins=[v.coins[0]-(w===0?r.pay:-r.pay),v.coins[1]-(w===1?r.pay:-r.pay)];show();await coinFly(1-w,w,r.pay);if(g!==G)return;g.coins=v.coins.slice();show()}}
+ const notes=(r.mults||[]).map(m=>m==='seven'?'Skor 7 atau lebih: ×2':((w?'Kamu':g.ai.s)+' memanggil Koi-Koi tapi kalah duluan: ×2'));
+ const body=w===null?'':r.special?`<ul class="yl"><li><span>${r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan'}</span><b>6 poin</b></li></ul>${cg(ids(r.cards),'big')}`:ycards(g.cap[w]);
+ if(v.phase==='over'){stopOnline();const won=v.coins[0]>v.coins[1],draw=v.coins[0]===v.coins[1];
+  await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<h2 style="margin-top:14px">${won?'Kamu menang!':draw?'Imbang':`${g.ai.s} menang`}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Menu</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok','Menu','pri']]);
+  track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round});return toMenu()}
+ if(v.ready[0]){modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);return}
+ const a=await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Ronde berikutnya</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok','Ronde berikutnya','pri']]);
+ if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);await sendAct({action:'ready'})}
+
+const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=[30,60].includes(o.c)?o.c:30;$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c),-1),EMB?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome()};addEventListener('hashchange',hh);
 renderHome();hh();
 requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}}));
