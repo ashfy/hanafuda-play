@@ -355,6 +355,9 @@ body.playing main,body.playing footer{display:none}
 .err{color:#b3262b}
 .rkbot{margin-top:10px;padding:12px 14px;border-radius:14px;background:light-dark(#f6ecd6,#ffffff10)}.rkbot p{margin:0 0 8px;font-size:14px}
 .rkcard.g{flex-direction:column;align-items:flex-start}.rkcard.g p{margin:0}
+
+/* phones: logo on its own row, Menu button and language switch always below it on the left */
+@media(max-width:600px){nav .logo{flex-basis:100%;margin-right:0}nav .wrap{row-gap:10px;padding-top:10px;padding-bottom:10px}}
 </style><script src="i18n.js"></script><script src="online.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
