@@ -86,6 +86,8 @@ header .btn{min-height:40px;padding:0 12px}
 .sc div{align-items:center;gap:6px}.nm{font-size:13px;display:flex;align-items:center;gap:5px;min-width:0;white-space:nowrap;overflow:hidden}
 .oya{flex:none;white-space:nowrap;display:inline-block;font-style:normal;background:var(--washi);color:#b3262b;font:800 12px/1 "Shippori Mincho B1",serif;padding:3px 4px;border-radius:4px}
 .sc em{font-style:normal;background:var(--gold);color:#2a1a08;font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}
+.sc b{position:relative;transition:color .2s}.sc b.cup{color:#7ee08a;animation:cpop .35s ease-out 3}.sc b.cdown{color:#ff8a80;animation:cpop .35s ease-out 3}@keyframes cpop{50%{transform:scale(1.18)}}
+.cdelta{position:absolute;right:0;top:-4px;font:800 15px/1 Inter,system-ui,sans-serif;pointer-events:none;animation:cdl 1.6s ease-out forwards;white-space:nowrap}.cdelta.up{color:#7ee08a}.cdelta.down{color:#ff8a80}@keyframes cdl{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:translateY(-14px)}75%{opacity:1;transform:translateY(-22px)}100%{opacity:0;transform:translateY(-30px)}}
 .coin{position:fixed;left:0;top:0;z-index:9;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a526 60%,#a86f10);color:#5a3a06;font:800 12px/22px "Shippori Mincho B1",serif;text-align:center;box-shadow:0 2px 4px #0006;pointer-events:none}
 .side{display:flex;flex-direction:column;gap:6px}
 .backs{display:flex;justify-content:center;height:92px;padding-top:18px;margin-bottom:12px}
@@ -546,7 +548,16 @@ async function coinFly(from,to,n){if(!n||RM.matches)return;const A=$(`.sc [data-
  for(let i=0;i<k;i++){const e=document.createElement('div');e.className='coin';e.textContent='文';document.body.appendChild(e);
   const x0=A.left+A.width-40,y0=A.top+A.height/2-11,x1=B.left+B.width-40,y1=B.top+B.height/2-11;
   e.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)+70}px) scale(1.15)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.8)`,opacity:1}],{duration:700,delay:i*70,easing:'ease-in-out',fill:'both'}).finished.then(()=>e.remove())}
- await wait(700+k*70)}
+ countCoins(from,to,n,350,350+k*70+350);
+ await wait(700+k*70+150)}
+/* the coin totals tick up / down while the coins fly, with a floating +N / −N */
+function countCoins(from,to,n,delay,dur){const S=v=>$(`.sc [data-p="${v}"] b`);
+ [[from,-n],[to,n]].forEach(([p,d])=>{const b0=S(p);if(!b0)return;const v0=parseInt(b0.textContent,10)||0,cls=d>0?'up':'down',lab=(d>0?'+':'−')+Math.abs(d),t0=performance.now()+delay;
+  const deco=b=>{if(!b.querySelector('.cdelta')){const f=document.createElement('span');f.className='cdelta '+cls;f.textContent=lab;b.appendChild(f)}b.classList.add('c'+cls)};
+  b0.classList.remove('cup','cdown');void b0.offsetWidth;deco(b0);
+  const step=now=>{const b=S(p);if(!b)return;const k=Math.max(0,Math.min(1,(now-t0)/dur)),e=1-Math.pow(1-k,3),t=b.firstChild;
+   if(t&&t.nodeType===3)t.nodeValue=String(Math.round(v0+d*e));
+   if(k<1){deco(b);requestAnimationFrame(step)}else setTimeout(()=>{const x=S(p);if(x){x.classList.remove('cup','cdown');x.querySelectorAll('.cdelta').forEach(f=>f.remove())}},900)};requestAnimationFrame(step)})}
 
 /* ---------- UI ---------- */
 function modal(html,closable){const m=$('#modal');m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;m.scrollTop=0;
@@ -692,7 +703,7 @@ const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnlin
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 CARDS.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
-window.__kk={DOJO,startMatch,endRound,get G(){return G}};
+window.__kk={DOJO,startMatch,endRound,coinFly,get G(){return G}};
 }
 </script>
 <script>if('serviceWorker'in navigator&&window.parent===window)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
