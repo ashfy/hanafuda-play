@@ -289,7 +289,7 @@ const P=[
 ['Teshi — 4 kartu sebulan di tangan','Teshi — 4 cards of one month in hand'],
 ['Kuttsuki — 4 pasang di tangan','Kuttsuki — 4 pairs in hand'],
 ['jalan duluan','goes first'],
-[' ronde ·',' rounds ·'],['ronde ','round '],[' dari ',' of '],
+[' ronde ·',' rounds ·'],[' ronde',' rounds'],['ronde ','round '],[' dari ',' of '],
 ['diambil dari koinmu','taken from your coins'],
 ['diambil dari','taken from'],
 ['sudah Koi-Koi','already called Koi-Koi'],
