@@ -45,7 +45,7 @@ async function loginGoogle(ret){
 async function logout(){await push(true).catch(()=>{});const c=await base();await c.auth.signOut({scope:'local'});USER=null;setSync('off');emit()}
 
 /* ---------- cloud save: merge so nothing is lost ---------- */
-const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set'];
+const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set','hpo-back'];
 const snap=()=>{const o={};KEYS.forEach(k=>{const v=J(k,null);if(v!=null)o[k]=v});return o};
 const maxMap=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
 function merge(L,C){const o={...C,...L};

@@ -116,6 +116,7 @@ body.inchat{overflow:hidden}
 .tile.rk i{filter:grayscale(1);opacity:.55}.tile.rk b,.tile.rk>div>span{opacity:.6}
 .tile.rk .glogin.sm{margin-top:10px;min-height:40px;padding:0 14px;font-size:14px}.tile.rk .glogin.sm span{opacity:1}
 .tile.rk .rkerr{display:block;margin-top:6px;color:#ffd0c8;font-size:13px}
+.bgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:8px}.bgrid .bk{border:2px solid transparent;background:none;border-radius:12px;padding:6px;text-align:center;color:inherit;font:inherit;cursor:pointer}.bgrid .bk img{width:100%;aspect-ratio:200/328;border-radius:6px;box-shadow:0 3px 8px #0003;display:block;margin-bottom:5px}.bgrid .bk b{display:block;font-size:13px}.bgrid .bk small{font-size:12px;opacity:.75}.bgrid .bk.on{border-color:#b3262b;background:#b3262b10}.bgrid .bk.on small{color:#b3262b;opacity:1;font-weight:700}.bgrid .bk.lock img{filter:grayscale(1) brightness(.5)}.bgrid .bk.lock{cursor:default;opacity:.75}
 .kgrid figure.nown img{filter:grayscale(.85) opacity(.55)}
 .btn.pri{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 .btn:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -394,6 +395,9 @@ body.playing main,body.playing footer{display:none}
     <p class="small" id="kown"></p>
     <div class="seg" id="kseg"></div>
     <div class="kgrid" id="kgrid"></div>
+    <h3 class="sub">Motif belakang kartu</h3>
+    <p class="small" id="kbown"></p>
+    <div class="bgrid" id="kbacks"></div>
   </div></section>
 </div>
 
@@ -609,7 +613,12 @@ function renderKoleksi(){const Yc=ls.get('kk-yaku',{});
  $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
  $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};
  const OWN=new Set(storyGet().cards);$('#kown').textContent=`Terkumpul dari Story: ${OWN.size}/48 kartu`;
- $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure class="${OWN.has(c.id)?'own':'nown'}">${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓':''}</figcaption></figure>`).join('')}
+ $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure class="${OWN.has(c.id)?'own':'nown'}">${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓':''}</figcaption></figure>`).join('');
+ /* card backs: classic + one per sensei beaten */
+ const SP=storyGet(),won=i=>((SP.m[i]||[])[3]||0)>0;let cur=+ls.get('hpo-back',0)||0;if(cur&&!won(cur-1))cur=0;
+ $('#kbown').textContent=`Kalahkan sensei untuk membuka motifnya. Terbuka: ${1+[...Array(12).keys()].filter(won).length}/13. Ketuk untuk memakai.`;
+ $('#kbacks').innerHTML=[0,...Array.from({length:12},(_,i)=>i+1)].map(n=>{const ok=!n||won(n-1);return `<button class="bk${ok?'':' lock'}${n===cur?' on':''}" data-bk="${n}" ${ok?'':'disabled'}><img src="${n?`backs/${n}.webp`:'cards/back.webp'}" alt="" loading="lazy"><b>${n?DOJOS[n-1]:'Klasik'}</b><small>${n===cur?'Dipakai':ok?'Pakai':'🔒 '+SENSEI[n-1]}</small></button>`}).join('');
+ $('#kbacks').onclick=e=>{const b=e.target.closest('[data-bk]');if(!b||b.disabled)return;ls.set('hpo-back',+b.dataset.bk);if(window.HPO_ON)HPO_ON.push();renderKoleksi()}}
 
 /* ---------- profile ---------- */
 function renderProfil(){renderAcct();$('#ptiles').innerHTML=PTILES.map(tileHTML).join('');renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
