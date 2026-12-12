@@ -650,7 +650,7 @@ function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=perfo
  const ms=g.field.filter(x=>x.m===c.m),on=t?[t]:ms;if(ms.length)g.land={c,on};else g.field.push(c);
  show();sendAct({action:'play',card:c.id,target:t?t.id:null});
  if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},LANDMS())}
-const LANDMS=()=>Math.round(900*SPD());
+const LANDMS=()=>Math.round(640*SPD());
 async function startOnline(){SND.bgm(true);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
@@ -678,8 +678,8 @@ async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;g.turn=
    // the tapped card was already moved on screen: only finish or correct that prediction
    const pd=g.preDone&&g.preDone.id===c.id?g.preDone:null,pre=g.pre===c.id;g.pre=null;g.preDone=null;
    const same=pd&&pd.take.length===tk.length&&pd.take.every(id=>tk.includes(id));
-   if(same){await wait(Math.max(0,LANDMS()+450-(performance.now()-g.preAt)))}
-   else if(pre&&g.land&&g.land.c.id===c.id&&tk.length&&tk.every(id=>g.land.on.some(x=>x.id===id))){await wait(Math.max(0,LANDMS()-(performance.now()-g.preAt)));if(g!==G)return;g.land=null;g.field=g.field.filter(x=>!tk.includes(x.id));g.cap[0].push(c,...tk.map(id=>DECK[id]));show();await wait(450)}
+   if(same){await wait(Math.max(0,LANDMS()+350-(performance.now()-g.preAt)))}
+   else if(pre&&g.land&&g.land.c.id===c.id&&tk.length&&tk.every(id=>g.land.on.some(x=>x.id===id))){await wait(Math.max(0,LANDMS()-(performance.now()-g.preAt)));if(g!==G)return;g.land=null;g.field=g.field.filter(x=>!tk.includes(x.id));g.cap[0].push(c,...tk.map(id=>DECK[id]));show();await wait(350)}
    else if(pre&&!tk.length&&g.field.some(x=>x.id===c.id)){}
    else{if(pd){g.cap[0]=g.cap[0].filter(x=>x.id!==c.id&&!pd.take.includes(x.id));g.field.push(...pd.take.map(id=>DECK[id]))}g.land=null;g.field=g.field.filter(x=>x.id!==c.id);await animTake(g,p,c,tk)}}
   else{g.hands[1]=g.hands[1].slice(0,-1);SRC[c.id]='opp';await animTake(g,p,c,tk)}
