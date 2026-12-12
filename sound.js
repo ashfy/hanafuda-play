@@ -172,7 +172,8 @@ let style=null;
 /* recorded/rendered BGM files (original compositions rendered with the FluidR3 GM soundfont, MIT) */
 const FILES={matsuri:{name:'Matsuri',src:'bgm/matsuri.mp3',ls:2.0689655172,le:2.0689655172+82.7586206897,gain:3},
  kassen:{name:'Kassen',src:'bgm/kassen.mp3',ls:1.5789473684,le:1.5789473684+63.1578947368,gain:3},
- edo:{name:'Edo no Machi',src:'bgm/edo.mp3',ls:2.4,le:2.4+96,gain:3}};
+ edo:{name:'Edo no Machi',src:'bgm/edo.mp3',ls:2.4,le:2.4+96,gain:3},
+ ninja:{name:'Ninja',src:'bgm/ninja.mp3',ls:1.6901408451,le:1.6901408451+67.6056338028,gain:3}};
 /* random playlist: pick a track (not the same as last time), play it twice through, then crossfade to another */
 let lastPick=null,nextTimer=0;
 function pickFile(){const ks=Object.keys(FILES).filter(k=>k!==lastPick);const k=ks[Math.floor(Math.random()*ks.length)];lastPick=k;try{sessionStorage.setItem('hpo-bgm-last',k)}catch(e){}return FILES[k]}
