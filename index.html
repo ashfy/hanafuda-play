@@ -353,6 +353,7 @@ body.playing main,body.playing footer{display:none}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid #b3262b33;border-top-color:var(--seal);animation:sp 1s linear infinite;flex:none}@keyframes sp{to{transform:rotate(1turn)}}
 .lb{list-style:none;padding:0;margin:6px 0 16px}.lb li{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid light-dark(#1c141014,#ffffff14)}.lb li.me{background:#b3262b14;border-radius:10px;font-weight:700}.lb .pos{width:30px;text-align:right;font-weight:700;opacity:.7}.lb .tk{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff;font:800 14px/1 "Shippori Mincho B1",serif}.lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .rt{font-weight:800}
 .err{color:#b3262b}
+.rkbot{margin-top:10px;padding:12px 14px;border-radius:14px;background:light-dark(#f6ecd6,#ffffff10)}.rkbot p{margin:0 0 8px;font-size:14px}
 .rkcard.g{flex-direction:column;align-items:flex-start}.rkcard.g p{margin:0}
 </style><script src="i18n.js"></script><script src="online.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
 <nav><div class="wrap">
@@ -854,7 +855,7 @@ setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classLi
 const frame=$('#frame'),VIEWS=['ranked','menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','teman','chat','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
 let lastGame='';
 /* ---------- ranked ---------- */
-let RQ={on:false,t:null,st:0},rkTab='top';
+let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
 function rkStop(silent){if(!RQ.on)return;RQ.on=false;clearTimeout(RQ.t);if(!silent)HPO_ON.call({action:'rq_leave'}).catch(()=>{})}
 async function renderRanked(){const u=window.HPO_ON&&HPO_ON.user(),me=$('#rkMe');
  if(!u){me.innerHTML=`<div class="rkcard g"><p>Ranked hanya untuk pemain yang masuk dengan Google, supaya peringkat tersimpan dan adil.</p><button class="glogin" data-rkl>${GSVG}<span>Masuk dengan Google</span></button></div>`;me.onclick=e=>{if(e.target.closest('[data-rkl]'))HPO_ON.loginGoogle('#ranked').catch(x=>alert(x.message||x))};$('#rkQ').innerHTML='';$('#rkLb').innerHTML='';$('#rkSeg').innerHTML='';$('#rkPos').textContent='';return}
@@ -865,8 +866,9 @@ async function renderRanked(){const u=window.HPO_ON&&HPO_ON.user(),me=$('#rkMe')
 function rkQ(){const q=$('#rkQ');
  if(!RQ.on){q.innerHTML=`<button class="btn pri big" data-rq="go">⚔ Cari lawan</button>`;q.onclick=e=>{if(e.target.closest('[data-rq="go"]'))rkStart()};return}
  const s=Math.max(0,Math.round((Date.now()-RQ.st)/1000));
- q.innerHTML=`<div class="rkq"><span class="spin"></span><div><b>Mencari lawan… <span id="rkWait">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></b><span class="small" id="rkN">${RQ.n?RQ.n+' pemain sedang mencari':'Menunggu pemain lain'}</span></div><button class="btn" data-rq="x">Batal</button></div>`;
- q.onclick=e=>{if(e.target.closest('[data-rq="x"]')){rkStop();rkQ()}}}
+ q.innerHTML=`<div class="rkq"><span class="spin"></span><div><b>Mencari lawan… <span id="rkWait">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></b><span class="small" id="rkN">${RQ.n?RQ.n+' pemain sedang mencari':'Menunggu pemain lain'}</span></div><button class="btn" data-rq="x">Batal</button></div>${s>=45?`<div class="rkbot"><p>Antrean sedang sepi. Mau main lawan bot dulu? Perubahan rating lawan bot <b>setengah</b> dari lawan manusia.</p><button class="btn" data-rq="bot">🤖 Lawan bot</button></div>`:''}`;
+ q.onclick=e=>{if(e.target.closest('[data-rq="x"]')){rkStop();rkQ()}else if(e.target.closest('[data-rq="bot"]'))rkBot()}}
+async function rkBot(){rkStop(true);try{const r=await HPO_ON.call({action:'rq_bot',name:ls.get('hpo-name','')||(RKME&&RKME.name)||'Pemain'});rkFound(r)}catch(e){rkQ();$('#rkQ').insertAdjacentHTML('beforeend',`<p class="small err">${esc(e.message||String(e))}</p>`)}}
 async function rkStart(){if(RQ.on)return;RQ={on:true,t:null,st:Date.now(),n:0};rkQ();
  try{await rkHandle(await HPO_ON.call({action:'rq_join',name:ls.get('hpo-name','')||(RKME&&RKME.name)||'Pemain'}))}catch(e){RQ.on=false;rkQ();$('#rkQ').insertAdjacentHTML('beforeend',`<p class="small err">${esc(e.message||String(e))}</p>`)}}
 async function rkHandle(r){if(!RQ.on)return;
@@ -875,7 +877,7 @@ async function rkHandle(r){if(!RQ.on)return;
  RQ.n=r.n;const w=$('#rkWait'),n=$('#rkN');if(w){rkQ()}
  RQ.t=setTimeout(async()=>{if(!RQ.on)return;try{await rkHandle(await HPO_ON.call({action:'rq_poll'}))}catch(e){if(RQ.on)RQ.t=setTimeout(()=>rkHandle({status:'waiting',n:RQ.n}),2000)}},2000)}
 function rkFound(r){const q=$('#rkQ');let n=3;if(window.HPO_SND)HPO_SND.play('koi');
- const tick=()=>{q.innerHTML=`<div class="rkq found"><div><b>Lawan ditemukan!</b><span class="small">Pertandingan dimulai dalam ${n}…</span></div></div>`;if(n--<=0){ls.set('kk-online',{room:r.room,code:r.code});track('ranked_match',{});location.hash='main-online';return}setTimeout(tick,1000)};tick()}
+ const tick=()=>{q.innerHTML=`<div class="rkq found"><div><b>${r.bot?'Lawan bot siap!':'Lawan ditemukan!'}</b><span class="small">Pertandingan dimulai dalam ${n}…</span></div></div>`;if(n--<=0){ls.set('kk-online',{room:r.room,code:r.code});track('ranked_match',{});location.hash='main-online';return}setTimeout(tick,1000)};tick()}
 async function rkBoard(){const u=HPO_ON.user();if(!u)return;
  $('#rkSeg').innerHTML=[['top','Top 100'],['fr','Teman']].map(([v,l])=>`<button data-t="${v}" class="${rkTab===v?'on':''}">${l}</button>`).join('');
  $('#rkSeg').onclick=e=>{const b=e.target.closest('[data-t]');if(b){rkTab=b.dataset.t;rkBoard()}};

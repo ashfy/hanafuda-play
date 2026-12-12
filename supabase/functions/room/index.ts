@@ -73,6 +73,7 @@ interface S {
   pending: { p: number; card: number; options: number[] } | null; decider: number; ready: boolean[];
   log: Last; result: Record<string, unknown> | null; reveal: number | null; lift: number[]; seq: number; leftBy: number | null;
   // ranked: time bank per player (Master Duel style), match end info and rating change
+  bot?: boolean; botD?: number;
   ranked?: boolean; timed?: boolean; clock?: number[]; actor?: number; tStart?: number; tKey?: string; reAt?: number;
   final?: { winner: number | null; reason: string } | null; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[] } | null;
 }
@@ -193,12 +194,41 @@ function act(s: S, p: number, b: Record<string, unknown>) {
   }
   if (a === "ready") {
     if (s.phase !== "roundEnd") throw new Bad("ronde belum selesai");
-    s.ready[p] = true;
+    s.ready[p] = true; if (s.bot) s.ready[1] = true;
     if (s.ready[0] && s.ready[1]) nextRound(s);
     return;
   }
   if (a === "leave") { if (s.phase !== "over") { s.phase = "left"; s.leftBy = p; s.final = { winner: 1 - p, reason: "left" }; s.actor = -1; } return; }
   throw new Bad("aksi tidak dikenal");
+}
+
+/* ---------------- ranked bot (seat 1), plays on the server ---------------- */
+const BOT_NAMES = ["Kenta", "Yui", "Hiro", "Sakura", "Daichi", "Mei", "Ren", "Aoi", "Sora", "Kaito"];
+function val(id: number) {
+  const c = C(id); let v = ({ B: 20, A: 10, R: 6, C: 1 } as Record<string, number>)[c.t];
+  if (c.s === "sake") v += 8; if (["boar", "deer", "butterfly"].includes(c.s)) v += 3; if (["poem", "blue"].includes(c.s)) v += 3;
+  return v;
+}
+function botStep(s: S) {
+  const sharp = Math.random() < (s.botD ?? 0.6);
+  if (s.phase === "play") {
+    const opts = s.hands[1].map((id) => {
+      const ms = s.field.filter((f) => C(f).m === C(id).m);
+      const best = ms.length === 2 ? [ms.reduce((a, b) => (val(a) >= val(b) ? a : b))] : ms;
+      const gain = ms.length ? val(id) + best.reduce((a, b) => a + val(b), 0) : -val(id) * 0.4;
+      return { id, target: ms.length === 2 ? best[0] : null, gain };
+    }).sort((a, b) => b.gain - a.gain);
+    const o = sharp ? opts[0] : opts[Math.floor(Math.random() * opts.length)];
+    return act(s, 1, { action: "play", card: o.id, target: o.target });
+  }
+  if (s.phase === "choose" && s.pending) {
+    const t = sharp ? s.pending.options.reduce((a, b) => (val(a) >= val(b) ? a : b)) : s.pending.options[0];
+    return act(s, 1, { action: "choose", target: t });
+  }
+  if (s.phase === "decide") {
+    const tot = score(s.cap[1]), koi = tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
+    return act(s, 1, { action: "decide", stop: !koi });
+  }
 }
 
 function view(s: S, p: number, status: string) {
@@ -217,7 +247,7 @@ function view(s: S, p: number, status: string) {
     ready: [s.ready[p], s.ready[o]],
     result: r ? { ...r, winner: rel(r.winner as number | null) } : null,
     leftBy: rel(s.leftBy),
-    ranked: !!s.ranked, timed: !!s.timed, now: Date.now(),
+    ranked: !!s.ranked, bot: !!s.bot, timed: !!s.timed, now: Date.now(),
     clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]] } : null,
@@ -242,6 +272,22 @@ async function rateMatch(roomId: string, s: S) {
   const fill = (m: Record<string, number>) => { s.rated = { old: [m.r0 - m.d0, m.r1 - m.d1], r: [m.r0, m.r1], d: [m.d0, m.d1] }; };
   const { data: ex } = await admin.from("ranked_matches").select("*").eq("room_id", roomId).maybeSingle();
   if (ex) return fill(ex);
+  if (s.bot) {
+    // vs bot: the bot is rated like the player, and the change is halved
+    const { data: me } = await admin.from("ranked_players").select("*").eq("user_id", s.players[0]).maybeSingle();
+    const x = me || { user_id: s.players[0], rating: 1000, placement: 5, protect: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 };
+    const w = s.final.winner, sc = w === null ? 0.5 : w === 0 ? 1 : 0, K = (x.placement > 0 ? 64 : 32) / 2;
+    let r = x.rating + Math.round(K * (sc - 0.5)), pr = x.protect;
+    const floor = TIERS[tierOf(x.rating)];
+    if (r < floor && floor > 0 && pr > 0) { r = floor; pr--; }
+    if (tierOf(r) > tierOf(x.rating)) pr = 3;
+    r = Math.max(0, r); const d = r - x.rating;
+    const { error } = await admin.from("ranked_matches").insert({ room_id: roomId, p0: x.user_id, p1: null, bot: true, winner: w, reason: s.final.reason, d0: d, d1: 0, r0: r, r1: x.rating, season: SEASON });
+    if (error) { const { data: again } = await admin.from("ranked_matches").select("*").eq("room_id", roomId).maybeSingle(); if (again) fill(again); return; }
+    await admin.from("ranked_players").update({ rating: r, games: x.games + 1, wins: x.wins + (sc === 1 ? 1 : 0), losses: x.losses + (sc === 0 ? 1 : 0), draws: x.draws + (sc === 0.5 ? 1 : 0), peak: Math.max(x.peak, r), placement: Math.max(0, x.placement - 1), protect: pr, updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
+    s.rated = { old: [x.rating, x.rating], r: [r, x.rating], d: [d, 0] };
+    return;
+  }
   const { data: P } = await admin.from("ranked_players").select("*").in("user_id", s.players);
   const pl = s.players.map((u) => (P || []).find((x) => x.user_id === u) || { user_id: u, rating: 1000, placement: 5, protect: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 });
   const w = s.final.winner, sc = w === null ? [0.5, 0.5] : w === 0 ? [1, 0] : [0, 1];
@@ -265,10 +311,10 @@ async function rateMatch(roomId: string, s: S) {
   s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d };
 }
 
-async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean) {
+async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0) {
   let room: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !room; i++) {
-    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest ? "playing" : "waiting", settings: { rounds, coins, ranked } }).select("id,code").single();
+    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot } }).select("id,code").single();
     if (!error) room = data;
   }
   if (!room) throw new Bad("gagal membuat ruangan", 500);
@@ -276,9 +322,10 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
     deck: [], hands: [[], []], field: [], cap: [[], []], koi: [0, 0], klog: [[], []], last: [0, 0], turn: 0, phase: "waiting", pending: null, decider: 0,
     ready: [false, false], log: null, result: null, reveal: null, lift: [], seq: 1, leftBy: null };
   if (ranked) { s.ranked = true; s.timed = true; s.clock = [BANK - ADD, BANK - ADD]; }
-  if (guest) { nextRound(s); arm(s, Date.now()); }
+  if (bot) { s.bot = true; s.botD = bot; s.players[1] = "bot"; }
+  if (guest || bot) { nextRound(s); arm(s, Date.now()); }
   await admin.from("room_state").insert({ room_id: room.id, state: s, seq: 1 });
-  await publish(room.id, s, guest ? "playing" : "waiting");
+  await publish(room.id, s, guest || bot ? "playing" : "waiting");
   return room;
 }
 
@@ -322,6 +369,19 @@ Deno.serve(async (req) => {
     }
 
     /* ranked queue: join / poll / leave */
+    if (b.action === "rq_bot") {
+      if (u.user.is_anonymous) throw new Bad("Masuk dengan Google dulu untuk main Ranked.", 403);
+      const { data: q } = await admin.from("ranked_queue").select("*").eq("user_id", uid).maybeSingle();
+      if (q && q.room_id) return json({ status: "matched", room: q.room_id, code: q.code });
+      await admin.from("ranked_queue").delete().eq("user_id", uid);
+      const name = cleanName(b.name);
+      await admin.from("ranked_players").upsert({ user_id: uid, name }, { onConflict: "user_id" });
+      const { data: me } = await admin.from("ranked_players").select("rating").eq("user_id", uid).single();
+      const d = Math.min(0.92, Math.max(0.35, 0.35 + (me!.rating - 900) / 1000));
+      const room = await makeRoom(uid, name, null, "Bot " + BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], 6, 30, true, d);
+      return json({ status: "matched", room: room.id, code: room.code, bot: true });
+    }
+
     if (b.action === "rq_join" || b.action === "rq_poll" || b.action === "rq_leave") {
       if (u.user.is_anonymous) throw new Bad("Masuk dengan Google dulu untuk main Ranked.", 403);
       if (b.action === "rq_leave") { await admin.from("ranked_queue").delete().eq("user_id", uid).is("room_id", null); return json({ ok: true }); }
@@ -382,11 +442,15 @@ Deno.serve(async (req) => {
         await publish(roomId, s, "left"); return json({ ok: true });
       }
       const now = Date.now();
-      if (b.action === "timeout") {
+      if (b.action === "botgo") {
+        // the player's screen asks the bot to move once its animations are done
+        if (!s.bot || actorOf(s) !== 1) return json({ ok: false });
+        botStep(s); arm(s, now);
+      } else if (b.action === "timeout") {
         // either player may report a stalled clock; the server checks it against its own time
         if (!s.timed || s.phase === "over" || s.phase === "left") return json({ ok: false });
         const a = actorOf(s);
-        if (a >= 0 && leftMs(s, a, now) < -LAG) { s.clock![a] = 0; endMatch(s, 1 - a, "timeout"); }
+        if (a >= 0 && !(s.bot && a === 1) && leftMs(s, a, now) < -LAG) { s.clock![a] = 0; endMatch(s, 1 - a, "timeout"); }
         else if (s.phase === "roundEnd" && s.reAt && now - s.reAt > RE_WAIT) { nextRound(s); arm(s, now); }
         else return json({ ok: false });
       } else {
