@@ -638,17 +638,19 @@ document.addEventListener('click',e=>{if(!G||!$('#modal').hidden||!$('#kbar').hi
  if(!b||b.dataset.z==='d'||b.dataset.z==='l'||(b.dataset.z==='f'&&!G.choose&&G.sel&&DECK[+b.dataset.id].m!==G.sel.m)){if(!e.target.closest('header,[data-cap],[data-koi]'))unsel();return}const c=DECK[+b.dataset.id];if(b.dataset.z==='h')onHand(c);else if(b.dataset.z==='f')onField(c)});
 $('#ladder').onclick=e=>{const b=e.target.closest('.dj');if(b&&!b.disabled)openDojo(+b.dataset.l)};
 $('#bFree').onclick=openFree;$('#bSite').onclick=e=>{e.preventDefault();toMenu()};$('#bRules').onclick=showHelp;$('#bHelp').onclick=showHelp;$('#bSet').onclick=openSet;applySet();
-$('#bBack').onclick=async()=>{const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHTML,c:mo.onclick};const a=await modal(`<h2>Keluar dari pertandingan?</h2><p>Pertandingan ini tidak akan disimpan.</p><div class="row"><button data-act="stay">Lanjut main</button><button data-act="quit" class="pri">Keluar</button></div>`,true);
- if(a==='quit'){if(G&&G.online){sendAct({action:'leave'});stopOnline();toMenu()}else if(EMB&&ENTRY.startsWith('bebas'))toMenu();else goHome()}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
+$('#bBack').onclick=async()=>{const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHTML,c:mo.onclick},on=G&&G.online&&G.view&&!['over','left','waiting'].includes(G.view.phase),rk=on&&G.view.ranked;
+ const a=await modal(on?`<h2>Menyerah?</h2><p>${rk?'Kamu akan dihitung <b>kalah</b> dan ratingmu turun.':`Pertandingan selesai dan ${G.ai.s} dihitung menang.`}</p><div class="row"><button data-act="stay" class="pri">Lanjut main</button><button data-act="quit">Menyerah</button></div>`:`<h2>Keluar dari pertandingan?</h2><p>Pertandingan ini tidak akan disimpan.</p><div class="row"><button data-act="stay">Lanjut main</button><button data-act="quit" class="pri">Keluar</button></div>`,true);
+ if(a==='quit'){if(on){busy=true;sendAct({action:'leave'})}else if(G&&G.online){sendAct({action:'leave'});stopOnline();toMenu()}else if(EMB&&ENTRY.startsWith('bebas'))toMenu();else goHome()}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
 /* ---------- online match (server is the referee; this only shows its views) ---------- */
 const playAct=(c,t)=>G&&G.online?onlinePlay(c,t):doTurn(0,c,t);
 function onlineErr(e){const m=(e&&e.message)||String(e);console.warn(m);const b=$('#banner');b.innerHTML=`<div><b>!</b><span>${m.replace(/[<>&]/g,'')}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 async function sendAct(body){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({...body,room:g.room});if(r&&r.view&&g===G)enqueue(r.view)}catch(e){onlineErr(e);busy=false;g.choose=null;g.pre=null;sync(true)}}
-function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
+function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=performance.now();g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
  // predict the move at once: onto its matching card(s), or into an empty spot on the table
  const ms=g.field.filter(x=>x.m===c.m),on=t?[t]:ms;if(ms.length)g.land={c,on};else g.field.push(c);
  show();sendAct({action:'play',card:c.id,target:t?t.id:null});
- if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},520)}
+ if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},LANDMS())}
+const LANDMS=()=>Math.round(900*SPD());
 async function startOnline(){SND.bgm(true);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
@@ -676,8 +678,8 @@ async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;g.turn=
    // the tapped card was already moved on screen: only finish or correct that prediction
    const pd=g.preDone&&g.preDone.id===c.id?g.preDone:null,pre=g.pre===c.id;g.pre=null;g.preDone=null;
    const same=pd&&pd.take.length===tk.length&&pd.take.every(id=>tk.includes(id));
-   if(same){}
-   else if(pre&&g.land&&g.land.c.id===c.id&&tk.length&&tk.every(id=>g.land.on.some(x=>x.id===id))){g.land=null;g.field=g.field.filter(x=>!tk.includes(x.id));g.cap[0].push(c,...tk.map(id=>DECK[id]));show();await wait(200)}
+   if(same){await wait(Math.max(0,LANDMS()+450-(performance.now()-g.preAt)))}
+   else if(pre&&g.land&&g.land.c.id===c.id&&tk.length&&tk.every(id=>g.land.on.some(x=>x.id===id))){await wait(Math.max(0,LANDMS()-(performance.now()-g.preAt)));if(g!==G)return;g.land=null;g.field=g.field.filter(x=>!tk.includes(x.id));g.cap[0].push(c,...tk.map(id=>DECK[id]));show();await wait(450)}
    else if(pre&&!tk.length&&g.field.some(x=>x.id===c.id)){}
    else{if(pd){g.cap[0]=g.cap[0].filter(x=>x.id!==c.id&&!pd.take.includes(x.id));g.field.push(...pd.take.map(id=>DECK[id]))}g.land=null;g.field=g.field.filter(x=>x.id!==c.id);await animTake(g,p,c,tk)}}
   else{g.hands[1]=g.hands[1].slice(0,-1);SRC[c.id]='opp';await animTake(g,p,c,tk)}
@@ -721,7 +723,7 @@ async function applyView(g,v){if(g!==G)return;const prev=g.view;g.view=v;g.ai.s=
  if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
  if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
  if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;
-  const pm=modal(`<h2>${me?'Kamu keluar dari pertandingan':'Lawan keluar dari pertandingan.'}</h2>${v.ranked?`<p>${me?'Keluar di tengah pertandingan Ranked dihitung kalah.':'Kemenangan untukmu.'}</p>`:''}${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div>`);countRated();await pm;return toMenu(v.ranked?'ranked':'menu')}
+  const pm=modal(`<h2>${me?'Kamu menyerah':`${g.ai.s} menyerah`}</h2><p>${me?(v.ranked?'Pertandingan dihitung kalah.':'Lawan dihitung menang.'):'Kemenangan untukmu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div>`);countRated();await pm;return toMenu(v.ranked?'ranked':'menu')}
  if(v.phase==='over'&&v.final&&v.final.reason==='timeout'){busy=true;stopOnline();setFromView(g,v);show();const lost=v.final.winner===1;SND.play(lost?'lose':'win');
   const pm=modal(`<h2>${lost?"Waktumu habis":`Waktu habis: ${g.ai.s}`}</h2><p>${lost?'Tabungan waktumu habis, pertandingan dihitung kalah.':'Kamu menang karena lawan kehabisan waktu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div>`);countRated();await pm;return toMenu(v.ranked?'ranked':'menu')}
  const newRound=!prev||prev.round!==v.round||prev.phase==='waiting';
