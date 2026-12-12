@@ -56,7 +56,12 @@ const SCALE=[0,1,5,7,8];const deg=(i,base=62)=>base+SCALE[((i%5)+5)%5]+12*Math.f
 const FX={
  tap(t){noise(t,{f:3200,q:2,d:.03,v:.12})},
  place(t){noise(t,{f:1800,q:1.4,d:.05,v:.45});tone(150,t,{d:.08,v:.25})},
- take(t){noise(t,{f:2200,q:1.6,d:.04,v:.4});noise(t+.07,{f:2600,q:1.6,d:.04,v:.32});pluck(N(deg(7)),t+.09,.12,mSfx,.6)},
+ /* card capture candidates */
+ pachi(t){/* sharp hanafuda clack: transient + wooden body + thud */
+  noise(t,{f:4200,q:.9,d:.018,v:.55,type:'highpass'});noise(t,{f:950,q:7,d:.07,v:.5});noise(t+.004,{f:1900,q:9,d:.05,v:.25});
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(90,t+.06);o.connect(g);g.connect(mSfx);env(g,t,.002,.45,.08);o.start(t);o.stop(t+.12)},
+ pachiChime(t){FX.pachi(t);pluck(N(deg(9)),t+.05,.12,mSfx,.7);pluck(N(deg(12)),t+.11,.1,mSfx,.8)},
+ take(t){FX.pachiChime(t)},
  flip(t){noise(t,{f:900,q:.8,d:.16,v:.22,sweep:4500})},
  deal(t){noise(t,{f:2600,q:1.2,d:.03,v:.22})},
  yaku(t){[0,2,4,7].forEach((s,i)=>{pluck(N(deg(s+5)),t+i*.09,.2,mSfx,1.2);tone(N(deg(s+10)),t+i*.09,{d:.9,v:.05})})},
