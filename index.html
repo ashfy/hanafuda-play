@@ -292,7 +292,7 @@ nav .lang{margin-left:4px}
 /* free play dialog */
 #fdlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
 #fdlg[hidden]{display:none}
-.fbox{background:#fbf5e8;color:#1c1410;border-radius:18px;padding:20px;width:100%;max-width:440px;box-shadow:0 20px 50px #0008;animation:frise .25s ease-out}
+.fbox{max-height:calc(100dvh - 32px);overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;background:#fbf5e8;color:#1c1410;border-radius:18px;padding:20px 20px 0;width:100%;max-width:440px;box-shadow:0 20px 50px #0008;animation:frise .25s ease-out}
 @keyframes frise{from{transform:translateY(14px) scale(.97);opacity:0}}
 .fbox h2{font-size:28px;margin:0 0 6px}
 .fq{margin:12px 0 6px}
@@ -302,7 +302,7 @@ nav .lang{margin-left:4px}
 .adv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.adv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.adv summary::-webkit-details-marker{display:none}.adv summary::before{content:'▸';transition:transform .15s}.adv[open] summary::before{transform:rotate(90deg)}
 .ccin{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}.ccin input{width:96px;min-height:42px;border-radius:10px;border:2px solid #1c141026;padding:0 10px;font:inherit;background:transparent;color:inherit}
 .fnote{font-size:14px;opacity:.7;margin:14px 0 0}
-.frow{display:flex;gap:10px;margin-top:16px}.frow button{flex:1;min-height:50px;border-radius:12px;border:2px solid #1c1410;background:transparent;color:#1c1410;font-weight:700}
+.frow{display:flex;gap:10px;margin-top:16px;position:sticky;bottom:0;background:#fbf5e8;padding:12px 0 calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 14px -10px #0003}.frow button{flex:1;min-height:50px;border-radius:12px;border:2px solid #1c1410;background:transparent;color:#1c1410;font-weight:700}
 .frow button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
 .fseg button:focus-visible,.frow button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* loading screen over the game */
