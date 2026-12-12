@@ -159,6 +159,7 @@ body.nohint .card.hint::after{display:none}
 .box .row button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
 .box .seal{margin-bottom:10px}
 .yl{list-style:none;padding:0;margin:8px 0}
+.sum{margin:4px 0 12px;border-top:2px solid #1c1410;padding-top:4px}.sr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0;font-size:15px}.sr b{white-space:nowrap;color:#b3262b}.sr.mul span{color:#6b5a4e}.sr.tot{border-top:1px dashed #1c141040;margin-top:2px;padding-top:9px;font-weight:800;font-size:18px}.sr.tot b{font-size:22px;font-family:'Shippori Mincho B1',serif}.sum .sr:only-child{border-top:0}
 .yl li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #1c141018}
 .yl b{white-space:nowrap;color:#b3262b}
 .note{font-size:13px;opacity:.75}
@@ -463,6 +464,9 @@ function formers(cs,name){const f=t=>cs.filter(t),S=(...a)=>f(c=>a.includes(c.s)
  return({'Gokō':f(c=>c.t==='B'),'Shikō':f(c=>c.t==='B'),'Ame-Shikō':f(c=>c.t==='B'),'Sankō':f(c=>c.t==='B'),'Hanami-zake':S('curtain','sake'),'Tsukimi-zake':S('moon','sake'),'Inoshikachō':S('boar','deer','butterfly'),
   'Tane':f(c=>c.t==='A'),'Akatan-Aotan':S('poem','blue'),'Akatan':S('poem'),'Aotan':S('blue'),'Tanzaku':f(c=>c.t==='R'),'Kasu':f(c=>c.t==='C'||c.s==='sake')})[name]||[]}
 const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="cards/${c.id}.webp" alt="${label(c)}">`).join('')}</div>`;
+/* points breakdown laid out like a sum: yaku subtotal, multipliers, then the grand total */
+const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
+const sumBox=(base,mul,fin)=>`<div class="sum">${mul.length?`<div class="sr"><span>Jumlah yaku</span><b>${base} poin</b></div>${mul.map(m=>`<div class="sr mul"><span>${m}</span><b>×2</b></div>`).join('')}`:''}<div class="sr tot"><span>Total poin</span><b>${fin} poin</b></div></div>`;
 const ycards=cs=>{const y=yaku(cs);return y.length?y.map(x=>`<div class="yc"><div><span><strong>${x[3]} ${x[0]}</strong> · ${x[1]}</span><b>${x[2]} poin</b></div>${cg(formers(cs,x[0]))}</div>`).join(''):'<p class="note">Belum ada yaku.</p>'};
 async function showPile(p){const g=G,cs=g.cap[p],who=p?g.ai.s:'Kamu';
  const groups=['B','A','R','C'].map(t=>{const a=cs.filter(c=>c.t===t);return a.length?`<p class="ph">${KN[t]} ${TN[t]} · ${a.length}</p>${cg(a,'big')}`:''}).join('');
@@ -495,14 +499,14 @@ function koiBar(tot){const k=$('#kbar');k.innerHTML=`<p>Lihat meja dulu, lalu pu
  return new Promise(r=>{k.onclick=e=>{const b=e.target.closest('[data-k2]');if(!b)return;k.hidden=true;k.onclick=null;document.body.classList.remove('kb');r(b.dataset.k2)}})}
 async function askKoi(){const g=G,tot=g.last[0];const _r=await askKoi0(g,tot);track('decision',{choice:_r?'stop':'koi',pts:tot,round:g.round});return _r}
 async function askKoi0(g,tot){
- for(;;){const a=await modal(`<h2>Stop atau Koi-Koi?</h2>${ycards(g.cap[0])}<p>Total sekarang <b>${tot} poin</b>${tot>=7?' (akan dikali 2)':''}.</p><p class="note">Kalau Koi-Koi lalu ${g.ai.s} dapat yaku lebih dulu, poinnya dikali 2 dan kamu tidak dapat apa-apa di ronde ini.</p><div class="row"><button data-act="stop" class="pri">Stop &amp; ambil poin</button><button data-act="koi">Koi-Koi!</button></div><div class="row"><button data-act="look">Lihat meja</button></div>`);
+ for(;;){const a=await modal(`<h2>Stop atau Koi-Koi?</h2>${ycards(g.cap[0])}${(()=>{const M=[];if(tot>=7)M.push('7 poin atau lebih');if(g.koi&&g.koi[1])M.push(TKO(g.ai.s));return sumBox(tot,M,tot*2**M.length)})()}<p class="note">Kalau Koi-Koi lalu ${g.ai.s} dapat yaku lebih dulu, poinnya dikali 2 dan kamu tidak dapat apa-apa di ronde ini.</p><div class="row"><button data-act="stop" class="pri">Stop &amp; ambil poin</button><button data-act="koi">Koi-Koi!</button></div><div class="row"><button data-act="look">Lihat meja</button></div>`);
   if(g!==G)return true;if(a!=='look')return a==='stop';
   const b=await koiBar(tot);if(g!==G)return true;if(b!=='back')return b==='stop'}}
 
 async function endRound(w,special){const g=G;busy=true;g.ended=true;g.sel=null;g.choose=null;show();let pts=0,pay=0,body='',notes=[],mults=[];
  if(w!==null){
   if(special){pts=6;body=`<ul class="yl"><li><span>${special}</span><b>6 poin</b></li></ul>${cg(g.instCards||[],'big')}`}
-  else{pts=score(g.cap[w]);body=ycards(g.cap[w]);if(pts>=7){pts*=2;notes.push('Skor 7 atau lebih: ×2');mults.push('7 poin ke atas')}if(g.koi[1-w]){pts*=2;notes.push((w?'Kamu':g.ai.s)+' memanggil Koi-Koi tapi kalah duluan: ×2');mults.push((w?'Kamu':g.ai.s)+' sudah Koi-Koi')}}
+  else{const base=score(g.cap[w]),M=[];pts=base;if(pts>=7){pts*=2;M.push('7 poin atau lebih');mults.push('7 poin ke atas')}if(g.koi[1-w]){pts*=2;M.push(TKO(w?'Kamu':g.ai.s));mults.push((w?'Kamu':g.ai.s)+' sudah Koi-Koi')}body=ycards(g.cap[w])+sumBox(base,M,pts)}
   if(w===1)g.lostRound=true;pay=Math.min(pts,g.coins[1-w]);if(pay<pts)notes.push(`${w?'Koinmu':'Koin '+g.ai.s} hanya tersisa ${pay}文.`);g.dealer=w}
  const who=w===0?'Kamu':g.ai.s;
  if(w===0){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
@@ -690,8 +694,8 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
   else if(w!==null)await banner(w===0?'勝':'負',`${who} menang ronde ini · ${r.pay}文`,1100);
   if(g!==G)return;
   if(w!==null&&r.pay){const before=g.coins.slice();g.coins=[v.coins[0]-(w===0?r.pay:-r.pay),v.coins[1]-(w===1?r.pay:-r.pay)];show();await coinFly(1-w,w,r.pay);if(g!==G)return;g.coins=v.coins.slice();show()}}
- const notes=(r.mults||[]).map(m=>m==='seven'?'Skor 7 atau lebih: ×2':((w?'Kamu':g.ai.s)+' memanggil Koi-Koi tapi kalah duluan: ×2'));
- const body=w===null?'':r.special?`<ul class="yl"><li><span>${r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan'}</span><b>6 poin</b></li></ul>${cg(ids(r.cards),'big')}`:ycards(g.cap[w]);
+ const notes=[],OM=(r.mults||[]).map(m=>m==='seven'?'7 poin atau lebih':TKO(w?'Kamu':g.ai.s));
+ const body=w===null?'':r.special?`<ul class="yl"><li><span>${r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan'}</span><b>6 poin</b></li></ul>${cg(ids(r.cards),'big')}`:ycards(g.cap[w])+sumBox(score(g.cap[w]),OM,r.pts);
  if(v.phase==='over'){stopOnline();const won=v.coins[0]>v.coins[1],draw=v.coins[0]===v.coins[1];
   await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<h2 style="margin-top:14px">${won?'Kamu menang!':draw?'Imbang':`${g.ai.s} menang`}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Menu</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok','Menu','pri']]);
   track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round});return toMenu()}
@@ -703,7 +707,7 @@ const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnlin
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 CARDS.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
-window.__kk={DOJO,startMatch,endRound,coinFly,get G(){return G}};
+window.__kk={DOJO,DECK,askKoi0,startMatch,endRound,coinFly,get G(){return G}};
 }
 </script>
 <script>if('serviceWorker'in navigator&&window.parent===window)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
