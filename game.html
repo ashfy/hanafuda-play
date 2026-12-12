@@ -523,6 +523,7 @@ async function startOnline(){let o={};try{o=JSON.parse(localStorage.getItem('kk-
  try{const sb=await HPO_ON.client();if(g!==G)return;
   g.chan=sb.channel('room-'+o.room).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
   g.poll=setInterval(()=>sync(),8000);await sync()}catch(e){onlineErr(e)}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.online)sync()});
 function stopOnline(){const g=G;if(g&&g.online){clearInterval(g.poll);try{g.chan&&g.chan.unsubscribe()}catch(e){}}}
 async function sync(force){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({action:'sync',room:g.room});if(g===G){if(force)g.qseq=-1;enqueue(r.view)}}catch(e){if(g===G)onlineErr(e)}}
 function enqueue(v){const g=G;if(!g||!g.online||!v||v.seq<=g.qseq)return;g.qseq=v.seq;g.q=g.q.then(()=>applyView(g,v)).catch(e=>console.error(e))}

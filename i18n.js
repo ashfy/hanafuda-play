@@ -5,6 +5,8 @@
 (function(){
 const P=[
 /* ---- long sentences: home / menu ---- */
+['Ruanganmu masih menunggu lawan','Your room is still waiting for an opponent'],['Pertandingan online belum selesai','You have an unfinished online match'],
+['Tinggalkan','Leave'],['Lanjutkan','Continue'],['Kode ','Code '],
 ['Bagikan kode ini ke temanmu. Pertandingan dimulai otomatis begitu dia bergabung.','Share this code with your friend. The match starts as soon as they join.'],
 ['Ronde berikutnya dimulai begitu lawan juga siap.','The next round starts when your opponent is ready too.'],
 ['Lawan keluar dari pertandingan.','Your opponent left the match.'],

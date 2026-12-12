@@ -100,6 +100,14 @@ a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .tile.big{grid-column:span 2;background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 .tile.big i{background:var(--seal);color:#fff}
 @media(max-width:600px){.tile.big{grid-column:auto}}
+.resume{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--cream);color:#1c1410;border-radius:18px;padding:16px 18px;margin-bottom:14px;box-shadow:0 0 0 3px var(--gold),0 8px 24px #0005}
+.resume[hidden]{display:none}
+.resume i{flex:none;font-style:normal;width:46px;height:46px;border-radius:11px;background:var(--seal);color:#fff;display:grid;place-items:center;font:800 24px/1 "Shippori Mincho B1",serif;animation:rpulse 1.6s ease-in-out infinite alternate}
+@keyframes rpulse{to{box-shadow:0 0 0 6px #b3262b33}}
+.resume div{flex:1;min-width:180px}.resume b{display:block;font-size:17px}.resume span{font-size:14px;opacity:.8}
+.resume .rbtn{display:flex;gap:8px}
+.resume button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #1c1410;background:transparent;color:#1c1410;font-weight:700;cursor:pointer}
+.resume button.pri{background:var(--seal);border-color:var(--seal);color:#fff}
 .tile.soon{opacity:.6;border-style:dashed}.tile.soon .tag{margin-top:6px}
 .small{font-size:14px;opacity:.75;margin-top:20px}
 .narrow{max-width:760px}
@@ -229,6 +237,7 @@ body.playing main,body.playing footer{display:none}
       </div>
       <div class="fan" id="fan" aria-hidden="true"></div>
     </div>
+    <div class="resume" id="resume" hidden></div>
     <div class="menu" id="menu"></div>
     <p class="small">Progres dan pengaturan tersimpan di browser perangkat ini saja.</p>
   </div></header>
@@ -358,7 +367,23 @@ const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris',
 
 /* ---------- menu ---------- */
 const MENU=[['story','道','Story','Naik dari dojo ke dojo dan kalahkan 8 sensei.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['tutorial','学','Tutorial','Belajar aturan dan yaku langkah demi langkah.'],['tantangan','日','Tantangan harian','5 soal baru tiap hari. Jaga rentetanmu.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, main berdua.'],['ranked','段','Ranked','Lawan pemain lain dan naik peringkat.',1],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['profil','人','Profil & statistik','Menang, kalah, bintang, dan yaku favorit.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.'],['dukung','援','Dukung','Bantu biaya domain dan pengembangan mode online.']];
-function renderMenu(){const n=ls.get('hpo-name','');
+/* unfinished online match: offer to continue (only if this browser already has a guest login) */
+async function checkResume(){const box=$('#resume');let has=false;try{has=!!(sessionStorage.getItem('hpo-tab')==='1'?sessionStorage:localStorage).getItem('hpo-auth')}catch(e){}
+ if(!has||!window.HPO_ON){box.hidden=true;return}
+ try{const c=await HPO_ON.client(),me=(await c.auth.getUser()).data.user;if(!me){box.hidden=true;return}
+  const{data}=await c.from('rooms').select('id,code,status,host,guest,settings,created_at').in('status',['waiting','playing']).order('created_at',{ascending:false}).limit(1);
+  const r=data&&data[0];if(!r){box.hidden=true;return}
+  const oppId=r.host===me.id?r.guest:r.host;let opp='';
+  if(oppId){const p=await c.from('profiles').select('name').eq('id',oppId).maybeSingle();opp=(p.data&&p.data.name)||''}
+  const waiting=r.status==='waiting';
+  box.innerHTML=`<i>友</i><div><b>${waiting?'Ruanganmu masih menunggu lawan':'Pertandingan online belum selesai'}</b><span>${opp?'vs '+esc(opp)+' · ':''}Kode ${esc(r.code)} · ${esc(r.settings.rounds)} ronde</span></div><div class="rbtn"><button data-r="leave">Tinggalkan</button><button data-r="go" class="pri">Lanjutkan</button></div>`;
+  box.hidden=false;
+  box.onclick=async e=>{const b=e.target.closest('[data-r]');if(!b)return;
+   if(b.dataset.r==='go'){ls.set('kk-online',{room:r.id,code:r.code});location.hash='main-online';return}
+   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
+   b.disabled=true;try{await HPO_ON.call({action:'leave',room:r.id})}catch(x){}box.hidden=true}}
+ catch(e){box.hidden=true}}
+function renderMenu(){checkResume();const n=ls.get('hpo-name','');
  $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
  $('#menu').onclick=e=>{const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
  $('#menu').innerHTML=MENU.map(([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}</i><div><b>${t}</b><span>${d}</span></div></a>`).join('')}
