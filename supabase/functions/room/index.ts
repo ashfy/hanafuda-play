@@ -73,7 +73,7 @@ interface S {
   pending: { p: number; card: number; options: number[] } | null; decider: number; ready: boolean[];
   log: Last; result: Record<string, unknown> | null; reveal: number | null; lift: number[]; seq: number; leftBy: number | null;
   // ranked: time bank per player (Master Duel style), match end info and rating change
-  bot?: boolean; botD?: number;
+  bot?: boolean; botD?: number; bank?: number; add?: number;
   ranked?: boolean; timed?: boolean; clock?: number[]; actor?: number; tStart?: number; tKey?: string; reAt?: number;
   final?: { winner: number | null; reason: string } | null; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[] } | null;
 }
@@ -101,7 +101,7 @@ function arm(s: S, now: number) {
   let grace = 2000;
   if (s.phase === "play") {
     const key = `${s.round}:${s.hands[0].length + s.hands[1].length}:${s.turn}`;
-    if (key !== s.tKey) { s.tKey = key; s.clock![a] = Math.min(BANK, s.clock![a] + ADD); grace = s.hands[0].length + s.hands[1].length === 16 ? 5000 : 3200; }
+    if (key !== s.tKey) { s.tKey = key; s.clock![a] = Math.min(s.bank ?? BANK, s.clock![a] + (s.add ?? ADD)); grace = s.hands[0].length + s.hands[1].length === 16 ? 5000 : 3200; }
   }
   s.actor = a; s.tStart = now + grace;
 }
@@ -247,7 +247,7 @@ function view(s: S, p: number, status: string) {
     ready: [s.ready[p], s.ready[o]],
     result: r ? { ...r, winner: rel(r.winner as number | null) } : null,
     leftBy: rel(s.leftBy),
-    ranked: !!s.ranked, bot: !!s.bot, timed: !!s.timed, now: Date.now(),
+    ranked: !!s.ranked, bot: !!s.bot, timed: !!s.timed, bank: s.bank ?? BANK, now: Date.now(),
     clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]] } : null,
@@ -311,10 +311,10 @@ async function rateMatch(roomId: string, s: S) {
   s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d };
 }
 
-async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0) {
+async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0, tl = 0) {
   let room: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !room; i++) {
-    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot } }).select("id,code").single();
+    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot, tl } }).select("id,code").single();
     if (!error) room = data;
   }
   if (!room) throw new Bad("gagal membuat ruangan", 500);
@@ -323,6 +323,8 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
     ready: [false, false], log: null, result: null, reveal: null, lift: [], seq: 1, leftBy: null };
   if (ranked) { s.ranked = true; s.timed = true; s.clock = [BANK - ADD, BANK - ADD]; }
   if (bot) { s.bot = true; s.botD = bot; s.players[1] = "bot"; }
+  const TL: Record<number, number[]> = { 1: [120000, 15000], 2: [60000, 10000], 3: [30000, 5000] };
+  if (!ranked && TL[tl]) { s.timed = true; s.bank = TL[tl][0]; s.add = TL[tl][1]; s.clock = [s.bank - s.add, s.bank - s.add]; }
   if (guest || bot) { nextRound(s); arm(s, Date.now()); }
   await admin.from("room_state").insert({ room_id: room.id, state: s, seq: 1 });
   await publish(room.id, s, guest || bot ? "playing" : "waiting");
@@ -364,7 +366,8 @@ Deno.serve(async (req) => {
       const coins = Number.isInteger(ask) && ask >= 5 && ask <= 500 ? ask : (({ 3: 20, 6: 30, 12: 50 } as Record<number, number>)[rounds] ?? 30);
       const name = cleanName(b.name);
       await admin.from("profiles").upsert({ id: uid, name });
-      const room = await makeRoom(uid, name, null, "", rounds, coins, false);
+      const tl = [1, 2, 3].includes(Number(b.tl)) ? Number(b.tl) : 0; // optional time bank from the Advanced menu
+      const room = await makeRoom(uid, name, null, "", rounds, coins, false, 0, tl);
       return json({ room: room.id, code: room.code });
     }
 
@@ -416,7 +419,7 @@ Deno.serve(async (req) => {
       if (!upd?.length) throw new Bad("ruangan sudah penuh", 409);
       const { data: st } = await admin.from("room_state").select("state,seq").eq("room_id", room.id).single();
       const s = st!.state as S; s.players[1] = uid; s.names[1] = name; s.seq = st!.seq + 1;
-      nextRound(s);
+      nextRound(s); arm(s, Date.now());
       await admin.from("room_state").update({ state: s, seq: s.seq, updated_at: new Date().toISOString() }).eq("room_id", room.id);
       await publish(room.id, s, "playing");
       return json({ room: room.id, code: room.code });
