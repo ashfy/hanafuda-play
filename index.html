@@ -296,6 +296,9 @@ nav .lang{margin-left:4px}
 .fq{margin:12px 0 6px}
 .fseg{display:flex;gap:8px}.fseg button{flex:1;min-height:48px;border-radius:12px;border:2px solid #1c141026;background:transparent;color:#1c1410;font-weight:700}
 .fseg button.on{background:#b3262b;border-color:#b3262b;color:#fff}
+.fseg.fwrap{flex-wrap:wrap}.fseg.fwrap button{flex:1 0 28%;min-height:44px}
+.adv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.adv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.adv summary::-webkit-details-marker{display:none}.adv summary::before{content:'▸';transition:transform .15s}.adv[open] summary::before{transform:rotate(90deg)}
+.ccin{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:15px}.ccin input{width:96px;min-height:42px;border-radius:10px;border:2px solid #1c141026;padding:0 10px;font:inherit;background:transparent;color:inherit}
 .fnote{font-size:14px;opacity:.7;margin:14px 0 0}
 .frow{display:flex;gap:10px;margin-top:16px}.frow button{flex:1;min-height:50px;border-radius:12px;border:2px solid #1c1410;background:transparent;color:#1c1410;font-weight:700}
 .frow button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
@@ -511,6 +514,12 @@ const cimg=id=>`<img src="cards/${id}.webp" alt="${esc(M[DECK[id].m][1]+' · '+D
 const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris','Dojo Peony','Dojo Hagi','Dojo Susuki','Dojo Krisan','Dojo Maple','Dojo Willow','Dojo Paulownia'];
 const SENSEI=['Matsuo','Umeko','Haruma','Fujino','Shōbu','Botan','Hagimaru','Tsukikage','Kikumaro','Kaede','Yanagi','Kiri'];
 const CF=r=>({3:20,6:30,12:50})[r]||30;
+/* advanced: custom starting coins (cc=0 means automatic, by round count) */
+const CCOK=v=>Number.isInteger(v)&&v>=5&&v<=500,CC=o=>CCOK(o.cc)?o.cc:CF(o.r);
+const advHTML=o=>{const on=CCOK(o.cc),P=[10,20,30,50,100];return `<details class="adv"${o.advOpen||on?' open':''}><summary>Lanjutan</summary><p class="fq">Modal koin tiap pemain</p><div class="fseg fwrap"><button data-v="cc:0" class="${on?'':'on'}">Otomatis</button>${P.map(x=>`<button data-v="cc:${x}" class="${o.cc===x?'on':''}">${x}</button>`).join('')}</div><label class="ccin">Atau ketik jumlahnya <input type="number" inputmode="numeric" min="5" max="500" step="1" data-cc value="${on&&!P.includes(o.cc)?o.cc:''}" placeholder="5–500"></label></details>`};
+const coinNote=o=>CCOK(o.cc)?`<p class="fnote">Modal koin: <b>${o.cc}文</b> untuk tiap pemain (diatur di Lanjutan)</p>`:`<p class="fnote">Modal koin otomatis: <b>${CF(o.r)}文</b> untuk tiap pemain (3 ronde 20文 · 6 ronde 30文 · 12 ronde 50文)</p>`;
+const advBind=(d,o,draw)=>{d.ontoggle=null;d.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.adv'))o.advOpen=e.target.open},true);
+ d.oninput=e=>{const i=e.target.closest('[data-cc]');if(!i)return;const v=Math.round(+i.value);if(CCOK(v)){o.cc=v;d.querySelectorAll('.adv [data-v^="cc:"]').forEach(b=>b.classList.remove('on'));const n=d.querySelector('.coinN');if(n)n.outerHTML=coinNote(o).replace('class="fnote"','class="fnote coinN"')}}};
 const storyGet=()=>{const st=ls.get('kk-story',null);if(st&&st.v===2)return st;const P=ls.get('kk-prog',{st:{}}),o={v:2,m:{},b:{},cards:[]},MAP=[0,1,2,3,4,9,10,11];for(const k in P.st||{}){const n=+P.st[k];if(n>0&&MAP[k]!=null){o.m[MAP[k]]=[n,n,n,n];for(let j=0;j<4;j++)o.cards.push(MAP[k]*4+j)}}return o};
 const stStars=st=>{let t=0;for(const i in st.m)t+=st.m[i].reduce((a,b)=>a+b,0);for(const i in st.b||{})t+=st.b[i].reduce((a,b)=>a+b,0);return t};
 const stCur=st=>{for(let i=0;i<12;i++)if(!((st.m[i]||[])[3]))return i;return 12};
@@ -635,15 +644,15 @@ function renderSet(){renderAcct();$('#updBtn').onclick=async()=>{const b=$('#upd
   r[1].forEach(ls.del);if(window.HPO_ON)HPO_ON.push(true);b.classList.remove('arm');b.textContent=r[0]+' dihapus';b.disabled=true;if(frame.src){frame.removeAttribute('src');lastGame=''}}}
 
 /* ---------- free play dialog (on the home page, before the game loads) ---------- */
-function openFreeDlg(){const o=Object.assign({lv:1,r:6,c:30},ls.get('kk-free',{})),S=ls.get('kk-stats',{w:0,l:0,d:0}),d=$('#fdlg');
+function openFreeDlg(){const o=Object.assign({lv:1,r:6,c:30,cc:0},ls.get('kk-free',{})),S=ls.get('kk-stats',{w:0,l:0,d:0}),d=$('#fdlg');
  const LV=['Mudah','Sedang','Sulit'];
  const draw=()=>{d.querySelector('.fbody').innerHTML=`<p class="fq">Tingkat lawan</p><div class="fseg">${LV.map((x,k)=>`<button data-v="lv:${k}" class="${o.lv===k?'on':''}">${x}</button>`).join('')}</div>
   <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
-  <p class="fnote">Modal koin otomatis: <b>${CF(o.r)}文</b> untuk tiap pemain (3 ronde 20文 · 6 ronde 30文 · 12 ronde 50文)</p>
+  ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}
   <p class="fnote">Rekor main bebas: ${S.w} menang · ${S.l} kalah · ${S.d} seri</p>`};
- draw();d.hidden=false;d.querySelector('[data-f=go]').focus({preventScroll:true});
+ draw();advBind(d,o,draw);d.hidden=false;d.querySelector('[data-f=go]').focus({preventScroll:true});
  d.onclick=e=>{const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
-  const f=e.target.closest('[data-f]');if(f||e.target===d){d.hidden=true;if(f&&f.dataset.f==='go'){o.c=CF(o.r);ls.set('kk-free',o);location.hash='lawan-bot'}}}}
+  const f=e.target.closest('[data-f]');if(f||e.target===d){d.hidden=true;if(f&&f.dataset.f==='go'){if(!CCOK(o.cc))o.cc=0;o.c=CC(o);ls.set('kk-free',o);location.hash='lawan-bot'}}}}
 /* ---------- donate ----------
    Fill these in when the accounts exist. Empty url/addr = shown as "belum dipasang".
    crypto: one entry per address, always with its network. */
@@ -661,14 +670,14 @@ function renderDukung(){const D=DONATE,ok=u=>/^https:\/\//.test(u||'');
  $('#dons').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(ws[+b.dataset.copy].addr);b.textContent='Tersalin ✓'}catch(err){const r=document.createRange();r.selectNodeContents($('#wa'+b.dataset.copy));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Pilih lalu salin'}};
  if(ws.length)loadQR().then(Q=>ws.forEach((w,k)=>{const el=$('#wq'+k);if(el&&!el.childNodes.length)new Q(el,{text:w.addr,width:200,height:200,correctLevel:Q.CorrectLevel.M})})).catch(()=>ws.forEach((w,k)=>{const el=$('#wq'+k);if(el)el.remove()}))}
 /* ---------- online lobby ---------- */
-function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30},ls.get('kk-online-set',{}));let mode=code?'join':'new';
+function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30,cc:0},ls.get('kk-online-set',{}));let mode=code?'join':'new';
  $('#oname').value=ls.get('hpo-name','');if(code)$('#ocode').value=code;
  const canFr=!!(window.HPO_FR&&HPO_FR.me());$('#otfr').hidden=!canFr;
  const draw=()=>{d.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('on',b.dataset.ot===mode));$('#onew').hidden=mode!=='new';$('#ojoin').hidden=mode!=='join';$('#ofr').hidden=mode!=='fr';d.querySelector('[data-o=go]').hidden=mode==='fr';$('#oname').closest('.fbox').classList.toggle('frmode',mode==='fr');
   if(mode==='fr'){const rk=f=>({playing:1,online:0}[HPO_FR.presence(f.user_id)]??2),L=HPO_FR.list().filter(f=>f.status==='accepted').sort((a,b)=>rk(a)-rk(b));$('#ofr').innerHTML=L.length?`<p class="fq">Pilih teman untuk diajak duel</p><ul class="frl ofl">${L.map(f=>`<li><button class="fr" data-fr="${f.user_id}">${avHTML(f,HPO_FR.presence(f.user_id))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></span><span class="go">⚔</span></button></li>`).join('')}</ul>`:`<p class="fq">Belum ada teman.</p><p><a class="mini" href="#teman" data-close>Tambah teman</a></p>`}
-  $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div><p class="fnote">Modal koin otomatis: <b>${CF(o.r)}文</b> untuk tiap pemain (3 ronde 20文 · 6 ronde 30文 · 12 ronde 50文)</p>`;
+  $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}`;
   d.querySelector('[data-o=go]').textContent=mode==='new'?'Buat ruangan':'Gabung'};
- draw();d.querySelector('.oerr').textContent='';d.hidden=false;
+ draw();advBind(d,o,draw);d.querySelector('.oerr').textContent='';d.hidden=false;
  d.onclick=async e=>{const t=e.target.closest('[data-ot]');if(t){mode=t.dataset.ot;draw();return}
   const fb=e.target.closest('[data-fr]');if(fb){d.hidden=true;openChat(fb.dataset.fr,true);return}
   if(e.target.closest('[data-close]')){d.hidden=true;return}
@@ -679,8 +688,8 @@ function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30},ls.ge
   if(!name){err.textContent='Tulis namamu dulu.';$('#oname').focus();return}
   const cd=$('#ocode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(mode==='join'&&cd.length!==6){err.textContent='Kode ruangan harus 6 huruf.';return}
-  ls.set('hpo-name',name);ls.set('kk-online-set',{r:o.r,c:CF(o.r)});b.disabled=true;const old=b.textContent;b.textContent='Menghubungkan…';err.textContent='';
-  try{const r=await HPO_ON.call(mode==='new'?{action:'create',name,rounds:o.r,coins:CF(o.r)}:{action:'join',name,code:cd});
+  ls.set('hpo-name',name);if(!CCOK(o.cc))o.cc=0;ls.set('kk-online-set',{r:o.r,c:CC(o),cc:o.cc});b.disabled=true;const old=b.textContent;b.textContent='Menghubungkan…';err.textContent='';
+  try{const r=await HPO_ON.call(mode==='new'?{action:'create',name,rounds:o.r,coins:CC(o)}:{action:'join',name,code:cd});
    ls.set('kk-online',{room:r.room,code:r.code});track(mode==='new'?'online_create':'online_join',{});d.hidden=true;location.hash='main-online'}
   catch(x){err.textContent=x.message||String(x)}finally{b.disabled=false;b.textContent=old}}}
 /* ---------- friends & chat UI ---------- */

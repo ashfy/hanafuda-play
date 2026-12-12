@@ -382,7 +382,7 @@ async function openDojo(i){const d=DOJO[i];if(!dojoOpen(i))return;const nx=nextM
  if(a&&a[0]==='m')startMatch(d.matches[+a.slice(1)],i,+a.slice(1))}
 
 const FL=[['Mudah',.3,.35],['Sedang',.65,.45],['Sulit',1,.45]];
-function freeAI(lv,r,c){return{...FREE,d:FL[lv][1],koi:FL[lv][2],r,c:coinsFor(r),s:'Lawan ('+FL[lv][0]+')',n:'Main bebas'}}
+function freeAI(lv,r,c){return{...FREE,d:FL[lv][1],koi:FL[lv][2],r,c:c||coinsFor(r),s:'Lawan ('+FL[lv][0]+')',n:'Main bebas'}}
 async function openFree(){let lv=1,r=6,c=30;const L=FL;
  const m=$('#modal');const draw=()=>`<h2>Main bebas</h2><p>Tingkat lawan</p><div class="seg">${L.map((x,i)=>`<button data-v="l${i}" class="${i===lv?'on':''}">${x[0]}</button>`).join('')}</div><p>Jumlah ronde</p><div class="seg">${[3,6,12].map(x=>`<button data-v="r${x}" class="${x===r?'on':''}">${x}</button>`).join('')}</div><p class="note">Modal koin: <b>${coinsFor(r)}文</b> (otomatis: 3 ronde 20文, 6 ronde 30文, 12 ronde 50文)</p><p class="note">Rekor main bebas: ${stats.w} menang · ${stats.l} kalah · ${stats.d} seri</p><div class="row"><button data-act="x">Batal</button><button data-act="go" class="pri">Mulai</button></div>`;
  const p=modal(draw(),true);
@@ -688,7 +688,7 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
  const a=await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Ronde berikutnya</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok','Ronde berikutnya','pri']]);
  if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);await sendAct({action:'ready'})}
 
-const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=[30,60].includes(o.c)?o.c:30;$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c),-1),EMB?480:0)}
+const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c),-1),EMB?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 CARDS.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));

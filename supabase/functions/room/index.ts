@@ -206,7 +206,9 @@ Deno.serve(async (req) => {
 
     if (b.action === "create") {
       const rounds = [3, 6, 12].includes(Number(b.rounds)) ? Number(b.rounds) : 6;
-      const coins = ({ 3: 20, 6: 30, 12: 50 } as Record<number, number>)[rounds] ?? 30; // starting coins follow the match length
+      const ask = Number(b.coins);
+      // starting coins: the host's custom amount (5-500, from the Advanced menu) or the default for the match length
+      const coins = Number.isInteger(ask) && ask >= 5 && ask <= 500 ? ask : (({ 3: 20, 6: 30, 12: 50 } as Record<number, number>)[rounds] ?? 30);
       const name = cleanName(b.name);
       await admin.from("profiles").upsert({ id: uid, name });
       let room: { id: string; code: string } | null = null;
