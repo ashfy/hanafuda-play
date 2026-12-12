@@ -116,6 +116,7 @@ body.inchat{overflow:hidden}
 .tile.rk i{filter:grayscale(1);opacity:.55}.tile.rk b,.tile.rk>div>span{opacity:.6}
 .tile.rk .glogin.sm{margin-top:10px;min-height:40px;padding:0 14px;font-size:14px}.tile.rk .glogin.sm span{opacity:1}
 .tile.rk .rkerr{display:block;margin-top:6px;color:#ffd0c8;font-size:13px}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:8px 0 6px}.sa{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #1c141018;border-radius:14px;padding:10px}.sa .sp{position:relative;flex:none;width:88px;height:88px}.sa .sp>img:first-child{width:88px;height:88px;object-fit:cover;object-position:50% 15%;border-radius:12px;background:#efe4cf}.sa .sb{position:absolute;right:-6px;bottom:-6px;width:30px;height:49px;border-radius:4px;box-shadow:0 2px 6px #0005;border:1.5px solid #fff}.sa .q{position:absolute;inset:0;display:grid;place-items:center;font:800 36px 'Shippori Mincho B1',serif;color:#fff8}.sa.lock .sp{overflow:hidden;border-radius:12px}.sa.lock .sp>img:first-child{filter:grayscale(1) blur(5px) brightness(.55);transform:scale(1.1)}.sa .si b{display:block;font-size:16px}.sa .si small{display:block;font-size:13px;opacity:.75}.sa .ss{display:block;font-size:13px;color:#b3262b;font-weight:700;margin-top:3px}.sa .si p{margin:4px 0 0;font:italic 14px/1.35 Inter,system-ui,sans-serif;opacity:.85}.sa.lock .ss{color:inherit;opacity:.65;font-weight:500}
 .bgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:8px}.bgrid .bk{border:2px solid transparent;background:none;border-radius:12px;padding:6px;text-align:center;color:inherit;font:inherit;cursor:pointer}.bgrid .bk img{width:100%;aspect-ratio:200/328;border-radius:6px;box-shadow:0 3px 8px #0003;display:block;margin-bottom:5px}.bgrid .bk b{display:block;font-size:13px}.bgrid .bk small{font-size:12px;opacity:.75}.bgrid .bk.on{border-color:#b3262b;background:#b3262b10}.bgrid .bk.on small{color:#b3262b;opacity:1;font-weight:700}.bgrid .bk.lock img{filter:grayscale(1) brightness(.5)}.bgrid .bk.lock{cursor:default;opacity:.75}
 .kgrid figure.nown img{filter:grayscale(.85) opacity(.55)}
 .btn.pri{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
@@ -395,6 +396,9 @@ body.playing main,body.playing footer{display:none}
     <p class="small" id="kown"></p>
     <div class="seg" id="kseg"></div>
     <div class="kgrid" id="kgrid"></div>
+    <h3 class="sub">Penghargaan sensei</h3>
+    <p class="small" id="ksown"></p>
+    <div class="sgrid" id="ksen"></div>
     <h3 class="sub">Motif belakang kartu</h3>
     <p class="small" id="kbown"></p>
     <div class="bgrid" id="kbacks"></div>
@@ -516,6 +520,7 @@ const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const cimg=id=>`<img src="cards/${id}.webp" alt="${esc(M[DECK[id].m][1]+' · '+DECK[id].nm)}" draggable="false">`;
 const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris','Dojo Peony','Dojo Hagi','Dojo Susuki','Dojo Krisan','Dojo Maple','Dojo Willow','Dojo Paulownia'];
+const SENX=[['Sensei Matsuo', 'Pemburu elang', 'Matamu tajam. Elangku pun mengakuinya.'], ['Sensei Umeko', 'Nenek pemanah', 'Hohoho, tanganmu cekatan sekali.'], ['Sensei Haruma', 'Petarung nekat', 'Ha! Pukulanmu kena juga. Hebat!'], ['Sensei Fujino', 'Pemanah berbaju zirah', 'Bidikanmu lebih jitu dariku.'], ['Sensei Shōbu', 'Pendekar pengembara', 'Duel yang jujur. Kamu pantas menang.'], ['Sensei Botan', 'Pendekar gada', 'Gadaku kalah? Kamu kuat juga!'], ['Sensei Hagimaru', 'Pengelana lincah', 'Wah, kamu lebih gesit dariku!'], ['Sensei Tsukikage', 'Pendekar bayangan bulan', 'Bulan malam ini memihakmu.'], ['Sensei Kikumaro', 'Bangsawan pemanah', 'Anggun sekali. Aku terkesan.'], ['Sensei Kaede', 'Pemburu rusa', 'Buruanku lolos. Kamu pemburu yang baik.'], ['Sensei Yanagi', 'Nelayan sungai', 'Jalamu lebih lebar dari jalaku.'], ['Grandmaster Kiri', 'Panglima terakhir', 'Kipas perangku turun. Kamulah Master Hanafuda.']];
 const SENSEI=['Matsuo','Umeko','Haruma','Fujino','Shōbu','Botan','Hagimaru','Tsukikage','Kikumaro','Kaede','Yanagi','Kiri'];
 const CF=r=>({3:20,6:30,12:50})[r]||30;
 /* advanced: custom starting coins (cc=0 means automatic, by round count) */
@@ -614,6 +619,10 @@ function renderKoleksi(){const Yc=ls.get('kk-yaku',{});
  $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};
  const OWN=new Set(storyGet().cards);$('#kown').textContent=`Terkumpul dari Story: ${OWN.size}/48 kartu`;
  $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure class="${OWN.has(c.id)?'own':'nown'}">${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓':''}</figcaption></figure>`).join('');
+ /* sensei awards: portrait, title, stars and the card back won from each sensei */
+ {const SPa=storyGet(),wonA=i=>((SPa.m[i]||[])[3]||0)>0,stA=i=>(SPa.m[i]||[]).reduce((x,y)=>x+(+y||0),0),nW=[...Array(12).keys()].filter(wonA).length;
+  $('#ksown').textContent=`Sensei dikalahkan: ${nW}/12`;
+  $('#ksen').innerHTML=SENX.map(([nm,ti,qw],i)=>{const ok=wonA(i);return `<article class="sa${ok?'':' lock'}"><div class="sp"><img src="sensei/${i+1}.webp" alt="" loading="lazy">${ok?`<img class="sb" src="backs/${i+1}.webp" alt="">`:'<span class="q">?</span>'}</div><div class="si"><b>${ok?nm:'???'}</b><small>${ok?ti:DOJOS[i]}</small>${ok?`<span class="ss">${stA(i)}/12 ★ · ${DOJOS[i]}</span><p>“${qw}”</p>`:`<span class="ss">Kalahkan sensei ${DOJOS[i]} untuk membuka</span>`}</div></article>`}).join('')}
  /* card backs: classic + one per sensei beaten */
  const SP=storyGet(),won=i=>((SP.m[i]||[])[3]||0)>0;let cur=+ls.get('hpo-back',0)||0;if(cur&&!won(cur-1))cur=0;
  $('#kbown').textContent=`Kalahkan sensei untuk membuka motifnya. Terbuka: ${1+[...Array(12).keys()].filter(won).length}/13. Ketuk untuk memakai.`;
