@@ -41,7 +41,7 @@ document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hid
 /* ---------- building blocks ---------- */
 function env(g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)}
 function tone(freq,t,{type='sine',a=.005,d=.3,v=.3,out=mSfx,det=0}={}){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.setValueAtTime(freq,t);if(det)o.detune.value=det;o.connect(g);g.connect(out);env(g,t,a,v,d);o.start(t);o.stop(t+a+d+.05);return o}
-function noise(t,{f=2000,q=1,d=.06,v=.3,type='bandpass',out=mSfx,sweep=0}={}){const s=ctx.createBufferSource(),bf=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;bf.type=type;bf.frequency.setValueAtTime(f,t);if(sweep)bf.frequency.exponentialRampToValueAtTime(sweep,t+d);bf.Q.value=q;s.connect(bf);bf.connect(g);g.connect(out);env(g,t,.002,v,d);s.start(t);s.stop(t+d+.05)}
+function noise(t,{f=2000,q=1,d=.06,v=.3,type='bandpass',out=mSfx,sweep=0,a=.002}={}){const s=ctx.createBufferSource(),bf=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;bf.type=type;bf.frequency.setValueAtTime(f,t);if(sweep)bf.frequency.exponentialRampToValueAtTime(sweep,t+d);bf.Q.value=q;s.connect(bf);bf.connect(g);g.connect(out);env(g,t,a,v,d);s.start(t);s.stop(t+d+a+.05)}
 /* koto-ish pluck: bright attack, fast decay, slight pitch settle */
 function pluck(freq,t,v=.25,out=mSfx,d=1.1){const o=ctx.createOscillator(),o2=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
  o.type='triangle';o2.type='sawtooth';o.frequency.setValueAtTime(freq*1.01,t);o.frequency.exponentialRampToValueAtTime(freq,t+.04);o2.frequency.value=freq*2;
@@ -62,7 +62,8 @@ const FX={
   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(90,t+.06);o.connect(g);g.connect(mSfx);env(g,t,.002,.45,.08);o.start(t);o.stop(t+.12)},
  pachiChime(t){FX.pachi(t);pluck(N(deg(9)),t+.05,.12,mSfx,.7);pluck(N(deg(12)),t+.11,.1,mSfx,.8)},
  take(t){FX.pachiChime(t)},
- flip(t){noise(t,{f:900,q:.8,d:.16,v:.22,sweep:4500})},
+
+ flip(){/* drawing from the deck is silent on purpose */},
  deal(t){noise(t,{f:2600,q:1.2,d:.03,v:.22})},
  yaku(t){[0,2,4,7].forEach((s,i)=>{pluck(N(deg(s+5)),t+i*.09,.2,mSfx,1.2);tone(N(deg(s+10)),t+i*.09,{d:.9,v:.05})})},
  koi(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(55,t+.35);o.connect(g);g.connect(mSfx);env(g,t,.004,.7,.45);o.start(t);o.stop(t+.5);noise(t,{f:300,q:.7,d:.18,v:.4,type:'lowpass'});
