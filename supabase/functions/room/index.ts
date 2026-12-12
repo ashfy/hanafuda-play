@@ -5,7 +5,6 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
 const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
-const ANON = Deno.env.get("SUPABASE_ANON_KEY")!;
 const admin = createClient(URL_, SERVICE, { auth: { persistSession: false } });
 
 const CORS = {
@@ -15,6 +14,16 @@ const CORS = {
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
 class Bad extends Error { constructor(m: string, public code = 400) { super(m); } }
+// The gateway already checked the token's signature (verify_jwt), so its claims can be read here without a call to the auth server.
+function claims(auth: string): Record<string, unknown> {
+  try {
+    const p = auth.replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(p.padEnd(Math.ceil(p.length / 4) * 4, "=")));
+  } catch { return {}; }
+}
+// work that the player does not need to wait for (realtime tick, room status) runs after the response
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined;
+const later = async (p: Promise<unknown>) => { if (typeof EdgeRuntime !== "undefined" && EdgeRuntime?.waitUntil) EdgeRuntime.waitUntil(p.catch(() => {})); else await p; };
 
 /* ---------------- cards ---------------- */
 type T = "B" | "A" | "R" | "C";
@@ -352,11 +361,9 @@ async function rqStatus(uid: string) {
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: CORS });
   try {
-    const auth = req.headers.get("Authorization") || "";
-    const uc = createClient(URL_, ANON, { global: { headers: { Authorization: auth } }, auth: { persistSession: false } });
-    const { data: u, error: ue } = await uc.auth.getUser();
-    if (ue || !u?.user) throw new Bad("belum masuk", 401);
-    const uid = u.user.id;
+    const cl = claims(req.headers.get("Authorization") || "");
+    if (typeof cl.sub !== "string" || cl.role !== "authenticated") throw new Bad("belum masuk", 401);
+    const uid = cl.sub, isAnon = cl.is_anonymous === true;
     const b = await req.json().catch(() => ({})) as Record<string, unknown>;
 
     if (b.action === "create") {
@@ -373,7 +380,7 @@ Deno.serve(async (req) => {
 
     /* ranked queue: join / poll / leave */
     if (b.action === "rq_bot") {
-      if (u.user.is_anonymous) throw new Bad("Masuk dengan Google dulu untuk main Ranked.", 403);
+      if (isAnon) throw new Bad("Masuk dengan Google dulu untuk main Ranked.", 403);
       const { data: q } = await admin.from("ranked_queue").select("*").eq("user_id", uid).maybeSingle();
       if (q && q.room_id) return json({ status: "matched", room: q.room_id, code: q.code });
       await admin.from("ranked_queue").delete().eq("user_id", uid);
@@ -386,7 +393,7 @@ Deno.serve(async (req) => {
     }
 
     if (b.action === "rq_join" || b.action === "rq_poll" || b.action === "rq_leave") {
-      if (u.user.is_anonymous) throw new Bad("Masuk dengan Google dulu untuk main Ranked.", 403);
+      if (isAnon) throw new Bad("Masuk dengan Google dulu untuk main Ranked.", 403);
       if (b.action === "rq_leave") { await admin.from("ranked_queue").delete().eq("user_id", uid).is("room_id", null); return json({ ok: true }); }
       const now = new Date().toISOString();
       if (b.action === "rq_join") {
@@ -427,16 +434,14 @@ Deno.serve(async (req) => {
 
     // actions inside a room
     const roomId = String(b.room || "");
-    const { data: room } = await admin.from("rooms").select("*").eq("id", roomId).maybeSingle();
+    const readState = () => admin.from("room_state").select("state,seq").eq("room_id", roomId).single();
+    const [{ data: room }, first] = await Promise.all([admin.from("rooms").select("*").eq("id", roomId).maybeSingle(), readState()]);
     if (!room) throw new Bad("ruangan tidak ditemukan", 404);
     const p = room.host === uid ? 0 : room.guest === uid ? 1 : -1;
     if (p < 0) throw new Bad("kamu bukan pemain di ruangan ini", 403);
-    if (b.action === "sync") {
-      const { data: st } = await admin.from("room_state").select("state").eq("room_id", roomId).single();
-      return json({ view: view(st!.state as S, p, room.status) });
-    }
+    if (b.action === "sync") return json({ view: view(first.data!.state as S, p, room.status) });
     for (let attempt = 0; attempt < 3; attempt++) {
-      const { data: st } = await admin.from("room_state").select("state,seq").eq("room_id", roomId).single();
+      const { data: st } = attempt === 0 ? first : await readState();
       const s = st!.state as S;
       if (b.action === "leave" && s.phase === "waiting") {
         await admin.from("rooms").update({ status: "left" }).eq("id", roomId);
@@ -469,10 +474,10 @@ Deno.serve(async (req) => {
       const { data: ok } = await admin.from("room_state").update({ state: s, seq: s.seq, updated_at: new Date().toISOString() }).eq("room_id", roomId).eq("seq", st!.seq).select("room_id");
       if (!ok?.length) continue; // someone else wrote first: retry on fresh state
       const status = s.phase === "over" ? "done" : s.phase === "left" ? "left" : "playing";
-      await Promise.all([
+      await later(Promise.all([
         status !== room.status ? admin.from("rooms").update({ status, updated_at: new Date().toISOString() }).eq("id", roomId) : null,
         publish(roomId, s, status),
-      ]);
+      ]));
       // send the acting player's new view straight back, so their screen does not wait for the realtime tick
       return json({ ok: true, seq: s.seq, view: view(s, p, status) });
     }

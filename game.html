@@ -735,7 +735,7 @@ async function applyView(g,v){if(g!==G)return;const prev=g.view;g.view=v;g.ai.s=
  if(prev&&!newRound)for(const p of [0,1])if(v.koi[p]>prev.koi[p]){setFromView(g,v);show();await banner('こいこい',p?g.ai.s+' melanjutkan!':'Kamu melanjutkan!',1200);if(g!==G)return}
  setFromView(g,v);busy=true;show();
  if(!v.result||!v.result.special)await yakuBanners(g,v);if(g!==G)return;
- if(v.bot&&((v.phase==='play'&&v.turn===1)||(v.phase==='choose'&&v.pending&&!v.pending.mine)||(v.phase==='decide'&&v.decide&&!v.decide.mine))){busy=true;show();setTimeout(()=>{if(G===g&&g.view===v)sendAct({action:'botgo'})},650);return}
+ if(v.bot&&((v.phase==='play'&&v.turn===1)||(v.phase==='choose'&&v.pending&&!v.pending.mine)||(v.phase==='decide'&&v.decide&&!v.decide.mine))){busy=true;show();setTimeout(()=>{if(G===g&&g.view===v)sendAct({action:'botgo'})},300);return}
  if(v.phase==='play'){busy=v.turn!==0;show();return}
  if(v.phase==='choose'){if(v.pending&&v.pending.mine){busy=true;g.choose={m:DECK[v.pending.card].m,r:c=>{g.choose=null;show();sendAct({action:'choose',target:c.id})}};show()}return}
  if(v.phase==='decide'){if(v.decide&&v.decide.mine){const stop=await askKoi0(g,score(g.cap[0]));if(g!==G)return;await sendAct({action:'decide',stop})}return}
