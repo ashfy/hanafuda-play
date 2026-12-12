@@ -3,7 +3,7 @@
 (function(){
 if(window.HPO_SND)return;
 /* ---------- settings ---------- */
-const DEF={sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal',vib:true,hint:true};
+const DEF={bgmStyle:'matsuri',sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal',vib:true,hint:true};
 const KEY='hpo-set';let S=load(),subs=[];
 function load(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){return{...DEF}}}
 addEventListener('storage',e=>{if(e.key===KEY){S=load();apply();subs.forEach(f=>f(S))}});
@@ -17,7 +17,7 @@ function ac(){if(ctx)return ctx;const C=window.AudioContext||window.webkitAudioC
  mSfx=ctx.createGain();mSfx.connect(comp);mBgm=ctx.createGain();mBgm.connect(comp);
  noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.5,ctx.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
  apply();return ctx}
-function apply(){if(!ctx)return;const t=ctx.currentTime;mSfx.gain.setTargetAtTime(S.sfxOn?S.sfx*S.sfx:0,t,.03);mBgm.gain.setTargetAtTime(S.bgmOn?S.bgm*S.bgm*.6:0,t,.15);
+function apply(){if(!ctx)return;const t=ctx.currentTime;mSfx.gain.setTargetAtTime(S.sfxOn?S.sfx*S.sfx:0,t,.03);mBgm.gain.setTargetAtTime(S.bgmOn?S.bgm*S.bgm*.6*((STYLES[S.bgmStyle]||STYLES.matsuri).gain||1):0,t,.15);
  if(bgmOn&&S.bgmOn&&S.bgm>0)startLoop();}
 function unlock(){const c=ac();if(c&&c.state==='suspended')c.resume();if(bgmOn)startLoop()}
 ['pointerdown','keydown','touchend'].forEach(ev=>addEventListener(ev,unlock,{passive:true}));
@@ -47,31 +47,129 @@ const FX={
  yaku(t){[0,2,4,7].forEach((s,i)=>{pluck(N(deg(s+5)),t+i*.09,.2,mSfx,1.2);tone(N(deg(s+10)),t+i*.09,{d:.9,v:.05})})},
  koi(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(130,t);o.frequency.exponentialRampToValueAtTime(55,t+.35);o.connect(g);g.connect(mSfx);env(g,t,.004,.7,.45);o.start(t);o.stop(t+.5);noise(t,{f:300,q:.7,d:.18,v:.4,type:'lowpass'});
   const o2=ctx.createOscillator(),g2=ctx.createGain();o2.frequency.setValueAtTime(140,t+.22);o2.frequency.exponentialRampToValueAtTime(60,t+.5);o2.connect(g2);g2.connect(mSfx);env(g2,t+.22,.004,.5,.4);o2.start(t+.22);o2.stop(t+.7)},
+ /* yaku formed: koto glissando up + bell chord + taiko accent; big = 5+ points */
+ yakuMe(t,big){const g=[0,2,4,5,7,9,10,12];g.forEach((d,i)=>pluck(N(deg(d+(big?3:0))),t+i*.035,.16,mSfx,.9));
+  const tt=t+g.length*.035;[0,4,7].forEach(d=>{tone(N(deg(d+10)),tt,{d:1.6,v:.07});tone(N(deg(d+10))*2.01,tt,{d:1.1,v:.025})});
+  const o=ctx.createOscillator(),gg=ctx.createGain();o.frequency.setValueAtTime(120,tt);o.frequency.exponentialRampToValueAtTime(50,tt+.3);o.connect(gg);gg.connect(mSfx);env(gg,tt,.003,.55,.38);o.start(tt);o.stop(tt+.45);
+  if(big){[0,.12,.24].forEach((dt,i)=>tone(N(deg(14+i*2)),tt+.25+dt,{d:.7,v:.06,type:'triangle'}));noise(tt+.25,{f:6000,q:.5,d:.5,v:.06,type:'highpass'})}},
+ yakuOpp(t){[7,5,3,0].forEach((d,i)=>pluck(N(deg(d,57)),t+i*.06,.15,mSfx,.8));
+  const o=ctx.createOscillator(),gg=ctx.createGain();o.frequency.setValueAtTime(90,t+.26);o.frequency.exponentialRampToValueAtTime(42,t+.6);o.connect(gg);gg.connect(mSfx);env(gg,t+.26,.003,.6,.45);o.start(t+.26);o.stop(t+.8)},
  win(t){[0,2,4,5,7,10].forEach((s,i)=>pluck(N(deg(s)),t+i*.1,.22,mSfx,1.4));tone(N(deg(10)),t+.55,{d:1.4,v:.08,type:'sine'})},
  lose(t){[7,5,4,2,0].forEach((s,i)=>pluck(N(deg(s,57)),t+i*.14,.18,mSfx,1.2))},
  coin(t){[0,.07,.13].forEach((dt,i)=>{tone(2093+i*180,t+dt,{d:.25,v:.12,type:'square'});tone(3136+i*120,t+dt,{d:.18,v:.06})})},
  open(t){pluck(N(deg(4)),t,.12,mSfx,.5);pluck(N(deg(7)),t+.06,.1,mSfx,.5)}
 };
 let lastAt={};
-function play(name,delay=0){const c=ac();if(!c||!S.sfxOn||S.sfx<=0||c.state!=='running')return;const f=FX[name];if(!f)return;
+function play(name,delay=0){const c=ac();if(!c||!S.sfxOn||S.sfx<=0||c.state!=='running')return;const f=FX[name];if(!f)return;const arg=play._arg;play._arg=undefined;
  const now=performance.now();if(name!=='deal'&&lastAt[name]&&now-lastAt[name]<45)return;lastAt[name]=now;
- try{f(c.currentTime+.01+delay)}catch(e){}}
+ try{f(c.currentTime+.01+delay,arg)}catch(e){}}
+function playYaku(mine,pts){play._arg=pts>=5;play(mine?'yakuMe':'yakuOpp')}
 function vib(p){if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 
-/* ---------- generative BGM: slow koto melody over a soft drone ---------- */
-function newPhrase(){const p=[];let d=Math.floor(Math.random()*5)+3;for(let i=0;i<16;i++){if(Math.random()<.3){p.push(null);continue}d+=[-2,-1,-1,1,1,2,0][Math.floor(Math.random()*7)];d=Math.max(0,Math.min(11,d));p.push(d)}return p}
-function startLoop(){if(!ctx||ctx.state!=='running'||bgmTimer)return;nextT=ctx.currentTime+.2;step=0;phrase=newPhrase();bgmTimer=setInterval(sched,120)}
-function stopLoop(){clearInterval(bgmTimer);bgmTimer=0}
-const BEAT=60/66/2; /* eighth notes at 66 bpm */
-function sched(){if(!ctx||!bgmOn||!S.bgmOn||S.bgm<=0){stopLoop();return}
- while(nextT<ctx.currentTime+.6){const i=step%16,bar=Math.floor(step/16);
-  if(i===0){if(bar%2===0)phrase=newPhrase();const root=[0,3,2,0][bar%4];
-   [N(deg(root,38)),N(deg(root+2,38))].forEach((f,k)=>tone(f,nextT,{type:'sine',a:1.2,d:BEAT*16-0.4,v:.05,out:mBgm,det:k?6:-6}))}
-  const n=phrase[i];if(n!==null&&n!==undefined)pluck(N(deg(n,62)),nextT+(Math.random()*.02),i%4===0?.2:.13,mBgm,1.6);
-  if(i===8&&Math.random()<.5)noise(nextT,{f:1200,q:6,d:.05,v:.06,out:mBgm});
-  nextT+=BEAT;step++}}
-function bgm(on){bgmOn=!!on;if(bgmOn){ac();if(ctx&&ctx.state==='running')startLoop()}else stopLoop()}
+/* ---------- BGM: several upbeat styles, all generated (original, no samples) ---------- */
+const YO=[0,2,5,7,9],IN=[0,1,5,7,8];
+const sc=(S0,i,base)=>base+S0[((i%5)+5)%5]+12*Math.floor(i/5);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+/* instruments (all route to mBgm) */
+function drum(t,f0,f1,d,v){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d*.6);o.connect(g);g.connect(mBgm);env(g,t,.003,v,d);o.start(t);o.stop(t+d+.05)}
+function taiko(t,big=1){drum(t,big?110:150,big?48:70,big?.32:.16,big?.9:.45);noise(t,{f:big?240:420,q:.8,d:.06,v:big?.35:.2,type:'lowpass',out:mBgm})}
+function kick(t,v=.8){drum(t,150,45,.22,v)}
+function snare(t,v=.25){noise(t,{f:1800,q:.6,d:.14,v,out:mBgm});drum(t,220,160,.08,v*.6)}
+function hat(t,v=.07,open=0){noise(t,{f:8000,q:.8,d:open?.12:.03,v,type:'highpass',out:mBgm})}
+function clack(t,v=.18){noise(t,{f:3200,q:9,d:.035,v,out:mBgm});tone(1650,t,{type:'square',d:.025,v:v*.25,out:mBgm})}
+function shami(f,t,v=.22,d=.22){const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.frequency.setValueAtTime(f*6,t);lp.frequency.exponentialRampToValueAtTime(f*1.2,t+.18);lp.Q.value=4;o.connect(lp);lp.connect(g);g.connect(mBgm);env(g,t,.002,v,d);o.start(t);o.stop(t+d+.05)}
+function flute(f,t,len,v=.07){const o=ctx.createOscillator(),vb=ctx.createOscillator(),vg=ctx.createGain(),g=ctx.createGain(),lp=ctx.createBiquadFilter();
+ o.type='triangle';o.frequency.value=f;vb.frequency.value=5.5;vg.gain.value=f*.006;vb.connect(vg);vg.connect(o.frequency);lp.type='lowpass';lp.frequency.value=f*3;o.connect(lp);lp.connect(g);g.connect(mBgm);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.04);g.gain.setValueAtTime(v,t+len*.7);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);vb.start(t);o.stop(t+len+.05);vb.stop(t+len+.05)}
+function sq(f,t,d,v=.08,type='square'){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(mBgm);g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);o.start(t);o.stop(t+d+.02)}
+function synthBass(f,t,d,v=.22){const o=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=f;lp.type='lowpass';lp.Q.value=8;lp.frequency.setValueAtTime(f*8,t);lp.frequency.exponentialRampToValueAtTime(f*1.5,t+d);o.connect(lp);lp.connect(g);g.connect(mBgm);env(g,t,.004,v,d);o.start(t);o.stop(t+d+.05)}
 
+
+/* sustained lead (flute / synth-lead hybrid) with vibrato and breath */
+function lead(f,t,len,v=.09,bright=1){const o1=ctx.createOscillator(),o2=ctx.createOscillator(),vb=ctx.createOscillator(),vg=ctx.createGain(),lp=ctx.createBiquadFilter(),g=ctx.createGain();
+ o1.type='sawtooth';o2.type='triangle';o1.frequency.value=f;o2.frequency.value=f;o1.detune.value=-7;o2.detune.value=5;vb.frequency.value=5.2;vg.gain.value=0;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(f*.008,t+Math.min(len,.5));
+ vb.connect(vg);vg.connect(o1.frequency);vg.connect(o2.frequency);lp.type='lowpass';lp.frequency.value=f*2.2*bright;lp.Q.value=1;
+ const m=ctx.createGain();m.gain.value=.35;o1.connect(m);m.connect(lp);o2.connect(lp);lp.connect(g);g.connect(mBgm);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.03);g.gain.setValueAtTime(v,t+Math.max(.05,len-.06));g.gain.exponentialRampToValueAtTime(.0001,t+len+.08);
+ [o1,o2,vb].forEach(o=>{o.start(t);o.stop(t+len+.12)});noise(t,{f:f*2,q:2,d:.08,v:v*.4,out:mBgm})}
+function ebass(f,t,d,v=.3){const o=ctx.createOscillator(),o2=ctx.createOscillator(),lp=ctx.createBiquadFilter(),g=ctx.createGain();o.type='sawtooth';o2.type='sine';o.frequency.value=f;o2.frequency.value=f;
+ lp.type='lowpass';lp.Q.value=3;lp.frequency.setValueAtTime(f*10,t);lp.frequency.exponentialRampToValueAtTime(f*2.5,t+.12);const m=ctx.createGain();m.gain.value=.5;o.connect(m);m.connect(lp);o2.connect(lp);lp.connect(g);g.connect(mBgm);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.006);g.gain.exponentialRampToValueAtTime(v*.5,t+d*.6);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o2.start(t);o.stop(t+d+.05);o2.stop(t+d+.05)}
+function pad(fs,t,len,v=.035,cut=1400){const g=ctx.createGain(),lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=cut;lp.connect(g);g.connect(mBgm);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.25);g.gain.setValueAtTime(v,t+len-.3);g.gain.exponentialRampToValueAtTime(.0001,t+len);
+ fs.forEach((f,k)=>[-6,6].forEach(dt=>{const o=ctx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=dt+k;o.connect(lp);o.start(t);o.stop(t+len+.05)}))}
+/* phrase of sustained notes: [startStep,lenSteps,degree] over 16 steps */
+function longPhrase(lo,hi,end){const ev=[];let st=0,d=lo+Math.floor(Math.random()*(hi-lo));
+ while(st<16){const len=pick(end?[2,2,4]:[1,1,2,2,3,4]);d+=pick([-2,-1,-1,1,1,2,3,-3]);d=Math.max(lo,Math.min(hi,d));if(Math.random()<.07&&st>0){st+=1;continue}ev.push([st,Math.min(len,16-st),d]);st+=len}
+ return ev}
+const MIN=[0,2,3,5,7,8,10];const mi=(i,base)=>base+MIN[((i%7)+7)%7]+12*Math.floor(i/7);
+const MAJP=[0,2,4,7,9];
+
+/* melody phrase maker: 8-step motifs arranged A B A C, re-rolled every 8 bars */
+function motifs(n,lo,hi){const out=[];for(let k=0;k<n;k++){let d=lo+Math.floor(Math.random()*(hi-lo));const m=[];for(let i=0;i<8;i++){if(i>0&&Math.random()<.28){m.push(null);continue}d+=pick([-2,-1,-1,0,1,1,2]);d=Math.max(lo,Math.min(hi,d));m.push(d)}out.push(m)}return out}
+function form8(lo,hi,end){const[A,B,C]=motifs(3,lo,hi);const v=m=>m.map((x,i)=>x!==null&&i>4&&Math.random()<.4?x+pick([-1,1,2]):x);return[A,B,A,v(C),A,B,v(A),end]}
+
+const STYLES={
+
+ /* 5 — Groove: bouncy octave bass + singing lead over Dm–C–B♭–A (inspired by the user's reference 1) */
+ groove:{name:'Groove',gain:1.1,bpm:136,init(){this.ph=[longPhrase(4,11),longPhrase(5,12),longPhrase(4,11),longPhrase(2,9,1)]},
+  step(i,fb,t,E){if(fb===0&&i===0&&this.bar>0)this.init();const R=[0,6,5,4,0,6,5,4][fb],root=mi(R,38),pi=Math.floor(fb/2)%4,half=(fb%2)*8;
+   if(i===0)pad([mi(R,50),mi(R+2,50),mi(R+4,50)].map(N),t,E*8,.05,1800);
+   const bp=[[0,0],[3,0],[4,7],[6,4],[7,0]];const b=bp.find(x=>x[0]===i);if(b){const nx=bp.find(x=>x[0]>i);ebass(N(root+(b[1]===7?12:b[1]===4?7:0)),t,E*((nx?nx[0]:8)-i)*.95,i===0?.32:.25)}
+   if(i%2)hat(t,.045);if(i===2||i===6)noise(t,{f:2600,q:3,d:.05,v:.09,out:mBgm});if(i===0)kick(t,.45);if(i===5&&Math.random()<.5)kick(t,.3);
+   for(const[st,len,d]of this.ph[pi])if(st===half+i)lead(N(mi(d,62+12)),t,E*len*1.02,.075)}},
+ /* 6 — Taiko Drive: big taiko groove, ka clicks, sustained drone & breathy lead (inspired by reference 2) */
+ taikod:{name:'Taiko Drive',gain:1.05,bpm:160,init(){this.ph=[longPhrase(3,9),longPhrase(4,10),longPhrase(3,9),longPhrase(1,7,1)]},
+  step(i,fb,t,E){if(fb===0&&i===0&&this.bar>0)this.init();const RT=[2,2,4,4,2,2,4,7][fb],pi=Math.floor(fb/2)%4,half=(fb%2)*8;
+   if(i===0&&fb%2===0){const r=N(33+RT);pad([r*2,r*3,r*4],t,E*16,.045,1100);const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=r;o.connect(g);g.connect(mBgm);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.22,t+.05);g.gain.setValueAtTime(.22,t+E*15.5);g.gain.exponentialRampToValueAtTime(.0001,t+E*16);o.start(t);o.stop(t+E*16+.05)}
+   if(i===0||i===5)taiko(t,1);if(i===3||i===7)taiko(t,0);if(fb%4===3&&i>=4){taiko(t,0);taiko(t+E/2,0)}
+   if(i===2||i===6)clack(t,.2);if(i%2)hat(t,.04);
+   for(const[st,len,d]of this.ph[pi])if(st===half+i){const f=N(sc(MAJP,d,57+12));lead(f,t,E*len,.075,.8)}}},
+ /* 1 — Matsuri: festival taiko, clackers, shamisen bass, bright yo-scale melody */
+ matsuri:{name:'Matsuri',bpm:112,gain:1.3,init(){this.f=form8(2,9,[0,null,2,4,5,null,4,null])},
+  step(i,fb,t,E){const sw=i%2?E*.08:0,fill=fb===7;if(fb===0&&i===0&&this.bar>0)this.init();
+   if(i===0||i===4)taiko(t,1);if(i===3&&!fill)taiko(t+sw,0);if(i===6&&Math.random()<.5)taiko(t,0);if(fill&&i>=4){taiko(t,0);taiko(t+E/2,0)}
+   if(i%2)clack(t+sw,i===7?.22:.16);hat(t+sw,i%2?.05:.03);
+   const r=[0,0,3,4,0,0,3,4][fb];if(i%2===0)shami(N(sc(YO,i===2||i===6?r+2:r,38)),t,i===0?.26:.18);
+   const m=this.f[fb][i];if(m!=null){const f=N(sc(YO,m,62));pluck(f,t+sw,i%4===0?.2:.15,mBgm,.5);if(this.f[fb][i+1]==null)flute(f*2,t+sw,E*1.8,.045)}}},
+ /* 2 — Neo Edo: modern dance beat, four-on-the-floor, synth bass, koto arpeggios */
+ neoedo:{name:'Neo Edo',bpm:124,gain:1.1,init(){this.f=form8(4,11,[7,null,5,4,2,null,0,null])},
+  step(i,fb,t,E){if(fb===0&&i===0&&this.bar>0)this.init();
+   if(i%2===0)kick(t,.75);if(i===2||i===6)snare(t,.2);hat(t+E/2*(i%2?0:0),i%2?.08:.04,i%2);
+   const R=[0,0,3,2,0,0,4,3][fb];if(i%2===1||i===0)synthBass(N(sc(YO,R+(i===5?2:0),38)),t,E*.9,.2);
+   const arp=[0,2,4,7][i%4];pluck(N(sc(YO,R+arp,62)),t,.07,mBgm,.35);
+   const m=this.f[fb][i];if(m!=null)pluck(N(sc(YO,m,62+12)),t,.15,mBgm,.6)}},
+ /* 3 — Arcade: chiptune, square-wave lead, triangle bass, noise drums */
+ arcade:{name:'Arcade',bpm:140,gain:.45,init(){this.f=form8(3,11,[4,4,5,7,null,9,null,null])},
+  step(i,fb,t,E){if(fb===0&&i===0&&this.bar>0)this.init();
+   if(i===0||i===4)noise(t,{f:180,q:.7,d:.09,v:.45,type:'lowpass',out:mBgm});if(i===2||i===6)noise(t,{f:2500,q:.4,d:.08,v:.22,out:mBgm});if(i%2)noise(t,{f:9000,q:1,d:.02,v:.05,type:'highpass',out:mBgm});
+   const R=[0,0,3,4,0,0,2,4][fb];sq(N(sc(YO,i%2?R+5:R,38)),t,E*.9,.16,'triangle');
+   const m=this.f[fb][i];if(m!=null){sq(N(sc(YO,m,62+12)),t,E*.85,.05);sq(N(sc(YO,m,62+12))*1.004,t,E*.85,.025)}}},
+ /* 4 — Dojo Battle: tense "in" scale, driving 16th taiko, shamisen riffs */
+ battle:{name:'Dojo Battle',bpm:128,gain:1.05,init(){this.f=form8(0,8,[0,null,1,null,0,-1,0,null])},
+  step(i,fb,t,E){if(fb===0&&i===0&&this.bar>0)this.init();
+   taiko(t,i%4===0?1:0);if(i%2===1)taiko(t+E/2,0);if(fb%4===3&&i>=6){taiko(t+E/4,0);taiko(t+E*.75,0)}
+   if(i===2||i===6)clack(t,.2);
+   const R=[0,0,0,1,0,0,3,4][fb];shami(N(sc(IN,i%4===3?R+2:R,38)),t,i%4===0?.28:.16,.15);
+   const m=this.f[fb][i];if(m!=null){shami(N(sc(IN,m,62)),t,.17,.3);if(i%4===0)flute(N(sc(IN,m,74)),t,E*1.6,.04)}}}
+};
+let style=null;
+function startLoop(){if(!ctx||ctx.state!=='running'||bgmTimer)return;style=STYLES[S.bgmStyle]||STYLES.matsuri;nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
+function stopLoop(){clearInterval(bgmTimer);bgmTimer=0}
+function fill(until){const E=60/style.bpm/2;while(nextT<until){const i=step%8,bar=Math.floor(step/8);style.bar=bar;style.step(i,bar%8,nextT,E);nextT+=E;step++}}
+function sched(){if(!ctx||!bgmOn||!S.bgmOn||S.bgm<=0){stopLoop();return}if(style!==(STYLES[S.bgmStyle]||STYLES.matsuri)){stopLoop();startLoop();return}fill(ctx.currentTime+.5)}
+function bgm(on){bgmOn=!!on;if(bgmOn){ac();if(ctx&&ctx.state==='running')startLoop()}else stopLoop()}
+/* offline render (for previews): returns an AudioBuffer of `sec` seconds of the given style */
+async function renderFx(seq,sec=6){const O=new OfflineAudioContext(2,44100*sec,44100);const keep=[ctx,mBgm,mSfx,noiseBuf];
+ ctx=O;const c=O.createDynamicsCompressor();c.threshold.value=-14;c.connect(O.destination);mSfx=O.createGain();mSfx.gain.value=.6;mSfx.connect(c);mBgm=mSfx;
+ noiseBuf=O.createBuffer(1,O.sampleRate*.5,O.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ for(const[t,n,a]of seq)FX[n](t,a);[ctx,mBgm,mSfx,noiseBuf]=keep;return O.startRendering()}
+async function render(name,sec=25){const O=new OfflineAudioContext(2,44100*sec,44100);const keep=[ctx,mBgm,mSfx,noiseBuf,nextT,step,style];
+ ctx=O;const c=O.createDynamicsCompressor();c.threshold.value=-14;c.connect(O.destination);mBgm=O.createGain();mBgm.gain.value=.5;mBgm.connect(c);mSfx=mBgm;
+ noiseBuf=O.createBuffer(1,O.sampleRate*.5,O.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ style=STYLES[name];style.bar=0;style.init();nextT=.05;step=0;fill(sec-.3);
+ const fo=O.createGain();/* fade out */mBgm.gain.setValueAtTime(.5,sec-1.5);mBgm.gain.linearRampToValueAtTime(0,sec-.1);
+ [ctx,mBgm,mSfx,noiseBuf,nextT,step,style]=keep;return O.startRendering()}
 /* ---------- shared settings panel ---------- */
 const SPCSS='.sp{display:flex;flex-direction:column;gap:4px}\n.sp-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1c141014}\n.sp-row:last-child{border-bottom:0}\n.sp-row label,.sp-row>span{flex:1;min-width:0}\n.sp-row b{display:block;font-size:16px}.sp-row small{display:block;font-size:13px;opacity:.7;line-height:1.3}\n.sp-row input[type=range]{flex:0 1 150px;min-width:90px;accent-color:#b3262b;height:28px}\n.sp-row output{width:30px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;opacity:.8}\n.sp-mute{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #1c141030;background:none;font-size:17px;cursor:pointer;color:inherit}\n.sp-mute.off{opacity:.55}\n.sp-seg{display:flex;gap:6px}.sp-seg button{min-height:38px;padding:0 14px;border-radius:10px;border:2px solid #1c141026;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}\n.sp-seg button.on{background:#b3262b;border-color:#b3262b;color:#fff}\n.sp-tg{flex:none;position:relative;width:50px;height:30px;border-radius:15px;border:0;background:#1c141033;cursor:pointer;transition:background .2s}\n.sp-tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}\n.sp-tg.on{background:#22a35a}.sp-tg.on i{left:23px}\n@media (prefers-color-scheme:dark){.sp-row{border-color:#ffffff1a}.sp-mute,.sp-seg button{border-color:#ffffff33}.sp-tg{background:#ffffff33}}\n';
 function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!doc.getElementById('spcss')){const st=doc.createElement('style');st.id='spcss';st.textContent=SPCSS;doc.head.appendChild(st)}const L=(window.top&&window.top.HPO_I18N)||window.HPO_I18N;
@@ -92,5 +190,5 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   else if(b.dataset.lg){[window.top&&window.top.HPO_I18N,window.HPO_I18N].forEach(x=>{try{x&&x.set(b.dataset.lg)}catch(err){}});play('tap');setTimeout(draw,30)}};
  draw();return draw}
 
-window.HPO_SET=SET;window.HPO_SND={play,vib,bgm,unlock,panel};
+window.HPO_SET=SET;window.HPO_SND={play,playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries(STYLES).map(([k,v])=>[k,v.name])};
 })();

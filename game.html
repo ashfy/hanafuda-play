@@ -367,7 +367,7 @@ async function doTurn(p,card,target){const g=G,who=p?g.ai.s:'Kamu';busy=true;g.s
  const before=g.lastY[p]||[],ys=yaku(g.cap[p]),tot=score(g.cap[p]);
  if(tot>g.last[p]){g.last[p]=tot;g.lastY[p]=ys.map(y=>y[0]);
   /* every yaku held, one by one, then the total */
-  for(const y of ys){await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(g.cap[p],y[0]));if(g!==G)return}
+  for(const y of ys){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(g.cap[p],y[0]));if(g!==G)return}
   const stop=!g.hands[p].length||(p===0?await askKoi():aiKoi());if(g!==G)return;
   if(stop)return endRound(p);
   g.koi[p]++;g.klog[p].push(g.cap[p].slice());track('koi',{by:p?'ai':'you',round:g.round,pts:g.last[p]});show();await banner('こいこい',p?g.ai.s+' melanjutkan!':'Kamu melanjutkan!',1200);if(g!==G)return}
@@ -572,7 +572,7 @@ async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;
   if(L.drawTake){g.drawn=null;await animTake(g,p,d,L.drawTake)}}
  else if(prev.phase==='choose'&&L.drawTake){const d=DECK[L.drawn];g.drawn=null;await animTake(g,p,d,L.drawTake)}}
 async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;
-  for(const y of yaku(cs)){await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(cs,y[0]));if(g!==G)return}}}}
+  for(const y of yaku(cs)){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(cs,y[0]));if(g!==G)return}}}}
 function inviteLink(code){let base=location.href;try{if(EMB)base=window.parent.location.href}catch(e){}return base.split('#')[0].replace(/game\.html.*$/,'').replace(/\?.*$/,'')+'#join='+code}
 function waitingBox(g,v){const code=g.code||'';
  modal(`<h2>Menunggu lawan…</h2><p>Kode ruangan</p><p class="rcode">${code}</p><p class="note">Bagikan kode ini ke temanmu. Pertandingan dimulai otomatis begitu dia bergabung.</p><p class="note">${v.rounds} ronde · ${v.start}文</p><div class="row"><button data-act="code">Salin kode</button><button data-act="link" class="pri">Salin link undangan</button></div><div class="row"><button data-act="quit">Batalkan ruangan</button></div>`).then(async a=>{if(g!==G)return;
