@@ -1,6 +1,6 @@
 // Hanafuda Play Online — authoritative Koi-Koi room server.
-// Clients never see the deck order or the opponent's hand; each player gets a
-// filtered view in public.room_views (read via RLS + Realtime).
+// Clients never see the deck order or the opponent's hand: each player fetches
+// their own filtered view through the "sync" action; Realtime only sends ticks.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const URL_ = Deno.env.get("SUPABASE_URL")!;
@@ -184,9 +184,9 @@ function view(s: S, p: number, status: string) {
   };
 }
 
-async function publish(roomId: string, s: S, status: string) {
-  const rows = s.players.map((uid, p) => uid ? { room_id: roomId, user_id: uid, seq: s.seq, view: view(s, p, status), updated_at: new Date().toISOString() } : null).filter(Boolean);
-  const { error } = await admin.from("room_views").upsert(rows as never[]);
+// Realtime only carries a tick (room id + seq). Each player then asks for their own view via "sync".
+async function publish(roomId: string, s: S, _status: string) {
+  const { error } = await admin.from("room_ticks").upsert({ room_id: roomId, seq: s.seq, updated_at: new Date().toISOString() });
   if (error) throw new Bad(error.message, 500);
 }
 

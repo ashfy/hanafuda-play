@@ -465,7 +465,7 @@ async function helpBox(){const rows=DEF.map((M,m)=>`<span><b class="mc">${M[0]}<
 
 const busyEnd=()=>!!(G&&G.ended);
 function render(){const g=G;if(!g)return;
- $('#rd').textContent=`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.round}/${g.rounds}`;
+ $('#rd').textContent=g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.round}/${g.rounds}`:'';
  const tag=p=>`${g.dealer===p?' <i class="oya">親</i>':''}${g.koi[p]?` <em data-koi="${p}" role="button">Koi ×${g.koi[p]}</em>`:''}`;
  const box=p=>{const y=score(g.cap[p]);return `<div data-p="${p}" class="${g.turn===p&&!busyEnd()?'turn':''}"><span class="nm">${p?g.ai.s:'Kamu'}${tag(p)}${y?`<span class="pt">· ${y} poin</span>`:''}</span><b>${g.coins[p]}<small>文</small></b></div>`};$('#scM').innerHTML=box(0);
  const caps=p=>{const cs=g.cap[p],gs=['B','A','R','C'].map(t=>[t,cs.filter(c=>c.t===t)]).filter(x=>x[1].length),N=cs.length,G2=gs.length;
@@ -521,7 +521,7 @@ async function startOnline(){let o={};try{o=JSON.parse(localStorage.getItem('kk-
  G={online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
  busy=true;const g=G;show();
  try{const sb=await HPO_ON.client();if(g!==G)return;
-  g.chan=sb.channel('room-'+o.room).on('postgres_changes',{event:'*',schema:'public',table:'room_views',filter:'room_id=eq.'+o.room},p=>{if(p.new&&p.new.view)enqueue(p.new.view)}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
+  g.chan=sb.channel('room-'+o.room).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
   g.poll=setInterval(()=>sync(),8000);await sync()}catch(e){onlineErr(e)}}
 function stopOnline(){const g=G;if(g&&g.online){clearInterval(g.poll);try{g.chan&&g.chan.unsubscribe()}catch(e){}}}
 async function sync(force){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({action:'sync',room:g.room});if(g===G){if(force)g.qseq=-1;enqueue(r.view)}}catch(e){if(g===G)onlineErr(e)}}
