@@ -5,6 +5,7 @@
 (function(){
 const P=[
 /* ---- long sentences: home / menu ---- */
+['Main Hanafuda Online Free di mana saja.','Play Hanafuda Online Free, anywhere.'],['Main Hanafuda Online Free di mana saja','Play Hanafuda Online Free, anywhere'],
 ['Ruanganmu masih menunggu lawan','Your room is still waiting for an opponent'],['Pertandingan online belum selesai','You have an unfinished online match'],
 ['Tinggalkan','Leave'],['Lanjutkan','Continue'],['Kode ','Code '],
 ['Bagikan kode ini ke temanmu. Pertandingan dimulai otomatis begitu dia bergabung.','Share this code with your friend. The match starts as soon as they join.'],
