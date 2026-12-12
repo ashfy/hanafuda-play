@@ -902,7 +902,7 @@ addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=
 function hideLoad(){clearTimeout(lto);const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>$('#load').classList.add('off'),w)}
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='ready')hideLoad()});
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='prog'){const b=document.getElementById('lbar');if(b)b.style.width=Math.round(100*e.data.n/e.data.t)+'%'}});
-addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(window.HPO_ON)HPO_ON.push();if(location.hash!=='#menu')location.hash='menu';else route()}});route();
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(window.HPO_ON)HPO_ON.push();const to=e.data.to==='ranked'?'ranked':'menu';if(location.hash!=='#'+to)location.hash=to;else route()}});route();
 }
 </script>
 <script>

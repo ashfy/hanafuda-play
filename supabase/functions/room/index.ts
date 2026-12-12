@@ -469,9 +469,12 @@ Deno.serve(async (req) => {
       const { data: ok } = await admin.from("room_state").update({ state: s, seq: s.seq, updated_at: new Date().toISOString() }).eq("room_id", roomId).eq("seq", st!.seq).select("room_id");
       if (!ok?.length) continue; // someone else wrote first: retry on fresh state
       const status = s.phase === "over" ? "done" : s.phase === "left" ? "left" : "playing";
-      if (status !== room.status) await admin.from("rooms").update({ status, updated_at: new Date().toISOString() }).eq("id", roomId);
-      await publish(roomId, s, status);
-      return json({ ok: true, seq: s.seq });
+      await Promise.all([
+        status !== room.status ? admin.from("rooms").update({ status, updated_at: new Date().toISOString() }).eq("id", roomId) : null,
+        publish(roomId, s, status),
+      ]);
+      // send the acting player's new view straight back, so their screen does not wait for the realtime tick
+      return json({ ok: true, seq: s.seq, view: view(s, p, status) });
     }
     throw new Bad("server sibuk, coba lagi", 409);
   } catch (e) {
