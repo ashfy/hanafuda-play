@@ -276,6 +276,16 @@ const cleanName = (n: unknown) => String(n ?? "").replace(/[<>]/g, "").trim().sl
 /* ---------------- ranked: Elo rating ---------------- */
 const SEASON = "S1", TIERS = [0, 1100, 1300, 1500, 1700];
 const tierOf = (r: number) => TIERS.filter((t) => r >= t).length - 1;
+// Demotion shield: a loss that would drop you below your tier's floor keeps you at the floor,
+// until it is the 3rd such loss in a row; a win or draw resets the count.
+function applyShield(old: number, r: number, sc: number, fl: number) {
+  const floor = TIERS[tierOf(old)];
+  if (sc === 0 && floor > 0 && r < floor) {
+    if (fl + 1 >= 3) return { r, fl: 0 };
+    return { r: floor, fl: fl + 1 };
+  }
+  return { r, fl: sc === 0 ? fl : 0 };
+}
 async function rateMatch(roomId: string, s: S) {
   if (!s.ranked || s.rated || !s.final) return;
   const fill = (m: Record<string, number>) => { s.rated = { old: [m.r0 - m.d0, m.r1 - m.d1], r: [m.r0, m.r1], d: [m.d0, m.d1] }; };
@@ -284,38 +294,32 @@ async function rateMatch(roomId: string, s: S) {
   if (s.bot) {
     // vs bot: the bot is rated like the player, and the change is halved
     const { data: me } = await admin.from("ranked_players").select("*").eq("user_id", s.players[0]).maybeSingle();
-    const x = me || { user_id: s.players[0], rating: 1000, placement: 5, protect: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 };
+    const x = me || { user_id: s.players[0], rating: 1000, placement: 5, floor_losses: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 };
     const w = s.final.winner, sc = w === null ? 0.5 : w === 0 ? 1 : 0, K = (x.placement > 0 ? 64 : 32) / 2;
-    let r = x.rating + Math.round(K * (sc - 0.5)), pr = x.protect;
-    const floor = TIERS[tierOf(x.rating)];
-    if (r < floor && floor > 0 && pr > 0) { r = floor; pr--; }
-    if (tierOf(r) > tierOf(x.rating)) pr = 3;
-    r = Math.max(0, r); const d = r - x.rating;
+    const sh = applyShield(x.rating, x.rating + Math.round(K * (sc - 0.5)), sc, x.floor_losses || 0);
+    const r = Math.max(0, sh.r), d = r - x.rating;
     const { error } = await admin.from("ranked_matches").insert({ room_id: roomId, p0: x.user_id, p1: null, bot: true, winner: w, reason: s.final.reason, d0: d, d1: 0, r0: r, r1: x.rating, season: SEASON });
     if (error) { const { data: again } = await admin.from("ranked_matches").select("*").eq("room_id", roomId).maybeSingle(); if (again) fill(again); return; }
-    await admin.from("ranked_players").update({ rating: r, games: x.games + 1, wins: x.wins + (sc === 1 ? 1 : 0), losses: x.losses + (sc === 0 ? 1 : 0), draws: x.draws + (sc === 0.5 ? 1 : 0), peak: Math.max(x.peak, r), placement: Math.max(0, x.placement - 1), protect: pr, updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
+    await admin.from("ranked_players").update({ rating: r, games: x.games + 1, wins: x.wins + (sc === 1 ? 1 : 0), losses: x.losses + (sc === 0 ? 1 : 0), draws: x.draws + (sc === 0.5 ? 1 : 0), peak: Math.max(x.peak, r), placement: Math.max(0, x.placement - 1), floor_losses: sh.fl, updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
     s.rated = { old: [x.rating, x.rating], r: [r, x.rating], d: [d, 0] };
     return;
   }
   const { data: P } = await admin.from("ranked_players").select("*").in("user_id", s.players);
-  const pl = s.players.map((u) => (P || []).find((x) => x.user_id === u) || { user_id: u, rating: 1000, placement: 5, protect: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 });
+  const pl = s.players.map((u) => (P || []).find((x) => x.user_id === u) || { user_id: u, rating: 1000, placement: 5, floor_losses: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 });
   const w = s.final.winner, sc = w === null ? [0.5, 0.5] : w === 0 ? [1, 0] : [0, 1];
   const e0 = 1 / (1 + 10 ** ((pl[1].rating - pl[0].rating) / 400)), E = [e0, 1 - e0];
-  const nr: number[] = [], prot: number[] = [];
+  const nr: number[] = [], fls: number[] = [];
   for (const i of [0, 1]) {
     const K = pl[i].placement > 0 ? 64 : 32;
-    let r = pl[i].rating + Math.round(K * (sc[i] - E[i])), pr = pl[i].protect;
-    const floor = TIERS[tierOf(pl[i].rating)];
-    if (r < floor && floor > 0 && pr > 0) { r = floor; pr--; }            // just promoted: a few games of protection
-    if (tierOf(r) > tierOf(pl[i].rating)) pr = 3;
-    nr[i] = Math.max(0, r); prot[i] = pr;
+    const sh = applyShield(pl[i].rating, pl[i].rating + Math.round(K * (sc[i] - E[i])), sc[i], pl[i].floor_losses || 0);
+    nr[i] = Math.max(0, sh.r); fls[i] = sh.fl;
   }
   const d = [nr[0] - pl[0].rating, nr[1] - pl[1].rating];
   const { error } = await admin.from("ranked_matches").insert({ room_id: roomId, p0: s.players[0], p1: s.players[1], winner: w, reason: s.final.reason, d0: d[0], d1: d[1], r0: nr[0], r1: nr[1], season: SEASON });
   if (error) { const { data: again } = await admin.from("ranked_matches").select("*").eq("room_id", roomId).maybeSingle(); if (again) fill(again); return; }
   for (const i of [0, 1]) {
     const x = pl[i];
-    await admin.from("ranked_players").update({ rating: nr[i], games: x.games + 1, wins: x.wins + (sc[i] === 1 ? 1 : 0), losses: x.losses + (sc[i] === 0 ? 1 : 0), draws: x.draws + (sc[i] === 0.5 ? 1 : 0), peak: Math.max(x.peak, nr[i]), placement: Math.max(0, x.placement - 1), protect: prot[i], updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
+    await admin.from("ranked_players").update({ rating: nr[i], games: x.games + 1, wins: x.wins + (sc[i] === 1 ? 1 : 0), losses: x.losses + (sc[i] === 0 ? 1 : 0), draws: x.draws + (sc[i] === 0.5 ? 1 : 0), peak: Math.max(x.peak, nr[i]), placement: Math.max(0, x.placement - 1), floor_losses: fls[i], updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
   }
   s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d };
 }
