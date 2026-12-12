@@ -340,6 +340,20 @@ body.playing main,body.playing footer{display:none}
 /* menu grid: 1 column on phones, 2x2 on tablets, one row of four on desktop */
 @media(min-width:620px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.menu .tile.big{grid-column:auto}}
 @media(min-width:1000px){.menu{grid-template-columns:repeat(4,minmax(0,1fr))}.menu .tile{min-height:150px;flex-direction:column}.hero .top{margin-bottom:36px}}
+
+/* ranked */
+.tile.rk.on i{filter:none;opacity:1}.tile.rk.on b,.tile.rk.on>div>span{opacity:1}
+.tile.rk.on .rkb{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:13px;font-weight:700;background:#0003;border-radius:99px;padding:3px 10px 3px 4px}.tile.rk.on .rkb em{font-style:normal;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#2a1a08;display:grid;place-items:center;font:800 13px/1 "Shippori Mincho B1",serif}
+.rkcard{display:flex;gap:16px;align-items:center;background:light-dark(#fff,#ffffff10);border:1px solid light-dark(#1c141018,#ffffff20);border-radius:18px;padding:16px;margin:8px 0 14px}.rkcard>div:last-child{display:flex;flex-direction:column;gap:2px}
+.rkbig{flex:none;width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff6,transparent 60%),var(--tc,#8a6a4a);box-shadow:0 0 0 4px #fff8,0 4px 12px #0004}.rkbig em{font:800 38px/1 "Shippori Mincho B1",serif;font-style:normal;color:#fff;text-shadow:0 2px 3px #0006}
+.t0{--tc:#8a6a4a}.t1{--tc:#6f8796}.t2{--tc:#c9962c}.t3{--tc:#3f8f7a}.t4{--tc:#8e3fb0}
+.rkn{font-size:20px}.rkr{font:800 26px/1.1 "Shippori Mincho B1",serif;color:var(--seal)}.rkr small{font:600 13px Inter,system-ui,sans-serif;opacity:.7}
+.btn.pri.big{width:100%;min-height:58px;font-size:18px;background:var(--seal);border-color:var(--seal);color:#fff}
+.rkq{display:flex;align-items:center;gap:14px;background:light-dark(#fff,#ffffff10);border:2px solid var(--seal);border-radius:16px;padding:14px 16px}.rkq>div{flex:1;display:flex;flex-direction:column}.rkq.found{border-color:#2e9e5b;background:#2e9e5b18}
+.spin{width:28px;height:28px;border-radius:50%;border:3px solid #b3262b33;border-top-color:var(--seal);animation:sp 1s linear infinite;flex:none}@keyframes sp{to{transform:rotate(1turn)}}
+.lb{list-style:none;padding:0;margin:6px 0 16px}.lb li{display:flex;align-items:center;gap:10px;padding:9px 6px;border-bottom:1px solid light-dark(#1c141014,#ffffff14)}.lb li.me{background:#b3262b14;border-radius:10px;font-weight:700}.lb .pos{width:30px;text-align:right;font-weight:700;opacity:.7}.lb .tk{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--tc);color:#fff;font:800 14px/1 "Shippori Mincho B1",serif}.lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb .rt{font-weight:800}
+.err{color:#b3262b}
+.rkcard.g{flex-direction:column;align-items:flex-start}.rkcard.g p{margin:0}
 </style><script src="i18n.js"></script><script src="online.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
@@ -429,6 +443,20 @@ body.playing main,body.playing footer{display:none}
   </div></section>
 </div>
 
+<div data-view="ranked" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#menu">← Menu</a>
+    <h2>Ranked</h2>
+    <div id="rkMe"></div>
+    <div id="rkQ"></div>
+    <h3 class="sub">Papan peringkat</h3>
+    <div class="seg" id="rkSeg"></div>
+    <p class="small" id="rkPos"></p>
+    <ol class="lb" id="rkLb"></ol>
+    <h3 class="sub">Aturan Ranked</h3>
+    <p class="small">6 ronde, modal 30文 untuk kedua pemain. Tabungan waktu 60 detik, bertambah 10 detik tiap giliranmu (maksimal 60). Timer berhenti saat animasi kartu. <b>Waktu habis atau keluar di tengah pertandingan = kalah.</b> 5 pertandingan pertama adalah penempatan.</p>
+  </div></section>
+</div>
 <div data-view="teman" hidden>
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#profil">← Profil</a>
@@ -543,7 +571,11 @@ const stCur=st=>{for(let i=0;i<12;i++)if(!((st.m[i]||[])[3]))return i;return 12}
 
 /* ---------- menu ---------- */
 const MENU=[['story','道','Story','12 dojo, 12 sensei, dan 48 kartu untuk dikumpulkan.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, atau ajak temanmu langsung.']];
-const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();return u?`<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span><br><span class="tag">Segera hadir</span></div></div>`:`<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Login untuk main mode Ranked.</span><br><button class="glogin sm" data-rk="in">${GSVG}<span>Masuk dengan Google</span></button></div></div>`};
+const RKT=[['門','Murid',0,800],['剣','Pendekar',1100,1100],['師','Sensei',1300,1300],['達','Master',1500,1500],['名','Grandmaster',1700,1700]];
+const rkTier=r=>{let t=0;RKT.forEach((x,k)=>{if(r>=x[2])t=k});const T=RKT[t];if(t===4)return{k:T[0],n:T[1],d:'',t};const lo=T[3],hi=RKT[t+1][2],dv=r<lo?0:Math.min(2,Math.floor((r-lo)/((hi-lo)/3)));return{k:T[0],n:T[1],d:['III','II','I'][dv],t}};
+const rkName=r=>{const x=rkTier(r);return x.n+(x.d?' '+x.d:'')};
+let RKME=null;async function rkLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null;try{const sb=await HPO_ON.client();const{data}=await sb.from('ranked_players').select('*').eq('user_id',u.id).maybeSingle();RKME=data||{rating:1000,games:0,wins:0,losses:0,draws:0,placement:5,peak:1000};return RKME}catch(e){return null}}
+const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(async()=>{const m=await rkLoadMe();const el=$('#rkTile');if(m&&el){const t=rkTier(m.rating);el.innerHTML=m.games?`<span class="rkb"><em>${t.k}</em> ${rkName(m.rating)} · ${m.rating}</span>`:`<span class="rkb">Belum ada peringkat · ${m.placement} penempatan</span>`}},0);return `<a class="tile rk on" href="#ranked"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span><br><span id="rkTile"></span></div></a>`}return `<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Login untuk main mode Ranked.</span><br><button class="glogin sm" data-rk="in">${GSVG}<span>Masuk dengan Google</span></button></div></div>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
@@ -819,8 +851,41 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','teman','chat','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
+const frame=$('#frame'),VIEWS=['ranked','menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','teman','chat','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
 let lastGame='';
+/* ---------- ranked ---------- */
+let RQ={on:false,t:null,st:0},rkTab='top';
+function rkStop(silent){if(!RQ.on)return;RQ.on=false;clearTimeout(RQ.t);if(!silent)HPO_ON.call({action:'rq_leave'}).catch(()=>{})}
+async function renderRanked(){const u=window.HPO_ON&&HPO_ON.user(),me=$('#rkMe');
+ if(!u){me.innerHTML=`<div class="rkcard g"><p>Ranked hanya untuk pemain yang masuk dengan Google, supaya peringkat tersimpan dan adil.</p><button class="glogin" data-rkl>${GSVG}<span>Masuk dengan Google</span></button></div>`;me.onclick=e=>{if(e.target.closest('[data-rkl]'))HPO_ON.loginGoogle('#ranked').catch(x=>alert(x.message||x))};$('#rkQ').innerHTML='';$('#rkLb').innerHTML='';$('#rkSeg').innerHTML='';$('#rkPos').textContent='';return}
+ me.innerHTML='<div class="rkcard"><p class="small">Memuat…</p></div>';const m=await rkLoadMe();if(!m){me.innerHTML='<div class="rkcard"><p>Gagal memuat data Ranked. Coba lagi nanti.</p></div>';return}
+ const t=rkTier(m.rating);
+ me.innerHTML=`<div class="rkcard"><div class="rkbig t${t.t}"><em>${t.k}</em></div><div><b class="rkn">${m.games?rkName(m.rating):'Belum ada peringkat'}</b><span class="rkr">${m.rating} <small>rating</small></span><span class="small">${m.wins} menang · ${m.losses} kalah · ${m.draws} seri${m.placement>0?` · ${m.placement} pertandingan penempatan lagi`:''}</span>${m.games?`<span class="small">Tertinggi: ${m.peak}</span>`:''}</div></div>`;
+ rkQ();rkBoard()}
+function rkQ(){const q=$('#rkQ');
+ if(!RQ.on){q.innerHTML=`<button class="btn pri big" data-rq="go">⚔ Cari lawan</button>`;q.onclick=e=>{if(e.target.closest('[data-rq="go"]'))rkStart()};return}
+ const s=Math.max(0,Math.round((Date.now()-RQ.st)/1000));
+ q.innerHTML=`<div class="rkq"><span class="spin"></span><div><b>Mencari lawan… <span id="rkWait">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></b><span class="small" id="rkN">${RQ.n?RQ.n+' pemain sedang mencari':'Menunggu pemain lain'}</span></div><button class="btn" data-rq="x">Batal</button></div>`;
+ q.onclick=e=>{if(e.target.closest('[data-rq="x"]')){rkStop();rkQ()}}}
+async function rkStart(){if(RQ.on)return;RQ={on:true,t:null,st:Date.now(),n:0};rkQ();
+ try{await rkHandle(await HPO_ON.call({action:'rq_join',name:ls.get('hpo-name','')||(RKME&&RKME.name)||'Pemain'}))}catch(e){RQ.on=false;rkQ();$('#rkQ').insertAdjacentHTML('beforeend',`<p class="small err">${esc(e.message||String(e))}</p>`)}}
+async function rkHandle(r){if(!RQ.on)return;
+ if(r.status==='matched'){RQ.on=false;rkFound(r);return}
+ if(r.status==='none'){RQ.on=false;rkQ();return}
+ RQ.n=r.n;const w=$('#rkWait'),n=$('#rkN');if(w){rkQ()}
+ RQ.t=setTimeout(async()=>{if(!RQ.on)return;try{await rkHandle(await HPO_ON.call({action:'rq_poll'}))}catch(e){if(RQ.on)RQ.t=setTimeout(()=>rkHandle({status:'waiting',n:RQ.n}),2000)}},2000)}
+function rkFound(r){const q=$('#rkQ');let n=3;if(window.HPO_SND)HPO_SND.play('koi');
+ const tick=()=>{q.innerHTML=`<div class="rkq found"><div><b>Lawan ditemukan!</b><span class="small">Pertandingan dimulai dalam ${n}…</span></div></div>`;if(n--<=0){ls.set('kk-online',{room:r.room,code:r.code});track('ranked_match',{});location.hash='main-online';return}setTimeout(tick,1000)};tick()}
+async function rkBoard(){const u=HPO_ON.user();if(!u)return;
+ $('#rkSeg').innerHTML=[['top','Top 100'],['fr','Teman']].map(([v,l])=>`<button data-t="${v}" class="${rkTab===v?'on':''}">${l}</button>`).join('');
+ $('#rkSeg').onclick=e=>{const b=e.target.closest('[data-t]');if(b){rkTab=b.dataset.t;rkBoard()}};
+ const lb=$('#rkLb');lb.innerHTML='<li class="small">Memuat…</li>';
+ try{const sb=await HPO_ON.client();let q=sb.from('ranked_players').select('user_id,name,rating,games').gt('games',0).order('rating',{ascending:false}).limit(100);
+  if(rkTab==='fr'){const ids=(window.HPO_FR?HPO_FR.list():[]).filter(f=>f.status==='accepted').map(f=>f.user_id).concat(u.id);q=q.in('user_id',ids)}
+  const{data,error}=await q;if(error)throw error;
+  lb.innerHTML=(data||[]).length?data.map((p,i)=>{const t=rkTier(p.rating);return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><em class="tk t${t.t}">${t.k}</em><span class="nm" translate="no">${esc(p.name)}</span><span class="rt">${p.rating}</span></li>`}).join(''):`<li class="small">${rkTab==='fr'?'Belum ada teman yang main Ranked.':'Belum ada pemain berperingkat. Jadilah yang pertama!'}</li>`;
+  if(RKME&&RKME.games){const{count}=await sb.from('ranked_players').select('user_id',{count:'exact',head:true}).gt('games',0).gt('rating',RKME.rating);$('#rkPos').textContent=`Posisimu: #${(count||0)+1}`}else $('#rkPos').textContent=''}
+ catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
 function route(){const am=location.hash.match(/^#add=([A-Za-z0-9-]{4,9})$/);if(am){try{sessionStorage.setItem('hpo-add',am[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#teman')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
@@ -829,7 +894,7 @@ function route(){const am=location.hash.match(/^#add=([A-Za-z0-9-]{4,9})$/);if(a
  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
  $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');
  if(FR)FR.setStatus(play?'playing':'online');if(!play&&window.HPO_SND)HPO_SND.bgm(false);document.body.classList.toggle('inchat',v==='chat');if(v!=='chat')CH={id:null,msgs:[],duel:false};
- if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
+ if(v!=='ranked'&&RQ.on)rkStop();if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&window.HPO_I18N)HPO_I18N.set(b.dataset.lang)});
 addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);const b=document.getElementById('lbar');if(b)b.style.width=(window.__kkPre||0)+'%';lto=setTimeout(hideLoad,20000)}
 function hideLoad(){clearTimeout(lto);const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>$('#load').classList.add('off'),w)}

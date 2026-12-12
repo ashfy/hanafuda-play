@@ -55,6 +55,7 @@ const SCALE=[0,1,5,7,8];const deg=(i,base=62)=>base+SCALE[((i%5)+5)%5]+12*Math.f
 /* ---------- sound effects ---------- */
 const FX={
  tap(t){noise(t,{f:3200,q:2,d:.03,v:.12})},
+ tick(t){tone(1320,t,{d:.05,v:.18});noise(t,{f:5000,q:3,d:.015,v:.12})},
  place(t){noise(t,{f:1800,q:1.4,d:.05,v:.45});tone(150,t,{d:.08,v:.25})},
  /* card capture candidates */
  pachi(t){/* sharp hanafuda clack: transient + wooden body + thud */
