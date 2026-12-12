@@ -335,11 +335,11 @@ function tr(s){if(!s||!/[A-Za-z]/.test(s))return s;let o=s;for(const[re,b]of RX)
 let lang='id';try{lang=localStorage.getItem('hpo-lang')==='en'?'en':'id'}catch(e){}
 const ATTR=['aria-label','placeholder','title'];
 const SKIP=new Set(['SCRIPT','STYLE','CODE','TEXTAREA']);
-function doText(n){if(n.__busy)return;const p=n.parentNode;if(!p||SKIP.has(p.nodeName))return;
+function doText(n){if(n.__busy)return;const p=n.parentNode;if(!p||SKIP.has(p.nodeName)||(p.closest&&p.closest('[translate=no]')))return;
  if(n.__t!==n.nodeValue)n.__o=n.nodeValue;const v=lang==='en'?tr(n.__o):n.__o;if(v!==n.nodeValue){n.__busy=1;n.nodeValue=v;n.__busy=0}n.__t=n.nodeValue}
 function doEl(e){if(SKIP.has(e.nodeName))return;for(const a of ATTR){if(!e.hasAttribute(a))continue;e.__oa=e.__oa||{};const cur=e.getAttribute(a);
   if(e.__ta?.[a]!==cur)e.__oa[a]=cur;const v=lang==='en'?tr(e.__oa[a]):e.__oa[a];if(v!==cur)e.setAttribute(a,v);(e.__ta=e.__ta||{})[a]=v}}
-function walk(root){if(root.nodeType===3)return doText(root);if(root.nodeType!==1||SKIP.has(root.nodeName))return;doEl(root);
+function walk(root){if(root.nodeType===3)return doText(root);if(root.nodeType!==1||SKIP.has(root.nodeName)||root.getAttribute('translate')==='no')return;doEl(root);
  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let n;while(n=w.nextNode()){if(n.nodeType===3)doText(n);else doEl(n)}}
 let obs=null;
 function start(){walk(document.body);document.documentElement.lang=lang;

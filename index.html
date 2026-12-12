@@ -645,7 +645,7 @@ function renderTeman(){const root=$('#frRoot');if(!root)return;const u=window.HP
  root.innerHTML=`<div class="frcard"><h3>Kode temanmu</h3><div class="mycode"><b>${esc(me.code)}</b><button class="mini" data-f="copy">Salin kode</button><button class="mini" data-f="share">Bagikan link</button></div></div>
  <div class="frcard"><h3>Tambah teman</h3><form class="addrow" data-f="addf"><input id="frCode" maxlength="9" placeholder="Kode teman" autocomplete="off" autocapitalize="characters" aria-label="Kode teman"><button class="mini pri" type="submit">Tambah</button></form><p class="frmsg${frErr?' err':''}" aria-live="polite">${esc(frMsg)}</p></div>
  ${inc.length?`<div class="frcard"><h3>Permintaan masuk</h3><ul class="frl">${inc.map(f=>`<li class="fr">${avHTML(f)}<span class="nm"><b>${esc(f.name)}</b><small>ingin berteman</small></span><span class="acts"><button class="mini pri" data-f="acc" data-id="${f.user_id}">Terima</button><button class="mini" data-f="dec" data-id="${f.user_id}">Tolak</button></span></li>`).join('')}</ul></div>`:''}
- <div class="frcard"><h3>Teman (${fr.length})</h3>${fr.length?`<ul class="frl">${fr.map(f=>`<li><button class="fr" data-f="open" data-id="${f.user_id}">${avHTML(f,FR.presence(f.user_id))}<span class="nm"><b>${esc(f.name)}</b><small>${esc(f.unread?prev(f):stText(f)+(f.last_kind?' · '+prev(f):''))}</small></span>${f.unread?`<span class="ub">${f.unread>9?'9+':f.unread}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="frempty">Belum ada teman. Bagikan kode atau link-mu, atau masukkan kode temanmu di atas.</p>'}
+ <div class="frcard"><h3>Teman (${fr.length})</h3>${fr.length?`<ul class="frl">${fr.map(f=>`<li><button class="fr" data-f="open" data-id="${f.user_id}">${avHTML(f,FR.presence(f.user_id))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}${f.last_kind?` · <span translate="no">${esc(prev(f))}</span>`:''}</small></span>${f.unread?`<span class="ub">${f.unread>9?'9+':f.unread}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="frempty">Belum ada teman. Bagikan kode atau link-mu, atau masukkan kode temanmu di atas.</p>'}
  ${out.length?`<h3 class="sub" style="font-size:15px;margin:14px 0 4px">Menunggu diterima</h3><ul class="frl">${out.map(f=>`<li class="fr">${avHTML(f)}<span class="nm"><b>${esc(f.name)}</b><small>permintaan terkirim</small></span><button class="mini" data-f="dec" data-id="${f.user_id}">Batalkan</button></li>`).join('')}</ul>`:''}
  ${blk.length?`<details class="blk"><summary>Diblokir (${blk.length})</summary><ul class="frl">${blk.map(f=>`<li class="fr">${avHTML(f)}<span class="nm"><b>${esc(f.name)}</b></span><button class="mini" data-f="unblk" data-id="${f.user_id}">Buka blokir</button></li>`).join('')}</ul></details>`:''}</div>`;
  root.onclick=async e=>{const b=e.target.closest('[data-f]');if(!b||b.tagName==='FORM')return;const id=b.dataset.id,f=b.dataset.f;
@@ -663,7 +663,7 @@ function invState(m){const end=CH.msgs.find(x=>x.kind==='invite_end'&&x.meta&&x.
 function msgHTML(m,me){if(m.kind==='invite_end')return'';const mine=m.sender===me.id,t=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
  if(m.kind==='invite'){const s=invState(m),M=m.meta||{},lbl={accepted:'Diterima ✓',declined:'Ditolak',cancelled:'Dibatalkan',expired:'Kedaluwarsa',failed:'Tidak berlaku lagi'}[s];
   return`<div class="inv${s!=='open'?' done':''}"><b>⚔ ${mine?'Kamu mengajak duel':'Ajakan duel!'}</b><p>${M.r||6} ronde · ${M.c||30}文 · ${t}</p>${s==='open'?(mine?`<div class="row"><span style="opacity:.85;font-size:14px;align-self:center">Menunggu jawaban…</span><button class="mini" data-c="cancel" data-m="${m.id}">Batalkan</button></div>`:`<div class="row"><button class="mini pri" data-c="accept" data-m="${m.id}">Terima</button><button class="mini" data-c="decline" data-m="${m.id}">Tolak</button></div>`):`<p style="margin:0;font-weight:700">${lbl}</p>`}</div>`}
- return`<div class="bub ${mine?'me':'them'}">${esc(m.body)}<small>${t}</small></div>`}
+ return`<div class="bub ${mine?'me':'them'}"><span translate="no">${esc(m.body)}</span><small>${t}</small></div>`}
 function drawMsgs(){const me=FR.me(),b=$('#chBody');if(!b||!me)return;let day='',h='';
  for(const m of CH.msgs){const d=new Date(m.created_at).toLocaleDateString([],{day:'numeric',month:'short'});if(d!==day&&m.kind!=='invite_end'){day=d;h+=`<div class="chday">${d}</div>`}h+=msgHTML(m,me)}
  b.innerHTML=h||'<p class="chday">Belum ada pesan. Sapa temanmu atau ajak duel!</p>';b.scrollTop=b.scrollHeight}
@@ -674,7 +674,7 @@ async function renderChat(){const root=$('#chRoot');let id=CH.id;if(!id){try{id=
  if(!FR.me()){root.innerHTML='<p class="frempty" style="padding:20px">Menyambungkan…</p>';try{await FR.start()}catch(e){root.innerHTML=`<p class="frmsg err" style="padding:20px">${esc(e.message)}</p>`;return}}
  const f=FR.list().find(x=>x.user_id===id&&x.status==='accepted');if(!f){location.hash='teman';return}
  const o=Object.assign({r:6,c:30},ls.get('kk-online-set',{}));
- root.innerHTML=`<div class="chhead" id="chHead"><a class="bk" href="#teman" aria-label="Kembali">←</a>${avHTML(f,FR.presence(f.user_id))}<div class="nm"><b>${esc(f.name)}</b><small>${esc(stText(f))}</small></div><div class="chmenu"><button aria-label="Opsi" data-c="menu">⋯</button><div hidden><button data-c="remove">Hapus teman</button><button data-c="block">Blokir</button></div></div></div>
+ root.innerHTML=`<div class="chhead" id="chHead"><a class="bk" href="#teman" aria-label="Kembali">←</a>${avHTML(f,FR.presence(f.user_id))}<div class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></div><div class="chmenu"><button aria-label="Opsi" data-c="menu">⋯</button><div hidden><button data-c="remove">Hapus teman</button><button data-c="block">Blokir</button></div></div></div>
  <div class="chbody" id="chBody"><p class="chday">Memuat…</p></div>
  <div id="chDuel"></div>
  <div class="chquick">${QUICK.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -701,11 +701,11 @@ async function renderChat(){const root=$('#chRoot');let id=CH.id;if(!id){try{id=
    catch(x){FR.endInvite(id,m.id,'failed').then(e2=>{CH.msgs.push(e2);drawMsgs()}).catch(()=>{});toast('Ajakan tidak berlaku lagi',x.message)}}};
  try{CH.msgs=await FR.history(id);drawMsgs();FR.read(id)}catch(x){$('#chBody').innerHTML=`<p class="frmsg err">${esc(x.message)}</p>`}}
 /* toast */
-let tto=0;function toast(t,s,fn){const el=$('#toast');el.innerHTML=`<div><b>${esc(t)}</b>${s?`<span>${esc(s)}</span>`:''}</div>`;el.hidden=false;el.onclick=()=>{el.hidden=true;fn&&fn()};clearTimeout(tto);tto=setTimeout(()=>el.hidden=true,5000)}
+let tto=0;function toast(t,s,fn,raw){const el=$('#toast');el.innerHTML=`<div><b${raw?' translate="no"':''}>${esc(t)}</b>${s?`<span${raw?' translate="no"':''}>${esc(s)}</span>`:''}</div>`;el.hidden=false;el.onclick=()=>{el.hidden=true;fn&&fn()};clearTimeout(tto);tto=setTimeout(()=>el.hidden=true,5000)}
 if(FR)FR.on((t,d)=>{if(t==='ready'){let pa='';try{pa=sessionStorage.getItem('hpo-add')||'';sessionStorage.removeItem('hpo-add')}catch(e){}if(pa){if(location.hash!=='#teman')location.hash='teman';doAdd(pa)}}
  const v=location.hash.slice(1)||'menu';
  if(t==='msg'){if(v==='chat'&&CH.id===d.sender){CH.msgs.push(d);drawMsgs();if(document.visibilityState==='visible')FR.read(d.sender)}
-  else if(d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender))}}
+  else if(d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender),d.kind!=='invite')}}
  if(t==='list'||t==='presence'||t==='ready'){frBadge();if(v==='teman')renderTeman();if(v==='chat')chHead()}
  if(t==='error'&&v==='teman')renderTeman()});
 /* ---------- views by hash ---------- */

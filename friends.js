@@ -15,7 +15,7 @@ async function start(){const u=O()&&O().user();if(!u){stop();return}
   await refresh();
   /* incoming messages + friendship changes */
   rt=cl.channel('fr-'+me.id)
-   .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+me.id},p=>{const m=p.new;emit('msg',m);refresh()})
+   .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'recipient=eq.'+me.id},p=>{const m=p.new;refresh().then(()=>emit('msg',m))})
    .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'a=eq.'+me.id},()=>refresh())
    .on('postgres_changes',{event:'*',schema:'public',table:'friendships',filter:'b=eq.'+me.id},()=>refresh())
    .subscribe();
