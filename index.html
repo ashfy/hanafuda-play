@@ -112,6 +112,10 @@ body.inchat{overflow:hidden}
 .ofl{max-height:46vh;overflow-y:auto;margin:0 -6px}.ofl .fr .go{font-size:20px}
 .fbox .fr{color:#1c1410}.fbox .dot{box-shadow:0 0 0 2.5px #fbf5e8}
 .fbox .mini{color:#1c1410;display:inline-flex;align-items:center;text-decoration:none}
+.tile.soon.rk{opacity:1;background:#0000004d}
+.tile.rk i{filter:grayscale(1);opacity:.55}.tile.rk b,.tile.rk>div>span{opacity:.6}
+.tile.rk .glogin.sm{margin-top:10px;min-height:40px;padding:0 14px;font-size:14px}.tile.rk .glogin.sm span{opacity:1}
+.tile.rk .rkerr{display:block;margin-top:6px;color:#ffd0c8;font-size:13px}
 .btn.pri{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 .btn:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 
@@ -501,8 +505,10 @@ const DOJOS=['Dojo Pinus','Dojo Plum','Dojo Sakura','Dojo Wisteria','Dojo Iris',
 
 /* ---------- menu ---------- */
 const MENU=[['story','道','Story','Naik dari dojo ke dojo dan kalahkan 8 sensei.',0,1],['lawan-bot','戦','Main bebas','Main santai, pilih tingkat lawan, jumlah ronde, dan modal koin.'],['online','友','Online lawan teman','Buat ruangan, bagikan kode, atau ajak temanmu langsung.']];
+const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();return u?`<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span><br><span class="tag">Segera hadir</span></div></div>`:`<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Login untuk main mode Ranked.</span><br><button class="glogin sm" data-rk="in">${GSVG}<span>Masuk dengan Google</span></button></div></div>`};
+const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung']];
-const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['ranked','段','Ranked','Lawan pemain lain dan naik peringkat.',1],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
+const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
 async function checkResume(){const box=$('#resume');let has=false;try{has=!!(sessionStorage.getItem('hpo-tab')==='1'?sessionStorage:localStorage).getItem('hpo-auth')}catch(e){}
@@ -522,9 +528,9 @@ async function checkResume(){const box=$('#resume');let has=false;try{has=!!(ses
  catch(e){box.hidden=true}}
 function renderMenu(){checkResume();const n=ls.get('hpo-name','');
  $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
- $('#menu').onclick=e=>{const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
+ $('#menu').onclick=e=>{const rk=e.target.closest('[data-rk]');if(rk){rk.disabled=true;track('google_login',{from:'ranked'});HPO_ON.loginGoogle('#menu').catch(x=>{rk.disabled=false;alertErr(rk,x)});return}const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
  const Dy=ls.get('hpo-daily',{}),dueD=Dy.last!==today();
- $('#menu').innerHTML=MENU.map(tileHTML).join('');
+ $('#menu').innerHTML=MENU.map(tileHTML).join('')+rankedHTML();
  $('#minirow').innerHTML=SUB.map(([h,k,t])=>`<a class="mini2" href="#${h}"><i>${k}</i><span>${t}</span>${h==='tantangan'&&dueD?'<em class="ddot" title="Belum dikerjakan hari ini"></em>':''}</a>`).join('');
  const P=ls.get('kk-prog',{u:0,st:{}}),stars=Object.values(P.st||{}).reduce((a,b)=>a+b,0),sb=$('#resume2');
  if(P.u>0||stars>0){const u=Math.min(P.u,7),done=P.u>=7&&(P.st||{})[7];sb.innerHTML=`<i>道</i><div><b>${done?'Story tamat! Ulangi dojo favoritmu':'Lanjutkan Story'}</b><span>Dojo ${u+1}: ${DOJOS[u]} · ${stars}/24 ★</span></div><div class="rbtn"><a class="pri" href="#${done?'story':'storygo'}">${done?'Pilih dojo':'Lanjut main'}</a></div>`;sb.hidden=false}else sb.hidden=true;

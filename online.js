@@ -34,8 +34,8 @@ const SYNC={state:USER?'idle':'off',at:J('hpo-sync-at',0),err:''};
 function setSync(st,err){SYNC.state=st;SYNC.err=err||'';if(st==='ok'){SYNC.at=Date.now();JS('hpo-sync-at',SYNC.at)}emit()}
 function profileOf(u){if(!u)return null;const m=u.user_metadata||{};return{id:u.id,name:m.full_name||m.name||'',first:(m.given_name||m.full_name||m.name||'').split(' ')[0],email:u.email||m.email||'',avatar:m.avatar_url||m.picture||''}}
 
-async function loginGoogle(){
- try{sessionStorage.setItem('hpo-ret',location.hash||'#profil')}catch(e){}
+async function loginGoogle(ret){
+ try{sessionStorage.setItem('hpo-ret',ret||location.hash||'#profil')}catch(e){}
  const c=await base();const{data}=await c.auth.getSession();const u=data.session&&data.session.user;
  const opts={redirectTo:BASE,queryParams:{prompt:'select_account'}};
  /* a guest keeps the same account (and its online rooms) by linking Google to it */
