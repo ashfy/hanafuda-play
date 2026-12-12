@@ -211,7 +211,7 @@ a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .resume i{flex:none;font-style:normal;width:46px;height:46px;border-radius:11px;background:var(--seal);color:#fff;display:grid;place-items:center;font:800 24px/1 "Shippori Mincho B1",serif;animation:rpulse 1.6s ease-in-out infinite alternate}
 @keyframes rpulse{to{box-shadow:0 0 0 6px #b3262b33}}
 .resume div{flex:1;min-width:180px}.resume b{display:block;font-size:17px}.resume span{font-size:14px;opacity:.8}
-.resume .rbtn{display:flex;gap:8px}
+.resume .rbtn{display:flex;gap:8px;flex:none;min-width:0}.resume{position:relative;z-index:2}
 .resume button{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid #1c1410;background:transparent;color:#1c1410;font-weight:700;cursor:pointer}
 .resume button.pri{background:var(--seal);border-color:var(--seal);color:#fff}
 .tile.soon{opacity:.6;border-style:dashed}.tile.soon .tag{margin-top:6px}
@@ -332,6 +332,10 @@ body.playing main,body.playing footer{display:none}
 #play[hidden]{display:none}
 [data-view][hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* menu grid: 1 column on phones, 2x2 on tablets, one row of four on desktop */
+@media(min-width:620px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.menu .tile.big{grid-column:auto}}
+@media(min-width:1000px){.menu{grid-template-columns:repeat(4,minmax(0,1fr))}.menu .tile{min-height:150px;flex-direction:column}.hero .top{margin-bottom:36px}}
 </style><script src="i18n.js"></script><script src="online.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
