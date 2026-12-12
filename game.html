@@ -650,7 +650,7 @@ function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=perfo
  const ms=g.field.filter(x=>x.m===c.m),on=t?[t]:ms;if(ms.length)g.land={c,on};else g.field.push(c);
  show();sendAct({action:'play',card:c.id,target:t?t.id:null});
  if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},LANDMS())}
-const LANDMS=()=>Math.round(640*SPD());
+const LANDMS=()=>Math.round(520*SPD());
 async function startOnline(){SND.bgm(true);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
