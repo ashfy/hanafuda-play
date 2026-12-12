@@ -326,7 +326,7 @@ body.playing main,body.playing footer{display:none}
 #play[hidden]{display:none}
 [data-view][hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style><script src="i18n.js"></script><script src="online.js"></script><script src="friends.js"></script></head><body>
+</style><script src="i18n.js"></script><script src="online.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
   <a class="btn" id="toMenu" href="#menu">← Menu</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
@@ -437,10 +437,12 @@ body.playing main,body.playing footer{display:none}
     <div class="acct" data-acct></div>
     <div class="panel">
       <label class="field"><b>Nama pemain</b><input id="sname" maxlength="20" placeholder="Tulis namamu" autocomplete="nickname"></label>
+      <h3 class="sub">Suara & tampilan</h3>
+      <div id="setPanel"></div>
       <h3 class="sub">Hapus data</h3>
       <p class="small">Tekan sekali, lalu tekan lagi untuk memastikan.</p>
       <div class="resets" id="resets"></div>
-      <p class="small">Aturan rumah (jumlah ronde, bonus Koi-Koi) dan suara menyusul di versi berikutnya.</p>
+      
     </div>
   </div></section>
 </div>
@@ -615,7 +617,7 @@ function renderAcct(){const O=window.HPO_ON;if(!O)return;const u=O.user(),S=O.sy
 renderAcct();if(window.HPO_ON)HPO_ON.on(()=>{renderAcct();const v=location.hash.slice(1)||'menu';if(v==='profil')renderProfil();if(v==='menu')renderMenu();if(v==='pengaturan')renderSet();if(!GAME[v]&&frame.src){frame.removeAttribute('src');lastGame=''}});
 /* ---------- settings ---------- */
 const RS=[['Progres story',['kk-prog']],['Statistik & yaku',['kk-stats','kk-yaku']],['Tantangan harian',['hpo-daily']],['Status tutorial',['hpo-tut']]];
-function renderSet(){renderAcct();const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};inp.onchange=()=>{const v=inp.value.trim();if(v&&window.HPO_FR)HPO_FR.saveName(v)};
+function renderSet(){renderAcct();if(window.HPO_SND)HPO_SND.panel($('#setPanel'),{lang:false});const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};inp.onchange=()=>{const v=inp.value.trim();if(v&&window.HPO_FR)HPO_FR.saveName(v)};
  $('#resets').innerHTML=RS.map((r,i)=>`<button class="btn" data-r="${i}">Hapus ${r[0].toLowerCase()}</button>`).join('');
  $('#resets').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=RS[+b.dataset.r];
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
@@ -768,7 +770,7 @@ function route(){const am=location.hash.match(/^#add=([A-Za-z0-9-]{4,9})$/);if(a
  if(play){showLoad();frame.src=GAME[v].replace('#','?r='+Date.now()+'#');lastGame=v}
  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
  $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');
- if(FR)FR.setStatus(play?'playing':'online');document.body.classList.toggle('inchat',v==='chat');if(v!=='chat')CH={id:null,msgs:[],duel:false};
+ if(FR)FR.setStatus(play?'playing':'online');if(!play&&window.HPO_SND)HPO_SND.bgm(false);document.body.classList.toggle('inchat',v==='chat');if(v!=='chat')CH={id:null,msgs:[],duel:false};
  if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&window.HPO_I18N)HPO_I18N.set(b.dataset.lang)});
 addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);const b=document.getElementById('lbar');if(b)b.style.width=(window.__kkPre||0)+'%';lto=setTimeout(hideLoad,20000)}
