@@ -334,7 +334,7 @@ const EMB=window.parent!==window;let ENTRY='';
 const SND=(()=>{const L=window.HPO_SND||{play(){},vib(){},bgm(){},panel(){},unlock(){},running:()=>false};let P=null;try{if(EMB)P=window.parent.HPO_SND||null}catch(e){}
  let want=false;const eng=()=>P&&P.running&&P.running()?P:(L.running&&L.running()?L:(P||L));
  const sync=()=>{const e=eng();[P,L].forEach(x=>{if(x)x.bgm(x===e&&want)})};
- return{play:(...a)=>eng().play(...a),playYaku:(...a)=>eng().playYaku&&eng().playYaku(...a),vib:(...a)=>L.vib(...a),panel:(...a)=>(P||L).panel(...a),
+ return{play:(...a)=>eng().play(...a),playArg:(...a)=>eng().playArg&&eng().playArg(...a),playYaku:(...a)=>eng().playYaku&&eng().playYaku(...a),vib:(...a)=>L.vib(...a),panel:(...a)=>(P||L).panel(...a),
   bgm:on=>{want=!!on;sync()},unlock:()=>{try{P&&P.unlock()}catch(e){}if(!(P&&P.running&&P.running()))L.unlock();setTimeout(sync,60)}}})();
 const SETS=window.HPO_SET||{get:()=>({hint:true}),speed:()=>1,on(){}};
 const SPD=()=>SETS.speed();
@@ -563,7 +563,7 @@ async function yakuSeq(w,pay,mults){const g=G,cs=g.cap[w],ys=yaku(cs),o=$('#yseq
  pop(`<b class="fin"><span id="ysn">0</span><small>文</small></b><span>${pay<tot?'Koin lawan hanya tersisa '+pay+'文':w?'diambil dari koinmu':'diambil dari '+g.ai.s}</span>`);
  const n=$('#ysn'),steps=Math.min(pay,30);for(let k=1;k<=steps;k++){n.textContent=Math.round(pay*k/steps);await pause(28)}
  await pause(800*sl);o.hidden=true;o.onclick=null}
-async function coinFly(from,to,n){if(!n||RM.matches)return;const A=$(`.sc [data-p="${from}"]`).getBoundingClientRect(),B=$(`.sc [data-p="${to}"]`).getBoundingClientRect(),k=Math.min(n,14);
+async function coinFly(from,to,n){if(!n)return;SND.playArg('coins',{k:Math.min(n,14),win:to===0});if(RM.matches)return;const A=$(`.sc [data-p="${from}"]`).getBoundingClientRect(),B=$(`.sc [data-p="${to}"]`).getBoundingClientRect(),k=Math.min(n,14);
  for(let i=0;i<k;i++){const e=document.createElement('div');e.className='coin';e.textContent='文';document.body.appendChild(e);
   const x0=A.left+A.width-40,y0=A.top+A.height/2-11,x1=B.left+B.width-40,y1=B.top+B.height/2-11;
   e.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)+70}px) scale(1.15)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.8)`,opacity:1}],{duration:700,delay:i*70,easing:'ease-in-out',fill:'both'}).finished.then(()=>e.remove())}

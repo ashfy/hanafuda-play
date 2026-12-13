@@ -55,6 +55,11 @@ const SCALE=[0,1,5,7,8];const deg=(i,base=62)=>base+SCALE[((i%5)+5)%5]+12*Math.f
 /* ---------- sound effects ---------- */
 const FX={
  tap(t){noise(t,{f:3200,q:2,d:.03,v:.12})},
+ coinA(t,i=0){const f=2600*Math.pow(1.03,i);tone(f,t,{d:.16,v:.10});tone(f*1.51,t,{d:.09,v:.05});noise(t,{f:7000,q:4,d:.012,v:.08})},
+ // coins changing hands: one ting per coin as it lands (rising), then a short closing sting
+ coins(t,o={}){const k=Math.max(1,Math.min(14,o.k||1));for(let i=0;i<k;i++)FX.coinA(t+.7+i*.07,i);(o.win?FX.coinWin:FX.coinLose)(t+.7+(k-1)*.07+.25)},
+ coinWin(t){[0,.08,.16].forEach((dt,k)=>tone([1568,1976,2637][k],t+dt,{d:.35,v:.1,type:'triangle'}));noise(t+.16,{f:8000,q:1,d:.25,v:.05,type:'highpass'})},
+ coinLose(t){[0,.12].forEach((dt,k)=>tone([660,494][k],t+dt,{d:.4,v:.09,type:'triangle'}))},
  tick(t){tone(1320,t,{d:.05,v:.18});noise(t,{f:5000,q:3,d:.015,v:.12})},
  place(t){noise(t,{f:1800,q:1.4,d:.05,v:.45});tone(150,t,{d:.08,v:.25})},
  /* card capture candidates */
@@ -230,5 +235,5 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   else if(b.dataset.lg){[window.top&&window.top.HPO_I18N,window.HPO_I18N].forEach(x=>{try{x&&x.set(b.dataset.lg)}catch(err){}});play('tap');setTimeout(draw,30)}};
  draw();return draw}
 
-window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries({...FILES,...STYLES}).map(([k,v])=>[k,v.name])};
+window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playArg:(n,a)=>{play._arg=a;play(n)},playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries({...FILES,...STYLES}).map(([k,v])=>[k,v.name])};
 })();
