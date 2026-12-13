@@ -86,7 +86,7 @@ interface S {
   ranked?: boolean; timed?: boolean; clock?: number[]; actor?: number; tStart?: number; tKey?: string; reAt?: number;
   final?: { winner: number | null; reason: string } | null;
   // friend rooms: who has left the result screen, and which match of the room this is (rematches)
-  gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[] } | null;
+  gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean } | null;
 }
 
 /* ---------------- time bank ---------------- */
@@ -276,7 +276,7 @@ function view(s: S, p: number, status: string) {
     clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
-    rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]] } : null,
+    rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p } : null,
   };
 }
 
@@ -305,7 +305,9 @@ function applyShield(old: number, r: number, sc: number, fl: number) {
 }
 async function rateMatch(roomId: string, s: S) {
   if (!s.ranked || s.rated || !s.final) return;
-  const fill = (m: Record<string, number>) => { s.rated = { old: [m.r0 - m.d0, m.r1 - m.d1], r: [m.r0, m.r1], d: [m.d0, m.d1] }; };
+  // Bankruptcy bonus: winning by emptying the opponent's coins doubles the winner's gain (the loser's change is unchanged)
+  const bk = s.final.reason === "coins" && s.final.winner !== null && s.coins[1 - s.final.winner] <= 0;
+  const fill = (m: Record<string, number>) => { s.rated = { old: [m.r0 - m.d0, m.r1 - m.d1], r: [m.r0, m.r1], d: [m.d0, m.d1], bk }; };
   const { data: ex } = await admin.from("ranked_matches").select("*").eq("room_id", roomId).maybeSingle();
   if (ex) return fill(ex);
   if (s.bot) {
@@ -313,12 +315,12 @@ async function rateMatch(roomId: string, s: S) {
     const { data: me } = await admin.from("ranked_players").select("*").eq("user_id", s.players[0]).maybeSingle();
     const x = me || { user_id: s.players[0], rating: 1000, placement: 5, floor_losses: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 };
     const w = s.final.winner, sc = w === null ? 0.5 : w === 0 ? 1 : 0, K = (x.placement > 0 ? 64 : 32) / 2;
-    const sh = applyShield(x.rating, x.rating + Math.round(K * (sc - 0.5)), sc, x.floor_losses || 0);
+    const sh = applyShield(x.rating, x.rating + Math.round(K * (sc - 0.5)) * (bk && sc === 1 ? 2 : 1), sc, x.floor_losses || 0);
     const r = Math.max(0, sh.r), d = r - x.rating;
     const { error } = await admin.from("ranked_matches").insert({ room_id: roomId, p0: x.user_id, p1: null, bot: true, winner: w, reason: s.final.reason, d0: d, d1: 0, r0: r, r1: x.rating, season: SEASON });
     if (error) { const { data: again } = await admin.from("ranked_matches").select("*").eq("room_id", roomId).maybeSingle(); if (again) fill(again); return; }
     await admin.from("ranked_players").update({ rating: r, games: x.games + 1, wins: x.wins + (sc === 1 ? 1 : 0), losses: x.losses + (sc === 0 ? 1 : 0), draws: x.draws + (sc === 0.5 ? 1 : 0), peak: Math.max(x.peak, r), placement: Math.max(0, x.placement - 1), floor_losses: sh.fl, updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
-    s.rated = { old: [x.rating, x.rating], r: [r, x.rating], d: [d, 0] };
+    s.rated = { old: [x.rating, x.rating], r: [r, x.rating], d: [d, 0], bk };
     return;
   }
   const { data: P } = await admin.from("ranked_players").select("*").in("user_id", s.players);
@@ -328,7 +330,8 @@ async function rateMatch(roomId: string, s: S) {
   const nr: number[] = [], fls: number[] = [];
   for (const i of [0, 1]) {
     const K = pl[i].placement > 0 ? 64 : 32;
-    const sh = applyShield(pl[i].rating, pl[i].rating + Math.round(K * (sc[i] - E[i])), sc[i], pl[i].floor_losses || 0);
+    const gain = Math.round(K * (sc[i] - E[i]));
+    const sh = applyShield(pl[i].rating, pl[i].rating + (bk && sc[i] === 1 && gain > 0 ? gain * 2 : gain), sc[i], pl[i].floor_losses || 0);
     nr[i] = Math.max(0, sh.r); fls[i] = sh.fl;
   }
   const d = [nr[0] - pl[0].rating, nr[1] - pl[1].rating];
@@ -338,7 +341,7 @@ async function rateMatch(roomId: string, s: S) {
     const x = pl[i];
     await admin.from("ranked_players").update({ rating: nr[i], games: x.games + 1, wins: x.wins + (sc[i] === 1 ? 1 : 0), losses: x.losses + (sc[i] === 0 ? 1 : 0), draws: x.draws + (sc[i] === 0.5 ? 1 : 0), peak: Math.max(x.peak, nr[i]), placement: Math.max(0, x.placement - 1), floor_losses: fls[i], updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
   }
-  s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d };
+  s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d, bk };
 }
 
 async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0, tl = 0) {
