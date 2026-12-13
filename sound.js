@@ -66,6 +66,7 @@ const FX={
  pachi(t){/* sharp hanafuda clack: transient + wooden body + thud */
   noise(t,{f:4200,q:.9,d:.018,v:.55,type:'highpass'});noise(t,{f:950,q:7,d:.07,v:.5});noise(t+.004,{f:1900,q:9,d:.05,v:.25});
   const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(190,t);o.frequency.exponentialRampToValueAtTime(90,t+.06);o.connect(g);g.connect(mSfx);env(g,t,.002,.45,.08);o.start(t);o.stop(t+.12)},
+ pachiSoft(t){noise(t,{f:3600,q:.9,d:.014,v:.22,type:'highpass'});noise(t,{f:900,q:6,d:.05,v:.22});tone(150,t,{d:.06,v:.14})},
  pachiChime(t){FX.pachi(t);pluck(N(deg(9)),t+.05,.12,mSfx,.7);pluck(N(deg(12)),t+.11,.1,mSfx,.8)},
  take(t){FX.pachiChime(t)},
 

@@ -613,15 +613,23 @@ function render(){const g=G;if(!g)return;
 
 /* FLIP: every card keeps its data-k; it slides from where it was to where it is now */
 const zoneOf=e=>e.dataset.z||(e.closest('[data-cap]')?'c':e.closest('#opp .backs')?'o':'?');
+/* capture: the card rises over its match, hangs for a beat, then slams down onto it */
+const SLAM={dur:()=>520*SPD(),hit:.9};
+function slam(e,dx,dy,s,flip){const D=SLAM.dur(),lift='translate(0px,-22px) scale(1.12)';
+ e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''}`,boxShadow:'0 6px 12px #0006',easing:'cubic-bezier(.2,.8,.3,1)'},
+  {transform:lift,boxShadow:'0 26px 30px #0005',offset:.6},{transform:lift,boxShadow:'0 26px 30px #0005',offset:.78,easing:'cubic-bezier(.7,0,1,1)'},
+  {transform:'translate(0px,2px) scale(1.04,.93)',boxShadow:'0 2px 4px #000a',offset:SLAM.hit},{transform:'none'}],{duration:D,fill:'backwards'});
+ const t=e.parentElement&&e.parentElement.querySelector('[data-z="f"]');
+ if(t)t.animate([{transform:'none'},{transform:'translateY(3px) rotate(-1.5deg)'},{transform:'translateY(-1px) rotate(1deg)'},{transform:'none'}],{duration:180,delay:D*SLAM.hit});
+ return true}
 function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[data-k]').forEach(e=>{prev.set(e.dataset.k,e.getBoundingClientRect());pz.set(e.dataset.k,zoneOf(e))});
  const wasDeal=G&&G.dealing,srcNow={...SRC};
  render();
  if(G){let nd=0,fx={};document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k,a=pz.get(k),z=zoneOf(e);
    if(wasDeal){if(!a&&z!=='c')nd++;return}
-   if(!a&&srcNow[k]==='deck')fx.flip=1;else if(!a&&srcNow[k]==='opp'&&z==='f')fx.place=1;
-   else if(a&&a!=='c'&&z==='c')fx.take=1;else if(a==='h'&&(z==='f'||z==='l'))fx.place=1});
+   if(z==='l'&&a!=='l')fx.slam=1;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
   if(wasDeal)for(let j=0;j<Math.min(nd,24);j+=2)SND.play('deal',j*.04*SPD());
-  if(fx.flip)SND.play('flip');if(fx.place)SND.play('place');if(fx.take)SND.play('take',fx.place||fx.flip?.12:0)}
+  if(fx.slam)SND.play('pachi',SLAM.hit*SLAM.dur()/1000);else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
  if(RM.matches||!G){for(const k in SRC)delete SRC[k];if(G)G.dealing=false;return}
  const pile=$('#pile').getBoundingClientRect(),ob=$('#opp .backs').getBoundingClientRect();let i=0;
  document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k;let r=prev.get(k),flip=false;
@@ -629,6 +637,7 @@ function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[da
   else if(SRC[k]==='deck')flip=true;
   if(!r)return;const n=e.getBoundingClientRect();if(!n.width)return;
   const dx=r.left-n.left,dy=r.top-n.top,s=r.width/n.width;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(s-1)<.02)return;
+  if(e.dataset.z==='l'&&slam(e,dx,dy,s,flip))return;
   const base=e.style.transform||'';e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''} ${base}`},{transform:base||'none'}],{duration:(flip?560:440)*SPD(),easing:'cubic-bezier(.2,.8,.2,1)',delay:G.dealing?(i++)*40*SPD():0,fill:'backwards'})});
  for(const k in SRC)delete SRC[k];G.dealing=false}
 
