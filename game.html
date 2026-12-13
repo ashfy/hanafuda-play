@@ -733,7 +733,7 @@ function stopOnline(){const g=G;if(g&&g.online){clearInterval(g.poll);try{g.chan
 async function sync(force){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({action:'sync',room:g.room});if(g===G){if(force)g.qseq=-1;enqueue(r.view)}}catch(e){if(g===G)onlineErr(e)}}
 function enqueue(v){const g=G;if(!g||!g.online||!v||v.seq<=g.qseq)return;g.qseq=v.seq;
  if(g.finalWait){if(v.phase==='over'&&(v.match||1)===g.match){g.final=v;updFinal(g);return}
-  const r=g.finalWait;g.finalWait=null;g.match=v.match||1;g.coinDone=null;g.endDone=null;g.sawStop=null;r('rematch')}g.q=g.q.then(()=>applyView(g,v)).catch(e=>console.error(e))}
+  const r=g.finalWait;g.finalWait=null;g.match=v.match||1;g.coinDone=null;g.endDone=null;g.sawStop=null;g.readySent=null;r('rematch')}g.q=g.q.then(()=>applyView(g,v)).catch(e=>console.error(e))}
 const ids=a=>(a||[]).map(id=>DECK[id]);
 function preCoins(v){const r=v.result;if(!r||r.winner==null||!r.pay)return v.coins.slice();const w=r.winner;return [v.coins[0]-(w===0?r.pay:-r.pay),v.coins[1]-(w===1?r.pay:-r.pay)]}
 function setFromView(g,v){g.round=v.round;g.rounds=v.rounds;g.start=v.start;g.coins=(v.phase==='roundEnd'||v.phase==='over'&&!(v.final&&v.final.reason==='timeout'))&&g.coinDone!==v.round?preCoins(v):v.coins.slice();g.dealer=v.dealer;g.turn=v.turn;g.ai.s=v.names[1]||'…';
@@ -791,7 +791,9 @@ setInterval(()=>{const g=G;if(!g||!g.online||!g.view||!g.view.timed)return;const
 function ratedHTML(v){const R=v.rated;if(!R)return'';const o=R.old[0],n=R.r[0],d=R.d[0],t0=rkTier(o),t1=rkTier(n),up=t1.t>t0.t,dn=t1.t<t0.t;
  return `<div class="rkres"><em class="tk t${t1.t}">${t1.k}</em><div><b>${rkName(n)}</b><span>Rating <b class="cnt" data-from="${o}" data-to="${n}">${o}</b> <span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${Math.abs(d)}</span></span>${up?`<span class="promo">Naik ke ${t1.n}!</span>`:dn?`<span class="small">Turun ke ${t1.n}</span>`:''}</div></div>`}
 function countRated(){const el=document.querySelector('#modal .rkres .cnt');if(!el)return;const a=+el.dataset.from,b=+el.dataset.to,t0=performance.now()+400;const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-async function applyView(g,v){if(g!==G)return;if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';
+async function applyView(g,v){if(g!==G)return;
+ /* a late copy of a round end we already answered (the opponent got ready first): just keep waiting, never ask twice */
+ if(v.phase==='roundEnd'&&g.readySent===v.round&&g.view&&g.view.round===v.round&&(v.match||1)===(g.match||1)){g.view=v;return}if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';
  if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
  if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
  if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;
@@ -833,7 +835,7 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
   track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:!!v.ranked});return toMenu(v.ranked?'ranked':'menu')}
  if(v.ready[0]){await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);return}
  const a=skipSum?'ok':await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Ronde berikutnya</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok','Ronde berikutnya','pri']]);
- if(g!==G)return;await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);await sendAct({action:'ready'});
+ if(g!==G)return;await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);g.readySent=g.round;await sendAct({action:'ready'});
  if(v.timed){const rd=g.round;setTimeout(()=>{if(G===g&&g.view&&g.view.phase==='roundEnd'&&g.round===rd)sendAct({action:'timeout'})},27000)}}
 
 const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB?480:0)}
