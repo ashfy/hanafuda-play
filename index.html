@@ -1093,7 +1093,7 @@ function route(){const am=location.hash.match(/^#add=([A-Za-z0-9-]{4,9})$/);if(a
   if(!reused){showLoad();frameReady=false;frame.src=GAME[v].replace('#','?r='+FRV+'#')}lastGame=v}
  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
  $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');
- if(FR)FR.setStatus(play?'playing':'online');if(!play&&window.HPO_SND)HPO_SND.bgm(false);document.body.classList.toggle('inchat',v==='chat');if(v!=='chat')CH={id:null,msgs:[],duel:false};
+ if(FR)FR.setStatus(play?'playing':'online');if(!play){if(window.HPO_SND)HPO_SND.bgm(false);/* the game page stays loaded in the background: halt its match */try{const w=frame.contentWindow;if(w&&w.__kkStop)w.__kkStop()}catch(e){}}document.body.classList.toggle('inchat',v==='chat');if(v!=='chat')CH={id:null,msgs:[],duel:false};
  if(v!=='ranked'&&RQ.on)rkStop();if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&window.HPO_I18N)HPO_I18N.set(b.dataset.lang)});
 addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);const b=document.getElementById('lbar');if(b)b.style.width=(window.__kkPre||0)+'%';lto=setTimeout(hideLoad,20000)}

@@ -270,7 +270,9 @@ const DEF=[
 const EMO={crane:'🕊️',warbler:'🐦',curtain:'🏮',cuckoo:'🐤',bridge:'🌉',butterfly:'🦋',boar:'🐗',geese:'🪿',sake:'🍶',deer:'🦌',rain:'☂️',swallow:'🐦',lightning:'⚡',phoenix:'🦚'};
 const TN={B:'Cahaya',A:'Hewan',R:'Pita',C:'Kasu'},TAG={B:['光','#c9962c'],A:['種','#3a6b4a'],R:['短','#8a2a2a']};
 const DECK=[];DEF.forEach((M,m)=>M[5].forEach((d,i)=>DECK.push({id:m*4+i,m,t:d[0],s:d[1]||'',nm:d[2]||''})));
-const $=s=>document.querySelector(s),wait=ms=>new Promise(r=>setTimeout(r,ms));
+const $=s=>document.querySelector(s),wait=ms=>{const g0=GEN;return new Promise(r=>setTimeout(()=>{if(g0===GEN)r()},ms))};
+/* GEN changes when the player leaves or a new match starts in this reused page: every pause of the old match then never ends, so it stops for good */
+let GEN=0,IDLE=false;
 const rnd=seed=>()=>(seed=(seed*16807)%2147483647)/2147483647;
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const label=c=>`${DEF[c.m][1]} (${DEF[c.m][2]}) · ${TN[c.t]}${c.nm?' — '+c.nm:''}`;
@@ -378,7 +380,7 @@ const EMB=window.parent!==window;let ENTRY='';
 const SND=(()=>{const L=window.HPO_SND||{play(){},vib(){},bgm(){},panel(){},unlock(){},running:()=>false};let P=null;try{if(EMB)P=window.parent.HPO_SND||null}catch(e){}
  let want=false;const eng=()=>P&&P.running&&P.running()?P:(L.running&&L.running()?L:(P||L));
  const sync=()=>{const e=eng();[P,L].forEach(x=>{if(x)x.bgm(x===e&&want)})};
- return{play:(...a)=>eng().play(...a),playArg:(...a)=>eng().playArg&&eng().playArg(...a),playYaku:(...a)=>eng().playYaku&&eng().playYaku(...a),vib:(...a)=>L.vib(...a),panel:(...a)=>(P||L).panel(...a),
+ return{play:(...a)=>IDLE?0:eng().play(...a),playArg:(...a)=>!IDLE&&eng().playArg&&eng().playArg(...a),playYaku:(...a)=>!IDLE&&eng().playYaku&&eng().playYaku(...a),vib:(...a)=>L.vib(...a),panel:(...a)=>(P||L).panel(...a),
   bgm:on=>{want=!!on;sync()},unlock:()=>{try{P&&P.unlock()}catch(e){}if(!(P&&P.running&&P.running()))L.unlock();setTimeout(sync,60)}}})();
 const SETS=(()=>{try{return window.parent!==window&&window.parent.HPO_SET}catch(e){}})()||window.HPO_SET||{get:()=>({hint:true}),speed:()=>1,on(){}};
 const SPD=()=>SETS.speed();
@@ -894,7 +896,8 @@ const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnlin
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 /* the app reuses this page for the next match: clear the old one, re-read saved progress and theme, then go */
-window.__kkGo=async h=>{window.__kkWarm=1;stopOnline();G=null;busy=false;
+window.__kkStop=()=>{IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
+window.__kkGo=async h=>{window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
  ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
  document.body.classList.remove('kb');$('#game').hidden=true;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
