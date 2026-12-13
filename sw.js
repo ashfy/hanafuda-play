@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v67';
+const V='hpo-v68';
 const IMG=V+'-img', APP=V+'-app', EXT=V+'-ext';
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const BACKS=[...Array(12).keys()].map(i=>'backs/'+(i+1)+'.webp');
@@ -20,7 +20,9 @@ self.addEventListener('activate',e=>{
 
 const cacheFirst=async(req,name)=>{
   const c=await caches.open(name);const hit=await c.match(req,{ignoreSearch:true});if(hit)return hit;
-  const res=await fetch(req);if(res.ok||res.type==='opaque')c.put(req,res.clone());return res;
+  let res;try{res=await fetch(req)}catch(e){await new Promise(r=>setTimeout(r,300));res=await fetch(req)}
+  if(!res.ok&&res.type!=='opaque'){try{const again=await fetch(req,{cache:'reload'});if(again.ok)res=again}catch(e){}}
+  if(res.ok||res.type==='opaque')c.put(req,res.clone());return res;
 };
 const networkFirst=async(req,name)=>{
   const c=await caches.open(name);
