@@ -80,7 +80,7 @@ header{display:flex;align-items:center;gap:8px;flex-wrap:nowrap;min-width:0}
 header .btn{min-height:40px;padding:0 12px}
 #where{font:800 18px/1.1 "Shippori Mincho B1",serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
 #rd{font-size:13px;opacity:.8;white-space:nowrap;flex:none}
-#bSet{width:40px;padding:0;font-size:18px}.tools{flex:none}
+#bSet,#bBack{width:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}.btn .ic{width:20px;height:20px;display:block}.tools{flex:none}
 .tools{margin-left:auto;display:flex;gap:6px}
 .sc{display:flex;width:100%}
 .sc div{flex:1;background:var(--panel);border-radius:10px;padding:5px 10px;display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
@@ -138,9 +138,9 @@ header .btn{min-height:40px;padding:0 12px}
 </style>
 <main class="app" id="game" hidden>
 <header>
-  <button class="btn" id="bBack" aria-label="Kembali ke daftar dojo">←</button>
+  <button class="btn" id="bBack" aria-label="Kembali ke daftar dojo"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6-7-7 7 7 7"/></svg></button>
   <span id="where"></span><span id="rd"></span>
-  <div class="tools"><button class="btn" id="bHelp">Yaku</button><button class="btn" id="bSet" aria-label="Pengaturan" title="Pengaturan">⚙</button></div>
+  <div class="tools"><button class="btn" id="bHelp">Yaku</button><button class="btn" id="bSet" aria-label="Pengaturan" title="Pengaturan"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 8.9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 8.96 4.6 1.7 1.7 0 0 0 10 3.04V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.14.34.37.62.66.82.3.2.64.3 1 .3H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1Z"/></svg></button></div>
 </header>
 <section class="side" id="opp"></section>
 <section class="table"><div id="deck"></div><div id="field"></div></section>
