@@ -360,7 +360,7 @@ nav .lang{margin-left:4px}
 .fseg button:focus-visible,.frow button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* loading screen over the game */
 #load{position:absolute;inset:0;z-index:2;background:#360c0f;color:#f8efe0;display:grid;place-items:center;align-content:center;gap:18px;transition:opacity .3s}
-#load.off{opacity:0;pointer-events:none}
+#load.off{opacity:0;pointer-events:none}#boot{position:fixed;inset:0;z-index:99;background:#360c0f;color:#f8efe0;display:grid;place-items:center;align-content:center;gap:18px;transition:opacity .3s}#boot.off{opacity:0;pointer-events:none}#boot .lseal{font-family:serif}#boot p{margin:0;font:600 15px system-ui,sans-serif;letter-spacing:.04em;opacity:.85}
 .lseal{width:72px;height:72px;border-radius:16px;background:#fbf5e8;color:#b3262b;display:grid;place-items:center;font:800 42px/1 "Shippori Mincho B1",serif;transform:rotate(-4deg);box-shadow:0 6px 0 #0006}
 .lfan{position:relative;width:90px;height:56px}
 .lfan i{position:absolute;left:33px;bottom:0;width:24px;height:40px;border-radius:4px;background:#111;box-shadow:0 0 0 1px #ffffff40;transform-origin:50% 120%;animation:lf 1.2s ease-in-out infinite}
@@ -420,7 +420,7 @@ body.playing main,body.playing footer{display:none}
 .fseg.sm{gap:5px;flex-wrap:nowrap}.fseg.sm button,.fseg.sm input{flex:1 1 0;min-width:0;min-height:38px;padding:0 2px;border-radius:10px;font-size:14px}.fseg.sm input{border:2px solid #1c141026;background:transparent;color:#1c1410;font:700 14px Inter,system-ui,sans-serif;text-align:center;-moz-appearance:textfield}.fseg.sm input::-webkit-inner-spin-button,.fseg.sm input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fseg.sm input.on{border-color:#b3262b;background:#b3262b;color:#fff}.fseg.sm input.on::placeholder{color:#fff}.adv .fq{margin:10px 0 6px}
 /* phones: logo on its own row, Menu button and language switch always below it on the left */
 @media(max-width:600px){nav .logo{flex-basis:100%;margin-right:0}nav .wrap{row-gap:10px;padding-top:10px;padding-bottom:10px}}
-</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
+</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */HPO_FONTS().then(()=>{const b=document.getElementById('boot');b.classList.add('off');setTimeout(()=>b.remove(),400)})</script>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
   <a class="btn" id="toMenu" href="#menu">← Menu</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>

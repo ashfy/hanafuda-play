@@ -896,7 +896,7 @@ window.__kkGo=async h=>{window.__kkWarm=1;stopOnline();G=null;busy=false;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
  if(window.HPO_THEME){HPO_THEME.reload();await HPO_THEME.ready();await Promise.race([warm(),new Promise(r=>setTimeout(r,4000))])}
  if(location.hash==='#'+h)hh();else location.hash=h};
-CARDS.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
+Promise.all([CARDS,window.HPO_FONTS?HPO_FONTS():0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
 window.__kk={rankShow,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
 }
 </script>

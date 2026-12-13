@@ -372,3 +372,16 @@ addEventListener('storage',e=>{if(e.key==='hpo-lang'&&e.newValue&&e.newValue!==l
 window.HPO_I18N={get:()=>lang,set:setLang,tr};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{start();setLang(lang)});else{start();setLang(lang)}
 })();
+/* Fonts: Google serves the Japanese faces in many small pieces, each fetched only when a character from
+   it first appears, which made text flicker when opening a new page. HPO_FONTS() fetches, up front, every
+   piece any page of this file can need (all characters in its markup and scripts) for each face we use.
+   Resolves when done or after `max` ms, whichever is first; the rest keeps loading in the background. */
+(function(){let P=null;
+window.HPO_FONTS=(max=3500)=>{if(!P)P=new Promise(done=>{
+ const link=document.querySelector('link[href*="fonts.googleapis.com/css2"]');
+ const sheet=()=>new Promise(r=>{if(!link||link.sheet&&link.media!=='print')return r();link.addEventListener('load',()=>setTimeout(r),{once:true});link.addEventListener('error',r,{once:true});setTimeout(r,max)});
+ sheet().then(()=>{if(!document.fonts||!document.fonts.load)return done();
+  let t='';const seen=new Set();for(const ch of document.documentElement.innerHTML+' !"#$%&\'()*+,-./0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghijklmnopqrstuvwxyz{|}~…–—“”‘’·•→←✓★☆文')if(!seen.has(ch)&&ch>' '){seen.add(ch);t+=ch}
+  const F=['700 16px "Shippori Mincho B1"','800 16px "Shippori Mincho B1"','400 16px "Zen Kaku Gothic New"','700 16px "Zen Kaku Gothic New"'];
+  Promise.all(F.map(f=>document.fonts.load(f,t).catch(()=>{}))).then(done,done)})});
+ return Promise.race([P,new Promise(r=>setTimeout(r,max))])}})();
