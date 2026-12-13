@@ -308,6 +308,8 @@ nav .lang{margin-left:4px}
 .pcb button.alt{background:transparent;color:#b3262b}.pcb button:disabled{opacity:.5;cursor:default}
 .tsteps{padding-left:22px;margin:6px 0 10px}.tsteps li{margin:4px 0}
 /* card themes */
+.tpay{border-radius:14px;padding:12px 16px;margin:8px 0 12px;background:#fff;border:2px solid #e9b84a;color:#1c1410;font-size:15px}.tpay.ok{border-color:#2e7d32;background:#eef7ee}.tpay.bad{border-color:#b3262b}
+
 #tdlg,#adlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
 #tdlg[hidden],#adlg[hidden],#tzoom[hidden]{display:none}
 .tbox{max-width:560px}
@@ -535,6 +537,7 @@ body.playing main,body.playing footer{display:none}
     <h2>Toko tema kartu</h2>
     <p class="lead">Ganti tampilan 48 kartu dengan gaya baru. Semua mode permainan tetap gratis; tema hanya mengubah tampilan, tanpa keuntungan dalam permainan.</p>
     <p class="small" id="tcur"></p>
+    <div class="tpay" id="tpay" hidden></div>
     <div class="tbundle" id="tbundle"></div>
     <h3 class="sub">Pilih tema</h3>
     <div class="pgrid" id="tshop"></div>
@@ -733,6 +736,20 @@ function renderDaily(){const D=ls.get('hpo-daily',{}),t=today(),root=$('#daily')
 let kf='all';
 
 /* ---------- card themes (supporter rewards) ---------- */
+/* back from the Midtrans payment page: ?order_id=HPO-…&transaction_status=… (read before anything cleans the URL) */
+const PAYRET=(()=>{try{let q=new URLSearchParams(location.search);const h=location.hash,i=h.indexOf('?');if(!q.get('order_id')&&i>0){q=new URLSearchParams(h.slice(i+1));history.replaceState(null,'',location.pathname+location.search+h.slice(0,i))}
+ const o=q.get('order_id');if(!o||!/^HPO-/.test(o))return null;if(location.search.includes('order_id'))history.replaceState(null,'',location.pathname+(location.hash.split('?')[0]||'#toko'));return{o,ts:q.get('transaction_status')||''}}catch(e){return null}})();
+let payChecked=false;
+async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,html)=>{if(!box)return;box.hidden=false;box.className='tpay'+(cls?' '+cls:'');box.innerHTML=html};
+ show('','Memeriksa pembayaranmu…');
+ for(let i=0;i<tries;i++){let r;try{r=await TH.shop(orderId?{action:'confirm',order_id:orderId}:{action:'confirm'})}catch(e){r=null}
+  const os=(r&&r.orders)||[],paid=os.find(o=>o.status==='paid'),pend=os.find(o=>o.status==='pending'),bad=os.find(o=>['deny','cancel','expire','failure'].includes(o.status));
+  if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme);show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':'Tema <b>'+esc(t?TH.name(t):paid.theme)+'</b>'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
+  if(bad&&!pend){show('bad','Pembayaran dibatalkan atau kedaluwarsa. Tidak ada tagihan yang masuk.');return}
+  if(!os.length){if(box)box.hidden=true;return}
+  show('','Menunggu pembayaran selesai… Untuk QRIS atau Virtual Account, selesaikan pembayaran di aplikasimu. Halaman ini akan memperbarui sendiri.');
+  await new Promise(res=>setTimeout(res,i<4?3000:8000))}
+ show('','Pembayaranmu belum terkonfirmasi. Kalau sudah membayar, tema akan terbuka otomatis setelah dikonfirmasi. Buka lagi Toko nanti untuk memeriksa.')}
 const TH=window.HPO_THEME,MK='松梅桜藤菖牡萩芒菊紅柳桐';
 let thBusy=false,thUid=null;
 function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(location.hash==='#koleksi')renderThemes();if(location.hash==='#toko')renderToko()})}
@@ -768,6 +785,8 @@ async function thBuy(theme,btn,msg){
  btn.disabled=true;
  try{const r=await TH.shop({action:'checkout',theme,cur:TH.cur()});if(r&&r.url){location.href=r.url;return}}
  catch(err){const me=window.HPO_FR&&HPO_FR.me(),code=me&&me.code;msg.hidden=false;
+  const M={usd_soon:'Pembayaran dalam dolar segera hadir. Untuk sekarang, ganti ke rupiah (IDR).',owned:'Tema ini sudah milikmu.',login:'Masuk dengan Google dulu.',gateway:'Halaman pembayaran gagal dibuat. Coba lagi sebentar lagi.'};
+  if(M[err.message]){msg.hidden=false;msg.textContent=M[err.message];btn.disabled=false;return}
   msg.innerHTML=err.message==='soon'?`Pembayaran otomatis segera hadir. Sementara itu, dukung lewat halaman <a href="#dukung">Dukung</a> dan tulis kode pertemananmu${code?` <b>${esc(code)}</b>`:''} di pesan donasi. Tema akan dibuka untukmu secara manual.`:'Gagal: '+esc(err.message)}
  btn.disabled=false}
 function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.every(t=>TH.owns(t.id)),act=TH.active();
@@ -996,7 +1015,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['ranked','menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh()},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
+const frame=$('#frame'),VIEWS=['ranked','menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
 let lastGame='';
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);

@@ -25,6 +25,48 @@ const byCode = async (code: string) => {
   const { data: p } = await db.from("profiles").select("name").eq("id", data.user_id).maybeSingle();
   return { uid: data.user_id as string, code: data.code as string, name: (p?.name as string) || "Pemain" };
 };
+/* ---------- Midtrans (Snap redirect) ---------- */
+const MT_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "";
+const MT_PROD = (Deno.env.get("MIDTRANS_PROD") || "false").toLowerCase() === "true";
+const SNAP = MT_PROD ? "https://app.midtrans.com/snap/v1/transactions" : "https://app.sandbox.midtrans.com/snap/v1/transactions";
+const MT_API = MT_PROD ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
+const MT_AUTH = "Basic " + btoa(MT_KEY + ":");
+const SITE = "https://ashfy.github.io/hanafuda-play/";
+/* prices live on the server so the browser cannot change them: [one theme, all themes] */
+const PRICE_IDR = [49000, 249000];
+const NAMES: Record<string, string> = { malam: "Malam Minimalis", minimal: "Minimalis", ukiyoe: "Ukiyo-e", pop: "Pop Ceria", kertas: "Potongan Kertas", imut: "Imut", komik: "Komik Aksi", komikklasik: "Komik Klasik", lofi: "Lo-Fi Santai", kontemporer: "Kontemporer", flora: "Bunga Tersembunyi" };
+const PAID = (st: Record<string, unknown>) => st.transaction_status === "settlement" || (st.transaction_status === "capture" && (st.fraud_status ?? "accept") === "accept");
+const FAILED = ["deny", "cancel", "expire", "failure"];
+async function mtStatus(orderId: string) {
+  const r = await fetch(`${MT_API}/v2/${encodeURIComponent(orderId)}/status`, { headers: { Authorization: MT_AUTH, Accept: "application/json" } });
+  return await r.json() as Record<string, unknown>;
+}
+/* apply a verified Midtrans status to our order: unlock on payment, take back on refund */
+async function applyStatus(orderId: string, st: Record<string, unknown>) {
+  const { data: o } = await db.from("shop_orders").select("*").eq("order_id", orderId).maybeSingle();
+  if (!o) return { status: "unknown" };
+  const ts = String(st.transaction_status || "");
+  if (PAID(st)) {
+    if (Number(st.gross_amount) !== o.amount) return { status: "amount_mismatch" };
+    if (o.status !== "paid") {
+      await db.from("shop_orders").update({ status: "paid", paid_at: new Date().toISOString(), updated_at: new Date().toISOString(), pay_type: st.payment_type ?? null, raw: st }).eq("order_id", orderId);
+      await db.from("theme_owned").upsert({ user_id: o.user_id, theme: o.theme, source: "midtrans", ref: orderId });
+      await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "grant", theme: o.theme, note: `Midtrans ${orderId} · Rp${o.amount.toLocaleString("id-ID")}` });
+    }
+    return { status: "paid", theme: o.theme };
+  }
+  if (ts === "refund" || ts === "partial_refund") {
+    if (o.status !== "refunded") {
+      await db.from("shop_orders").update({ status: "refunded", updated_at: new Date().toISOString(), raw: st }).eq("order_id", orderId);
+      await db.from("theme_owned").delete().eq("user_id", o.user_id).eq("theme", o.theme).eq("ref", orderId);
+      await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "revoke", theme: o.theme, note: `Refund Midtrans ${orderId}` });
+    }
+    return { status: "refunded", theme: o.theme };
+  }
+  if (FAILED.includes(ts) && o.status === "pending") await db.from("shop_orders").update({ status: ts, updated_at: new Date().toISOString(), raw: st }).eq("order_id", orderId);
+  return { status: FAILED.includes(ts) ? ts : (o.status === "paid" ? "paid" : "pending"), theme: o.theme };
+}
+
 const ownedOf = async (uid: string) => ((await db.from("theme_owned").select("theme,source,created_at").eq("user_id", uid)).data || []);
 
 Deno.serve(async (req) => {
@@ -42,7 +84,50 @@ Deno.serve(async (req) => {
       if (list.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", list)).data || []) keys[r.theme] = r.k;
       return json({ owned: list, all, keys, admin: await isAdmin(uid) });
     }
-    if (act === "checkout") return json({ error: "soon" });
+    if (act === "checkout") {
+      if (!uid || anon) return json({ error: "login" });
+      if (b.cur === "usd") return json({ error: "usd_soon" });
+      if (!MT_KEY) return json({ error: "soon" });
+      const th = String(b.theme || "");
+      if (th !== "*" && !THEMES.includes(th)) return json({ error: "theme" });
+      const own = (await ownedOf(uid)).map((o) => o.theme);
+      if (own.includes("*") || own.includes(th)) return json({ error: "owned" });
+      const amount = th === "*" ? PRICE_IDR[1] : PRICE_IDR[0];
+      const orderId = `HPO-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+      const name = th === "*" ? `Semua tema kartu (${THEMES.length})` : `Tema kartu: ${NAMES[th] || th}`;
+      const email = String(cl.email || (cl.user_metadata as Record<string, unknown>)?.email || "");
+      const fname = String((cl.user_metadata as Record<string, unknown>)?.full_name || "Pemain").slice(0, 40);
+      const body = {
+        transaction_details: { order_id: orderId, gross_amount: amount },
+        item_details: [{ id: th === "*" ? "all-themes" : `theme-${th}`, price: amount, quantity: 1, name: name.slice(0, 50) }],
+        customer_details: { first_name: fname, ...(email ? { email } : {}) },
+        callbacks: { finish: `${SITE}#toko` },
+        expiry: { unit: "hours", duration: 24 },
+      };
+      await db.from("shop_orders").insert({ order_id: orderId, user_id: uid, theme: th, cur: "idr", amount });
+      const r = await fetch(SNAP, { method: "POST", headers: { Authorization: MT_AUTH, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.redirect_url) {
+        await db.from("shop_orders").update({ status: "error", raw: j, updated_at: new Date().toISOString() }).eq("order_id", orderId);
+        return json({ error: "gateway", detail: (j.error_messages || []).join("; ") });
+      }
+      return json({ url: j.redirect_url, order_id: orderId });
+    }
+    if (act === "confirm") {
+      /* the buyer is back from the payment page: ask Midtrans directly instead of waiting for the notification */
+      if (!uid || anon || !MT_KEY) return json({ status: "unknown" });
+      let q = db.from("shop_orders").select("order_id,status").eq("user_id", uid);
+      q = b.order_id ? q.eq("order_id", String(b.order_id)) : q.eq("status", "pending").gt("created_at", new Date(Date.now() - 864e5).toISOString());
+      const { data: list } = await q.order("created_at", { ascending: false }).limit(5);
+      const out: Record<string, unknown>[] = [];
+      for (const o of list || []) {
+        if (o.status === "paid") { out.push({ order_id: o.order_id, status: "paid" }); continue; }
+        const st = await mtStatus(o.order_id);
+        if (String(st.status_code) === "404") { out.push({ order_id: o.order_id, status: "pending" }); continue; }
+        out.push({ order_id: o.order_id, ...(await applyStatus(o.order_id, st)) });
+      }
+      return json({ orders: out });
+    }
     // everything below is the admin panel
     if (!uid || anon || !(await isAdmin(uid))) return json({ error: "forbidden" }, 403);
     if (act === "lookup") {
