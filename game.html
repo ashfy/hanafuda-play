@@ -90,8 +90,8 @@ header .btn{min-height:40px;padding:0 12px}
 .sc em{font-style:normal;background:var(--gold);color:#2a1a08;font-size:12px;font-weight:700;padding:2px 6px;border-radius:6px;cursor:pointer;white-space:nowrap}
 .sc>div{position:relative}.sc>div.timed{padding-bottom:12px}.tm{position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:2px;background:#0005;overflow:hidden;pointer-events:none}.tm i{position:absolute;inset:0 auto 0 0;background:#e9c46a}.tm:not(.act) i{opacity:.4}.tm.low i{background:#e5312f}.tm.low.act{animation:tmp .8s ease-in-out infinite}@keyframes tmp{50%{opacity:.35}}.tms{margin-left:8px;padding:1px 8px;border-radius:99px;background:#0004;font:700 12px/18px Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:#f3e6c4;white-space:nowrap}.tms.low{background:#e5312f;color:#fff}
 .rkres{display:flex;gap:12px;align-items:center;background:#f6ecd6;border-radius:14px;padding:10px 12px;margin:10px 0}.rkres>div{display:flex;flex-direction:column}.rkres .tk{font-style:normal;flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 24px/1 'Shippori Mincho B1',serif;background:var(--tc)}.t0{--tc:#8a6a4a}.t1{--tc:#6f8796}.t2{--tc:#c9962c}.t3{--tc:#3f8f7a}.t4{--tc:#8e3fb0}.rkres .up{color:#2e9e5b;font-weight:800}.rkres .down{color:#b3262b;font-weight:800}.rkres .promo{color:#2e9e5b;font-weight:800}
-.sc b{position:relative;transition:color .2s}.sc b.cup{color:#7ee08a;animation:cpop .35s ease-out 3}.sc b.cdown{color:#ff8a80;animation:cpop .35s ease-out 3}@keyframes cpop{50%{transform:scale(1.18)}}
-.cdelta{position:absolute;right:0;top:-4px;font:800 15px/1 Inter,system-ui,sans-serif;pointer-events:none;animation:cdl 1.6s ease-out forwards;white-space:nowrap}.cdelta.up{color:#7ee08a}.cdelta.down{color:#ff8a80}@keyframes cdl{0%{opacity:0;transform:translateY(6px)}15%{opacity:1;transform:translateY(-14px)}75%{opacity:1;transform:translateY(-22px)}100%{opacity:0;transform:translateY(-30px)}}
+.sc b{position:relative;transition:color .2s}.sc b.cup{color:#7ee08a}.sc b.cdown{color:#ff8a80}
+.cdelta{position:absolute;right:0;top:-4px;font:800 15px/1 Inter,system-ui,sans-serif;pointer-events:none;animation:cdl 1.3s ease-out forwards;white-space:nowrap}.cdelta.up{color:#7ee08a}.cdelta.down{color:#ff8a80}@keyframes cdl{0%{opacity:0;transform:translateY(4px)}18%{opacity:1;transform:translateY(-16px)}72%{opacity:1;transform:translateY(-20px)}100%{opacity:0;transform:translateY(-26px)}}
 .coin{position:fixed;left:0;top:0;z-index:9;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a0,#e0a526 60%,#a86f10);color:#5a3a06;font:800 12px/22px "Shippori Mincho B1",serif;text-align:center;box-shadow:0 2px 4px #0006;pointer-events:none}
 .side{display:flex;flex-direction:column;gap:6px}
 .backs{display:flex;justify-content:center;height:92px;padding-top:18px;margin-bottom:12px}
@@ -566,20 +566,18 @@ async function yakuSeq(w,pay,mults){const g=G,cs=g.cap[w],ys=yaku(cs),o=$('#yseq
  pop(`<b class="fin"><span id="ysn">0</span><small>文</small></b><span>${pay<tot?'Koin lawan hanya tersisa '+pay+'文':w?'diambil dari koinmu':'diambil dari '+g.ai.s}</span>`);
  const n=$('#ysn'),steps=Math.min(pay,30);for(let k=1;k<=steps;k++){n.textContent=Math.round(pay*k/steps);await pause(28)}
  await pause(800*sl);o.hidden=true;o.onclick=null}
-async function coinFly(from,to,n,sting=true){if(!n)return;SND.playArg('coins',{k:Math.min(n,14),win:to===0,sting});if(RM.matches)return;const A=$(`.sc [data-p="${from}"]`).getBoundingClientRect(),B=$(`.sc [data-p="${to}"]`).getBoundingClientRect(),k=Math.min(n,14);
+async function coinFly(from,to,n,sting=true){if(!n)return;SND.playArg('coins',{k:Math.min(n,14),win:to===0,sting});const k=Math.min(n,14),T=700,GAP=70;
+ const S=v=>$(`.sc [data-p="${v}"] b`),v0={},set=(p,v)=>{const b=S(p),t=b&&b.firstChild;if(t&&t.nodeType===3)t.nodeValue=String(v)};
+ [from,to].forEach(p=>{const b=S(p);v0[p]=b?parseInt(b.textContent,10)||0:0});
+ const label=()=>[[from,-n],[to,n]].forEach(([p,d])=>{const b=S(p);if(!b)return;const f=document.createElement('span');f.className='cdelta '+(d>0?'up':'down');f.textContent=(d>0?'+':'−')+Math.abs(d);b.appendChild(f);b.classList.add(d>0?'cup':'cdown')});
+ if(RM.matches){set(from,v0[from]-n);set(to,v0[to]+n);label();await wait(1100);return}
+ const A=$(`.sc [data-p="${from}"]`).getBoundingClientRect(),B=$(`.sc [data-p="${to}"]`).getBoundingClientRect();
+ const x0=A.left+A.width-40,y0=A.top+A.height/2-11,x1=B.left+B.width-40,y1=B.top+B.height/2-11;
  for(let i=0;i<k;i++){const e=document.createElement('div');e.className='coin';e.textContent='文';document.body.appendChild(e);
-  const x0=A.left+A.width-40,y0=A.top+A.height/2-11,x1=B.left+B.width-40,y1=B.top+B.height/2-11;
-  e.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)+70}px) scale(1.15)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.8)`,opacity:1}],{duration:700,delay:i*70,easing:'ease-in-out',fill:'both'}).finished.then(()=>e.remove())}
- countCoins(from,to,n,350,350+k*70+350);
- await wait(700+k*70+150)}
-/* the coin totals tick up / down while the coins fly, with a floating +N / −N */
-function countCoins(from,to,n,delay,dur){const S=v=>$(`.sc [data-p="${v}"] b`);
- [[from,-n],[to,n]].forEach(([p,d])=>{const b0=S(p);if(!b0)return;const v0=parseInt(b0.textContent,10)||0,cls=d>0?'up':'down',lab=(d>0?'+':'−')+Math.abs(d),t0=performance.now()+delay;
-  const deco=b=>{if(!b.querySelector('.cdelta')){const f=document.createElement('span');f.className='cdelta '+cls;f.textContent=lab;b.appendChild(f)}b.classList.add('c'+cls)};
-  b0.classList.remove('cup','cdown');void b0.offsetWidth;deco(b0);
-  const step=now=>{const b=S(p);if(!b)return;const k=Math.max(0,Math.min(1,(now-t0)/dur)),e=1-Math.pow(1-k,3),t=b.firstChild;
-   if(t&&t.nodeType===3)t.nodeValue=String(Math.round(v0+d*e));
-   if(k<1){deco(b);requestAnimationFrame(step)}else setTimeout(()=>{const x=S(p);if(x){x.classList.remove('cup','cdown');x.querySelectorAll('.cdelta').forEach(f=>f.remove())}},900)};requestAnimationFrame(step)})}
+  const amt=Math.round(n*(i+1)/k);
+  setTimeout(()=>set(from,v0[from]-amt),i*GAP);
+  e.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)+70}px) scale(1.15)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.8)`,opacity:1}],{duration:T,delay:i*GAP,easing:'ease-in-out',fill:'both'}).finished.then(()=>{e.remove();set(to,v0[to]+amt);const b=S(to);if(b)b.animate([{transform:'scale(1)'},{transform:'scale(1.2)'},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});if(i===k-1)label()})}
+ await wait(T+(k-1)*GAP+1300);[from,to].forEach(p=>{const b=S(p);if(b){b.classList.remove('cup','cdown');b.querySelectorAll('.cdelta').forEach(f=>f.remove())}})}
 
 /* ---------- UI ---------- */
 function modal(html,closable){const m=$('#modal');m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;m.scrollTop=0;
