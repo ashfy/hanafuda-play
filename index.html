@@ -560,7 +560,7 @@ body.playing main,body.playing footer{display:none}
 
 <footer><div class="wrap">
   <p><b class="mc">Hanafuda Play Online</b> · Main Hanafuda Online Free di mana saja.</p>
-  <p>Gambar kartu Hanafuda karya Louie Mantia, Spenĉjo, dan すけじょ, dari <a href="https://commons.wikimedia.org/wiki/Category:SVG_Hanafuda_with_traditional_colors_(black_border)">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="privacy.html">Kebijakan privasi</a>.</p>
+  <p>Gambar kartu Hanafuda karya Louie Mantia, Spenĉjo, dan すけじょ, dari <a href="https://commons.wikimedia.org/wiki/Category:SVG_Hanafuda_with_traditional_colors_(black_border)">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> · <a href="privacy.html">Kebijakan privasi</a> · <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a>.</p>
 </div></footer>
 
 <script>
@@ -719,7 +719,7 @@ function openTheme(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>TH
 <h3 class="fq">Semua 48 kartu</h3>
 <div class="tgal">${Array.from({length:12},(_,m)=>`<span>${MK[m]}</span>`+[0,1,2,3].map(j=>`<img data-k="${m*4+j}" src="${src(m*4+j)}" alt="" loading="lazy">`).join('')).join('')}</div>
 ${own?'':`<div class="tbuy"><button data-b="0">Beli tema ini · ${TH.price(0)}</button><button data-b="1" class="alt">Semua tema (${TH.LIST.length}) · ${TH.price(1)}</button></div>
-<p class="tnote">Harga dalam ${c==='idr'?'rupiah':'dolar AS'}. <button class="lnk" data-cur>${c==='idr'?'Pakai dolar (USD)':'Pakai rupiah (IDR)'}</button></p>
+<p class="tnote">Sekali bayar, berlaku untuk akunmu. <a href="terms.html" target="_blank" rel="noopener">Syarat &amp; pengembalian dana</a></p><p class="tnote">Harga dalam ${c==='idr'?'rupiah':'dolar AS'}. <button class="lnk" data-cur>${c==='idr'?'Pakai dolar (USD)':'Pakai rupiah (IDR)'}</button></p>
 ${u?'':'<p class="tnote">Masuk dengan Google dulu supaya tema tersimpan di akunmu.</p>'}<p class="tnote tmsg" hidden></p>`}`;
   const use=d.querySelector('[data-t=use]');use.disabled=!own||on;use.textContent=own?(on?'Sedang dipakai':'Pakai tema ini'):'🔒 Untuk pendukung';
   if(own)TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{})};
