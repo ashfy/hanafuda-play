@@ -372,7 +372,7 @@ const setMsg=t=>{if(G)G.msg=t;$('#msg').textContent=t};
 const starStr=n=>'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`;
 
 const BSND={'勝':'win','勝利':'win','合格':'win','負':'lose','こいこい':'koi','手役':'yaku'};
-function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD();const sn=BSND[big];if(sn){SND.play(sn);if(sn==='win'||sn==='yaku')SND.vib(sn==='win'?[40,60,40]:30);if((big==='勝'||big==='負')&&/文/.test(small)&&!/· 0文/.test(small))SND.play('coin',.7)}
+function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD();const sn=BSND[big];if(sn){SND.play(sn);if(sn==='win'||sn==='yaku')SND.vib(sn==='win'?[40,60,40]:30);}
  if(cards&&cards.length){const n=cards.length,w=40,st=n>1?Math.min(w+5,(Math.min(innerWidth-80,320)-w)/(n-1)):0;
   row=`<p class="bcards">${cards.map((c,k)=>`<img src="cards/${c.id}.webp" alt="" style="margin-left:${k?(st-w).toFixed(1):0}px;animation-delay:${180+Math.min(k,12)*60}ms">`).join('')}</p>`}
  b.innerHTML=`<div><b>${big}</b>${row}<span>${small}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');return wait(ms).then(()=>b.classList.remove('on'))}
@@ -530,7 +530,7 @@ async function endRound(w,special){const g=G;busy=true;g.ended=true;g.sel=null;g
  const broke=nc[0]<=0||nc[1]<=0,fin=broke||g.round>=g.rounds;
  if(!skipSum)await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${nc[0]}文</b> · ${g.ai.s} <b>${nc[1]}文</b></p>${w===null?'<p class="note">Oya tetap sama untuk ronde berikutnya.</p>':''}<div class="row"><button data-act="ok" class="pri">${fin?'Lihat hasil akhir':'Ronde berikutnya'}</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok',fin?'Hasil akhir':'Ronde berikutnya','pri']]);
  if(g!==G)return;
- if(w!==null&&pay){await coinFly(1-w,w,pay);if(g!==G)return;g.coins=nc;show();await wait(350);if(g!==G)return}
+ if(w!==null&&pay){await coinFly(1-w,w,pay,!matchWon);if(g!==G)return;g.coins=nc;show();await wait(350);if(g!==G)return}
  if(!fin)return nextRound();
  const diff=g.coins[0]-g.coins[1],won=diff>0,i=g.lvl,bk=g.coins[1]<=0,lost=g.coins[0]<=0;
  track('match_end',{mode:i<0?'bebas':'story',dojo:i,result:won?'win':diff<0?'lose':'draw',coinsYou:g.coins[0],coinsAi:g.coins[1],rounds:g.round,bankrupt:bk||lost});
@@ -566,7 +566,7 @@ async function yakuSeq(w,pay,mults){const g=G,cs=g.cap[w],ys=yaku(cs),o=$('#yseq
  pop(`<b class="fin"><span id="ysn">0</span><small>文</small></b><span>${pay<tot?'Koin lawan hanya tersisa '+pay+'文':w?'diambil dari koinmu':'diambil dari '+g.ai.s}</span>`);
  const n=$('#ysn'),steps=Math.min(pay,30);for(let k=1;k<=steps;k++){n.textContent=Math.round(pay*k/steps);await pause(28)}
  await pause(800*sl);o.hidden=true;o.onclick=null}
-async function coinFly(from,to,n){if(!n)return;SND.playArg('coins',{k:Math.min(n,14),win:to===0});if(RM.matches)return;const A=$(`.sc [data-p="${from}"]`).getBoundingClientRect(),B=$(`.sc [data-p="${to}"]`).getBoundingClientRect(),k=Math.min(n,14);
+async function coinFly(from,to,n,sting=true){if(!n)return;SND.playArg('coins',{k:Math.min(n,14),win:to===0,sting});if(RM.matches)return;const A=$(`.sc [data-p="${from}"]`).getBoundingClientRect(),B=$(`.sc [data-p="${to}"]`).getBoundingClientRect(),k=Math.min(n,14);
  for(let i=0;i<k;i++){const e=document.createElement('div');e.className='coin';e.textContent='文';document.body.appendChild(e);
   const x0=A.left+A.width-40,y0=A.top+A.height/2-11,x1=B.left+B.width-40,y1=B.top+B.height/2-11;
   e.animate([{transform:`translate(${x0}px,${y0}px) scale(.6)`,opacity:0},{transform:`translate(${(x0+x1)/2}px,${Math.min(y0,y1)+70}px) scale(1.15)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.8)`,opacity:1}],{duration:700,delay:i*70,easing:'ease-in-out',fill:'both'}).finished.then(()=>e.remove())}
@@ -755,7 +755,7 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
   if(g!==G)return;
   if(w!==null&&r.pay){g.coins=[v.coins[0]-(w===0?r.pay:-r.pay),v.coins[1]-(w===1?r.pay:-r.pay)];show()}}
  // the coins change hands once the round summary is closed
- const flyCoins=async()=>{if(g.coinDone===g.round)return;g.coinDone=g.round;if(w!==null&&r.pay){await coinFly(1-w,w,r.pay);if(g!==G)return}g.coins=v.coins.slice();show();await wait(350)};
+ const flyCoins=async()=>{if(g.coinDone===g.round)return;g.coinDone=g.round;if(w!==null&&r.pay){await coinFly(1-w,w,r.pay,!(v.phase==='over'&&v.coins[0]>v.coins[1]));if(g!==G)return}g.coins=v.coins.slice();show();await wait(350)};
  const notes=[],OM=(r.mults||[]).map(m=>m==='seven'?'7 poin atau lebih':TKO(w?'Kamu':g.ai.s));
  const body=w===null?'':r.special?`<ul class="yl"><li><span>${r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan'}</span><b>6 poin</b></li></ul>${cg(ids(r.cards),'big')}`:ycards(g.cap[w])+sumBox(score(g.cap[w]),OM,r.pts);
  const skipSum=w===0&&!r.special&&g.sawStop===g.round;

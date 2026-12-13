@@ -57,7 +57,7 @@ const FX={
  tap(t){noise(t,{f:3200,q:2,d:.03,v:.12})},
  coinA(t,i=0){const f=2600*Math.pow(1.03,i);tone(f,t,{d:.16,v:.10});tone(f*1.51,t,{d:.09,v:.05});noise(t,{f:7000,q:4,d:.012,v:.08})},
  // coins changing hands: one ting per coin as it lands (rising), then a short closing sting
- coins(t,o={}){const k=Math.max(1,Math.min(14,o.k||1));for(let i=0;i<k;i++)FX.coinA(t+.7+i*.07,i);(o.win?FX.coinWin:FX.coinLose)(t+.7+(k-1)*.07+.25)},
+ coins(t,o={}){const k=Math.max(1,Math.min(14,o.k||1));for(let i=0;i<k;i++)FX.coinA(t+.7+i*.07,i);if(o.sting!==false)(o.win?FX.coinWin:FX.coinLose)(t+.7+(k-1)*.07+.25)},
  coinWin(t){[0,.08,.16].forEach((dt,k)=>tone([1568,1976,2637][k],t+dt,{d:.35,v:.1,type:'triangle'}));noise(t+.16,{f:8000,q:1,d:.25,v:.05,type:'highpass'})},
  coinLose(t){[0,.12].forEach((dt,k)=>tone([660,494][k],t+dt,{d:.4,v:.09,type:'triangle'}))},
  tick(t){tone(1320,t,{d:.05,v:.18});noise(t,{f:5000,q:3,d:.015,v:.12})},
