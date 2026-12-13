@@ -39,6 +39,17 @@ button{font:inherit;color:inherit;cursor:pointer}
 #vict .pt{position:absolute;top:-8vh;z-index:1;pointer-events:none}
 #vict .pt.pe{width:14px;height:11px;background:#ffb7c8;border-radius:80% 0 80% 0;box-shadow:inset -2px -2px 0 #f48fa9}
 #vict .pt.co{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e9b84c 60%,#a8741c);color:#7a1215;font:800 12px/22px "Shippori Mincho B1",serif;text-align:center;box-shadow:0 2px 4px #0006}
+/* tier change scene */
+#vict.rk .rke{position:relative;width:min(62vw,250px);aspect-ratio:1;margin:0 auto 16px}
+#vict.rk .rke>span{position:absolute;inset:0;display:block}
+#vict.rk .rke img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 12px 24px #000a)}
+#vict.rk .rke .new{opacity:1}
+#vict.rk .rays{position:absolute;inset:-45%;border-radius:50%;background:repeating-conic-gradient(#ffe08a33 0 8deg,transparent 8deg 22deg);-webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%);opacity:0}
+#vict.rk.lose .rays{display:none}
+#vict.rk .dv{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);font:800 18px/1 "Shippori Mincho B1",serif;font-style:normal;color:#1c1410;background:#ffe08a;border-radius:999px;padding:5px 12px;box-shadow:0 3px 8px #0008}
+#vict.rk .q{font-style:italic;color:#ffe08acc;max-width:28ch;margin:10px auto 0}
+.tk.ti{background:none!important;box-shadow:none!important;color:transparent}
+.tk.ti img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px #0005)}
 @keyframes vfall{to{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
 </style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="sound.js"></script></head><body>
 <style>
@@ -788,17 +799,45 @@ setInterval(()=>{const g=G;if(!g||!g.online||!g.view||!g.view.timed)return;const
   el.firstElementChild.style.width=Math.max(0,Math.min(100,c/(v.bank||60000)*100))+'%';el.classList.toggle('low',c<10000);el.classList.toggle('act',tmAct(g,p));const ts=document.querySelector(`[data-tms="${p}"]`);if(ts){ts.textContent=s+'s';ts.classList.toggle('low',c<10000)}}
  if(v.actor===0){const c=clockLeft(g,0),s=Math.ceil(c/1000);if(c<10000&&c>0&&s!==lastBeep){lastBeep=s;SND.play('tick',.5);if(s<=5)SND.vib(20)}}
  if(v.actor!=null&&v.actor>=0&&!(v.bot&&v.actor===1)){const c=clockLeft(g,v.actor);if(c<-3600&&g.claimed!==v.seq){g.claimed=v.seq;sendAct({action:'timeout'})}}},250);
+/* ranked emblems + the tier change scene after a ranked match */
+const RKIMG=t=>`<img src="ranks/${t}.webp" alt="" draggable="false">`;
+const RKQ=['','Pedangmu mulai diperhitungkan.','Kini kamu layak mengajar di dojo.','Sedikit pemain yang sampai sejauh ini.','Namamu kini legenda di dojo mana pun.'];
+function rankShow(v){const R=v&&v.rated;if(!R)return Promise.resolve();const o=R.old[0],n=R.r[0],a=rkTier(o),b=rkTier(n);
+ const kind=b.t>a.t?'up':b.t<a.t?'down':(a.d!==b.d?(['III','II','I'].indexOf(b.d)>['III','II','I'].indexOf(a.d)?'div':'divdown'):'');
+ if(!kind||kind==='divdown')return Promise.resolve();
+ const el=$('#vict'),D=SPD();el.className='rk '+(kind==='down'?'lose':'win');
+ const title=kind==='up'?'Selamat!':kind==='div'?'Naik divisi!':`Turun ke ${b.n}`;
+ const sub=kind==='up'?`Kamu naik ke <b>${b.n}</b>`:kind==='div'?`${a.n} ${a.d} → <b>${b.n} ${b.d}</b>`:'Ayo bangkit lagi!';
+ el.innerHTML=`<div class="vc"><div class="rke"><i class="rays"></i><span class="old">${RKIMG(a.t)}</span><span class="new">${RKIMG(b.t)}</span>${b.d?`<em class="dv">${b.d}</em>`:''}</div><h2>${title}</h2><p>${sub}</p>${kind==='up'&&RKQ[b.t]?`<p class="q">“${RKQ[b.t]}”</p>`:''}</div><div class="tap">Ketuk untuk lanjut</div>`;el.hidden=false;
+ const old=el.querySelector('.old'),nw=el.querySelector('.new'),txt=[...el.querySelectorAll('h2,p,.dv')],rays=el.querySelector('.rays');
+ const tShow=kind==='up'?1250:kind==='down'?900:300;
+ if(!RM.matches){
+  if(kind==='up'){old.animate([{transform:'none'},{transform:'translateX(-6px) rotate(-3deg)'},{transform:'translateX(6px) rotate(3deg)'},{transform:'translateX(-6px) rotate(-2deg)'},{transform:'translateX(5px) rotate(2deg)'},{transform:'none'}],{duration:520*D,delay:250*D,fill:'both'});
+   old.animate([{transform:'scale(1)',filter:'brightness(1)',opacity:1},{transform:'scale(1.25)',filter:'brightness(3) blur(2px)',opacity:1,offset:.5},{transform:'scale(1.6)',filter:'brightness(4) blur(8px)',opacity:0}],{duration:420*D,delay:780*D,fill:'forwards'});
+   nw.animate([{transform:'scale(2.6) rotate(-12deg)',opacity:0},{transform:'scale(.9) rotate(2deg)',opacity:1,offset:.75},{transform:'none',opacity:1}],{duration:460*D,delay:tShow*D,easing:'cubic-bezier(.5,0,.75,0)',fill:'both'});
+   rays.animate([{opacity:0,transform:'rotate(0)'},{opacity:1,transform:'rotate(40deg)',offset:.15},{opacity:1,transform:'rotate(360deg)'}],{duration:9000,delay:tShow*D,fill:'both'})}
+  else if(kind==='div'){old.style.opacity=0;nw.animate([{transform:'scale(.6)',opacity:0},{transform:'scale(1.15)',opacity:1,offset:.6},{transform:'none',opacity:1}],{duration:520*D,fill:'both'})}
+  else{old.animate([{opacity:1,filter:'grayscale(0)'},{opacity:0,filter:'grayscale(1)'}],{duration:600*D,delay:300*D,fill:'forwards'});nw.animate([{opacity:0},{opacity:1}],{duration:600*D,delay:tShow*D,fill:'both'})}
+  txt.forEach((e,i)=>e.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:(tShow+300+i*140)*D,fill:'backwards'}))}
+ else{old.style.opacity=0}
+ if(kind==='up'){SND.play('pachi',tShow*D/1000+.35);SND.play('win',tShow*D/1000+.4);setTimeout(()=>SND.vib([40,60,40,60,80]),tShow*D+350);
+  if(!RM.matches)for(let i=0;i<50;i++){const e=document.createElement('i'),co=i%4===0;e.className='pt '+(co?'co':'pe');if(co)e.textContent='文';
+   e.style.left=Math.random()*100+'vw';e.style.setProperty('--dx',(Math.random()*30-15)+'vw');e.style.setProperty('--rot',(Math.random()*720-360)+'deg');
+   e.style.animation=`vfall ${2.2+Math.random()*1.8}s linear ${(tShow/1000+0.3+Math.random()*1.6)*D}s forwards`;el.appendChild(e)}}
+ else if(kind==='div')SND.play('yaku',.25);else SND.play('lose',.4*D);
+ return new Promise(r=>{let done=false;const end=()=>{if(done)return;done=true;el.hidden=true;el.innerHTML='';el.onclick=null;r()};
+  setTimeout(()=>{el.onclick=end},400);setTimeout(end,(kind==='up'?5200:kind==='down'?3400:2600)*D)})}
 function ratedHTML(v){const R=v.rated;if(!R)return'';const o=R.old[0],n=R.r[0],d=R.d[0],t0=rkTier(o),t1=rkTier(n),up=t1.t>t0.t,dn=t1.t<t0.t;
- return `<div class="rkres"><em class="tk t${t1.t}">${t1.k}</em><div><b>${rkName(n)}</b><span>Rating <b class="cnt" data-from="${o}" data-to="${n}">${o}</b> <span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${Math.abs(d)}</span></span>${up?`<span class="promo">Naik ke ${t1.n}!</span>`:dn?`<span class="small">Turun ke ${t1.n}</span>`:''}</div></div>`}
+ return `<div class="rkres"><em class="tk ti t${t1.t}">${RKIMG(t1.t)}</em><div><b>${rkName(n)}</b><span>Rating <b class="cnt" data-from="${o}" data-to="${n}">${o}</b> <span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${Math.abs(d)}</span></span>${up?`<span class="promo">Naik ke ${t1.n}!</span>`:dn?`<span class="small">Turun ke ${t1.n}</span>`:''}</div></div>`}
 function countRated(){const el=document.querySelector('#modal .rkres .cnt');if(!el)return;const a=+el.dataset.from,b=+el.dataset.to,t0=performance.now()+400;const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 async function applyView(g,v){if(g!==G)return;
  /* a late copy of a round end we already answered (the opponent got ready first): just keep waiting, never ask twice */
  if(v.phase==='roundEnd'&&g.readySent===v.round&&g.view&&g.view.round===v.round&&(v.match||1)===(g.match||1)){g.view=v;return}if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';
  if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
  if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
- if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;
+ if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;await rankShow(v);if(g!==G)return;
   const pm=modal(`<h2>${me?'Kamu menyerah':`${g.ai.s} menyerah`}</h2><p>${me?(v.ranked?'Pertandingan dihitung kalah.':'Lawan dihitung menang.'):'Kemenangan untukmu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div>`);countRated();await pm;return toMenu(v.ranked?'ranked':'menu')}
- if(v.phase==='over'&&v.final&&v.final.reason==='timeout'){busy=true;stopOnline();setFromView(g,v);show();const lost=v.final.winner===1;SND.play(lost?'lose':'win');
+ if(v.phase==='over'&&v.final&&v.final.reason==='timeout'){busy=true;stopOnline();setFromView(g,v);show();const lost=v.final.winner===1;SND.play(lost?'lose':'win');await rankShow(v);if(g!==G)return;
   const pm=modal(`<h2>${lost?"Waktumu habis":`Waktu habis: ${g.ai.s}`}</h2><p>${lost?'Tabungan waktumu habis, pertandingan dihitung kalah.':'Kamu menang karena lawan kehabisan waktu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div>`);countRated();await pm;return toMenu(v.ranked?'ranked':'menu')}
  const newRound=!prev||prev.round!==v.round||prev.phase==='waiting'||prev.phase==='over';
  if(newRound){g.last=[0,0];g.endDone=null;$('#modal').hidden=true;
@@ -831,6 +870,7 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
   if(!skipSum)await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Lihat hasil akhir</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok','Lihat hasil akhir','pri']]);if(g!==G)return;await flyCoins();if(g!==G)return;
   await victory(won?'win':draw?'draw':'lose',won?'Kamu menang!':draw?'Seri':`${g.ai.s} menang`,won?`${g.ai.s} dikalahkan`:draw?'':'Coba lagi di pertandingan berikutnya.',v.coins[0]);if(g!==G)return;
   if(friend){track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:false});return onlineFinal(g,v)}
+  await rankShow(v);if(g!==G)return;
   await modalLook(`<h2 style="margin-top:0">${won?'Kamu menang!':draw?'Imbang':`${g.ai.s} menang`}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok',v.ranked?'Ke halaman Ranked':'Menu','pri']]);
   track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:!!v.ranked});return toMenu(v.ranked?'ranked':'menu')}
  if(v.ready[0]){await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);return}
@@ -842,7 +882,7 @@ const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnlin
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 CARDS.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
-window.__kk={DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
+window.__kk={rankShow,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
 }
 </script>
 <script>if('serviceWorker'in navigator&&window.parent===window)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
