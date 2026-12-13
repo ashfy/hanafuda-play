@@ -84,7 +84,9 @@ interface S {
   // ranked: time bank per player (Master Duel style), match end info and rating change
   bot?: boolean; botD?: number; bank?: number; add?: number;
   ranked?: boolean; timed?: boolean; clock?: number[]; actor?: number; tStart?: number; tKey?: string; reAt?: number;
-  final?: { winner: number | null; reason: string } | null; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[] } | null;
+  final?: { winner: number | null; reason: string } | null;
+  // friend rooms: who has left the result screen, and which match of the room this is (rematches)
+  gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[] } | null;
 }
 
 /* ---------------- time bank ---------------- */
@@ -173,7 +175,7 @@ function passTurn(s: S, p: number) {
 
 function act(s: S, p: number, b: Record<string, unknown>) {
   const a = b.action;
-  if (s.phase === "left" || (s.phase === "over" && a !== "leave")) throw new Bad("pertandingan sudah selesai");
+  if (s.phase === "left" || (s.phase === "over" && a !== "leave" && a !== "rematch")) throw new Bad("pertandingan sudah selesai");
   if (a === "play") {
     if (s.phase !== "play" || s.turn !== p) throw new Bad("bukan giliranmu");
     const card = Number(b.card), target = b.target == null ? null : Number(b.target);
@@ -207,6 +209,20 @@ function act(s: S, p: number, b: Record<string, unknown>) {
     if (s.ready[0] && s.ready[1]) nextRound(s);
     return;
   }
+  if (a === "rematch") {
+    // friend rooms only: the host starts a new match with the same settings; the loser of the last match plays first
+    if (s.phase !== "over") throw new Bad("pertandingan belum selesai");
+    if (s.ranked || s.bot) throw new Bad("tidak tersedia di ranked");
+    if (p !== 0) throw new Bad("hanya pembuat ruangan yang bisa memulai lagi");
+    if (s.gone?.[1]) throw new Bad("lawan sudah keluar");
+    const loser = s.coins[0] === s.coins[1] ? (Math.random() < 0.5 ? 0 : 1) : s.coins[0] < s.coins[1] ? 0 : 1;
+    s.coins = [s.start, s.start]; s.round = 0; s.dealer = loser; s.final = null; s.rated = null; s.leftBy = null;
+    s.gone = [false, false]; s.match = (s.match || 1) + 1; s.reAt = undefined;
+    if (s.timed && s.bank) s.clock = [s.bank - (s.add ?? ADD), s.bank - (s.add ?? ADD)];
+    nextRound(s);
+    return;
+  }
+  if (a === "leave" && s.phase === "over") { s.gone = s.gone || [false, false]; s.gone[p] = true; return; }
   if (a === "leave") { if (s.phase !== "over") { s.phase = "left"; s.leftBy = p; s.final = { winner: 1 - p, reason: "left" }; s.actor = -1; } return; }
   throw new Bad("aksi tidak dikenal");
 }
@@ -259,6 +275,7 @@ function view(s: S, p: number, status: string) {
     ranked: !!s.ranked, bot: !!s.bot, timed: !!s.timed, bank: s.bank ?? BANK, now: Date.now(),
     clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
+    gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]] } : null,
   };
 }
@@ -478,10 +495,9 @@ Deno.serve(async (req) => {
       const { data: ok } = await admin.from("room_state").update({ state: s, seq: s.seq, updated_at: new Date().toISOString() }).eq("room_id", roomId).eq("seq", st!.seq).select("room_id");
       if (!ok?.length) continue; // someone else wrote first: retry on fresh state
       const status = s.phase === "over" ? "done" : s.phase === "left" ? "left" : "playing";
-      await later(Promise.all([
-        status !== room.status ? admin.from("rooms").update({ status, updated_at: new Date().toISOString() }).eq("id", roomId) : null,
-        publish(roomId, s, status),
-      ]));
+      // the room status is saved before answering, so the menu never sees a finished match as unfinished
+      if (status !== room.status) await admin.from("rooms").update({ status, updated_at: new Date().toISOString() }).eq("id", roomId);
+      await later(publish(roomId, s, status));
       // send the acting player's new view straight back, so their screen does not wait for the realtime tick
       return json({ ok: true, seq: s.seq, view: view(s, p, status) });
     }
