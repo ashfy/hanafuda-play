@@ -291,6 +291,11 @@ nav .lang{margin-left:4px}
 @media(max-width:480px){.wal{grid-template-columns:minmax(0,1fr)}.wal .qr{justify-self:start}}
 
 
+/* support page → shop */
+.dshop{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#6b2228,#2c0b0e);color:#fbf5e8;border-radius:18px;padding:18px;margin:14px 0 8px;text-decoration:none;box-shadow:0 10px 24px #0003}
+.dsf{flex:none;width:40%;max-width:220px;display:flex;justify-content:center;padding:6px 0 10px}.dsf img{width:30%;margin:0 -5%;border-radius:5px;box-shadow:0 4px 10px #0008;transform:translateY(var(--y)) rotate(var(--r))}
+.dst{flex:1;min-width:0}.dst b{display:block;font-size:20px;margin-bottom:4px}.dst span{display:block;font-size:14px;opacity:.88;margin-bottom:10px}.dst em{font-style:normal;font-weight:800;color:#e9b84a}
+@media(max-width:480px){.dshop{flex-direction:column;text-align:center}.dsf{width:80%}}
 /* shop */
 .tbundle{display:flex;gap:18px;align-items:center;background:linear-gradient(135deg,#6b2228,#2c0b0e);color:#fbf5e8;border-radius:18px;padding:18px;margin:10px 0 6px;box-shadow:0 10px 24px #0003}
 .tbf{flex:none;width:44%;max-width:230px;display:flex;justify-content:center;padding:6px 0 10px}.tbf img{width:30%;margin:0 -5%;border-radius:5px;box-shadow:0 4px 10px #0008;transform:translateY(var(--y)) rotate(var(--r))}
@@ -551,9 +556,10 @@ body.playing main,body.playing footer{display:none}
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#menu">← Menu</a>
     <h2>Dukung Hanafuda Play Online</h2>
-    <p class="lead">Game ini gratis dan tanpa iklan. Dukunganmu dipakai untuk biaya domain, server, dan pengembangan mode online. Terima kasih! ありがとう</p>
-    <div class="dons" id="dons"></div>
-    <p class="small">Donasi bersifat sukarela. Pendukung bisa membuka tema kartu spesial di Koleksi.</p>
+    <p class="lead">Game ini gratis dan tanpa iklan. Dukunganmu dipakai untuk biaya server, mode online, dan pembuatan tema baru. Terima kasih! ありがとう</p>
+    <a class="dshop" href="#toko"><span class="dsf" id="dsf"></span><span class="dst"><b>Dukung lewat tema kartu</b><span>Beli tema kartu spesial untuk mengganti tampilan 48 kartu. Sekali bayar lewat QRIS, GoPay, atau Virtual Account, dan tema langsung terbuka di akunmu.</span><em>Buka Toko →</em></span></a>
+    <div id="donwrap"><h3 class="sub">Donasi sukarela</h3><div class="dons" id="dons"></div></div>
+    <p class="small">Semua mode permainan tetap gratis. Tema hanya mengubah tampilan, tanpa keuntungan dalam permainan. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a></p>
   </div></section>
 </div>
 
@@ -885,6 +891,9 @@ const DONATE={
 };
 let qrLib=null;function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>res(window.QRCode);s.onerror=rej;document.head.appendChild(s)}))}
 function renderDukung(){const D=DONATE,ok=u=>/^https:\/\//.test(u||'');
+ if(TH)$('#dsf').innerHTML=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*9}deg;--y:${Math.abs(i-2)*7}px">`).join('');
+ /* donation channels show only once their link or wallet is filled in */
+ const anyDon=ok(D.id.url)||ok(D.intl.url)||D.crypto.some(w=>w.addr);$('#donwrap').hidden=!anyDon;if(!anyDon)return;
  const card=(k,t,sub,o)=>`<article class="don${ok(o.url)?'':' off'}"><header><i>${k}</i><div><h3>${t}</h3><p>${sub}</p></div></header>${ok(o.url)?`<a class="btn pri" href="${esc(o.url)}" target="_blank" rel="noopener">Buka ${esc(o.name)}</a>`:`<span class="wait">Link ${esc(o.name)} belum dipasang</span>`}</article>`;
  const ws=D.crypto.filter(w=>w.addr);
  $('#dons').innerHTML=card('印','Dari Indonesia','QRIS, GoPay, OVO, DANA, dan transfer bank, dalam rupiah.',D.id)+card('外','From abroad','Credit card or PayPal, from any country.',D.intl)+
