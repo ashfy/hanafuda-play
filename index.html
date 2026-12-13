@@ -1089,7 +1089,7 @@ function route(){const am=location.hash.match(/^#add=([A-Za-z0-9-]{4,9})$/);if(a
  document.body.classList.toggle('playing',play);$('#play').hidden=!play;
  if(play){let reused=false;
   /* the game page stays loaded between matches: only its hash changes, so a new match starts at once */
-  if(frameReady&&frame.src){try{const w=frame.contentWindow;if(w&&w.__kkGo){w.__kkGo(GAME[v].split('#')[1]);reused=true}}catch(e){}}
+  if(frameReady&&frame.src){try{const w=frame.contentWindow;if(w&&w.__kkGo){/* cover the table while the reused frame gets this match's pictures ready; skipped if that is instant */const st=setTimeout(showLoad,120);Promise.resolve(w.__kkGo(GAME[v].split('#')[1])).catch(()=>{}).then(()=>{clearTimeout(st);hideLoad()});reused=true}}catch(e){}}
   if(!reused){showLoad();frameReady=false;frame.src=GAME[v].replace('#','?r='+FRV+'#')}lastGame=v}
  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
  $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');

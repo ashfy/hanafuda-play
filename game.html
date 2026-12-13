@@ -305,13 +305,17 @@ function art(c){return `<img src="${FACE(c.id)}" alt="" draggable="false" decodi
 /* Preload every face of the current theme plus the chosen back, and keep them in an off-screen box so
    the browser keeps them decoded: the first deal then paints at once instead of popping in. Runs again
    when the frame is reused for a new match (theme or back may have changed). */
-let PRE=null;const warm=async(report)=>{if(window.HPO_THEME)await HPO_THEME.ready();const n0=backSel();
- const L=DECK.map(c=>FACE(c.id)).concat('cards/back.webp',n0?[`backs/${n0}.webp`]:[]);let n=0;
+let PRE=null;const warm=async(report)=>{await 0;if(window.HPO_THEME)await HPO_THEME.ready();const n0=backSel();
+ const L=DECK.map(c=>FACE(c.id)).concat('cards/back.webp',n0?[`backs/${n0}.webp`]:[],DOJO.map(d=>d.img));let n=0;
  const tell=()=>{if(!report)return;try{if(window.parent!==window)window.parent.postMessage({kk:'prog',n,t:L.length},'*')}catch(e){}};
  if(!PRE){PRE=document.createElement('div');PRE.setAttribute('aria-hidden','true');PRE.style.cssText='position:fixed;left:-200px;top:0;width:40px;height:60px;overflow:hidden;opacity:.01;pointer-events:none';document.body.appendChild(PRE)}
  const have=new Set([...PRE.children].map(im=>im.getAttribute('src')));
- const one=src=>have.has(src)?(n++,tell(),Promise.resolve()):new Promise(r=>{const im=new Image();im.width=40;const ok=()=>{n++;tell();r()};im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(ok,ok)};im.onerror=ok;im.src=src;PRE.appendChild(im)});
- return Promise.race([Promise.all(L.map(one)),new Promise(r=>setTimeout(r,15000))])};
+ /* six at a time (a burst makes iOS drop requests), and a failed picture is tried twice more */
+ const get=(src,k)=>new Promise(r=>{const im=new Image();im.width=40;im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(()=>r(im),()=>r(im))};im.onerror=()=>{im.remove();if(k<2)setTimeout(()=>get(src,k+1).then(r),400*(k+1));else r(null)};im.src=src;PRE.appendChild(im)});
+ const one=src=>have.has(src)?Promise.resolve():get(src,0);
+ const Q=L.slice();const lane=async()=>{while(Q.length){await one(Q.shift());n++;tell()}};
+ return Promise.race([Promise.all([0,1,2,3,4,5].map(lane)),new Promise(r=>setTimeout(r,15000))])};
+addEventListener('error',e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||!im.src||im.closest('[aria-hidden]'))return;const k=+(im.dataset.retry||0);if(k>=2)return;im.dataset.retry=k+1;const s=im.getAttribute('src');setTimeout(()=>{im.removeAttribute('src');im.setAttribute('src',s)},400*(k+1))},true);
 const CARDS=warm(true);
 
 
@@ -894,7 +898,7 @@ window.__kkGo=async h=>{window.__kkWarm=1;stopOnline();G=null;busy=false;
  ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
  document.body.classList.remove('kb');$('#game').hidden=true;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
- if(window.HPO_THEME){HPO_THEME.reload();await HPO_THEME.ready();await Promise.race([warm(),new Promise(r=>setTimeout(r,4000))])}
+ if(window.HPO_THEME){HPO_THEME.reload();await HPO_THEME.ready();await Promise.race([warm(),new Promise(r=>setTimeout(r,8000))])}
  if(location.hash==='#'+h)hh();else location.hash=h};
 Promise.all([CARDS,window.HPO_FONTS?HPO_FONTS():0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
 window.__kk={rankShow,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
