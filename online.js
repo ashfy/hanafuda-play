@@ -92,7 +92,9 @@ function clean(){let h='';try{h=sessionStorage.getItem('hpo-ret')||'';sessionSto
 
 window.HPO_ON={client,call,shop,loginGoogle,logout,pull,push,
  user:()=>profileOf(USER),sync:()=>SYNC,on:f=>{listeners.push(f);return()=>{listeners=listeners.filter(x=>x!==f)}}};
-if(isTop){if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else boot();
+/* the Supabase library is only fetched after the page is shown, unless we are returning from a Google sign-in */
+const bootSoon=()=>{const q=location.search;if(/[?&](code|error|error_code)=/.test(q))return boot();(window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>boot(),{timeout:1500})};
+if(isTop){if(document.readyState==='loading')addEventListener('DOMContentLoaded',bootSoon);else bootSoon();
  /* keep the cloud copy fresh */
  setInterval(()=>{if(USER&&navigator.onLine)push()},30000);
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&USER)push()});

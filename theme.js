@@ -58,6 +58,8 @@ function ready(ms=6000){const id=active();if(!id){ON='';return Promise.resolve('
 const face=cid=>ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
 const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
-window.HPO_THEME={LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+/* re-read ownership saved by the app page (the game page may stay open between matches) */
+function reload(){mine=J('hpo-themes',EMPTY)}
+window.HPO_THEME={reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();

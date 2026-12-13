@@ -6,7 +6,7 @@
 <title>Koi-Koi Hanafuda</title>
 <meta name="claude:search" content="A playable Koi-Koi card game with hanafuda flower cards. Players climb twelve dojos, one per month, beating three students and a sensei in each to collect cards, card backs and titles, or play a free match. Traditional black-bordered hanafuda card art slides, flips and stacks with animations on a deep red lacquer table, and yaku are announced with banners. Also known as hanafuda, flower cards, Japanese matching card game.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <style>
 /* VOICE: playful but crafted, like a real card table at home
    IDEA: a red lacquer hanafuda play mat; the dojo ladder is a scroll of hanko seals
@@ -51,7 +51,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .tk.ti{background:none!important;box-shadow:none!important;color:transparent}
 .tk.ti img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px #0005)}
 @keyframes vfall{to{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
-</style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="sound.js"></script></head><body>
+</style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="online.js"></script><script>/* inside the app, use the app's own online client: one connection, already signed in */try{if(window.parent!==window&&window.parent.HPO_ON)window.HPO_ON=window.parent.HPO_ON}catch(e){}</script><script src="theme.js"></script><script src="sound.js"></script></head><body>
 <style>
 #home{max-width:560px;margin:0 auto;padding:22px 14px calc(24px + env(safe-area-inset-bottom))}
 html:not(.emb) .emb-only{display:none}.emb .emb-only{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.emb #bFree{display:none}
@@ -368,7 +368,7 @@ const SND=(()=>{const L=window.HPO_SND||{play(){},vib(){},bgm(){},panel(){},unlo
  const sync=()=>{const e=eng();[P,L].forEach(x=>{if(x)x.bgm(x===e&&want)})};
  return{play:(...a)=>eng().play(...a),playArg:(...a)=>eng().playArg&&eng().playArg(...a),playYaku:(...a)=>eng().playYaku&&eng().playYaku(...a),vib:(...a)=>L.vib(...a),panel:(...a)=>(P||L).panel(...a),
   bgm:on=>{want=!!on;sync()},unlock:()=>{try{P&&P.unlock()}catch(e){}if(!(P&&P.running&&P.running()))L.unlock();setTimeout(sync,60)}}})();
-const SETS=window.HPO_SET||{get:()=>({hint:true}),speed:()=>1,on(){}};
+const SETS=(()=>{try{return window.parent!==window&&window.parent.HPO_SET}catch(e){}})()||window.HPO_SET||{get:()=>({hint:true}),speed:()=>1,on(){}};
 const SPD=()=>SETS.speed();
 const applySet=()=>document.body.classList.toggle('nohint',SETS.get().hint===false);
 SETS.on(applySet);
@@ -878,9 +878,16 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
  if(g!==G)return;await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);g.readySent=g.round;await sendAct({action:'ready'});
  if(v.timed){const rd=g.round;setTimeout(()=>{if(G===g&&g.view&&g.view.phase==='roundEnd'&&g.round===rd)sendAct({action:'timeout'})},27000)}}
 
-const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB?480:0)}
+const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB&&!window.__kkWarm?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
+/* the app reuses this page for the next match: clear the old one, re-read saved progress and theme, then go */
+window.__kkGo=async h=>{window.__kkWarm=1;stopOnline();G=null;busy=false;
+ ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
+ document.body.classList.remove('kb');$('#game').hidden=true;
+ try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
+ if(window.HPO_THEME){HPO_THEME.reload();await HPO_THEME.ready()}
+ if(location.hash==='#'+h)hh();else location.hash=h};
 CARDS.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
 window.__kk={rankShow,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
 }

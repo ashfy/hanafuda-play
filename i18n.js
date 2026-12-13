@@ -348,7 +348,10 @@ const P=[
 const ESC=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RX=P.slice().sort((a,b)=>b[0].length-a[0].length).map(([a,b])=>{const l=/^[A-Za-zÀ-ÿ]/.test(a),r=/[A-Za-zÀ-ÿ]$/.test(a);
  return[new RegExp((l?'(^|[^A-Za-zÀ-ÿ])':'()')+ESC(a)+(r?'(?![A-Za-zÀ-ÿ])':''),'g'),b]});
-function tr(s){if(!s||!/[A-Za-z]/.test(s))return s;let o=s;for(const[re,b]of RX)o=o.replace(re,(m,p)=>p+b);return o}
+/* the same strings come back on every re-render (names, points, buttons): translate each once */
+const TC=new Map();
+function tr(s){if(!s||!/[A-Za-z]/.test(s))return s;const c=TC.get(s);if(c!==undefined)return c;let o=s;for(const[re,b]of RX)if(re.test(o)){re.lastIndex=0;o=o.replace(re,(m,p)=>p+b)}else re.lastIndex=0;
+ if(TC.size>4000)TC.clear();TC.set(s,o);return o}
 let lang='id';try{lang=localStorage.getItem('hpo-lang')==='en'?'en':'id'}catch(e){}
 const ATTR=['aria-label','placeholder','title'];
 const SKIP=new Set(['SCRIPT','STYLE','CODE','TEXTAREA']);
