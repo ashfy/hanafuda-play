@@ -521,11 +521,14 @@ async function endRound(w,special){const g=G;busy=true;g.ended=true;g.sel=null;g
  const who=w===0?'Kamu':g.ai.s;
  if(w===0){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
  if(w!==null){if(special)await banner('手役',`${special}`,1600,g.instCards||[]);else await banner(w===0?'勝':'負',`${who} menang ronde ini · ${pay}文`,1100);if(g!==G)return;
-  await coinFly(1-w,w,pay);if(g!==G)return;g.coins[w]+=pay;g.coins[1-w]-=pay;show()}
+}
+ const nc=g.coins.slice();if(w!==null&&pay){nc[w]+=pay;nc[1-w]-=pay}
  track('round_end',{round:g.round,winner:w===null?'draw':w?'ai':'you',pay,yaku:w===null||special?[special||'']:yaku(g.cap[w]).map(y=>y[0]),koiYou:g.koi[0],koiAi:g.koi[1]});
- const broke=g.coins[0]<=0||g.coins[1]<=0,fin=broke||g.round>=g.rounds;
- await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${g.coins[0]}文</b> · ${g.ai.s} <b>${g.coins[1]}文</b></p>${w===null?'<p class="note">Oya tetap sama untuk ronde berikutnya.</p>':''}<div class="row"><button data-act="ok" class="pri">${fin?'Lihat hasil akhir':'Ronde berikutnya'}</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok',fin?'Hasil akhir':'Ronde berikutnya','pri']]);
- if(g!==G)return;if(!fin)return nextRound();
+ const broke=nc[0]<=0||nc[1]<=0,fin=broke||g.round>=g.rounds;
+ await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${nc[0]}文</b> · ${g.ai.s} <b>${nc[1]}文</b></p>${w===null?'<p class="note">Oya tetap sama untuk ronde berikutnya.</p>':''}<div class="row"><button data-act="ok" class="pri">${fin?'Lihat hasil akhir':'Ronde berikutnya'}</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok',fin?'Hasil akhir':'Ronde berikutnya','pri']]);
+ if(g!==G)return;
+ if(w!==null&&pay){await coinFly(1-w,w,pay);if(g!==G)return;g.coins=nc;show();await wait(350);if(g!==G)return}
+ if(!fin)return nextRound();
  const diff=g.coins[0]-g.coins[1],won=diff>0,i=g.lvl,bk=g.coins[1]<=0,lost=g.coins[0]<=0;
  track('match_end',{mode:i<0?'bebas':'story',dojo:i,result:won?'win':diff<0?'lose':'draw',coinsYou:g.coins[0],coinsAi:g.coins[1],rounds:g.round,bankrupt:bk||lost});
  const why=bk?`${g.ai.s} bangkrut!`:lost?'Koinmu habis.':`Ronde selesai.`;
@@ -747,15 +750,18 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
   if(r.special){g.lift=new Set(r.cards||[]);if(w===1&&v.oppHand)g.reveal=true;show();await wait(1100);if(g!==G)return;await banner('手役',r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan',1600,ids(r.cards))}
   else if(w!==null)await banner(w===0?'勝':'負',`${who} menang ronde ini · ${r.pay}文`,1100);
   if(g!==G)return;
-  if(w!==null&&r.pay){const before=g.coins.slice();g.coins=[v.coins[0]-(w===0?r.pay:-r.pay),v.coins[1]-(w===1?r.pay:-r.pay)];show();await coinFly(1-w,w,r.pay);if(g!==G)return;g.coins=v.coins.slice();show()}}
+  if(w!==null&&r.pay){g.coins=[v.coins[0]-(w===0?r.pay:-r.pay),v.coins[1]-(w===1?r.pay:-r.pay)];show()}}
+ // the coins change hands once the round summary is closed
+ const flyCoins=async()=>{if(g.coinDone===g.round)return;g.coinDone=g.round;if(w!==null&&r.pay){await coinFly(1-w,w,r.pay);if(g!==G)return}g.coins=v.coins.slice();show();await wait(350)};
  const notes=[],OM=(r.mults||[]).map(m=>m==='seven'?'7 poin atau lebih':TKO(w?'Kamu':g.ai.s));
  const body=w===null?'':r.special?`<ul class="yl"><li><span>${r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan'}</span><b>6 poin</b></li></ul>${cg(ids(r.cards),'big')}`:ycards(g.cap[w])+sumBox(score(g.cap[w]),OM,r.pts);
  if(v.phase==='over'){stopOnline();const won=v.coins[0]>v.coins[1],draw=v.coins[0]===v.coins[1];
-  await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<h2 style="margin-top:14px">${won?'Kamu menang!':draw?'Imbang':`${g.ai.s} menang`}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok',v.ranked?'Ke halaman Ranked':'Menu','pri']]);
+  await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Lihat hasil akhir</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok','Lihat hasil akhir','pri']]);if(g!==G)return;await flyCoins();if(g!==G)return;
+  await modalLook(`<h2 style="margin-top:0">${won?'Kamu menang!':draw?'Imbang':`${g.ai.s} menang`}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${v.ranked?'Ke halaman Ranked':'Menu'}</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok',v.ranked?'Ke halaman Ranked':'Menu','pri']]);
   track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:!!v.ranked});return toMenu(v.ranked?'ranked':'menu')}
- if(v.ready[0]){modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);return}
+ if(v.ready[0]){await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);return}
  const a=await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} +${r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Ronde berikutnya</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok','Ronde berikutnya','pri']]);
- if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);await sendAct({action:'ready'});
+ if(g!==G)return;await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);await sendAct({action:'ready'});
  if(v.timed){const rd=g.round;setTimeout(()=>{if(G===g&&g.view&&g.view.phase==='roundEnd'&&g.round===rd)sendAct({action:'timeout'})},27000)}}
 
 const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB?480:0)}
