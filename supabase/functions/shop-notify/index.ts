@@ -5,6 +5,8 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const MT_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "";
+// since 28 Oct 2026 Midtrans signs notifications with a separate "Signature Secret Key"
+const SIG_KEYS = [Deno.env.get("MIDTRANS_SIGNATURE_KEY"), Deno.env.get("MIDTRANS_SIGNATURE_KEY_OLD"), MT_KEY].filter(Boolean) as string[];
 const MT_PROD = (Deno.env.get("MIDTRANS_PROD") || "false").toLowerCase() === "true";
 const MT_API = MT_PROD ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
 const MT_AUTH = "Basic " + btoa(MT_KEY + ":");
@@ -24,8 +26,9 @@ Deno.serve(async (req) => {
     const n = await req.json().catch(() => ({})) as Record<string, unknown>;
     const orderId = String(n.order_id || "");
     if (!orderId) return ok({ ok: true }); // Midtrans' "test notification" button
-    const sig = await sha512(orderId + String(n.status_code || "") + String(n.gross_amount || "") + MT_KEY);
-    if (sig !== n.signature_key) return ok({ error: "signature" }, 401);
+    let good = false;
+    for (const k of SIG_KEYS) if (await sha512(orderId + String(n.status_code || "") + String(n.gross_amount || "") + k) === n.signature_key) { good = true; break; }
+    if (!good) return ok({ error: "signature" }, 401);
     if (!orderId.startsWith("HPO-")) return ok({ ok: true, ignored: true });
     // re-read the truth from Midtrans
     const st = await (await fetch(`${MT_API}/v2/${encodeURIComponent(orderId)}/status`, { headers: { Authorization: MT_AUTH, Accept: "application/json" } })).json() as Record<string, unknown>;
