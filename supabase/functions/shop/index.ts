@@ -9,7 +9,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
-const THEMES = ["malam", "minimal", "ukiyoe", "pop", "kertas", "imut", "komik", "komikklasik", "lofi", "kontemporer"];
+const THEMES = ["malam", "minimal", "ukiyoe", "pop", "kertas", "imut", "komik", "komikklasik", "lofi", "kontemporer", "flora"];
 function claims(auth: string): Record<string, unknown> {
   try {
     const p = auth.replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");

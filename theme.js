@@ -13,7 +13,8 @@ const LIST=[
  {id:'komik',n:'Komik Aksi',e:'Action Comic'},
  {id:'komikklasik',n:'Komik Klasik',e:'Classic Comic'},
  {id:'lofi',n:'Lo-Fi Santai',e:'Cozy Lo-Fi'},
- {id:'kontemporer',n:'Kontemporer',e:'Contemporary'}];
+ {id:'kontemporer',n:'Kontemporer',e:'Contemporary'},
+ {id:'flora',n:'Bunga Tersembunyi',e:'Hidden Blossoms'}];
 /* [one theme, all themes] */
 const PRICE={idr:[49000,249000],usd:[10,60]};
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
