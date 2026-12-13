@@ -420,7 +420,17 @@ body.playing main,body.playing footer{display:none}
 .fseg.sm{gap:5px;flex-wrap:nowrap}.fseg.sm button,.fseg.sm input{flex:1 1 0;min-width:0;min-height:38px;padding:0 2px;border-radius:10px;font-size:14px}.fseg.sm input{border:2px solid #1c141026;background:transparent;color:#1c1410;font:700 14px Inter,system-ui,sans-serif;text-align:center;-moz-appearance:textfield}.fseg.sm input::-webkit-inner-spin-button,.fseg.sm input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fseg.sm input.on{border-color:#b3262b;background:#b3262b;color:#fff}.fseg.sm input.on::placeholder{color:#fff}.adv .fq{margin:10px 0 6px}
 /* phones: logo on its own row, Menu button and language switch always below it on the left */
 @media(max-width:600px){nav .logo{flex-basis:100%;margin-right:0}nav .wrap{row-gap:10px;padding-top:10px;padding-bottom:10px}}
-</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */HPO_FONTS().then(()=>{const b=document.getElementById('boot');b.classList.add('off');setTimeout(()=>b.remove(),400)})</script>
+</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+ in an off-screen box so the browser does not drop them before they are needed */
+ const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
+ for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
+ if(window.HPO_THEME)HPO_THEME.LIST.forEach(t=>[0,8,32,40,44].forEach(k=>L.push(HPO_THEME.preview(t.id,k))));
+ const box=document.createElement('div');box.setAttribute('aria-hidden','true');box.style.cssText='position:fixed;left:-200px;top:0;width:40px;height:60px;overflow:hidden;opacity:.01;pointer-events:none';
+ let n=0;window.__kkPre=0;const all=Promise.all(L.map(src=>new Promise(r=>{const im=new Image();im.width=40;const ok=()=>{n++;window.__kkPre=Math.round(100*n/L.length);r()};im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(ok,ok)};im.onerror=ok;im.src=src;box.appendChild(im)})));
+ const put=()=>document.body.appendChild(box);if(document.body)put();else addEventListener('DOMContentLoaded',put);
+ window.HPO_BOOT=Promise.race([Promise.all([HPO_FONTS(4000),all]),new Promise(r=>setTimeout(r,4000))])})();
+addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})});
+HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off');setTimeout(()=>b.remove(),400)})</script>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
   <a class="btn" id="toMenu" href="#menu">← Menu</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
@@ -1089,7 +1099,6 @@ addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data
 }
 </script>
 <script>
-(function(){const ids=[...Array(48).keys(),'back'];let n=0;const go=()=>ids.forEach(id=>{const im=new Image();im.onload=im.onerror=()=>{n++;window.__kkPre=Math.round(100*n/ids.length)};im.src='cards/'+id+'.webp'});
-addEventListener('load',()=>{setTimeout(()=>(window.requestIdleCallback||setTimeout)(go),600);if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})})})();
+
 </script>
 </body></html>
