@@ -23,6 +23,10 @@ async function call(body){const c=await client();const{data,error}=await c.funct
  if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}
  if(data&&data.error)throw new Error(data.error);return data}
 
+async function shop(body){const c=await client();const{data,error}=await c.functions.invoke('shop',{body});
+ if(error){let m=error.message;try{const j=await error.context.json();m=j.error||m}catch(e){}throw new Error(m)}
+ if(data&&data.error)throw new Error(data.error);return data}
+
 /* ---------- Google account ---------- */
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -45,7 +49,7 @@ async function loginGoogle(ret){
 async function logout(){await push(true).catch(()=>{});const c=await base();await c.auth.signOut({scope:'local'});USER=null;setSync('off');emit()}
 
 /* ---------- cloud save: merge so nothing is lost ---------- */
-const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set','hpo-back'];
+const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set','hpo-back','hpo-theme'];
 const snap=()=>{const o={};KEYS.forEach(k=>{const v=J(k,null);if(v!=null)o[k]=v});return o};
 const maxMap=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
 function merge(L,C){const o={...C,...L};
@@ -86,7 +90,7 @@ async function boot(){
 function clean(){let h='';try{h=sessionStorage.getItem('hpo-ret')||'';sessionStorage.removeItem('hpo-ret')}catch(e){}
  if(location.search){history.replaceState(null,'',BASE+(h||location.hash||''));if(h)dispatchEvent(new HashChangeEvent('hashchange'))}}
 
-window.HPO_ON={client,call,loginGoogle,logout,pull,push,
+window.HPO_ON={client,call,shop,loginGoogle,logout,pull,push,
  user:()=>profileOf(USER),sync:()=>SYNC,on:f=>{listeners.push(f);return()=>{listeners=listeners.filter(x=>x!==f)}}};
 if(isTop){if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else boot();
  /* keep the cloud copy fresh */

@@ -289,6 +289,35 @@ nav .lang{margin-left:4px}
 .wal .qr{width:112px;height:112px;background:#fff;padding:6px;border-radius:8px}.wal .qr img,.wal .qr canvas{width:100%!important;height:100%!important}
 .wal button{min-height:40px;padding:0 14px;border-radius:10px;border:2px solid currentColor;background:transparent;color:inherit;font-weight:700}
 @media(max-width:480px){.wal{grid-template-columns:minmax(0,1fr)}.wal .qr{justify-self:start}}
+
+/* card themes */
+#tdlg,#adlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
+#tdlg[hidden],#adlg[hidden],#tzoom[hidden]{display:none}
+.tbox{max-width:560px}
+.tgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:8px}
+.tt{border:2px solid transparent;background:none;border-radius:12px;padding:6px 6px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;position:relative}
+.tt .tc{position:relative;display:block;margin:0 12% 8px 0}
+.tt .tc img{width:100%;aspect-ratio:200/328;object-fit:cover;border-radius:6px;box-shadow:0 3px 8px #0003;display:block}
+.tt .tc img+img{position:absolute;width:70%;right:-14%;bottom:-6%;transform:rotate(9deg);box-shadow:0 4px 10px #0005}
+.tt b{display:block;font-size:13px;line-height:1.25}.tt small{font-size:12px;opacity:.75}
+.tt.on{border-color:#b3262b;background:#b3262b10}.tt.on small{color:#b3262b;opacity:1;font-weight:700}
+.tt.lock small{opacity:.85}
+.tfelt{background:radial-gradient(120% 90% at 50% 20%,#6b2228,#2c0b0e);border-radius:14px;padding:14px 10px 10px;margin:10px 0 4px;overflow:hidden}
+.tfelt .fld{display:flex;justify-content:center;gap:6px}.tfelt .fld img{width:17%;border-radius:4px;box-shadow:0 2px 6px #0007;cursor:zoom-in}
+.tfelt .hnd{display:flex;justify-content:center;margin-top:14px}.tfelt .hnd img{width:19%;margin:0 -2.5%;border-radius:5px;box-shadow:0 3px 8px #0008;transform:translateY(var(--y)) rotate(var(--r));cursor:zoom-in}
+.tgal{display:grid;grid-template-columns:30px repeat(4,1fr);gap:6px;align-items:center;margin:6px 0 4px}
+.tgal span{font:700 16px/1 'Noto Serif JP',serif;color:#8f1d21;text-align:center}
+.tgal img{width:100%;aspect-ratio:200/328;border-radius:4px;box-shadow:0 2px 5px #0003;cursor:zoom-in;display:block}
+.tbuy{display:grid;gap:8px;margin:14px 0 4px}
+.tbuy button{min-height:48px;border-radius:12px;border:2px solid #b3262b;background:#b3262b;color:#fff;font:inherit;font-weight:700;font-size:16px;cursor:pointer}
+.tbuy button.alt{background:transparent;color:#b3262b}.tbuy button:disabled{opacity:.5}
+.tnote{font-size:13px;opacity:.85;margin:6px 0}.tnote a{color:#b3262b}
+.lnk{border:0;background:none;color:#b3262b;text-decoration:underline;font:inherit;padding:0;cursor:pointer}
+.frow button:disabled{opacity:.5;cursor:default}
+#tzoom{position:fixed;inset:0;z-index:10;background:#000d;display:grid;place-items:center;padding:20px}#tzoom img{max-height:86dvh;max-width:92vw;border-radius:12px;box-shadow:0 20px 50px #000}
+.ain{display:flex;gap:8px}.ain input,#aNote,#aTh{flex:1;min-height:44px;border-radius:10px;border:2px solid #1c141033;padding:0 12px;font:inherit;background:#fff;color:#1c1410;width:100%;box-sizing:border-box}
+.ain input{text-transform:uppercase;letter-spacing:.06em}.ain button{min-height:44px;border-radius:10px;border:2px solid #1c1410;background:transparent;color:#1c1410;font-weight:700;padding:0 16px}
+.alog{font-size:13px;max-height:240px;overflow:auto;display:grid;gap:6px}
 /* free play dialog */
 #fdlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
 #fdlg[hidden]{display:none}
@@ -364,7 +393,7 @@ body.playing main,body.playing footer{display:none}
 .fseg.sm{gap:5px;flex-wrap:nowrap}.fseg.sm button,.fseg.sm input{flex:1 1 0;min-width:0;min-height:38px;padding:0 2px;border-radius:10px;font-size:14px}.fseg.sm input{border:2px solid #1c141026;background:transparent;color:#1c1410;font:700 14px Inter,system-ui,sans-serif;text-align:center;-moz-appearance:textfield}.fseg.sm input::-webkit-inner-spin-button,.fseg.sm input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.fseg.sm input.on{border-color:#b3262b;background:#b3262b;color:#fff}.fseg.sm input.on::placeholder{color:#fff}.adv .fq{margin:10px 0 6px}
 /* phones: logo on its own row, Menu button and language switch always below it on the left */
 @media(max-width:600px){nav .logo{flex-basis:100%;margin-right:0}nav .wrap{row-gap:10px;padding-top:10px;padding-bottom:10px}}
-</style><script src="i18n.js"></script><script src="online.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
+</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
   <a class="btn" id="toMenu" href="#menu">← Menu</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
@@ -434,6 +463,10 @@ body.playing main,body.playing footer{display:none}
     <h3 class="sub">Motif belakang kartu</h3>
     <p class="small" id="kbown"></p>
     <div class="bgrid" id="kbacks"></div>
+    <h3 class="sub">Tema kartu</h3>
+    <p class="small" id="ktown"></p>
+    <div class="tgrid" id="kthemes"></div>
+    <p class="small" id="kadm" hidden><button class="lnk" id="kadmBtn">Panel admin tema</button></p>
   </div></section>
 </div>
 
@@ -485,7 +518,7 @@ body.playing main,body.playing footer{display:none}
     <h2>Dukung Hanafuda Play Online</h2>
     <p class="lead">Game ini gratis dan tanpa iklan. Dukunganmu dipakai untuk biaya domain, server, dan pengembangan mode online. Terima kasih! ありがとう</p>
     <div class="dons" id="dons"></div>
-    <p class="small">Donasi bersifat sukarela dan tidak membuka fitur apa pun di dalam game.</p>
+    <p class="small">Donasi bersifat sukarela. Pendukung bisa membuka tema kartu spesial di Koleksi.</p>
   </div></section>
 </div>
 
@@ -518,6 +551,9 @@ body.playing main,body.playing footer{display:none}
 <div id="ojoin" hidden><p class="fq">Kode ruangan</p><input id="ocode" class="oin ocode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Kode 6 huruf"></div>
 <p class="oerr" aria-live="polite"></p>
 <div class="frow"><button data-o="x">Batal</button><button data-o="go" class="pri">Buat ruangan</button></div></div></div>
+<div id="tdlg" hidden role="dialog" aria-modal="true" aria-labelledby="tdt"><div class="fbox tbox"><h2 id="tdt"></h2><div class="tbody"></div><div class="frow"><button data-t="x">Tutup</button><button data-t="use" class="pri">Pakai tema ini</button></div></div></div>
+<div id="tzoom" hidden><img alt=""></div>
+<div id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adt"><div class="fbox"><h2 id="adt">Panel admin tema</h2><div class="abody"></div><div class="frow"><button data-a="x">Tutup</button></div></div></div>
 <div id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fdt"><div class="fbox"><h2 id="fdt">Main bebas</h2><div class="fbody"></div><div class="frow"><button data-f="x">Batal</button><button data-f="go" class="pri">Mulai</button></div></div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p><div class="lbar"><i id="lbar"></i></div></div></div>
@@ -663,7 +699,62 @@ function renderDaily(){const D=ls.get('hpo-daily',{}),t=today(),root=$('#daily')
 
 /* ---------- collection ---------- */
 let kf='all';
-function renderKoleksi(){const Yc=ls.get('kk-yaku',{});
+
+/* ---------- card themes (supporter rewards) ---------- */
+const TH=window.HPO_THEME,MK='松梅桜藤菖牡萩芒菊紅柳桐';
+let thBusy=false,thUid=null;
+function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(location.hash==='#koleksi')renderThemes()})}
+function renderThemes(){if(!TH)return;const cur=TH.active(),m=TH.mine();
+ const tile=(id,nm,a,b,st,cls)=>`<button class="tt${cls}" data-th="${id}"><span class="tc"><img src="${a}" alt="" loading="lazy"><img src="${b}" alt="" loading="lazy"></span><b>${nm}</b><small>${st}</small></button>`;
+ $('#kthemes').innerHTML=tile('','Klasik','cards/0.webp','cards/44.webp',cur?'Pakai':'Dipakai',cur?'':' on')+TH.LIST.map(t=>{const own=TH.owns(t.id);return tile(t.id,TH.name(t),TH.preview(t.id,0),TH.preview(t.id,44),t.id===cur?'Dipakai':own?'Milikmu':'🔒 '+TH.price(0),(t.id===cur?' on':'')+(own?'':' lock'))}).join('');
+ $('#ktown').textContent=m.all?'Semua tema sudah terbuka. Terima kasih atas dukunganmu!':'Tema spesial untuk pendukung. Ketuk tema untuk melihat semua kartunya.'+(m.owned.length?` Terbuka: ${m.owned.length} dari ${TH.LIST.length}.`:'');
+ $('#kadm').hidden=!TH.isAdmin();
+ $('#kthemes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;if(!id){TH.set('');renderThemes();return}openTheme(id)};
+ $('#kadmBtn').onclick=openAdmin}
+function openTheme(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>TH.preview(id,k),field=[0,8,44,32],hand=[1,13,20,29,36];
+ const draw=()=>{const own=TH.owns(id),on=TH.active()===id,c=TH.cur(),u=window.HPO_ON&&HPO_ON.user();
+  $('#tdt').textContent=TH.name(t);
+  d.querySelector('.tbody').innerHTML=`<p class="tnote">${own?(on?'Tema ini sedang dipakai.':'Tema ini milikmu.'):'Lihat semua kartunya dulu. Tema ini terbuka untuk pendukung.'}</p>
+<div class="tfelt"><div class="fld">${field.map(k=>`<img data-k="${k}" src="${src(k)}" alt="">`).join('')}</div><div class="hnd">${hand.map((k,i)=>`<img data-k="${k}" src="${src(k)}" alt="" style="--r:${(i-2)*7}deg;--y:${Math.abs(i-2)*6}px">`).join('')}</div></div>
+<h3 class="fq">Semua 48 kartu</h3>
+<div class="tgal">${Array.from({length:12},(_,m)=>`<span>${MK[m]}</span>`+[0,1,2,3].map(j=>`<img data-k="${m*4+j}" src="${src(m*4+j)}" alt="" loading="lazy">`).join('')).join('')}</div>
+${own?'':`<div class="tbuy"><button data-b="0">Beli tema ini · ${TH.price(0)}</button><button data-b="1" class="alt">Semua tema (${TH.LIST.length}) · ${TH.price(1)}</button></div>
+<p class="tnote">Harga dalam ${c==='idr'?'rupiah':'dolar AS'}. <button class="lnk" data-cur>${c==='idr'?'Pakai dolar (USD)':'Pakai rupiah (IDR)'}</button></p>
+${u?'':'<p class="tnote">Masuk dengan Google dulu supaya tema tersimpan di akunmu.</p>'}<p class="tnote tmsg" hidden></p>`}`;
+  const use=d.querySelector('[data-t=use]');use.disabled=!own||on;use.textContent=own?(on?'Sedang dipakai':'Pakai tema ini'):'🔒 Untuk pendukung';
+  if(own)TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{})};
+ draw();d.hidden=false;d.querySelector('.fbox').scrollTop=0;
+ d.onclick=async e=>{const x=e.target;
+  if(x===d||x.closest('[data-t=x]')){d.hidden=true;return}
+  if(x.closest('[data-t=use]')){if(!TH.owns(id))return;TH.set(id);d.hidden=true;renderThemes();return}
+  if(x.closest('[data-cur]')){TH.setCur(TH.cur()==='idr'?'usd':'idr');draw();return}
+  const im=x.closest('img[data-k]');if(im){const z=$('#tzoom');z.querySelector('img').src=im.src;z.hidden=false;return}
+  const b=x.closest('[data-b]');if(!b)return;const msg=d.querySelector('.tmsg');
+  if(!(window.HPO_ON&&HPO_ON.user())){if(window.HPO_ON)HPO_ON.loginGoogle('#koleksi');return}
+  b.disabled=true;
+  try{await TH.shop({action:'checkout',theme:b.dataset.b==='1'?'*':id,cur:TH.cur()})}
+  catch(err){const me=window.HPO_FR&&HPO_FR.me(),code=me&&me.code;msg.hidden=false;
+   msg.innerHTML=err.message==='soon'?`Pembayaran otomatis segera hadir. Sementara itu, dukung lewat halaman <a href="#dukung">Dukung</a> dan tulis kode pertemananmu${code?` <b>${esc(code)}</b>`:''} di pesan donasi. Tema akan dibuka untukmu secara manual.`:'Gagal: '+esc(err.message)}
+  b.disabled=false}}
+$('#tzoom').onclick=()=>{$('#tzoom').hidden=true};
+function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
+ body.innerHTML=`<p class="tnote">Buka atau cabut tema untuk pemain lewat kode pertemanannya.</p>
+<p class="fq"><b>Kode pertemanan</b></p><div class="ain"><input id="aCode" autocomplete="off" maxlength="12" placeholder="Kode"><button id="aFind">Cek</button></div>
+<p class="tnote" id="aWho"></p>
+<p class="fq"><b>Tema</b></p><select id="aTh"><option value="*">Semua tema</option>${TH.LIST.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select>
+<p class="fq"><b>Catatan</b> (opsional)</p><input id="aNote" maxlength="200" placeholder="Misal: donasi 13 Des, Rp49.000">
+<div class="tbuy"><button id="aGrant">Buka tema</button><button id="aRev" class="alt">Cabut tema</button></div>
+<h3 class="fq">Riwayat</h3><div class="alog" id="aLog">Memuat…</div>`;
+ const run=async b=>{try{return await TH.shop(b)}catch(e){return{error:e.message}}};
+ const nm=x=>x==='*'?'semua tema':esc((TH.LIST.find(t=>t.id===x)||{n:x}).n);
+ const who=r=>{$('#aWho').innerHTML=r.error?(r.error==='notfound'?'Kode tidak ditemukan.':'Gagal: '+esc(r.error)):`<b>${esc(r.name)}</b> (${esc(r.code)}) · ${r.owned.length?r.owned.map(nm).join(', '):'belum punya tema'}${r.ok?' ✓':''}`};
+ const log=async()=>{const r=await run({action:'recent'});$('#aLog').innerHTML=r.error?'Gagal memuat.':(r.log.length?r.log.map(x=>`<div>${new Date(x.at).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})} · ${x.action==='grant'?'Buka':'Cabut'} <b>${nm(x.theme)}</b> → ${esc(x.name)} (${esc(x.code)})${x.note?` · ${esc(x.note)}`:''}</div>`).join(''):'Belum ada.')};
+ $('#aFind').onclick=async()=>who(await run({action:'lookup',code:$('#aCode').value}));
+ const act=a=>async e=>{const btn=e.currentTarget;btn.disabled=true;const r=await run({action:a,code:$('#aCode').value,theme:$('#aTh').value,note:$('#aNote').value});btn.disabled=false;who(r);if(!r.error){log();thRefresh()}};
+ $('#aGrant').onclick=act('grant');$('#aRev').onclick=act('revoke');
+ d.hidden=false;log();d.onclick=e=>{if(e.target===d||e.target.closest('[data-a=x]'))d.hidden=true}}
+if(TH&&window.HPO_ON){const chk=()=>{const u=HPO_ON.user(),id=u?u.id:'';if(id!==thUid){thUid=id;thRefresh()}};HPO_ON.on(chk);setTimeout(chk,1500)}
+function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();thRefresh();
  $('#kyaku').innerHTML=Y.map(y=>{const k=y[0].split(' ').pop(),n=Yc[k]||0;return `<article class="yk${n?'':' lock'}"><header><b>${y[0]}</b><em>${y[1]} poin</em></header><p class="cnt">${n?`Sudah dibuat ${n}×`:'Belum pernah dibuat'}</p><div>${y[3].map(id=>img(id)).join('')}</div></article>`}).join('');
  $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
  $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};

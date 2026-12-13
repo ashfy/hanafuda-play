@@ -20,7 +20,7 @@ html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Zen Kak
 button{font:inherit;color:inherit;cursor:pointer}
 .mc{font-family:"Shippori Mincho B1",serif}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="online.js"></script><script src="sound.js"></script></head><body>
+</style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="sound.js"></script></head><body>
 <style>
 #home{max-width:560px;margin:0 auto;padding:22px 14px calc(24px + env(safe-area-inset-bottom))}
 html:not(.emb) .emb-only{display:none}.emb .emb-only{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.emb #bFree{display:none}
@@ -269,9 +269,10 @@ function artOld(c){if(ART[c.id])return ART[c.id];const M=DEF[c.m];
 /* card back: the classic black one, or a motif won by beating a sensei (backs/N.webp) */
 const backSel=()=>{let n=0;try{n=+JSON.parse(localStorage.getItem('hpo-back'))||0}catch(e){}if(n<1||n>12)return 0;try{const st=JSON.parse(localStorage.getItem('kk-story'))||{};return((st.m||{})[n-1]||[])[3]>0?n:0}catch(e){return 0}};
 let BACK='';const setBack=()=>{const n=backSel();BACK=`<img src="${n?`backs/${n}.webp`:'cards/back.webp'}" alt="" draggable="false">`};setBack();
-function art(c){return `<img src="cards/${c.id}.webp" alt="" draggable="false" decoding="async">`}
-const CARDS=(()=>{const L=DECK.concat({id:'back'});let n=0;const tell=()=>{try{if(window.parent!==window)window.parent.postMessage({kk:'prog',n,t:L.length},'*')}catch(e){}};
- const one=c=>new Promise(r=>{const im=new Image();const ok=()=>{n++;tell();r()};im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(ok,ok)};im.onerror=ok;im.src=`cards/${c.id}.webp`;(window.__KKIMG=window.__KKIMG||[]).push(im)});
+const FACE=id=>window.HPO_THEME?HPO_THEME.face(id):`cards/${id}.webp`;
+function art(c){return `<img src="${FACE(c.id)}" alt="" draggable="false" decoding="async">`}
+const CARDS=(async()=>{if(window.HPO_THEME)await HPO_THEME.ready();const L=DECK.concat({id:'back'});let n=0;const tell=()=>{try{if(window.parent!==window)window.parent.postMessage({kk:'prog',n,t:L.length},'*')}catch(e){}};
+ const one=c=>new Promise(r=>{const im=new Image();const ok=()=>{n++;tell();r()};im.onload=()=>{(im.decode?im.decode():Promise.resolve()).then(ok,ok)};im.onerror=ok;im.src=c.id==='back'?'cards/back.webp':FACE(c.id);(window.__KKIMG=window.__KKIMG||[]).push(im)});
  return Promise.race([Promise.all(L.map(one)),new Promise(r=>setTimeout(r,15000))])})();
 
 
@@ -374,7 +375,7 @@ const starStr=n=>'★'.repeat(n)+`<i>${'★'.repeat(3-n)}</i>`;
 const BSND={'勝':'win','勝利':'win','合格':'win','負':'lose','こいこい':'koi','手役':'yaku'};
 function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD();const sn=BSND[big];if(sn){SND.play(sn);if(sn==='win'||sn==='yaku')SND.vib(sn==='win'?[40,60,40]:30);}
  if(cards&&cards.length){const n=cards.length,w=40,st=n>1?Math.min(w+5,(Math.min(innerWidth-80,320)-w)/(n-1)):0;
-  row=`<p class="bcards">${cards.map((c,k)=>`<img src="cards/${c.id}.webp" alt="" style="margin-left:${k?(st-w).toFixed(1):0}px;animation-delay:${180+Math.min(k,12)*60}ms">`).join('')}</p>`}
+  row=`<p class="bcards">${cards.map((c,k)=>`<img src="${FACE(c.id)}" alt="" style="margin-left:${k?(st-w).toFixed(1):0}px;animation-delay:${180+Math.min(k,12)*60}ms">`).join('')}</p>`}
  b.innerHTML=`<div><b>${big}</b>${row}<span>${small}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');return wait(ms).then(()=>b.classList.remove('on'))}
 
 function renderHome(){const mo=monthNow(),cur=curDojo();
@@ -473,7 +474,7 @@ const KN={B:'光',A:'タネ',R:'タン',C:'カス'};
 function formers(cs,name){const f=t=>cs.filter(t),S=(...a)=>f(c=>a.includes(c.s));
  return({'Gokō':f(c=>c.t==='B'),'Shikō':f(c=>c.t==='B'),'Ame-Shikō':f(c=>c.t==='B'),'Sankō':f(c=>c.t==='B'),'Hanami-zake':S('curtain','sake'),'Tsukimi-zake':S('moon','sake'),'Inoshikachō':S('boar','deer','butterfly'),
   'Tane':f(c=>c.t==='A'),'Akatan-Aotan':S('poem','blue'),'Akatan':S('poem'),'Aotan':S('blue'),'Tanzaku':f(c=>c.t==='R'),'Kasu':f(c=>c.t==='C'||c.s==='sake')})[name]||[]}
-const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="cards/${c.id}.webp" alt="${label(c)}">`).join('')}</div>`;
+const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${FACE(c.id)}" alt="${label(c)}">`).join('')}</div>`;
 /* points breakdown laid out like a sum: yaku subtotal, multipliers, then the grand total */
 const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
 const sumBox=(base,mul,fin)=>`<div class="sum">${mul.length?`<div class="sr"><span>Jumlah yaku</span><b>${base} poin</b></div>${mul.map(m=>`<div class="sr mul"><span>${m}</span><b>×2</b></div>`).join('')}`:''}<div class="sr tot"><span>Total poin</span><b>${fin} poin</b></div></div>`;
@@ -560,7 +561,7 @@ async function yakuSeq(w,pay,mults){const g=G,cs=g.cap[w],ys=yaku(cs),o=$('#yseq
  o.onclick=()=>{g.fast=true};const M=o.querySelector('.ys-main'),T=o.querySelector('.ys-tot b');let tot=0;
  const pop=html=>{M.innerHTML=html;M.classList.remove('in');void M.offsetWidth;M.classList.add('in')};
  const bump=v=>{T.textContent=v;T.classList.remove('bump');void T.offsetWidth;T.classList.add('bump')};
- for(const y of ys){const fc=formers(cs,y[0]);pop(`<b>${y[3]}</b><span>${y[0]} · ${y[1]}</span><div class="ys-cards">${fc.map((c,k)=>`<img src="cards/${c.id}.webp" alt="" style="animation-delay:${Math.min(k,12)*70}ms">`).join('')}</div><em>+${y[2]}</em>`);
+ for(const y of ys){const fc=formers(cs,y[0]);pop(`<b>${y[3]}</b><span>${y[0]} · ${y[1]}</span><div class="ys-cards">${fc.map((c,k)=>`<img src="${FACE(c.id)}" alt="" style="animation-delay:${Math.min(k,12)*70}ms">`).join('')}</div><em>+${y[2]}</em>`);
   await pause((550+Math.min(fc.length,12)*70)*sl);if(g!==G)return;tot+=y[2];bump(tot);await pause(650*sl);if(g!==G)return}
  for(const m of mults){pop(`<i class="stamp">×2</i><span>${m}</span>`);await pause(450*sl);tot*=2;bump(tot);await pause(650*sl);if(g!==G)return}
  pop(`<b class="fin"><span id="ysn">0</span><small>文</small></b><span>${pay<tot?'Koin lawan hanya tersisa '+pay+'文':w?'diambil dari koinmu':'diambil dari '+g.ai.s}</span>`);
@@ -586,7 +587,7 @@ async function showHelp(){const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHT
 async function helpBox(){const rows=DEF.map((M,m)=>`<span><b class="mc">${M[0]}</b> ${M[1]}</span><div>${DECK.filter(c=>c.m===m).map(art).join('')}</div>`).join('');
  const Y=[['五光 Gokō','5 Cahaya',10],['四光 Shikō','4 Cahaya tanpa Orang hujan',8],['雨四光 Ame-Shikō','4 Cahaya dengan Orang hujan',7],['三光 Sankō','3 Cahaya tanpa Orang hujan',5],['花見酒 Hanami-zake','Tirai sakura + cawan sake',5],['月見酒 Tsukimi-zake','Bulan + cawan sake',5],['猪鹿蝶 Inoshikachō','Babi hutan + rusa + kupu-kupu',5],['赤短 Akatan','3 pita puisi (Jan, Feb, Mar)',5],['青短 Aotan','3 pita biru (Jun, Sep, Okt)',5],['赤短青短','Akatan dan Aotan sekaligus',10],['タネ Tane','5 Hewan, +1 tiap kartu lebih','1+'],['タン Tanzaku','5 Pita, +1 tiap kartu lebih','1+'],['カス Kasu','10 Kasu, +1 tiap kartu lebih','1+']];
  const YI=[[0,8,28,40,44],[0,8,28,44],[0,8,28,40],[0,8,28],[8,32],[28,32],[24,36,20],[1,5,9],[21,33,37],[1,5,9,21,33,37],[4,12,16,20,24],[1,13,17,25,42],[2,3,6,7,10,11,14,15,18,19]];
- await modal(`<h2>Aturan &amp; Yaku</h2><ol><li>Tiap ronde: 8 kartu di tangan, 8 di meja. Oya (pemenang ronde sebelumnya) jalan duluan.</li><li>Mainkan satu kartu. Kalau ada kartu meja dengan bulan sama, ambil keduanya. Kalau tidak, kartumu ditaruh di meja.</li><li>Lalu kartu teratas tumpukan dibuka dengan aturan yang sama.</li><li>Ada 3 kartu sebulan di meja? Kartu keempat mengambil semuanya.</li><li>Begitu punya yaku: <b>Stop</b> untuk ambil poin, atau <b>Koi-Koi</b> untuk lanjut. Skor 7+ dikali 2.</li></ol><h3>Yaku</h3><ul class="yl">${Y.map((y,k)=>`<li class="yi"><div><span><strong>${y[0]}</strong> · ${y[1]}</span><b>${y[2]}</b></div><div class="cg sm">${YI[k].map(i=>`<img src="cards/${i}.webp" alt="" loading="lazy">`).join('')}</div></li>`).join('')}</ul><p class="note">Cawan sake dihitung sebagai Hewan sekaligus Kasu.</p><h3>12 bulan</h3><div class="months">${rows}</div><h3>Kredit gambar kartu</h3><p class="note">Kartu Hanafuda karya Louie Mantia, Spenĉjo, dan すけじょ, dari <a href="https://commons.wikimedia.org/wiki/Category:SVG_Hanafuda_with_traditional_colors_(black_border)">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Gambar dikonversi ke WebP dan diperkecil, tanpa perubahan desain.</p><h3>Pasang di iPhone</h3><p>Buka halaman ini di Safari → tombol Bagikan → <b>Tambah ke Layar Utama</b>.</p><div class="row"><button data-act="ok" class="pri">Tutup</button></div>`,true)}
+ await modal(`<h2>Aturan &amp; Yaku</h2><ol><li>Tiap ronde: 8 kartu di tangan, 8 di meja. Oya (pemenang ronde sebelumnya) jalan duluan.</li><li>Mainkan satu kartu. Kalau ada kartu meja dengan bulan sama, ambil keduanya. Kalau tidak, kartumu ditaruh di meja.</li><li>Lalu kartu teratas tumpukan dibuka dengan aturan yang sama.</li><li>Ada 3 kartu sebulan di meja? Kartu keempat mengambil semuanya.</li><li>Begitu punya yaku: <b>Stop</b> untuk ambil poin, atau <b>Koi-Koi</b> untuk lanjut. Skor 7+ dikali 2.</li></ol><h3>Yaku</h3><ul class="yl">${Y.map((y,k)=>`<li class="yi"><div><span><strong>${y[0]}</strong> · ${y[1]}</span><b>${y[2]}</b></div><div class="cg sm">${YI[k].map(i=>`<img src="${FACE(i)}" alt="" loading="lazy">`).join('')}</div></li>`).join('')}</ul><p class="note">Cawan sake dihitung sebagai Hewan sekaligus Kasu.</p><h3>12 bulan</h3><div class="months">${rows}</div><h3>Kredit gambar kartu</h3><p class="note">Kartu Hanafuda karya Louie Mantia, Spenĉjo, dan すけじょ, dari <a href="https://commons.wikimedia.org/wiki/Category:SVG_Hanafuda_with_traditional_colors_(black_border)">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Gambar dikonversi ke WebP dan diperkecil, tanpa perubahan desain.</p><h3>Pasang di iPhone</h3><p>Buka halaman ini di Safari → tombol Bagikan → <b>Tambah ke Layar Utama</b>.</p><div class="row"><button data-act="ok" class="pri">Tutup</button></div>`,true)}
 
 const busyEnd=()=>!!(G&&G.ended);
 function render(){const g=G;if(!g)return;
