@@ -744,7 +744,7 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
  show('','Memeriksa pembayaranmu…');
  for(let i=0;i<tries;i++){let r;try{r=await TH.shop(orderId?{action:'confirm',order_id:orderId}:{action:'confirm'})}catch(e){r=null}
   const os=(r&&r.orders)||[],paid=os.find(o=>o.status==='paid'),pend=os.find(o=>o.status==='pending'),bad=os.find(o=>['deny','cancel','expire','failure'].includes(o.status));
-  if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme);show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':'Tema <b>'+esc(t?TH.name(t):paid.theme)+'</b>'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
+  if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme);show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
   if(bad&&!pend){show('bad','Pembayaran dibatalkan atau kedaluwarsa. Tidak ada tagihan yang masuk.');return}
   if(!os.length){if(box)box.hidden=true;return}
   show('','Menunggu pembayaran selesai… Untuk QRIS atau Virtual Account, selesaikan pembayaran di aplikasimu. Halaman ini akan memperbarui sendiri.');

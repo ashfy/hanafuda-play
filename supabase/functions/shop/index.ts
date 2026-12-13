@@ -116,12 +116,12 @@ Deno.serve(async (req) => {
     if (act === "confirm") {
       /* the buyer is back from the payment page: ask Midtrans directly instead of waiting for the notification */
       if (!uid || anon || !MT_KEY) return json({ status: "unknown" });
-      let q = db.from("shop_orders").select("order_id,status").eq("user_id", uid);
+      let q = db.from("shop_orders").select("order_id,status,theme").eq("user_id", uid);
       q = b.order_id ? q.eq("order_id", String(b.order_id)) : q.eq("status", "pending").gt("created_at", new Date(Date.now() - 864e5).toISOString());
       const { data: list } = await q.order("created_at", { ascending: false }).limit(5);
       const out: Record<string, unknown>[] = [];
       for (const o of list || []) {
-        if (o.status === "paid") { out.push({ order_id: o.order_id, status: "paid" }); continue; }
+        if (o.status === "paid") { out.push({ order_id: o.order_id, status: "paid", theme: o.theme }); continue; }
         const st = await mtStatus(o.order_id);
         if (String(st.status_code) === "404") { out.push({ order_id: o.order_id, status: "pending" }); continue; }
         out.push({ order_id: o.order_id, ...(await applyStatus(o.order_id, st)) });
