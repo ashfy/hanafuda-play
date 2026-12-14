@@ -119,6 +119,9 @@ interface S {
   // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
   arena?: boolean; mode?: Mode; mkey?: string;
   ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[] } | null;
+  // card artworks each player wears (card id -> art id, checked against theme_owned) and the keys of the
+  // opponent-view copies (theme_keys 'artc:<set>-<cid>': card picture only, never the pop-out)
+  arts?: (Record<string, string> | null)[]; akeys?: Record<string, string>;
 }
 
 /* ---------------- time bank ---------------- */
@@ -318,6 +321,7 @@ function view(s: S, p: number, status: string) {
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
     arena: s.arena ? { mode: s.mode, mkey: s.mkey } : null,
+    arts: { mine: !!s.arts?.[p], opp: Object.fromEntries(Object.entries(s.arts?.[o] || {}).map(([cid, aid]) => [cid, [aid, s.akeys?.["artc:" + aid.slice(4)] || ""]]).filter((x) => (x[1] as string[])[1])) },
     ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p] } : null,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p } : null,
   };
@@ -591,6 +595,20 @@ Deno.serve(async (req) => {
     const p = room.host === uid ? 0 : room.guest === uid ? 1 : -1;
     if (p < 0) throw new Bad("kamu bukan pemain di ruangan ini", 403);
     if (b.action === "sync") return json({ view: view(first.data!.state as S, p, room.status) });
+    // the artworks this player wears: only ones they own (admins own every artwork), and only those with an opponent-view copy
+    let wear: { m: Record<string, string>; keys: Record<string, string> } | null = null;
+    if (b.action === "arts") {
+      const want = b.arts && typeof b.arts === "object" ? Object.entries(b.arts as Record<string, unknown>).slice(0, 48) : [];
+      const [{ data: own }, { data: adm }] = await Promise.all([
+        admin.from("theme_owned").select("theme").eq("user_id", uid).like("theme", "art:%"),
+        admin.from("shop_admins").select("user_id").eq("user_id", uid).maybeSingle()]);
+      const has = new Set((own || []).map((r) => r.theme as string)), m: Record<string, string> = {};
+      for (const [cid, aid] of want) if (typeof aid === "string" && /^art:[a-z0-9]+-\d+$/.test(aid) && aid.endsWith("-" + Number(cid)) && Number(cid) >= 0 && Number(cid) < 48 && (adm || has.has(aid))) m[String(Number(cid))] = aid;
+      const keys: Record<string, string> = {}, names = Object.values(m).map((a) => "artc:" + a.slice(4));
+      if (names.length) for (const r of (await admin.from("theme_keys").select("theme,k").in("theme", names)).data || []) keys[r.theme] = r.k;
+      for (const cid of Object.keys(m)) if (!keys["artc:" + m[cid].slice(4)]) delete m[cid];
+      wear = { m, keys };
+    }
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data: st } = attempt === 0 ? first : await readState();
       const s = st!.state as S;
@@ -601,7 +619,9 @@ Deno.serve(async (req) => {
         await publish(roomId, s, "left"); return json({ ok: true });
       }
       const now = Date.now();
-      if (b.action === "botgo") {
+      if (wear) {
+        s.arts = s.arts || [null, null]; s.arts[p] = wear.m; s.akeys = { ...(s.akeys || {}), ...wear.keys };
+      } else if (b.action === "botgo") {
         // the player's screen asks the bot to move once its animations are done
         if (!s.bot || actorOf(s) !== 1) return json({ ok: false });
         botStep(s); arm(s, now);
@@ -620,8 +640,8 @@ Deno.serve(async (req) => {
         }
         if (!late) { act(s, p, b); if (s.timed) arm(s, now); }
       }
-      if ((s.phase === "over" || s.phase === "left") && s.ranked) await rateMatch(roomId, s);
-      if ((s.phase === "over" || s.phase === "left") && s.arena) await rateArena(roomId, s);
+      if (!wear && (s.phase === "over" || s.phase === "left") && s.ranked) await rateMatch(roomId, s);
+      if (!wear && (s.phase === "over" || s.phase === "left") && s.arena) await rateArena(roomId, s);
       s.seq = st!.seq + 1;
       const { data: ok } = await admin.from("room_state").update({ state: s, seq: s.seq, updated_at: new Date().toISOString() }).eq("room_id", roomId).eq("seq", st!.seq).select("room_id");
       if (!ok?.length) continue; // someone else wrote first: retry on fresh state

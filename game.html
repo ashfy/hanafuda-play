@@ -314,15 +314,15 @@ const FACE=id=>window.HPO_THEME?HPO_THEME.face(id):`cards/${id}.webp`;
 const UJI=()=>!!(G&&!G.online&&window.HPO_THEME&&HPO_THEME.uji&&HPO_THEME.uji());
 function trackOwn(g){if(!g.own||(g.hands[0].length===8&&g.hands[1].length===8&&!g.cap[0].length&&!g.cap[1].length))g.own={};
  g.hands.forEach((h,p)=>h.forEach(c=>g.own[c.id]=p));g.cap.forEach((cs,p)=>cs.forEach(c=>g.own[c.id]=p));
- if(g.drawn)g.own[g.drawn.id]=g.turn;if(g.land)g.own[g.land.c.id]=g.turn}
+ if(g.drawn&&g.own[g.drawn.id]==null)g.own[g.drawn.id]=g.turn;if(g.land&&g.own[g.land.c.id]==null)g.own[g.land.c.id]=g.turn}
 /* test mode: does this card show the opponent's artwork right now? (gold frame, glint, pop) */
-/* offline matches: a card wears its owner's artwork. Yours (hand, what you play or draw, your captures) and
-   the untouched table cards show your art; the AI's cards show the plain deck (theme or classic).
-   Test mode flips it: the AI wears every artwork and you stay classic. Online keeps the old look for now. */
-const OWN=()=>!!(G&&!G.online&&window.HPO_THEME&&HPO_THEME.baseFace);
+/* a card wears its owner's artwork. Yours (hand, what you play or draw, your captures) and the untouched
+   table cards show your art; the opponent's cards show their artwork online (opponent-view copy) or the
+   plain deck (theme or classic). Test mode (AI only) flips it: the AI wears every artwork, you stay classic. */
+const OWN=()=>!!(G&&window.HPO_THEME&&HPO_THEME.baseFace);
 const ownerOf=c=>G&&G.own?G.own[c.id]:undefined;
-const isArt=c=>{if(!OWN())return false;const o=ownerOf(c);return UJI()?o===1&&!/^cards\//.test(HPO_THEME.oppFace(c.id)):o===0&&HPO_THEME.wears(c.id)};
-const faceOf=c=>{if(!OWN())return FACE(c.id);const o=ownerOf(c);if(UJI())return o===1?HPO_THEME.oppFace(c.id):`cards/${c.id}.webp`;return o===1?HPO_THEME.baseFace(c.id):FACE(c.id)};
+const isArt=c=>{if(!OWN())return false;const o=ownerOf(c);return UJI()?o===1&&!/^cards\//.test(HPO_THEME.oppFace(c.id)):o===0?HPO_THEME.wears(c.id):o===1&&G.online&&HPO_THEME.hasOppOnline(c.id)};
+const faceOf=c=>{if(!OWN())return FACE(c.id);const o=ownerOf(c);if(UJI())return o===1?HPO_THEME.oppFace(c.id):`cards/${c.id}.webp`;return o===1?(G.online?HPO_THEME.oppOnline(c.id):HPO_THEME.baseFace(c.id)):FACE(c.id)};
 function art(c){return `<img src="${faceOf(c)}" alt="" draggable="false" decoding="async">`}
 /* Preload every face of the current theme plus the chosen back, and keep them in an off-screen box so
    the browser keeps them decoded: the first deal then paints at once instead of popping in. Runs again
@@ -768,7 +768,7 @@ function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=perfo
  show();sendAct({action:'play',card:c.id,target:t?t.id:null});
  if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},LANDMS())}
 const LANDMS=()=>Math.round(520*SPD());
-async function startOnline(){SND.bgm(true);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
+async function startOnline(){SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
  G={online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
@@ -811,7 +811,7 @@ function setFromView(g,v){g.round=v.round;g.rounds=v.rounds;g.start=v.start;g.co
 async function animTake(g,p,c,take){if(!take||!take.length){g.field.push(c);show();await wait(450);return}
  const tk=take.map(id=>g.field.find(x=>x.id===id)).filter(Boolean);g.land={c,on:tk};show();await wait(520);
  g.land=null;g.field=g.field.filter(x=>!take.includes(x.id));g.cap[p].push(c,...tk);show();await wait(450)}
-async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;g.turn=p;
+async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;g.turn=p;if(!g.own)g.own={};if(L.played!=null)g.own[L.played]=p;if(L.drawn!=null)g.own[L.drawn]=p;
  if(L.played!=null&&!(P&&P.played===L.played&&prev.phase==='choose')){const c=DECK[L.played],tk=L.playTake||[];g.sel=null;
   if(p===0){g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
    // the tapped card was already moved on screen: only finish or correct that prediction
@@ -891,9 +891,12 @@ function ladderHTML(v){const L=v.ladder;if(!L)return'';const T=ARENA.TIERS,t=T[L
 function ratedHTML(v){if(v&&v.ladder&&!v.rated)return ladderHTML(v);const R=v.rated;if(!R)return'';const o=R.old[0],n=R.r[0],d=R.d[0],t0=rkTier(o),t1=rkTier(n),up=t1.t>t0.t,dn=t1.t<t0.t;
  return `<div class="rkres"><em class="tk ti t${t1.t}">${RKIMG(t1.t)}</em><div><b>${rkName(n)}</b><span>Rating <b class="cnt" data-from="${o}" data-to="${n}">${o}</b> <span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${Math.abs(d)}</span></span>${R.bk?'<span class="bkb">💥 Bonus Bangkrut ×2</span>':''}${up?`<span class="promo">Naik ke ${t1.n}!</span>`:dn?`<span class="small">Turun ke ${t1.n}</span>`:''}</div></div>`}
 function countRated(){const el=document.querySelector('#modal .rkres .cnt');if(!el)return;const a=+el.dataset.from,b=+el.dataset.to,t0=performance.now()+400;const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
+function onlineArts(g,v){if(!window.HPO_THEME||!HPO_THEME.wornMap||!v.arts)return;
+ if(!v.arts.mine&&!g.artsSent&&v.phase!=='over'&&v.phase!=='left'){const m=HPO_THEME.wornMap();if(Object.keys(m).length){g.artsSent=1;HPO_ON.call({action:'arts',room:g.room,arts:m}).catch(()=>{g.artsSent=0})}}
+ HPO_THEME.setOppArts(v.arts.opp).then(n=>{if(n&&g===G&&!busy)show()})}
 async function applyView(g,v){if(g!==G)return;
  /* a late copy of a round end we already answered (the opponent got ready first): just keep waiting, never ask twice */
- if(v.phase==='roundEnd'&&g.readySent===v.round&&g.view&&g.view.round===v.round&&(v.match||1)===(g.match||1)){g.view=v;return}if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';else if(v.arena)$('#where').textContent='Arena · '+ARENA.mode(v.arena.mode).n+(v.bot?' · Bot':'');
+ if(v.phase==='roundEnd'&&g.readySent===v.round&&g.view&&g.view.round===v.round&&(v.match||1)===(g.match||1)){g.view=v;return}if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';onlineArts(g,v);g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';else if(v.arena)$('#where').textContent='Arena · '+ARENA.mode(v.arena.mode).n+(v.bot?' · Bot':'');
  if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
  if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
  if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;await rankShow(v);if(g!==G)return;
