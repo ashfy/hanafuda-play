@@ -305,6 +305,13 @@ nav .lang{margin-left:4px}
 .hdots{display:flex;gap:6px;justify-content:center;margin-top:8px}.hdots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}.hdots i.on{opacity:.8;width:18px;border-radius:4px}
 @media(max-width:480px){.hs{flex-direction:column;text-align:center;gap:6px}.hf{height:120px}}
 .ttabs{position:sticky;top:0;z-index:3;display:flex;gap:4px;padding:6px;margin:14px 0 8px;border-radius:14px;background:light-dark(#efe4cf,#2a1d1a)}.ttabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}.ttabs button.on{background:#b3262b;color:#fff}
+.pkrow{display:flex;gap:10px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.pkrow::-webkit-scrollbar{display:none}
+.pkc{flex:0 0 min(300px,86%);display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#2a1a5e,#130b2c);color:#fbf5e8;font:inherit;cursor:pointer;box-shadow:0 6px 16px #2a1a5e40;transition:transform .15s}.pkc:active{transform:scale(.98)}.pkc.wide{flex-basis:100%}
+.pkf{position:relative;flex:none;width:96px;height:96px}.pkf img{position:absolute;left:28px;top:4px;width:44px;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 115%;filter:drop-shadow(0 3px 4px #0007)}
+.pki{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}.pki b{font-size:17px}.pki small{font-size:12px;opacity:.75}.pkp s{opacity:.6;font-size:13px}.pkp strong{font-size:18px;color:#ffd36b}
+.pkh{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.05em;background:#e9b84a;color:#1c1410;border-radius:999px;padding:2px 9px}.pkb{margin-top:4px;font-size:13px;font-weight:800;background:#fbf5e8;color:#2a1a5e;border-radius:10px;padding:6px 12px}
+.pkc.own{background:light-dark(#e6ddd0,#3a2f2b);color:inherit;box-shadow:none}.pko{font-style:normal;font-weight:800;color:#2e7d4f;font-size:13px}
+.ahint{display:block;font-size:11px;opacity:.6;margin-top:-2px}
 .aset{margin:6px 0 18px}.ash{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.ash small{opacity:.65;font-size:12px;white-space:nowrap}
 .pchips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}.pchip{border:2px solid #b3262b;background:#b3262b10;color:#b3262b;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pchip.own{border-color:#2e7d4f;color:#2e7d4f;background:#2e7d4f12}
 .arow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin:0 -2px}.arow .ac{flex:0 0 148px;scroll-snap-align:start}
@@ -873,7 +880,7 @@ const ART_EN=()=>window.HPO_I18N&&HPO_I18N.get()==='en';
 function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artOf(a.cid)===a.id,nm=TH.artName(a.id,ART_EN());
  const st=own?(on?'Dipakai':'Milikmu · tidak dipakai'):TH.artPrice();
  const btn=own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${a.id}" data-cid="${a.cid}">Pakai</button>`):(shop?`<button data-buy="${a.id}">Beli</button>`:`<a class="btn" href="#toko">Lihat di Toko</a>`);
- return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy"></button><b>${esc(nm)}</b><small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
+ return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy"></button>${shop?'<span class="ahint">Ketuk untuk lihat ›</span>':''}<b>${esc(nm)}</b><small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
 /* owned artworks show their clean picture instead of the watermarked preview */
 function artClean(root){root.querySelectorAll('img[data-aimg]').forEach(im=>{const id=im.dataset.aimg;if(TH.ownsArt(id))TH.loadArt(id).then(u=>{im.src=u.pop}).catch(()=>{})})}
 const rb=v=>'Rp'+(v/1000).toLocaleString('id-ID')+'rb';
@@ -882,9 +889,12 @@ const packOwn=pk=>pk.cards.every(c=>TH.ownsArt(`art:${pk.set}-${c}`));
 function renderArts(){const en=ART_EN();
  $('#artsets').innerHTML=TH.ART_SETS.slice().reverse().map(S=>{
   const list=TH.ARTS.filter(a=>a.set===S.id).sort((a,b)=>TH.ownsArt(a.id)-TH.ownsArt(b.id));
-  const chips=TH.PACKS.filter(p=>p.set===S.id).map(pk=>`<button class="pchip${packOwn(pk)?' own':''}" data-apk="${pk.id}">${packOwn(pk)?'✓ ':''}${esc(pk.n.split(' · ')[0])}${packOwn(pk)?'':' · '+rb(pk.idr)}</button>`).join('');
-  return `<section class="aset" id="set-${S.id}"><div class="ash"><h3 class="sub">${esc(en?S.e:S.n)}</h3><small>${list.length} kartu · ${rb(15000)}/kartu</small></div><div class="pchips">${chips}</div><div class="arow">${list.map(a=>artTile(a,true)).join('')}</div></section>`}).join('');
- artClean($('#artsets'))}
+  const ps=TH.PACKS.filter(p=>p.set===S.id).sort((a,b)=>b.cards.length-a.cards.length);
+  const chips=ps.map(pk=>{const own=packOwn(pk),fan=pk.cards.slice(0,5);
+   return `<button class="pkc${own?' own':''}${ps.length===1?' wide':''}" data-apk="${pk.id}"><span class="pkf">${fan.map((c,i)=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="" style="--r:${(i-(fan.length-1)/2)*12}deg;--y:${Math.abs(i-(fan.length-1)/2)*6}px">`).join('')}</span><span class="pki"><b>${esc(pk.n.split(' · ')[0])}</b><small>${pk.cards.length} kartu</small>${own?'<em class="pko">✓ Milikmu</em>':`<span class="pkp"><s>${rb(pk.cards.length*15000)}</s> <strong>${rb(pk.idr)}</strong></span><em class="pkh">HEMAT ${rb(packSave(pk))}</em><span class="pkb">Lihat paket ›</span>`}</span></button>`}).join('');
+  return `<section class="aset" id="set-${S.id}"><div class="ash"><h3 class="sub">${esc(en?S.e:S.n)}</h3><small>${list.length} kartu · ${rb(15000)}/kartu</small></div><div class="pkrow">${chips}</div><div class="arow">${list.map(a=>artTile(a,true)).join('')}</div></section>`}).join('');
+ artClean($('#artsets'));
+ if(!sessionStorage.getItem('hpo-nudge')){try{sessionStorage.setItem('hpo-nudge','1')}catch(e){}const r=document.querySelector('#artsets .arow');if(r)setTimeout(()=>{r.scrollTo({left:70,behavior:'smooth'});setTimeout(()=>r.scrollTo({left:0,behavior:'smooth'}),650)},900)}}
 /* banner slides at the top of the shop: newest series, a pack, all themes */
 let heroT=0;
 function renderHero(){const N=TH.ART_SETS[TH.ART_SETS.length-1],pg=TH.PACKS.find(p=>p.id==='pack:ka1-goko');
