@@ -919,7 +919,7 @@ function rankShow(v){const R=v&&v.rated;if(!R)return Promise.resolve();const o=R
  return new Promise(r=>{let done=false;const end=()=>{if(done)return;done=true;el.hidden=true;el.innerHTML='';el.onclick=null;r()};
   setTimeout(()=>{el.onclick=end},400);setTimeout(end,(kind==='up'?5200:kind==='down'?3400:2600)*D)})}
 /* .bkb: bankruptcy bonus badge */
-const backTo=v=>v.ranked?'ranked':v.arena?'arena':'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?'Ke Arena Musim':'Menu';
+const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'developer':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Developer':'Ke Arena Musim'):'Menu';
 /* Arena Musim: the ladder result after a match */
 function ladderHTML(v){const L=v.ladder;if(!L)return'';const T=ARENA.TIERS,t=T[L.tier]||T[0];
  return `<div class="rkres arl"><em class="tk"><img src="cards/${t.card}.webp" alt="" draggable="false" style="width:34px;border-radius:4px"></em><div><b>${L.up?`Naik tier: ${t.n}!`:`Tier ${t.n}`}</b><span>${L.tier>=3?'Puncak tangga bulan ini':`Beruntun ${L.streak}/3 · Menang di tier ini ${L.tw}/4`}</span>${L.up?'<span class="bkb">⬆ Naik tier</span>':''}</div></div>`}
