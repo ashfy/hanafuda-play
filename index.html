@@ -1222,7 +1222,7 @@ function actHTML(a){const m=a.m||{},t=ago(a.at);
   return `<li><i>${im?`<img src="${esc(im)}" alt="">`:'札'}</i><div><b>Membuka ${esc(nm)}</b><small>Koleksi · ${t}</small></div></li>`}
  return ''}
 async function renderPemain(){const root=$('#pmRoot');if(!root)return;
- $('#pmBack').onclick=e=>{if(history.length>1){e.preventDefault();history.back()}};
+ 
  if(!PM){root.innerHTML='<p>Profil tidak ditemukan.</p>';return}
  const want=JSON.stringify(PM);if(root.dataset.k!==want)root.innerHTML='<p class="small">Memuat profil…</p>';root.dataset.k=want;
  let p;try{p=await FR.profile(PM)}catch(e){root.innerHTML=`<p class="frmsg err">${esc(e.message||String(e))}</p>`;return}
@@ -1396,6 +1396,7 @@ async function rkBoard(){const u=HPO_ON.user();if(!u)return;
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const t=rkTier(p.rating);return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><em class="tk ti t${t.t}"><img src="ranks/${t.t}.webp" alt="${t.n}" draggable="false"></em><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${p.rating}</span></li>`}).join(''):`<li class="small">${rkTab==='fr'?'Belum ada teman yang main Ranked.':'Belum ada pemain berperingkat. Jadilah yang pertama!'}</li>`;
   if(RKME&&RKME.games){const{count}=await sb.from('ranked_players').select('user_id',{count:'exact',head:true}).gt('games',0).gt('rating',RKME.rating);$('#rkPos').textContent=`Posisimu: #${(count||0)+1}`}else $('#rkPos').textContent=''}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tantangan:'Tantangan harian',tutorial:'Tutorial',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
@@ -1405,6 +1406,10 @@ function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:
   if(frameReady&&frame.src){try{const w=frame.contentWindow;if(w&&w.__kkGo){/* cover the table while the reused frame gets this match's pictures ready; skipped if that is instant */const st=setTimeout(showLoad,120);Promise.resolve(w.__kkGo(GAME[v].split('#')[1])).catch(()=>{}).then(()=>{clearTimeout(st);hideLoad()});reused=true}}catch(e){}}
   if(!reused){showLoad();frameReady=false;frame.src=GAME[v].replace('#','?r='+FRV+'#')}lastGame=v}
  document.querySelectorAll('[data-view]').forEach(e=>e.hidden=e.dataset.view!==v);
+ /* back links return to the page the player came from */
+ if(VST[VST.length-2]===v)VST.pop();else if(VST[VST.length-1]!==v)VST.push(v);if(VST.length>30)VST.shift();
+ {const pv=VST[VST.length-2],bk=document.querySelector(`[data-view="${v}"] a.back`);if(bk){if(!bk.dataset.h){bk.dataset.h=bk.getAttribute('href');bk.dataset.t=bk.textContent}
+  const to=pv&&!GAME[pv]&&VNAME[pv]?pv:null;bk.setAttribute('href',to?'#'+to:bk.dataset.h);bk.textContent=to?'← '+VNAME[to]:bk.dataset.t}}
  $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');
  if(FR)FR.setStatus(play?'playing':'online');if(!play){if(window.HPO_SND)HPO_SND.bgm(false);/* the game page stays loaded in the background: halt its match */try{const w=frame.contentWindow;if(w&&w.__kkStop)w.__kkStop()}catch(e){}}document.body.classList.toggle('inchat',v==='chat');if(v!=='chat')CH={id:null,msgs:[],duel:false};
  if(v!=='ranked'&&RQ.on)rkStop();if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
