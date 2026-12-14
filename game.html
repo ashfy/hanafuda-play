@@ -139,7 +139,7 @@ header .btn{min-height:40px;padding:0 12px}
 .caps{cursor:pointer}.caps:active{background:#0004}
 .who em{cursor:pointer;border:1px solid #2a1a0855;padding:2px 7px!important}
 .cg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.cg img{width:44px;border-radius:4px;box-shadow:0 1px 3px #0004;display:block}
-.cg.big img{width:52px}.cg img{cursor:zoom-in}
+.cg.big img{width:52px}.mini.gold{border-radius:3px;box-shadow:0 0 0 1.5px #f5c84c,0 0 6px #f5c84ccc}.cg img.gold{box-shadow:0 0 0 2px #f5c84c,0 0 8px #f5c84caa}.cg img{cursor:zoom-in}
 .zoomc{position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:zin .18s ease-out}.zoomc img{width:min(72vw,300px);border-radius:10px;box-shadow:0 10px 40px #000}@keyframes zin{from{opacity:0;transform:scale(.9)}}
 .yl li.yi{display:block}.yl li.yi>div:first-child{display:flex;justify-content:space-between;gap:10px}.cg.sm{margin:6px 0 2px;gap:4px}.cg.sm img{width:34px}
 .yc{border-bottom:1px solid #1c141018;padding:8px 0}.yc:last-child{border:0}.yc div:first-child{display:flex;justify-content:space-between;gap:10px}.yc b{color:#b3262b;white-space:nowrap}
@@ -313,6 +313,8 @@ const UJI=()=>!!(G&&!G.online&&window.HPO_THEME&&HPO_THEME.uji&&HPO_THEME.uji())
 function trackOwn(g){if(!g.own||(g.hands[0].length===8&&g.hands[1].length===8&&!g.cap[0].length&&!g.cap[1].length))g.own={};
  g.hands.forEach((h,p)=>h.forEach(c=>g.own[c.id]=p));g.cap.forEach((cs,p)=>cs.forEach(c=>g.own[c.id]=p));
  if(g.drawn)g.own[g.drawn.id]=g.turn;if(g.land)g.own[g.land.c.id]=g.turn}
+/* test mode: does this card show the opponent's artwork right now? (gold frame, glint, pop) */
+const isArt=c=>UJI()&&!!G.own&&G.own[c.id]===1&&!/^cards\//.test(HPO_THEME.oppFace(c.id));
 const faceOf=c=>!UJI()?FACE(c.id):G.own&&G.own[c.id]===1?HPO_THEME.oppFace(c.id):`cards/${c.id}.webp`;
 function art(c){return `<img src="${faceOf(c)}" alt="" draggable="false" decoding="async">`}
 /* Preload every face of the current theme plus the chosen back, and keep them in an off-screen box so
@@ -546,7 +548,7 @@ const KN={B:'光',A:'タネ',R:'タン',C:'カス'};
 function formers(cs,name){const f=t=>cs.filter(t),S=(...a)=>f(c=>a.includes(c.s));
  return({'Gokō':f(c=>c.t==='B'),'Shikō':f(c=>c.t==='B'),'Ame-Shikō':f(c=>c.t==='B'),'Sankō':f(c=>c.t==='B'),'Hanami-zake':S('curtain','sake'),'Tsukimi-zake':S('moon','sake'),'Inoshikachō':S('boar','deer','butterfly'),
   'Tane':f(c=>c.t==='A'),'Akatan-Aotan':S('poem','blue'),'Akatan':S('poem'),'Aotan':S('blue'),'Tanzaku':f(c=>c.t==='R'),'Kasu':f(c=>c.t==='C'||c.s==='sake')})[name]||[]}
-const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${faceOf(c)}" alt="${label(c)}">`).join('')}</div>`;
+const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${faceOf(c)}" alt="${label(c)}"${isArt(c)?' class="gold"':''}>`).join('')}</div>`;
 /* points breakdown laid out like a sum: yaku subtotal, multipliers, then the grand total */
 const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
 /* Arena Musim: Emperor stages on the round summary */
@@ -673,7 +675,7 @@ function render(){const g=G;if(!g)return;const uj=UJI();if(uj)trackOwn(g);
  const box=p=>{const y=score(g.cap[p]),tmd=(g.online&&g.view&&g.view.timed)||(g.tb&&!p);return `<div data-p="${p}" class="${g.turn===p&&!busyEnd()?'turn':''}${tmd?' timed':''}"><span class="nm">${p&&g.ai.img?`<img class="oav" src="${g.ai.img}" alt="">`:''}${p?(g.ai.short||g.ai.s):'Kamu'}${tag(p)}${y?`<span class="pt">· ${y} poin</span>`:''}${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tms${tmVal(g,p)<10000?' low':''}" data-tms="${p}">${Math.max(0,Math.ceil(tmVal(g,p)/1000))}s</span>`:''}</span><b>${g.coins[p]}<small>文</small></b>${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tm${tmAct(g,p)?' act':''}${tmVal(g,p)<10000?' low':''}" data-tm="${p}"><i style="width:${Math.max(0,Math.min(100,tmVal(g,p)/tmBank(g)*100))}%"></i></span>`:''}</div>`};$('#scM').innerHTML=box(0);
  const caps=p=>{const cs=g.cap[p],gs=['B','A','R','C'].map(t=>[t,cs.filter(c=>c.t===t)]).filter(x=>x[1].length),N=cs.length,G2=gs.length;
   const mw=N>30?18:21,avail=Math.min(innerWidth,560)-42-G2*50-Math.max(0,G2-1)*8,step=N>G2?Math.max(3,Math.min(mw-6,(avail-G2*mw)/(N-G2))):0;
-  const grp=gs.map(([t,a])=>`<div class="grp" aria-label="${TN[t]} ${a.length}">${a.map((c,k)=>`<span class="mini" data-k="${c.id}" style="width:${mw}px;margin-left:${k?(step-mw).toFixed(1):0}px">${art(c)}</span>`).join('')}<small>${KN[t]} ${a.length}</small></div>`).join('');
+  const grp=gs.map(([t,a])=>`<div class="grp" aria-label="${TN[t]} ${a.length}">${a.map((c,k)=>`<span class="mini${isArt(c)?' gold':''}" data-k="${c.id}" style="width:${mw}px;margin-left:${k?(step-mw).toFixed(1):0}px">${art(c)}</span>`).join('')}<small>${KN[t]} ${a.length}</small></div>`).join('');
   return `<div class="caps" data-cap="${p}" role="button" aria-label="Lihat kartu tangkapan ${p?g.ai.s:'kamu'}">${grp||'<span class="empty">Belum ada kartu tangkapan</span>'}</div>`};
  $('#opp').innerHTML=`<div class="backs" aria-label="Lawan memegang ${g.hands[1].length} kartu">${(()=>{const n=g.hands[1].length,mid=(n-1)/2,st=n>1?Math.min(30,180/(n-1)):0;return g.hands[1].map((c,i)=>{const d=i-mid;const up=g.lift&&g.lift.has(c.id);return `<span class="bk${up?' up':''}" data-k="ob${i}" style="margin-left:${i?(st-42).toFixed(1):0}px;transform:rotate(${(-d*4).toFixed(1)}deg) translateY(${(-d*d*1.2+(up?16:0)).toFixed(1)}px);z-index:${i+1}">${g.reveal?art(c):BACK}</span>`}).join('')})()}</div><div id="scO" class="sc">${box(1)}</div>${caps(1)}`;
  $('#me').innerHTML=caps(0);
@@ -692,6 +694,7 @@ const zoneOf=e=>e.dataset.z||(e.closest('[data-cap]')?'c':e.closest('#opp .backs
 /* capture: the card rises over its match, hangs for a beat, then slams down onto it */
 const SLAM={dur:()=>520*SPD(),hit:.9};
 function slam(e,dx,dy,s,flip){const D=SLAM.dur(),lift='translate(0px,-22px) scale(1.12)';
+ if(isArt(DECK[+e.dataset.id])){const im=e.querySelector('img');if(im)im.animate([{filter:'none'},{filter:'brightness(1.45) drop-shadow(0 0 12px #ffd54a)',offset:.35},{filter:'none'}],{duration:520*SPD(),delay:D*SLAM.hit-60*SPD()})}
  e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''}`,boxShadow:'0 6px 12px #0006',easing:'cubic-bezier(.2,.8,.3,1)'},
   {transform:lift,boxShadow:'0 26px 30px #0005',offset:.6},{transform:lift,boxShadow:'0 26px 30px #0005',offset:.78,easing:'cubic-bezier(.7,0,1,1)'},
   {transform:'translate(0px,2px) scale(1.04,.93)',boxShadow:'0 2px 4px #000a',offset:SLAM.hit},{transform:'none'}],{duration:D,fill:'backwards'});
@@ -703,9 +706,9 @@ function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[da
  render();
  if(G){let nd=0,fx={};document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k,a=pz.get(k),z=zoneOf(e);
    if(wasDeal){if(!a&&z!=='c')nd++;return}
-   if(z==='l'&&a!=='l')fx.slam=1;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
+   if(z==='l'&&a!=='l')fx.slam=isArt(DECK[+k])?2:1;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
   if(wasDeal)for(let j=0;j<Math.min(nd,24);j+=2)SND.play('deal',j*.04*SPD());
-  if(fx.slam)SND.play('pachi',SLAM.hit*SLAM.dur()/1000);else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
+  if(fx.slam)SND.play(fx.slam===2?'pachiChime':'pachi',SLAM.hit*SLAM.dur()/1000);else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
  if(RM.matches||!G){for(const k in SRC)delete SRC[k];if(G)G.dealing=false;return}
  const pile=$('#pile').getBoundingClientRect(),ob=$('#opp .backs').getBoundingClientRect();let i=0;
  document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k;let r=prev.get(k),flip=false;
@@ -714,6 +717,8 @@ function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[da
   if(!r)return;const n=e.getBoundingClientRect();if(!n.width)return;
   const dx=r.left-n.left,dy=r.top-n.top,s=r.width/n.width;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(s-1)<.02)return;
   if(e.dataset.z==='l'&&slam(e,dx,dy,s,flip))return;
+  if(zoneOf(e)==='c'&&prev.get(k)&&pz.get(k)!=='c'&&isArt(DECK[+k])){const D=440*SPD();e.style.zIndex=5;e.style.position='relative';
+   e.animate([{transform:'none'},{transform:'scale(1.8)',offset:.5},{transform:'none'}],{duration:340*SPD(),delay:D,composite:'add'}).finished.then(()=>{e.style.zIndex=''}).catch(()=>{})}
   const base=e.style.transform||'';e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''} ${base}`},{transform:base||'none'}],{duration:(flip?560:440)*SPD(),easing:'cubic-bezier(.2,.8,.2,1)',delay:G.dealing?(i++)*40*SPD():0,fill:'backwards'})});
  for(const k in SRC)delete SRC[k];G.dealing=false}
 
