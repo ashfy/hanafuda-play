@@ -388,7 +388,7 @@ async function rateMatch(roomId: string, s: S) {
 }
 
 /* ---------------- Arena Musim: ladder ---------------- */
-// 4 tiers (Kasu, Tan, Tane, Hikari). Up one tier after 3 wins in a row or 5 wins in the tier. Never down.
+// 4 tiers (Kasu, Tan, Tane, Hikari). Up one tier after 3 wins in a row or 4 wins in the tier. Never down.
 const A_TOP = 3;
 type ArenaRow = { user_id: string; mkey: string; mode: string; name: string; tier: number; streak: number; tier_wins: number; wins: number; losses: number; draws: number; games: number };
 const arenaBlank = (u: string, s: S, name: string): ArenaRow => ({ user_id: u, mkey: s.mkey!, mode: s.mode!, name, tier: 0, streak: 0, tier_wins: 0, wins: 0, losses: 0, draws: 0, games: 0 });
@@ -400,7 +400,7 @@ function arenaStep(x: ArenaRow, sc: number): ArenaRow & { up: boolean } {
   const y = { ...x, games: x.games + 1, up: false };
   if (sc === 1) {
     y.wins++; y.streak++; y.tier_wins++;
-    if (y.tier < A_TOP && (y.streak >= 3 || y.tier_wins >= 5)) { y.tier++; y.streak = 0; y.tier_wins = 0; y.up = true; }
+    if (y.tier < A_TOP && (y.streak >= 3 || y.tier_wins >= 4)) { y.tier++; y.streak = 0; y.tier_wins = 0; y.up = true; }
   } else { y.streak = 0; if (sc === 0) y.losses++; else y.draws++; }
   return y;
 }
@@ -509,7 +509,7 @@ Deno.serve(async (req) => {
         if (q && q.room_id) return json({ status: "matched", room: q.room_id, code: q.code });
         await admin.from("ranked_queue").delete().eq("user_id", uid);
         const me = await arenaRow(uid, sea.mkey), tier = me ? me.tier : 0;
-        const room = await makeRoom(uid, name, null, "Bot " + BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], 6, 30, false, [0.4, 0.55, 0.7, 0.85][tier], 0, sea.mode);
+        const room = await makeRoom(uid, name, null, "Bot " + BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], 6, 30, false, [0.35, 0.55, 0.75, 0.95][tier], 0, sea.mode);
         return json({ status: "matched", room: room.id, code: room.code, bot: true });
       }
       const now = new Date().toISOString();

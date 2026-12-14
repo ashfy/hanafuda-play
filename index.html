@@ -681,7 +681,7 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <div class="seg" id="arSeg"></div>
     <ol class="lb" id="arLb"></ol>
     <h3 class="sub">Cara kerja Arena Musim</h3>
-    <p class="small">Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat: Ninja (Jan, Apr, Jul, Okt), Samurai (Feb, Mei, Agu, Nov), Emperor (Mar, Jun, Sep, Des). Ada 4 tier: <b>Kasu → Tan → Tane → Hikari</b>. Naik tier kalau menang <b>3 kali berturut-turut</b> atau sudah menang <b>5 kali</b> di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.</p>
+    <p class="small">Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat: Ninja (Jan, Apr, Jul, Okt), Samurai (Feb, Mei, Agu, Nov), Emperor (Mar, Jun, Sep, Des). Ada 4 tier: <b>Kasu → Tan → Tane → Hikari</b>. Naik tier kalau menang <b>3 kali berturut-turut</b> atau sudah menang <b>4 kali</b> di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.</p>
   </div></section>
 </div>
 <div data-view="pemain" hidden>
@@ -1438,7 +1438,7 @@ function arStop(silent){if(!AQ.on)return;AQ.on=false;clearTimeout(AQ.t);if(!sile
 const arCard=id=>`<img src="cards/${id}.webp" alt="" draggable="false">`;
 function arPath(m){const cur=m?m.tier:0;
  return `<ol class="arpath">${ARENA.TIERS.map((x,i)=>`<li class="${i<=cur?'got':''}${i===cur?' cur':''}">${arCard(x.card)}<b>${x.n}</b>${i===cur?'<span class="here">Kamu di sini</span>':''}</li>`).join('')}</ol>
- ${cur<3?`<div class="arprog"><span>🔥 Beruntun ${m?m.streak:0}/3</span><span>🏆 Menang di tier ini ${m?m.tier_wins:0}/5</span></div><p class="small" style="text-align:center">Naik ke <b>${ARENA.TIERS[cur+1].n}</b> dengan 3 kemenangan beruntun atau 5 kemenangan di tier ini.</p>`:`<p class="small" style="text-align:center">Kamu sudah di puncak: <b>Hikari 光</b>. Setiap kemenangan tetap dihitung di papan peringkat.</p>`}`}
+ ${cur<3?`<div class="arprog"><span>🔥 Beruntun ${m?m.streak:0}/3</span><span>🏆 Menang di tier ini ${m?m.tier_wins:0}/4</span></div><p class="small" style="text-align:center">Naik ke <b>${ARENA.TIERS[cur+1].n}</b> dengan 3 kemenangan beruntun atau 4 kemenangan di tier ini.</p>`:`<p class="small" style="text-align:center">Kamu sudah di puncak: <b>Hikari 光</b>. Setiap kemenangan tetap dihitung di papan peringkat.</p>`}`}
 async function arLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null;try{const sb=await HPO_ON.client();const{data}=await sb.from('arena_players').select('*').eq('user_id',u.id).eq('mkey',ARENA.now().mkey).maybeSingle();ARME=data;return data||{tier:0,streak:0,tier_wins:0,wins:0,losses:0,draws:0,games:0}}catch(e){return null}}
 async function renderArena(){const A=ARENA.now(),M=A.mode,u=window.HPO_ON&&HPO_ON.user(),me=$('#arMe');
  $('#arHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">${A.label} · ${M.tag}</span><h3>${M.n} Mode</h3>${A.open?'':`<p><b>Segera hadir 5 ${A.monthName}.</b> Arena dibuka tiap tanggal 5 sampai akhir bulan.</p>`}<ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small">⏳ ${A.open?`Berakhir dalam ${ARENA.left()} · Berikutnya: ${A.next.n} Mode, mulai 5 ${A.nextLabel}`:`Dibuka dalam ${ARENA.left()}`}</p></div>`;
@@ -1450,7 +1450,7 @@ function arQ(){const q=$('#arQ');
  if(!ARENA.now().open){q.innerHTML=`<button class="btn pri big" disabled>Segera hadir 5 ${ARENA.now().monthName}</button>`;q.onclick=null;return}
  if(!AQ.on){q.innerHTML=`<button class="btn pri big" data-aq="go">⚔ Cari lawan</button>`;q.onclick=e=>{if(e.target.closest('[data-aq="go"]'))arStart()};return}
  const s=Math.max(0,Math.round((Date.now()-AQ.st)/1000));
- q.innerHTML=`<div class="rkq"><span class="spin"></span><div><b>Mencari lawan… <span id="arWait">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></b><span class="small">${AQ.n?AQ.n+' pemain sedang mencari':'Menunggu pemain lain'}</span></div><button class="btn" data-aq="x">Batal</button></div>${s>=20?`<div class="rkbot"><p>Belum ada lawan. Mau lawan bot dulu? Kemenangan lawan bot tetap dihitung untuk tier.</p><button class="btn" data-aq="bot">🤖 Lawan bot</button></div>`:''}`;
+ q.innerHTML=`<div class="rkq"><span class="spin"></span><div><b>Mencari lawan… <span id="arWait">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></b><span class="small">${AQ.n?AQ.n+' pemain sedang mencari':'Menunggu pemain lain'}</span></div><button class="btn" data-aq="x">Batal</button></div>${s>=20?`<div class="rkbot"><p>Belum ada lawan. Mau lawan bot dulu? Kemenangan lawan bot tetap dihitung untuk tier. Makin tinggi tiermu, makin kuat botnya.</p><button class="btn" data-aq="bot">🤖 Lawan bot</button></div>`:''}`;
  q.onclick=e=>{if(e.target.closest('[data-aq="x"]')){arStop();arQ()}else if(e.target.closest('[data-aq="bot"]'))arBot()}}
 const arName=()=>ls.get('hpo-name','')||(ARME&&ARME.name)||(RKME&&RKME.name)||'Pemain';
 async function arBot(){arStop(true);try{arFound(await HPO_ON.call({action:'aq_bot',name:arName()}))}catch(e){arQ();$('#arQ').insertAdjacentHTML('beforeend',`<p class="small err">${esc(e.message||String(e))}</p>`)}}
