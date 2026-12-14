@@ -96,7 +96,7 @@ const face=cid=>WORN[cid]||ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
 const baseFace=cid=>ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
 const wears=cid=>!!WORN[cid];
 /* online: the artworks I wear (card id -> art id), sent to the room so my opponent sees them */
-const wornMap=()=>{const m={};DECKIDS.forEach(c=>{const a=artOf(c);if(a&&WORN[c])m[c]=a});return m};
+const wornMap=()=>{const m={};DECKIDS.forEach(c=>{const a=artOf(c);if(a)m[c]=a});return m}; /* not WORN: it may still be loading when the room starts */
 /* online: the opponent's artworks. The room hands out the key of the opponent-view copy only
    (storage bucket artc/<set>/<cid>.c.bin, made by supabase/functions/artc-gen: the card picture, never the pop-out) */
 const OPPON={},OPPK={};
