@@ -38,7 +38,7 @@ const endInvite=(to,ref,why)=>rpc('msg_send',{p_to:to,p_kind:'invite_end',p_body
 async function saveName(n){if(!me)return;const u=O().user();try{const p=await rpc('me_upsert',{p_name:n,p_avatar:(u&&u.avatar)||null});me={...me,...p}}catch(e){}}
 
 window.HPO_FR={start,stop,refresh,setStatus,history,send,invite,endInvite,saveName,
- me:()=>me&&me.code?me:null,err:()=>lastErr,retry:()=>{lastErr='';return start()},list:()=>LIST,presence:id=>PRES[id]||null,
+ me:()=>me&&me.pid?me:null,err:()=>lastErr,retry:()=>{lastErr='';return start()},list:()=>LIST,presence:id=>PRES[id]||null,
  add:code=>rpc('friend_add',{p_code:code}).then(r=>{refresh();return r}),
  profile:o=>rpc('profile_get',{p_id:(o&&o.pid)||null,p_uid:(o&&o.uid)||null}),
  saveProfile:o=>rpc('me_profile_set',{p_bio:o.bio??null,p_privacy:o.privacy??null,p_showcase:o.showcase??null,p_stats:o.stats??null}).then(()=>{if(me){for(const k of['bio','privacy','showcase'])if(o[k]!=null)me[k]=o[k]}}),
