@@ -81,18 +81,18 @@ const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: n
 // Emperor: every yaku ever reached in the round keeps counting. Each Koi-Koi closes a stage whose value is
 // the sum of all yaku reached so far; the payout is the sum of all stages, the last one included.
 // e.g. Sankō → koi → Ame-Shikō → koi → Gokō = 5 + (5+7) + (5+7+10) = 39
-// Each stage carries a cut set by how many Koi-Koi had been called in the round (both players) when it closed:
-// none −4, one −2, two or more none. The stages are added up first, doubled if the opponent had called Koi-Koi,
-// and only then are the cuts taken off (Zaenal, 15 Dec). The same hand pays 39 − (4 + 2 + 0) = 33. A takeover
-// is never negative (at least 1 × 2 − 2); a plain early stop can be (Kasu before any Koi-Koi: 1 − 4 = −3),
-// and then the round winner pays the opponent.
+// One cut, set by how many Koi-Koi had been called in the round (both players) when the winner stops: none −4,
+// one −2, two or more none; a stage closed by a Koi-Koi loses its cut (Zaenal, 15 Dec). The stages are added up
+// first, doubled if the opponent had called Koi-Koi, and only then is the cut taken off. The hand above keeps 39.
+// A takeover is never negative (at least 1 × 2 − 2); a plain early stop can be (Kasu before any Koi-Koi:
+// 1 − 4 = −3), and then the round winner pays the opponent.
 const EMP_CUT = (n: number) => (n <= 0 ? 4 : n === 1 ? 2 : 0);
-function emperorStages(snaps: number[][], final: number[], at?: number[], finalAt?: number): { stages: number[]; cuts: number[] } {
+function emperorStages(snaps: number[][], final: number[], _at?: number[], finalAt?: number): { stages: number[]; cuts: number[] } {
   const seen = new Map<string, number>(), stages: number[] = [], cuts: number[] = [];
   [...snaps, final].forEach((ids, i) => {
     for (const [n, v] of yaku(ids)) seen.set(`${n}:${v}`, v);
     stages.push([...seen.values()].reduce((a, b) => a + b, 0));
-    cuts.push(EMP_CUT(i < snaps.length ? (at?.[i] ?? i) : (finalAt ?? snaps.length)));
+    cuts.push(i < snaps.length ? 0 : EMP_CUT(finalAt ?? snaps.length));
   });
   return { stages, cuts };
 }
