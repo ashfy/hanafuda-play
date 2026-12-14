@@ -1512,7 +1512,8 @@ function arQ(){const q=$('#arQ');
  q.innerHTML=`<div class="rkq"><span class="spin"></span><div><b>Mencari lawan… <span id="arWait">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></b><span class="small">${AQ.n?AQ.n+' pemain sedang mencari':'Menunggu pemain lain'}</span></div><button class="btn" data-aq="x">Batal</button></div>${s>=20?`<div class="rkbot"><p>Belum ada lawan. Mau lawan bot dulu? Kemenangan lawan bot tetap dihitung untuk tier. Makin tinggi tiermu, makin kuat botnya.</p><button class="btn" data-aq="bot">🤖 Lawan bot</button></div>`:''}`;
  q.onclick=e=>{if(e.target.closest('[data-aq="x"]')){arStop();arQ()}else if(e.target.closest('[data-aq="bot"]'))arBot()}}
 const arName=()=>ls.get('hpo-name','')||(ARME&&ARME.name)||(RKME&&RKME.name)||'Pemain';
-async function arBot(){arStop(true);try{arFound(await HPO_ON.call({action:'aq_bot',name:arName()}))}catch(e){arQ();$('#arQ').insertAdjacentHTML('beforeend',`<p class="small err">${esc(e.message||String(e))}</p>`)}}
+let arBusy=false;
+async function arBot(){if(arBusy)return;arBusy=true;arStop(true);try{arFound(await HPO_ON.call({action:'aq_bot',name:arName()}))}catch(e){arQ();$('#arQ').insertAdjacentHTML('beforeend',`<p class="small err">${esc(e.message||String(e))}</p>`)}finally{setTimeout(()=>{arBusy=false},1500)}}
 async function arStart(){if(AQ.on)return;AQ={on:true,t:null,st:Date.now(),n:0};arQ();
  try{await arHandle(await HPO_ON.call({action:'aq_join',name:arName()}))}catch(e){AQ.on=false;arQ();$('#arQ').insertAdjacentHTML('beforeend',`<p class="small err">${esc(e.message||String(e))}</p>`)}}
 async function arHandle(r){if(!AQ.on)return;

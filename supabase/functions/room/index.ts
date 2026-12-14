@@ -76,7 +76,7 @@ function seasonNow(now = Date.now()) {
 const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: number }> = {
   ninja: { rounds: 3, coins: 20, bank: 20000, add: 4000 },
   samurai: { rounds: 0, coins: 20, bank: BANK_, add: ADD_ }, // 0 = no round limit: play until someone is bankrupt
-  emperor: { rounds: 6, coins: 80, bank: BANK_, add: ADD_ },
+  emperor: { rounds: 6, coins: 50, bank: BANK_, add: ADD_ },
 };
 // Emperor: every yaku ever reached in the round keeps counting. Each Koi-Koi closes a stage whose value is
 // the sum of all yaku reached so far; the payout is the sum of all stages, the last one included.
