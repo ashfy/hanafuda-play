@@ -20,7 +20,11 @@ async function sha512(s: string) {
 }
 
 // packs of card artworks unlock several items (keep in step with shop/index.ts)
-const PACKS: Record<string, string[]> = { "pack:ka1-goko": [0, 8, 28, 40, 44].map((c) => `art:ka1-${c}`) };
+const PACKS: Record<string, string[]> = {
+  "pack:ka1-goko": [0, 8, 28, 40, 44].map((c) => `art:ka1-${c}`),
+  "pack:ka2-isc": [20, 24, 36].map((c) => `art:ka2-${c}`),
+  "pack:ka2-tane": [4, 12, 16, 20, 24, 29, 36, 41].map((c) => `art:ka2-${c}`),
+};
 const unlocks = (p: string): string[] => PACKS[p] || [p];
 
 Deno.serve(async (req) => {

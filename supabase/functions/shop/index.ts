@@ -35,9 +35,13 @@ const SITE = "https://ashfy.github.io/hanafuda-play/";
 /* prices live on the server so the browser cannot change them: [one theme, all themes] */
 const PRICE_IDR = [49000, 249000];
 /* card artworks, sold one by one or in packs: product ids "art:<set>-<card>" and "pack:<set>-<name>" */
-const ART_SETS: Record<string, { n: string; cards: number[] }> = { ka1: { n: "Komik Aksi #1", cards: [0, 8, 28, 32, 40, 44] } };
-const ART_NAMES: Record<number, string> = { 0: "Bangau", 8: "Tirai Sakura", 28: "Bulan", 32: "Sake", 40: "Orang Hujan", 44: "Phoenix" };
-const PACKS: Record<string, { n: string; set: string; cards: number[]; price: number }> = { "pack:ka1-goko": { n: "Paket Gokō", set: "ka1", cards: [0, 8, 28, 40, 44], price: 59000 } };
+const ART_SETS: Record<string, { n: string; cards: number[] }> = { ka1: { n: "Komik Aksi #1", cards: [0, 8, 28, 32, 40, 44] }, ka2: { n: "Komik Aksi #2 · Tane", cards: [4, 12, 16, 20, 24, 29, 36, 41] } };
+const ART_NAMES: Record<number, string> = { 0: "Bangau", 8: "Tirai Sakura", 28: "Bulan", 32: "Sake", 40: "Orang Hujan", 44: "Phoenix", 4: "Uguisu", 12: "Kukuk", 16: "Jembatan", 20: "Kupu-kupu", 24: "Babi Hutan", 29: "Angsa", 36: "Rusa", 41: "Walet" };
+const PACKS: Record<string, { n: string; set: string; cards: number[]; price: number }> = {
+  "pack:ka1-goko": { n: "Paket Gokō", set: "ka1", cards: [0, 8, 28, 40, 44], price: 59000 },
+  "pack:ka2-isc": { n: "Paket Ino-Shika-Chō", set: "ka2", cards: [20, 24, 36], price: 39000 },
+  "pack:ka2-tane": { n: "Paket Tane", set: "ka2", cards: [4, 12, 16, 20, 24, 29, 36, 41], price: 99000 },
+};
 const ART_PRICE = 15000;
 const ARTS = Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`));
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)

@@ -572,10 +572,9 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <p class="small" id="tcur"></p>
     <div class="tpay" id="tpay" hidden></div>
     <div class="tbundle" id="tbundle"></div>
-    <h3 class="sub">Artwork kartu · Komik Aksi #1</h3>
+    <h3 class="sub">Artwork kartu</h3>
     <p class="small">Kartu favoritmu digambar ulang, lengkap dengan efek yang menembus bingkai. Beli satuan atau paket. Artwork dipakai otomatis dan hanya tampil di layarmu.</p>
-    <div class="abund" id="abund"></div>
-    <div class="agrid" id="ashop"></div>
+    <div id="artsets"></div>
     <h3 class="sub">Pilih tema</h3>
     <div class="pgrid" id="tshop"></div>
     <h3 class="sub">Cara membeli</h3>
@@ -850,9 +849,11 @@ function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artOf(a.cid)===a.
  return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy"></button><b>${esc(nm)}</b><small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
 /* owned artworks show their clean picture instead of the watermarked preview */
 function artClean(root){root.querySelectorAll('img[data-aimg]').forEach(im=>{const id=im.dataset.aimg;if(TH.ownsArt(id))TH.loadArt(id).then(u=>{im.src=u.pop}).catch(()=>{})})}
-function renderArts(){const S=TH.ART_SETS[0],list=TH.ARTS.filter(a=>a.set===S.id),pk=TH.PACKS[0],allOwn=pk.cards.every(c=>TH.ownsArt(`art:${pk.set}-${c}`));
- $('#abund').innerHTML=`<div class="abf">${pk.cards.map((c,i)=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="" style="--r:${(i-2)*10}deg;--y:${Math.abs(i-2)*8}px">`).join('')}</div><div class="tbt"><b>${esc(pk.n)} · 5 Cahaya</b><span>Bangau, Tirai Sakura, Bulan, Orang Hujan, dan Phoenix. Hemat dibanding beli satuan.</span>${allOwn?'<em class="own">Paket ini sudah milikmu ✓</em>':`<button data-buy="${pk.id}">Beli paket · ${TH.artPrice(pk.id)}</button>`}<p class="tnote tmsg" hidden></p></div>`;
- $('#ashop').innerHTML=list.map(a=>artTile(a,true)).join('');artClean($('#ashop'))}
+function renderArts(){const en=ART_EN();
+ const pack=pk=>{const own=pk.cards.every(c=>TH.ownsArt(`art:${pk.set}-${c}`)),fan=pk.cards.length>5?pk.cards.slice(0,5):pk.cards;
+  return `<div class="abund"><div class="abf">${fan.map((c,i)=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="" style="--r:${(i-(fan.length-1)/2)*10}deg;--y:${Math.abs(i-(fan.length-1)/2)*8}px">`).join('')}</div><div class="tbt"><b>${esc(pk.n)}</b><span>${pk.cards.map(c=>TH.ART_NAMES[c][en?1:0]).join(', ')}. Hemat dibanding beli satuan.</span>${own?'<em class="own">Paket ini sudah milikmu ✓</em>':`<button data-buy="${pk.id}">Beli paket · ${TH.artPrice(pk.id)}</button>`}<p class="tnote tmsg" hidden></p></div></div>`};
+ $('#artsets').innerHTML=TH.ART_SETS.slice().reverse().map(S=>`<h3 class="sub">${esc(en?S.e:S.n)}</h3>${TH.PACKS.filter(p=>p.set===S.id).map(pack).join('')}<div class="agrid">${TH.ARTS.filter(a=>a.set===S.id).map(a=>artTile(a,true)).join('')}</div>`).join('');
+ artClean($('#artsets'))}
 function renderKArts(){if(!TH)return;const own=TH.ARTS.filter(a=>TH.ownsArt(a.id));
  $('#kaown').innerHTML=own.length?`Artwork milikmu: ${own.length} dari ${TH.ARTS.length}. Ketuk <b>Lepas</b> untuk kembali ke gambar biasa.`:'Belum punya artwork. Lihat koleksinya di <a href="#toko">Toko</a>.';
  $('#karts').innerHTML=TH.ARTS.map(a=>artTile(a,false)).join('');artClean($('#karts'));

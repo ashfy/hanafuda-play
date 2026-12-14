@@ -20,9 +20,13 @@ const PRICE={idr:[49000,249000],usd:[10,60]};
 /* card artworks: single cards redrawn, sold one by one or in packs (prices are checked again on the server).
    pop = where the card sits inside its pop-out picture: [x, y, picture width, picture height] */
 const ART_SETS=[{id:'ka1',n:'Komik Aksi #1',e:'Action Comic #1',cards:[0,8,28,32,40,44],
- pop:{0:[41,41,460,717],8:[20,41,440,716],28:[20,41,460,716],32:[41,20,460,717],40:[20,20,440,716],44:[20,20,460,716]}}];
-const ART_NAMES={0:['Bangau','Crane'],8:['Tirai Sakura','Cherry Curtain'],28:['Bulan','Moon'],32:['Sake','Sake Cup'],40:['Orang Hujan','Rain Man'],44:['Phoenix','Phoenix']};
-const PACKS=[{id:'pack:ka1-goko',n:'Paket Gokō',set:'ka1',cards:[0,8,28,40,44],idr:59000}];
+ pop:{0:[41,41,460,717],8:[20,41,440,716],28:[20,41,460,716],32:[41,20,460,717],40:[20,20,440,716],44:[20,20,460,716]}},
+ {id:'ka2',n:'Komik Aksi #2 · Tane',e:'Action Comic #2 · Animals',cards:[4,12,16,20,24,29,36,41],
+ pop:{4:[48,48,471,729],12:[24,48,447,727],16:[24,48,448,727],20:[24,48,472,729],24:[48,24,471,727],29:[24,24,447,725],36:[24,24,448,725],41:[24,24,472,727]}}];
+const ART_NAMES={0:['Bangau','Crane'],8:['Tirai Sakura','Cherry Curtain'],28:['Bulan','Moon'],32:['Sake','Sake Cup'],40:['Orang Hujan','Rain Man'],44:['Phoenix','Phoenix'],4:['Uguisu','Bush Warbler'],12:['Kukuk','Cuckoo'],16:['Jembatan','Bridge'],20:['Kupu-kupu','Butterflies'],24:['Babi Hutan','Boar'],29:['Angsa','Geese'],36:['Rusa','Deer'],41:['Walet','Swallow']};
+const PACKS=[{id:'pack:ka1-goko',n:'Paket Gokō · 5 Cahaya',set:'ka1',cards:[0,8,28,40,44],idr:59000},
+ {id:'pack:ka2-isc',n:'Paket Ino-Shika-Chō',set:'ka2',cards:[20,24,36],idr:39000},
+ {id:'pack:ka2-tane',n:'Paket Tane · 8 hewan',set:'ka2',cards:[4,12,16,20,24,29,36,41],idr:99000}];
 const ART_PRICE={idr:15000};
 const ARTS=ART_SETS.flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c})));
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
