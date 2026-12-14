@@ -162,6 +162,18 @@ body.inchat{overflow:hidden}
 .chhead .who2{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .lb .nm button{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ofl{max-height:46vh;overflow-y:auto;margin:0 -6px}.ofl .fr .go{font-size:20px}
+#ofr{border-top:1px solid #1c141020;margin-top:14px;padding:8px 0 14px}#ofr .ohd{display:flex;justify-content:space-between;align-items:center;font-weight:800;margin:4px 0 2px}#ofr .ohd span{color:#16803c}
+#ofr .fr{cursor:default;padding:8px 6px}#ofr .tg{flex:none;min-height:38px;padding:0 12px;border-radius:10px;border:0;background:#b3262b;color:#fff;font-weight:800;font-size:14px;white-space:nowrap}#ofr .tg:disabled{background:#ddd0bb;color:#7a6a56;opacity:1}
+#ofr .omore{text-align:center;font-size:14px;color:#6b5a48;margin:6px 0 0}#ofr .omore a{color:inherit}
+#cdlg{position:fixed;inset:0;z-index:11;background:#000b;display:grid;place-items:center;padding:16px}#cdlg[hidden]{display:none}
+.cwait{text-align:center;padding:6px 0 4px}.cring{--p:0;width:104px;height:104px;margin:8px auto;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#b3262b calc(var(--p)*1%),#e9d9bd 0)}.cring b{display:grid;place-items:center;width:86px;height:86px;border-radius:50%;background:#fbf5e8;font-size:24px}
+#cdlg #cmsg{margin:6px 0 14px}#cdlg #cmsg small{display:block;color:#6b5a48}
+#cban{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:30;width:min(94vw,420px);background:#1c1410;color:#fbf5e8;border-radius:16px;padding:12px 12px 10px;box-shadow:0 14px 34px #000a;animation:cdrop .3s ease-out}#cban[hidden],#cpill[hidden]{display:none}
+@keyframes cdrop{from{transform:translate(-50%,-120%)}}
+#cban .ct{display:flex;gap:10px;align-items:center}#cban .ct .nm{flex:1;min-width:0}#cban .ct b{display:block}#cban .ct small{color:#d9c9ad}#cban .dot{box-shadow:0 0 0 2.5px #1c1410}
+#cban .cbar{height:4px;border-radius:2px;background:#ffffff25;margin:10px 0 8px;overflow:hidden}#cban .cbar i{display:block;height:100%;background:#e9b84c;width:100%;transform-origin:left}
+#cban .cb{display:flex;gap:8px}#cban .cb button{flex:1;min-height:44px;border-radius:10px;border:2px solid #ffffff40;background:transparent;color:#fbf5e8;font-weight:800}#cban .cb .ok{background:#22a04b;border-color:#22a04b}#cban .cb button:disabled{opacity:.6}
+#cpill{position:fixed;top:10px;right:10px;z-index:30;background:#1c1410e6;color:#fbf5e8;border-radius:20px;padding:6px 12px;font-size:14px;box-shadow:0 6px 16px #0006;animation:frise .25s ease-out}
 .fbox .fr{color:#1c1410}.fbox .dot{box-shadow:0 0 0 2.5px #fbf5e8}
 .fbox .mini{color:#1c1410;display:inline-flex;align-items:center;text-decoration:none}
 .tile.soon.rk{opacity:1;background:#0000004d}
@@ -766,12 +778,14 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
 
 <div id="odlg" hidden role="dialog" aria-modal="true" aria-labelledby="odt"><div class="fbox"><h2 id="odt">Online lawan teman</h2>
 <p class="fq">Namamu</p><input id="oname" class="oin" maxlength="20" autocomplete="nickname" placeholder="Tulis namamu">
-<div class="fseg otab" style="margin-top:14px"><button data-ot="new" class="on">Buat ruangan</button><button data-ot="join">Gabung</button><button data-ot="fr" id="otfr" hidden>Ajak teman</button></div>
+<div class="fseg otab" style="margin-top:14px"><button data-ot="new" class="on">Buat ruangan</button><button data-ot="join">Gabung</button></div>
 <div id="onew"></div>
-<div id="ofr" hidden></div>
 <div id="ojoin" hidden><p class="fq">Kode ruangan</p><input id="ocode" class="oin ocode" maxlength="6" autocomplete="off" autocapitalize="characters" placeholder="Kode 6 huruf"></div>
 <p class="oerr" aria-live="polite"></p>
-<div class="frow"><button data-o="x">Batal</button><button data-o="go" class="pri">Buat ruangan</button></div></div></div>
+<div class="frow"><button data-o="x">Batal</button><button data-o="go" class="pri">Buat ruangan</button></div>
+<div id="ofr" hidden></div></div></div>
+<div id="cdlg" hidden role="dialog" aria-modal="true" aria-labelledby="cdt"><div class="fbox"><h2 id="cdt"></h2><div class="cwait"><div class="cring" id="cring"><b id="ctime">1:00</b></div><p id="cmsg"></p></div><div class="frow"><button data-cw="x">Batalkan tantangan</button></div></div></div>
+<div id="cban" hidden role="alertdialog" aria-live="assertive"></div><div id="cpill" hidden></div>
 <div id="tdlg" hidden role="dialog" aria-modal="true" aria-labelledby="tdt"><div class="fbox tbox"><h2 id="tdt"></h2><div class="tbody"></div><div class="frow"><button data-t="x">Tutup</button><button data-t="use" class="pri">Pakai tema ini</button></div></div></div>
 <div id="tzoom" hidden><img alt=""></div>
 <div id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adt"><div class="fbox"><h2 id="adt">Panel admin tema</h2><div class="abody"></div><div class="frow"><button data-a="x">Tutup</button></div></div></div>
@@ -1172,14 +1186,17 @@ function renderDukung(){const D=DONATE,ok=u=>/^https:\/\//.test(u||'');
 /* ---------- online lobby ---------- */
 function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30,cc:0,tl:0},ls.get('kk-online-set',{}));let mode=code?'join':'new';
  $('#oname').value=ls.get('hpo-name','');if(code)$('#ocode').value=code;
- const canFr=!!(window.HPO_FR&&HPO_FR.me());$('#otfr').hidden=!canFr;
- const draw=()=>{d.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('on',b.dataset.ot===mode));$('#onew').hidden=mode!=='new';$('#ojoin').hidden=mode!=='join';$('#ofr').hidden=mode!=='fr';d.querySelector('[data-o=go]').hidden=mode==='fr';$('#oname').closest('.fbox').classList.toggle('frmode',mode==='fr');
-  if(mode==='fr'){const rk=f=>({playing:1,online:0}[HPO_FR.presence(f.user_id)]??2),L=HPO_FR.list().filter(f=>f.status==='accepted').sort((a,b)=>rk(a)-rk(b));$('#ofr').innerHTML=L.length?`<p class="fq">Pilih teman untuk diajak duel</p><ul class="frl ofl">${L.map(f=>`<li><button class="fr" data-fr="${f.user_id}">${avHTML(f,HPO_FR.presence(f.user_id))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></span><span class="go">⚔</span></button></li>`).join('')}</ul>`:`<p class="fq">Belum ada teman.</p><p><a class="mini" href="#teman" data-close>Tambah teman</a></p>`}
+ const canFr=!!(window.HPO_FR&&HPO_FR.me());
+ const drawFr=()=>{const el=$('#ofr');if(!(window.HPO_FR&&HPO_FR.me())){el.hidden=true;return}
+  const P=f=>HPO_FR.presence(f.user_id),A=HPO_FR.list().filter(f=>f.status==='accepted'),L=A.filter(f=>P(f)).sort((x,y)=>(P(x)==='playing')-(P(y)==='playing')),rest=A.length-L.length;
+  el.innerHTML=`<div class="ohd">Teman online <span>● ${L.length}</span></div>${L.length?`<ul class="frl ofl">${L.map(f=>`<li class="fr">${avHTML(f,P(f))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></span>${P(f)==='playing'?'<button class="tg" disabled>Sibuk</button>':`<button class="tg" data-ch="${f.user_id}">Tantang ⚔</button>`}</li>`).join('')}</ul>`:'<p class="omore" style="margin-top:2px">Belum ada teman online</p>'}<p class="omore">${L.length&&rest?'Teman lain offline · ':''}<a href="#teman" data-close>${A.length?'Lihat semua teman':'Tambah teman'}</a></p>`;el.hidden=false};
+ ODLG_FR=()=>{if(!d.hidden)drawFr()};
+ const draw=()=>{d.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('on',b.dataset.ot===mode));$('#onew').hidden=mode!=='new';$('#ojoin').hidden=mode!=='join';drawFr();
   $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}`;
   d.querySelector('[data-o=go]').textContent=mode==='new'?'Buat ruangan':'Gabung'};
- draw();advBind(d,o,draw);d.querySelector('.oerr').textContent='';d.hidden=false;
+ draw();advBind(d,o,draw);d.querySelector('.oerr').textContent='';d.hidden=false;if(window.HPO_FR&&!HPO_FR.me()&&HPO_ON.user())HPO_FR.start().then(drawFr).catch(()=>{});
  d.onclick=async e=>{const t=e.target.closest('[data-ot]');if(t){mode=t.dataset.ot;draw();return}
-  const fb=e.target.closest('[data-fr]');if(fb){d.hidden=true;openChat(fb.dataset.fr,true);return}
+  const ch=e.target.closest('[data-ch]');if(ch){const nm=$('#oname').value.trim();if(nm)ls.set('hpo-name',nm);if(!CCOK(o.cc))o.cc=0;ls.set('kk-online-set',{r:o.r,c:CC(o),cc:o.cc,tl:o.tl||0});d.hidden=true;challenge(ch.dataset.ch,o);return}
   if(e.target.closest('[data-close]')){d.hidden=true;return}
   const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
   const b=e.target.closest('[data-o]');if(!b&&e.target!==d)return;
@@ -1325,9 +1342,9 @@ function renderPedit(){const el=$('#pedit');if(!el)return;const me=FR&&FR.me();i
 /* chat */
 let CH={id:null,msgs:[],duel:false};
 function openChat(id,duel){try{sessionStorage.setItem('hpo-chat',id)}catch(e){}CH={id,msgs:[],duel:!!duel};if(location.hash==='#chat')renderChat();else location.hash='chat'}
-function invState(m){const end=CH.msgs.find(x=>x.kind==='invite_end'&&x.meta&&x.meta.ref===m.id);if(end)return end.meta.why;if(Date.now()-new Date(m.created_at)>600000)return'expired';return'open'}
+function invState(m){const end=CH.msgs.find(x=>x.kind==='invite_end'&&x.meta&&x.meta.ref===m.id);if(end)return end.meta.why;if(Date.now()-new Date(m.created_at)>((m.meta&&m.meta.ttl)||600)*1000)return'expired';return'open'}
 function msgHTML(m,me){if(m.kind==='invite_end')return'';const mine=m.sender===me.id,t=new Date(m.created_at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
- if(m.kind==='invite'){const s=invState(m),M=m.meta||{},lbl={accepted:'Diterima ✓',declined:'Ditolak',cancelled:'Dibatalkan',expired:'Kedaluwarsa',failed:'Tidak berlaku lagi'}[s];
+ if(m.kind==='invite'){const s=invState(m),M=m.meta||{},lbl={accepted:'Diterima ✓',declined:'Ditolak',cancelled:'Dibatalkan',expired:'Kedaluwarsa',failed:'Tidak berlaku lagi',busy:'Sedang bermain'}[s];
   return`<div class="inv${s!=='open'?' done':''}"><b>⚔ ${mine?'Kamu mengajak duel':'Ajakan duel!'}</b><p>${M.r||6} ronde · ${CF(M.r||6)}文 · ${t}</p>${s==='open'?(mine?`<div class="row"><span style="opacity:.85;font-size:14px;align-self:center">Menunggu jawaban…</span><button class="mini" data-c="cancel" data-m="${m.id}">Batalkan</button></div>`:`<div class="row"><button class="mini pri" data-c="accept" data-m="${m.id}">Terima</button><button class="mini" data-c="decline" data-m="${m.id}">Tolak</button></div>`):`<p style="margin:0;font-weight:700">${lbl}</p>`}</div>`}
  return`<div class="bub ${mine?'me':'them'}"><span translate="no">${esc(m.body)}</span><small>${t}</small></div>`}
 function drawMsgs(){const me=FR.me(),b=$('#chBody');if(!b||!me)return;let day='',h='';
@@ -1368,13 +1385,55 @@ async function renderChat(){const root=$('#chRoot');let id=CH.id;if(!id){try{id=
     FR.endInvite(id,m.id,'accepted').catch(()=>{});ls.set('kk-online',{room:r.room,code:r.code});track('duel_accept',{});location.hash='main-online'}
    catch(x){FR.endInvite(id,m.id,'failed').then(e2=>{CH.msgs.push(e2);drawMsgs()}).catch(()=>{});toast('Ajakan tidak berlaku lagi',x.message)}}};
  try{CH.msgs=await FR.history(id);drawMsgs();FR.read(id)}catch(x){$('#chBody').innerHTML=`<p class="frmsg err">${esc(x.message)}</p>`}}
+/* live challenge from the online dialog: the challenger waits up to 60 s, the friend gets a banner from the top */
+let ODLG_FR=null,CHAL=null,CINC=null;const CTTL=60;
+const frName=id=>{const f=FR&&FR.list().find(x=>x.user_id===id);return f?f.name:'Teman'};
+function chalClose(){const c=CHAL;CHAL=null;if(c)clearInterval(c.tm);$('#cdlg').hidden=true;return c}
+async function chalEnd(why,tell){const c=chalClose();if(!c)return;if(tell&&c.ref)FR.endInvite(c.id,c.ref,why).catch(()=>{});if(c.room)HPO_ON.call({action:'leave',room:c.room}).catch(()=>{});
+ if(why!=='cancelled')toast(why==='busy'?`${c.nm} sedang bermain, coba lagi nanti`:`${c.nm} belum bisa main sekarang`,why==='declined'?'Tantangan ditolak':why==='expired'?'Tidak ada jawaban':'',null)}
+function chalGo(){const c=chalClose();if(!c)return;ls.set('kk-online',{room:c.room,code:c.code});track('duel_live_go',{});location.hash='main-online'}
+async function chalCheck(){const c=CHAL;if(!c||!c.room||c.chk)return false;c.chk=1;try{const r=await HPO_ON.call({action:'sync',room:c.room});if(CHAL===c&&r&&r.view&&r.view.phase&&r.view.phase!=='waiting'){chalGo();return true}}catch(e){}finally{c.chk=0}return false}
+async function challenge(id,o){if(CHAL)return;const nm=frName(id),dl=$('#cdlg');
+ const c=CHAL={id,nm,r:o.r,t0:0,ref:null,room:null,code:null,tm:0};
+ $('#cdt').innerHTML=`Menantang <span translate="no">${esc(nm)}</span>…`;$('#cmsg').innerHTML=`Membuat meja…<small>${o.r} ronde · ${CC(o)}文</small>`;$('#ctime').textContent='1:00';$('#cring').style.setProperty('--p',100);dl.hidden=false;
+ dl.onclick=e=>{if(e.target.closest('[data-cw]'))chalEnd('cancelled',true)};
+ try{const r=await HPO_ON.call({action:'create',name:ls.get('hpo-name','')||'Pemain',rounds:o.r,coins:CC(o),tl:o.tl||0});c.room=r.room;c.code=r.code;
+  if(CHAL!==c){HPO_ON.call({action:'leave',room:r.room}).catch(()=>{});return}
+  const m=await FR.invite(id,{code:r.code,room:r.room,r:o.r,c:CC(o),live:1,ttl:CTTL});c.ref=m.id;
+  if(CHAL!==c){FR.endInvite(id,m.id,'cancelled').catch(()=>{});return}
+  track('duel_live',{});c.t0=Date.now();$('#cmsg').innerHTML=`Menunggu jawaban <b translate="no">${esc(nm)}</b><small>${o.r} ronde · ${CC(o)}文</small>`;
+  let n=0;c.tm=setInterval(async()=>{if(CHAL!==c)return;const left=Math.max(0,CTTL-(Date.now()-c.t0)/1000);
+   $('#ctime').textContent=`0:${String(Math.ceil(left)).padStart(2,'0')}`.replace('0:60','1:00');$('#cring').style.setProperty('--p',left/CTTL*100);
+   if(++n%12===0)chalCheck();
+   if(left<=0){clearInterval(c.tm);if(!(await chalCheck())&&CHAL===c)chalEnd('expired',true)}},250)}
+ catch(x){const room=c.room;if(CHAL===c)chalClose();if(room)HPO_ON.call({action:'leave',room}).catch(()=>{});toast('Tantangan gagal',x.message||String(x))}}
+/* incoming live challenge */
+function cbanClose(){if(CINC){clearInterval(CINC.tm);CINC=null}$('#cban').hidden=true}
+function cbanShow(m){const f=FR.list().find(x=>x.user_id===m.sender),nm=f?f.name:'Teman',M=m.meta||{},ttl=Math.min(+M.ttl||CTTL,CTTL)-4;
+ if(CINC)FR.endInvite(CINC.m.sender,CINC.m.id,'declined').catch(()=>{});cbanClose();
+ const c=CINC={m,t0:Date.now(),tm:0},el=$('#cban');
+ el.innerHTML=`<div class="ct">${f?avHTML(f,FR.presence(f.user_id)):''}<div class="nm"><b>⚔ <span translate="no">${esc(nm)}</span> menantangmu duel!</b><small>${M.r||6} ronde · ${M.c||CF(M.r||6)}文</small></div></div><div class="cbar"><i></i></div><div class="cb"><button data-cb="no">Tolak</button><button data-cb="ok" class="ok">Terima</button></div>`;el.hidden=false;
+ const bar=el.querySelector('.cbar i');c.tm=setInterval(()=>{const left=ttl-(Date.now()-c.t0)/1000;bar.style.transform=`scaleX(${Math.max(0,left/ttl)})`;if(left<=0)cbanClose()},200);
+ el.onclick=async e=>{const b=e.target.closest('[data-cb]');if(!b||CINC!==c)return;el.querySelectorAll('button').forEach(x=>x.disabled=true);
+  if(b.dataset.cb==='no'){cbanClose();FR.endInvite(m.sender,m.id,'declined').catch(()=>{});return}
+  b.textContent='Menghubungkan…';clearInterval(c.tm);
+  try{const r=await HPO_ON.call({action:'join',name:ls.get('hpo-name','')||'Pemain',code:M.code});CINC=null;el.hidden=true;
+   FR.endInvite(m.sender,m.id,'accepted').catch(()=>{});$('#odlg').hidden=true;ls.set('kk-online',{room:r.room,code:r.code});track('duel_live_accept',{});location.hash='main-online'}
+  catch(x){cbanClose();FR.endInvite(m.sender,m.id,'failed').catch(()=>{});toast('Ajakan tidak berlaku lagi',x.message)}}}
+let pto=0;function cpill(nm){const el=$('#cpill');el.innerHTML=`⚔ <span translate="no">${esc(nm)}</span> menantang · nanti`;el.hidden=false;clearTimeout(pto);pto=setTimeout(()=>el.hidden=true,6000)}
+function onLive(d){/* returns true when the message belonged to a live challenge */
+ if(d.kind==='invite_end'){const M=d.meta||{};if(CHAL&&CHAL.ref&&M.ref===CHAL.ref&&d.sender===CHAL.id){if(M.why==='accepted')chalGo();else chalEnd(M.why,false)}
+  if(CINC&&M.ref===CINC.m.id)cbanClose();return false}
+ if(d.kind!=='invite'||!(d.meta&&d.meta.live))return false;
+ if(document.body.classList.contains('playing')||CHAL){FR.endInvite(d.sender,d.id,'busy').catch(()=>{});if(document.body.classList.contains('playing'))cpill(frName(d.sender));return true}
+ cbanShow(d);return true}
 /* toast */
 let tto=0;function toast(t,s,fn,raw){const el=$('#toast');el.innerHTML=`<div><b${raw?' translate="no"':''}>${esc(t)}</b>${s?`<span${raw?' translate="no"':''}>${esc(s)}</span>`:''}</div>`;el.hidden=false;el.onclick=()=>{el.hidden=true;fn&&fn()};clearTimeout(tto);tto=setTimeout(()=>el.hidden=true,5000)}
 if(FR)FR.on((t,d)=>{if(t==='ready'){/* old #add= links are no longer used */}
  const v=location.hash.slice(1)||'menu';
- if(t==='msg'){if(v==='chat'&&CH.id===d.sender){CH.msgs.push(d);drawMsgs();if(document.visibilityState==='visible')FR.read(d.sender)}
-  else if(d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender),d.kind!=='invite')}}
- if(t==='list'||t==='presence'||t==='ready'){frBadge();if(v==='teman')renderTeman();if(v==='chat')chHead();if(v==='profil'&&t==='ready')renderPcode();if(t==='ready')profSync()}
+ if(t==='msg'){const live=onLive(d);if(v==='chat'&&CH.id===d.sender){CH.msgs.push(d);drawMsgs();if(document.visibilityState==='visible')FR.read(d.sender)}
+  else if(!live&&d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender),d.kind!=='invite')}}
+ if(t==='list'||t==='presence'||t==='ready'){frBadge();if(ODLG_FR)ODLG_FR();if(v==='teman')renderTeman();if(v==='chat')chHead();if(v==='profil'&&t==='ready')renderPcode();if(t==='ready')profSync()}
  if(t==='error'&&v==='teman')renderTeman()});
 
 /* ---------- update check (home-screen apps have no reload button) ---------- */

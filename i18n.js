@@ -395,6 +395,9 @@ const P=[
 ['Januari','January'],['Februari','February'],['Maret','March'],['Mei','May'],['Juni','June'],['Juli','July'],
 ['Agustus','August'],['Oktober','October'],['Desember','December'],
 ['Cahaya','Bright'],['Hewan','Animal'],['Pita','Ribbon'],['Kasu','Chaff'],
+['Teman online','Friends online'],['Tantang ⚔','Challenge ⚔'],['Sibuk','Busy'],['Teman lain offline','Other friends offline'],['Belum ada teman online','No friends online yet'],['Lihat semua teman','See all friends'],
+['Menantang','Challenging'],['Menunggu jawaban','Waiting for'],['Batalkan tantangan','Cancel challenge'],['menantangmu duel!','challenges you to a duel!'],['menantang · nanti','challenged you · later'],
+['sedang bermain, coba lagi nanti','is in a match, try again later'],['belum bisa main sekarang','can’t play right now'],['Tantangan ditolak','Challenge declined'],['Tidak ada jawaban','No answer'],['Tantangan gagal','Challenge failed'],['Membuat meja…','Setting up the table…'],['Menghubungkan…','Connecting…'],
 /* small words */
 ['Lawan (','Opponent ('],['Lawan','Opponent'],['Kamu','You'],['kamu','you'],['Bulan','Moon'],['lawan','opponent'],
 ['menang ·','won ·'],['menang','wins'],['kalah ·','lost ·'],[' seri',' drawn'],
