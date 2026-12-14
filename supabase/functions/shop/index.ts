@@ -20,10 +20,10 @@ const isAdmin = async (uid: string) => !!(await db.from("shop_admins").select("u
 const byCode = async (code: string) => {
   const c = String(code || "").toUpperCase().replace(/[^A-Z0-9]/g, "");
   if (!c) return null;
-  const { data } = await db.from("players").select("user_id,code").eq("code", c).maybeSingle();
+  const { data } = await db.from("players").select("user_id,code,pid").or(`code.eq.${c},pid.eq.${c}`).limit(1).maybeSingle();
   if (!data) return null;
   const { data: p } = await db.from("profiles").select("name").eq("id", data.user_id).maybeSingle();
-  return { uid: data.user_id as string, code: data.code as string, name: (p?.name as string) || "Pemain" };
+  return { uid: data.user_id as string, code: (data.pid || data.code) as string, name: (p?.name as string) || "Pemain" };
 };
 /* ---------- Midtrans (Snap redirect) ---------- */
 const MT_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "";
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
       const names: Record<string, string> = {}, codes: Record<string, string> = {};
       if (ids.length) {
         for (const p of (await db.from("profiles").select("id,name").in("id", ids)).data || []) names[p.id] = p.name;
-        for (const p of (await db.from("players").select("user_id,code").in("user_id", ids)).data || []) codes[p.user_id] = p.code;
+        for (const p of (await db.from("players").select("user_id,code,pid").in("user_id", ids)).data || []) codes[p.user_id] = p.pid || p.code;
       }
       return json({ log: (data || []).map((r) => ({ at: r.at, action: r.action, theme: r.theme, note: r.note, name: names[r.target] || "Pemain", code: codes[r.target] || "" })) });
     }

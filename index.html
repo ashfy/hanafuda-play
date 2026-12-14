@@ -109,6 +109,40 @@ body.inchat{overflow:hidden}
 .ptiles .tile .bdg{box-shadow:0 0 0 2px light-dark(#fff,#2a1c18)}
 .pcode[hidden]{display:none}.pcode{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:-8px 0 20px;padding:10px 16px;border-radius:14px;background:light-dark(#f4ead6,#ffffff0c)}
 .pcode span{font-size:14px;opacity:.75}.pcode b{font:800 20px/1 ui-monospace,Menlo,monospace;letter-spacing:.12em;flex:1}
+.pcode a.mini{text-decoration:none;display:inline-flex;align-items:center}
+.pedit .fseg button{color:inherit;border-color:light-dark(#1c141026,#ffffff30)}.pedit .fseg button.on{color:#fff}
+.pedit input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:12px;border:1.5px solid light-dark(#1c141030,#ffffff30);background:light-dark(#fff,#00000030);color:inherit}
+.pshow{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:6px;max-height:260px;overflow-y:auto;padding:2px}
+.pshow button{padding:0;border:3px solid transparent;border-radius:8px;background:none;cursor:pointer;position:relative}.pshow button img{width:100%;display:block;border-radius:5px}
+.pshow button.on{border-color:var(--seal)}.pshow button.on::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--seal);color:#fff;font:800 12px/20px system-ui;text-align:center}
+.prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.prow .msg{font-size:14px;opacity:.8}
+.pm{max-width:460px;margin:0 auto}
+.pmc{background:#fbf5e8;color:#1c1410;border:6px solid var(--seal);outline:2px solid var(--gold);outline-offset:2px;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+.pmc .top{display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:700;color:#9a1f24}
+.pmc .ava{position:relative;width:120px;height:120px}
+.pmc .ava>img,.pmc .ava>span{width:120px;height:120px;border-radius:50%;object-fit:cover;background:var(--gold);display:grid;place-items:center;font:800 48px/1 "Shippori Mincho B1",serif;color:#2a1a08}
+.pmc .ava>img.rkm{position:absolute;right:-14px;bottom:-6px;width:56px;height:56px;border-radius:0;background:none;object-fit:contain}
+.pmc .ava .dot{position:absolute;left:6px;bottom:8px;width:18px;height:18px;box-shadow:0 0 0 3px #fbf5e8}
+.pmc h2{margin:0;font-size:28px;line-height:1.1;overflow-wrap:anywhere}
+.pmc .ln{font-size:14px;font-weight:700;color:#9a1f24}
+.pmc .ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
+.pmc .ps div{background:#f1e4cc;border-radius:10px;padding:8px 2px}.pmc .ps b{display:block;font-size:19px}.pmc .ps span{font-size:13px}
+.pmc .yk{width:100%;text-align:left;font-size:14px;margin:0}
+.pmfan{display:flex;justify-content:center;align-items:flex-end;height:120px;margin-top:4px}
+.pmfan img{width:64px;border-radius:5px;margin:0 -9px;transform:rotate(var(--r)) translateY(var(--y));box-shadow:0 2px 6px #0003}
+.pmc .bio{margin:0;font-style:italic;overflow-wrap:anywhere}
+.pmc .lock{margin:0;font-size:14px;background:#f1e4cc;border-radius:10px;padding:10px 12px}
+.pmchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pmchips span{background:#f1e4cc;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
+.pmbtn{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.pmbtn .btn{flex:1 1 130px}.pmbtn .btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}
+.pmh2h{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:light-dark(#f1e4cc,#ffffff10);font-size:15px}
+.pm h3{font-size:17px;margin:18px 0 4px}
+.pmact{list-style:none;margin:0;padding:0}.pmact li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid light-dark(#1c141018,#ffffff20)}
+.pmact i{flex:none;width:40px;height:40px;border-radius:9px;display:grid;place-items:center;font:800 16px/1 "Shippori Mincho B1",serif;background:var(--gold);color:#2a1a08;overflow:hidden}
+.pmact i img{width:100%;height:100%;object-fit:contain}.pmact i.w{background:#2e7d4f;color:#fff;font-family:system-ui}.pmact i.l{background:var(--seal);color:#fff;font-family:system-ui}.pmact i.d{background:#6b5a4c;color:#fff;font-family:system-ui}
+.pmact b{display:block;line-height:1.3}.pmact small{opacity:.75;font-size:13px}
+.frl li.frw{display:flex;align-items:center;gap:4px}.frl li.frw .fr{flex:1}.frl li.frw .pf{flex:none;padding:0 12px}
+.chhead .who2{display:flex;align-items:center;gap:10px;flex:1;min-width:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.lb .nm button{border:0;background:none;color:inherit;font:inherit;padding:0;cursor:pointer;text-align:left;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ofl{max-height:46vh;overflow-y:auto;margin:0 -6px}.ofl .fr .go{font-size:20px}
 .fbox .fr{color:#1c1410}.fbox .dot{box-shadow:0 0 0 2.5px #fbf5e8}
 .fbox .mini{color:#1c1410;display:inline-flex;align-items:center;text-decoration:none}
@@ -567,6 +601,7 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <h2 id="pname">Profil</h2>
     <div class="acct" data-acct></div>
     <div class="pcode" id="pcode" hidden></div>
+    <div class="pedit" id="pedit" hidden></div>
     <div class="menu ptiles" id="ptiles"></div>
     <h3 class="sub">Statistik</h3>
     <div class="stats" id="pstats"></div>
@@ -589,6 +624,12 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <ol class="lb" id="rkLb"></ol>
     <h3 class="sub">Aturan Ranked</h3>
     <p class="small">6 ronde, modal 30文 untuk kedua pemain. Tabungan waktu 60 detik, bertambah 10 detik tiap giliranmu (maksimal 60). Timer berhenti saat animasi kartu. <b>Waktu habis atau keluar di tengah pertandingan = kalah.</b> 5 pertandingan pertama adalah penempatan. Setelah mencapai sebuah tier, kamu baru turun tier kalau kalah 3 kali berturut-turut di batas bawah tier itu.</p>
+  </div></section>
+</div>
+<div data-view="pemain" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#menu" id="pmBack">← Kembali</a>
+    <div id="pmRoot"></div>
   </div></section>
 </div>
 <div data-view="teman" hidden>
@@ -756,7 +797,7 @@ async function checkResume(){const box=$('#resume');let has=false;try{has=!!(ses
    if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
    b.disabled=true;try{await HPO_ON.call({action:'leave',room:r.id})}catch(x){}box.hidden=true}}
  catch(e){box.hidden=true}}
-function renderMenu(){checkResume();const n=ls.get('hpo-name','');
+function renderMenu(){checkResume();if(FR&&FR.me())setTimeout(profSync,1500);const n=ls.get('hpo-name','');
  $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
  $('#menu').onclick=e=>{const rk=e.target.closest('[data-rk]');if(rk){rk.disabled=true;track('google_login',{from:'ranked'});HPO_ON.loginGoogle('#menu').catch(x=>{rk.disabled=false;alertErr(rk,x)});return}const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
  const Dy=ls.get('hpo-daily',{}),dueD=Dy.last!==today();
@@ -865,10 +906,10 @@ async function thBuy(theme,btn,msg){
  if(!(window.HPO_ON&&HPO_ON.user())){if(window.HPO_ON)HPO_ON.loginGoogle(location.hash||'#toko');return}
  btn.disabled=true;
  try{const r=await TH.shop({action:'checkout',theme,cur:TH.cur()});if(r&&r.url){location.href=r.url;return}}
- catch(err){const me=window.HPO_FR&&HPO_FR.me(),code=me&&me.code;msg.hidden=false;
+ catch(err){const me=window.HPO_FR&&HPO_FR.me(),code=me&&pidFmt(me.pid||me.code);msg.hidden=false;
   const M={usd_soon:'Pembayaran dalam dolar segera hadir. Untuk sekarang, ganti ke rupiah (IDR).',owned:'Sudah milikmu.',login:'Masuk dengan Google dulu.',gateway:'Halaman pembayaran gagal dibuat. Coba lagi sebentar lagi.'};
   if(M[err.message]){msg.hidden=false;msg.textContent=M[err.message];btn.disabled=false;return}
-  msg.innerHTML=err.message==='soon'?`Pembayaran otomatis segera hadir. Sementara itu, dukung lewat halaman <a href="#dukung">Dukung</a> dan tulis kode pertemananmu${code?` <b>${esc(code)}</b>`:''} di pesan donasi. Tema akan dibuka untukmu secara manual.`:'Gagal: '+esc(err.message)}
+  msg.innerHTML=err.message==='soon'?`Pembayaran otomatis segera hadir. Sementara itu, dukung lewat halaman <a href="#dukung">Dukung</a> dan tulis Profil ID-mu${code?` <b>${esc(code)}</b>`:''} di pesan donasi. Tema akan dibuka untukmu secara manual.`:'Gagal: '+esc(err.message)}
  btn.disabled=false}
 function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.every(t=>TH.owns(t.id)),act=TH.active();
  $('#tcur').innerHTML=`Harga dalam ${c==='idr'?'rupiah':'dolar AS'}. <button class="lnk" data-cur>${c==='idr'?'Pakai dolar (USD)':'Pakai rupiah (IDR)'}</button>`;
@@ -963,8 +1004,8 @@ function artClick(x,redraw){
  const w=x.closest('[data-awear]');if(w){TH.wearArt(+w.dataset.cid,w.dataset.awear);redraw();const sh=$('#asheet');if(sh&&!sh.hidden&&w.closest('#asheet'))artSheet(w.dataset.awear||TH.ARTS.find(q=>q.cid===+w.dataset.cid&&TH.ownsArt(q.id)).id);return true}
  return false}
 function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
- body.innerHTML=`<p class="tnote">Buka atau cabut tema untuk pemain lewat kode pertemanannya.</p>
-<p class="fq"><b>Kode pertemanan</b></p><div class="ain"><input id="aCode" autocomplete="off" maxlength="12" placeholder="Kode"><button id="aFind">Cek</button></div>
+ body.innerHTML=`<p class="tnote">Buka atau cabut tema untuk pemain lewat Profil ID-nya (kode lama juga bisa).</p>
+<p class="fq"><b>Profil ID</b></p><div class="ain"><input id="aCode" autocomplete="off" maxlength="12" placeholder="Profil ID"><button id="aFind">Cek</button></div>
 <p class="tnote" id="aWho"></p>
 <p class="fq"><b>Tema</b></p><select id="aTh"><option value="*">Semua tema</option>${TH.LIST.map(t=>`<option value="${t.id}">${esc(t.n)}</option>`).join('')}</select>
 <p class="fq"><b>Catatan</b> (opsional)</p><input id="aNote" maxlength="200" placeholder="Misal: donasi 13 Des, Rp49.000">
@@ -972,7 +1013,7 @@ function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
 <h3 class="fq">Riwayat</h3><div class="alog" id="aLog">Memuat…</div>`;
  const run=async b=>{try{return await TH.shop(b)}catch(e){return{error:e.message}}};
  const nm=x=>x==='*'?'semua tema':esc((TH.LIST.find(t=>t.id===x)||{n:x}).n);
- const who=r=>{$('#aWho').innerHTML=r.error?(r.error==='notfound'?'Kode tidak ditemukan.':'Gagal: '+esc(r.error)):`<b>${esc(r.name)}</b> (${esc(r.code)}) · ${r.owned.length?r.owned.map(nm).join(', '):'belum punya tema'}${r.ok?' ✓':''}`};
+ const who=r=>{$('#aWho').innerHTML=r.error?(r.error==='notfound'?'Profil ID tidak ditemukan.':'Gagal: '+esc(r.error)):`<b>${esc(r.name)}</b> (${esc(r.code)}) · ${r.owned.length?r.owned.map(nm).join(', '):'belum punya tema'}${r.ok?' ✓':''}`};
  const log=async()=>{const r=await run({action:'recent'});$('#aLog').innerHTML=r.error?'Gagal memuat.':(r.log.length?r.log.map(x=>`<div>${new Date(x.at).toLocaleString('id-ID',{dateStyle:'short',timeStyle:'short'})} · ${x.action==='grant'?'Buka':'Cabut'} <b>${nm(x.theme)}</b> → ${esc(x.name)} (${esc(x.code)})${x.note?` · ${esc(x.note)}`:''}</div>`).join(''):'Belum ada.')};
  $('#aFind').onclick=async()=>who(await run({action:'lookup',code:$('#aCode').value}));
  const act=a=>async e=>{const btn=e.currentTarget;btn.disabled=true;const r=await run({action:a,code:$('#aCode').value,theme:$('#aTh').value,note:$('#aNote').value});btn.disabled=false;who(r);if(!r.error){log();thRefresh()}};
@@ -999,7 +1040,7 @@ function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();renderKArt
 function renderProfil(){renderAcct();$('#ptiles').innerHTML=PTILES.map(tileHTML).join('');renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
  const stars=stStars(SP),ytot=Object.values(Yc).reduce((a,b)=>a+b,0),cu=stCur(SP);
  $('#pname').textContent=n?`Profil ${n}`:'Profil';
- const T=[[['Pemula','Murid Pinus','Murid Plum','Pendekar Sakura','Pendekar Wisteria','Penantang Iris','Penantang Peony','Ahli Hagi','Ahli Susuki','Ahli Krisan','Master Maple','Master Willow','Master Hanafuda'][Math.min(cu,12)],'Gelar'],[`${Math.min(cu,12)}/12`,'Dojo ditamatkan'],[`${stars} ★`,'Bintang story'],[`${SP.cards.length}/48`,'Kartu terkumpul'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian'],[ls.get('hpo-tut',0)?'Selesai':'Belum','Tutorial']];
+ const T=[[GELAR[Math.min(cu,12)],'Gelar'],[`${Math.min(cu,12)}/12`,'Dojo ditamatkan'],[`${stars} ★`,'Bintang story'],[`${SP.cards.length}/48`,'Kartu terkumpul'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian'],[ls.get('hpo-tut',0)?'Selesai':'Belum','Tutorial']];
  $('#pstats').innerHTML=T.map(t=>`<div class="stat"><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
  $('#pdojo').innerHTML=DOJOS.map((d,i)=>{const s=(SP.m[i]||[]).reduce((a,b)=>a+b,0);return `<div class="dbar"><span>${i+1}. ${d}</span><div><i style="width:${s/12*100}%"></i></div><em>${s?s+'/12 ★':(i>cu?'Terkunci':'–')}</em></div>`}).join('');
  const top=Object.entries(Yc).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
@@ -1089,10 +1130,10 @@ function frBadge(){const L=FR.list(),me=FR.me();const n=L.reduce((a,f)=>a+(f.sta
  document.querySelectorAll('[data-bdg]').forEach(b=>{b.hidden=!n;b.textContent=n>9?'9+':n});
  const on=L.filter(f=>f.status==='accepted'&&FR.presence(f.user_id)).length,fo=document.getElementById('frOn');if(fo){fo.hidden=!on;fo.textContent=`🟢 ${on} teman online`}}
 let frMsg='',frErr=false;
-const SHARE=c=>location.origin+location.pathname+'#add='+c;
-function renderPcode(){const el=$('#pcode');if(!el)return;const me=FR&&FR.me();if(!me){el.hidden=true;return}
- el.innerHTML=`<span>Kode pertemananmu</span><b>${esc(me.code)}</b><button class="mini" data-pc="share">Bagikan</button>`;el.hidden=false;
- el.onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;const url=SHARE(me.code),t='Ayo berteman dan main Hanafuda bareng aku!';if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t+' '+url);b.textContent='Link tersalin ✓'}}}
+const SHARE=c=>/^\d{8}$/.test(c)?PSHARE(c):location.origin+location.pathname+'#add='+c;const myId=me=>me.pid||me.code;
+function renderPcode(){const el=$('#pcode');if(!el)return;const me=FR&&FR.me();renderPedit();if(!me){el.hidden=true;return}profSync();
+ el.innerHTML=`<span>Profil ID</span><b>${esc(pidFmt(myId(me)))}</b><button class="mini" data-pc="share">Bagikan</button><a class="mini" href="#pemain" data-pc="view">Lihat profilku</a>`;el.hidden=false;
+ el.onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;if(b.dataset.pc==='view'){e.preventDefault();openProfile({pid:myId(me),uid:null});return}const url=SHARE(myId(me)),t='Ayo berteman dan main Hanafuda bareng aku!';if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t+' '+url);b.textContent='Link tersalin ✓'}}}
 function renderTeman(){const root=$('#frRoot');if(!root)return;const u=window.HPO_ON&&HPO_ON.user();
  if(!u){root.innerHTML=`<div class="acct" data-acct></div><p class="small">Teman & chat hanya untuk pemain yang masuk dengan Google, supaya daftar teman dan obrolanmu tidak hilang.</p>`;renderAcct();return}
  if(!FR.me()&&FR.err()){root.innerHTML=`<p class="frmsg err">${esc(FR.err())}</p><button class="mini" id="frRetry">Coba lagi</button>`;$('#frRetry').onclick=()=>{FR.retry().catch(()=>{});renderTeman()};return}
@@ -1100,20 +1141,105 @@ function renderTeman(){const root=$('#frRoot');if(!root)return;const u=window.HP
  const L=FR.list(),inc=L.filter(f=>f.status==='pending'&&f.requested_by!==me.id),out=L.filter(f=>f.status==='pending'&&f.requested_by===me.id),blk=L.filter(f=>f.status==='blocked');
  const rank=f=>({playing:1,online:2}[FR.presence(f.user_id)]||3);
  const fr=L.filter(f=>f.status==='accepted').sort((a,b)=>rank(a)-rank(b)||(new Date(b.last_at||0)-new Date(a.last_at||0)));
- root.innerHTML=`<div class="frcard"><h3>Kode pertemananmu</h3><div class="mycode"><b>${esc(me.code)}</b><button class="mini" data-f="copy">Salin kode</button><button class="mini" data-f="share">Bagikan link</button></div></div>
- <div class="frcard"><h3>Tambah teman</h3><form class="addrow" data-f="addf"><input id="frCode" maxlength="9" placeholder="Masukkan kode milik temanmu" autocomplete="off" autocapitalize="characters" aria-label="Kode teman"><button class="mini pri" type="submit">Tambah</button></form><p class="frmsg${frErr?' err':''}" aria-live="polite">${esc(frMsg)}</p></div>
- ${inc.length?`<div class="frcard"><h3>Permintaan masuk</h3><ul class="frl">${inc.map(f=>`<li class="fr">${avHTML(f)}<span class="nm"><b>${esc(f.name)}</b><small>ingin berteman</small></span><span class="acts"><button class="mini pri" data-f="acc" data-id="${f.user_id}">Terima</button><button class="mini" data-f="dec" data-id="${f.user_id}">Tolak</button></span></li>`).join('')}</ul></div>`:''}
- <div class="frcard"><h3>Teman (${fr.length})</h3>${fr.length?`<ul class="frl">${fr.map(f=>`<li><button class="fr" data-f="open" data-id="${f.user_id}">${avHTML(f,FR.presence(f.user_id))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}${f.last_kind?` · <span translate="no">${esc(prev(f))}</span>`:''}</small></span>${f.unread?`<span class="ub">${f.unread>9?'9+':f.unread}</span>`:''}</button></li>`).join('')}</ul>`:'<p class="frempty">Belum ada teman. Bagikan kode atau link-mu, atau masukkan kode temanmu di atas.</p>'}
+ root.innerHTML=`<div class="frcard"><h3>Profil ID-mu</h3><div class="mycode"><b>${esc(pidFmt(myId(me)))}</b><button class="mini" data-f="copy">Salin ID</button><button class="mini" data-f="share">Bagikan link</button></div></div>
+ <div class="frcard"><h3>Tambah teman</h3><form class="addrow" data-f="addf"><input id="frCode" maxlength="12" placeholder="Masukkan Profil ID temanmu" autocomplete="off" autocapitalize="characters" aria-label="Profil ID teman"><button class="mini pri" type="submit">Tambah</button></form><p class="frmsg${frErr?' err':''}" aria-live="polite">${esc(frMsg)}</p></div>
+ ${inc.length?`<div class="frcard"><h3>Permintaan masuk</h3><ul class="frl">${inc.map(f=>`<li class="fr"><button class="av2b" data-f="prof" data-id="${f.user_id}" aria-label="Lihat profil" style="border:0;background:none;padding:0;cursor:pointer">${avHTML(f)}</button><span class="nm"><b>${esc(f.name)}</b><small>ingin berteman</small></span><span class="acts"><button class="mini pri" data-f="acc" data-id="${f.user_id}">Terima</button><button class="mini" data-f="dec" data-id="${f.user_id}">Tolak</button></span></li>`).join('')}</ul></div>`:''}
+ <div class="frcard"><h3>Teman (${fr.length})</h3>${fr.length?`<ul class="frl">${fr.map(f=>`<li class="frw"><button class="fr" data-f="open" data-id="${f.user_id}">${avHTML(f,FR.presence(f.user_id))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}${f.last_kind?` · <span translate="no">${esc(prev(f))}</span>`:''}</small></span>${f.unread?`<span class="ub">${f.unread>9?'9+':f.unread}</span>`:''}</button><button class="mini pf" data-f="prof" data-id="${f.user_id}">Profil</button></li>`).join('')}</ul>`:'<p class="frempty">Belum ada teman. Bagikan Profil ID atau link-mu, atau masukkan Profil ID temanmu di atas.</p>'}
  ${out.length?`<h3 class="sub" style="font-size:15px;margin:14px 0 4px">Menunggu diterima</h3><ul class="frl">${out.map(f=>`<li class="fr">${avHTML(f)}<span class="nm"><b>${esc(f.name)}</b><small>permintaan terkirim</small></span><button class="mini" data-f="dec" data-id="${f.user_id}">Batalkan</button></li>`).join('')}</ul>`:''}
  ${blk.length?`<details class="blk"><summary>Diblokir (${blk.length})</summary><ul class="frl">${blk.map(f=>`<li class="fr">${avHTML(f)}<span class="nm"><b>${esc(f.name)}</b></span><button class="mini" data-f="unblk" data-id="${f.user_id}">Buka blokir</button></li>`).join('')}</ul></details>`:''}</div>`;
  root.onclick=async e=>{const b=e.target.closest('[data-f]');if(!b||b.tagName==='FORM')return;const id=b.dataset.id,f=b.dataset.f;
-  if(f==='copy'){navigator.clipboard&&navigator.clipboard.writeText(me.code);b.textContent='Tersalin ✓';return}
-  if(f==='share'){const url=SHARE(me.code),t='Ayo berteman dan main Hanafuda bareng aku!';if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t+' '+url);b.textContent='Link tersalin ✓'}return}
+  if(f==='copy'){navigator.clipboard&&navigator.clipboard.writeText(myId(me));b.textContent='Tersalin ✓';return}
+  if(f==='prof'){openProfile({pid:null,uid:id});return}
+  if(f==='share'){const url=SHARE(myId(me)),t='Ayo berteman dan main Hanafuda bareng aku!';if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t+' '+url);b.textContent='Link tersalin ✓'}return}
   if(f==='open'){openChat(id);return}
   b.disabled=true;try{if(f==='acc')await FR.respond(id,true);if(f==='dec')await FR.respond(id,false);if(f==='unblk')await FR.remove(id)}catch(x){frMsg=x.message;frErr=true;renderTeman()}};
  root.querySelector('[data-f=addf]').onsubmit=async e=>{e.preventDefault();const v=$('#frCode').value.trim();if(!v)return;await doAdd(v)}}
-async function doAdd(code){const M={sent:['Permintaan terkirim. Tunggu temanmu menerima.',0],accepted:['Kalian sekarang berteman! 🎉',0],already:['Kalian sudah berteman.',0],pending:['Permintaan sudah dikirim sebelumnya.',0],self:['Itu kodemu sendiri 😄',1],notfound:['Kode tidak ditemukan. Periksa lagi.',1],blocked:['Tidak bisa menambahkan pemain ini.',1]};
+async function doAdd(code){const M={sent:['Permintaan terkirim. Tunggu temanmu menerima.',0],accepted:['Kalian sekarang berteman! 🎉',0],already:['Kalian sudah berteman.',0],pending:['Permintaan sudah dikirim sebelumnya.',0],self:['Itu Profil ID-mu sendiri 😄',1],notfound:['Profil ID tidak ditemukan. Periksa lagi.',1],blocked:['Tidak bisa menambahkan pemain ini.',1]};
  try{const r=await FR.add(code);[frMsg,frErr]=M[r]||[r,1];track('friend_add',{r})}catch(x){frMsg=x.message||String(x);frErr=true}if(location.hash==='#teman')renderTeman()}
+/* ---------- public player profile (Profil ID) ---------- */
+const GELAR=['Pemula','Murid Pinus','Murid Plum','Pendekar Sakura','Pendekar Wisteria','Penantang Iris','Penantang Peony','Ahli Hagi','Ahli Susuki','Ahli Krisan','Master Maple','Master Willow','Master Hanafuda'];
+const pidFmt=p=>p&&/^\d{8}$/.test(p)?p.slice(0,4)+' '+p.slice(4):(p||'');
+const PSHARE=p=>location.origin+location.pathname+'#p='+p;
+let PM=null;try{PM=JSON.parse(sessionStorage.getItem('hpo-pm')||'null')}catch(e){}
+function openProfile(o){PM=o;try{sessionStorage.setItem('hpo-pm',JSON.stringify(o))}catch(e){}if(location.hash==='#pemain')renderPemain();else location.hash='pemain'}
+/* the stats card other players see: a small snapshot of this browser's progress */
+function profStats(){const SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Y=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{}),cu=stCur(SP);
+ return{t:Math.min(cu,12),dj:Math.min(cu,12),st:stStars(SP),c:SP.cards.length,fw:S.w||0,fl:S.l||0,fd:S.d||0,y:Object.entries(Y).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>String(x[0]).slice(0,40)),db:D.best||0}}
+let profBusy=false;
+async function profSync(){const me=FR&&FR.me();if(!me||profBusy)return;profBusy=true;
+ try{const st=profStats(),js=JSON.stringify(st);if(ls.get('hpo-pst','')!==me.id+js){await FR.saveProfile({stats:st});ls.set('hpo-pst',me.id+js)}
+  /* finished dojos go to the activity feed; the first sync only reports the latest one */
+  const SP=storyGet(),done=[...Array(12).keys()].filter(i=>((SP.m[i]||[])[3]||0)>0),key='hpo-actd-'+me.id,seen=ls.get(key,null);
+  const fresh=seen===null?done.slice(-1):done.filter(i=>!seen.includes(i));
+  for(const i of fresh)await FR.act('dojo',{i});
+  if(done.length===12&&(seen===null||seen.length<12))await FR.act('story',{all:1});
+  ls.set(key,done)}catch(e){}finally{profBusy=false}}
+function actHTML(a){const m=a.m||{},t=ago(a.at);
+ if(a.k==='rk'){const w=m.w===1?'w':m.w===0?'l':'d',vs=m.bot?'bot':(m.o?esc(m.o):'lawan'),dd=(m.d>0?'+':m.d<0?'−':'±')+Math.abs(m.d||0);
+  const old=(m.r||0)-(m.d||0),up=rkTier(m.r||0).t>rkTier(old).t&&m.d>0;
+  return `<li><i class="${w}">${w==='w'?'M':w==='l'?'K':'S'}</i><div><b>${w==='w'?'Menang':w==='l'?'Kalah':'Seri'} lawan <span translate="no">${vs}</span>, ${dd}</b><small>Ranked · ${m.r} rating · ${t}</small></div></li>`+(up?`<li><i><img src="ranks/${rkTier(m.r).t}.webp" alt=""></i><div><b>Naik ke tier ${rkTier(m.r).n}</b><small>Ranked · ${t}</small></div></li>`:'')}
+ if(a.k==='dojo')return `<li><i>${['松','梅','桜','藤','菖','牡','萩','芒','菊','紅','柳','桐'][m.i]||'道'}</i><div><b>Menamatkan Dojo ${esc(DOJOS[m.i]||'')}</b><small>Story · ${t}</small></div></li>`;
+ if(a.k==='story')return `<li><i>道</i><div><b>Menamatkan semua 12 dojo Story</b><small>Story · ${t}</small></div></li>`;
+ if(a.k==='own'){const id=String(m.t||'');let nm='',im='';
+  if(id==='*')nm='semua tema kartu';else if(/^art:/.test(id)&&TH){nm='artwork '+TH.artName(id);im=TH.artPreview(id)}else if(/^pack:/.test(id))nm='paket artwork';else{const x=TH&&TH.LIST.find(q=>q.id===id);nm='tema '+(x?x.n:id)}
+  return `<li><i>${im?`<img src="${esc(im)}" alt="">`:'札'}</i><div><b>Membuka ${esc(nm)}</b><small>Koleksi · ${t}</small></div></li>`}
+ return ''}
+async function renderPemain(){const root=$('#pmRoot');if(!root)return;
+ $('#pmBack').onclick=e=>{if(history.length>1){e.preventDefault();history.back()}};
+ if(!PM){root.innerHTML='<p>Profil tidak ditemukan.</p>';return}
+ const want=JSON.stringify(PM);if(root.dataset.k!==want)root.innerHTML='<p class="small">Memuat profil…</p>';root.dataset.k=want;
+ let p;try{p=await FR.profile(PM)}catch(e){root.innerHTML=`<p class="frmsg err">${esc(e.message||String(e))}</p>`;return}
+ if(root.dataset.k!==want)return;
+ if(!p){root.innerHTML='<div class="frcard"><h3>Profil tidak ditemukan</h3><p class="small" style="margin:0">Periksa lagi Profil ID-nya.</p></div>';return}
+ const me=FR.me(),u=window.HPO_ON&&HPO_ON.user(),R0=p.rank,rk=R0&&R0.games?rkTier(R0.rating):null,S=p.stats||{},sc=p.showcase||[];
+ const g=R0&&R0.games?R0:null,wr=g?Math.round(g.wins/g.games*100):(S.fw+S.fl+S.fd)>0?Math.round(S.fw/(S.fw+S.fl+S.fd)*100):null;
+ const joined=p.joined?new Date(p.joined).toLocaleDateString([],{month:'short',year:'numeric'}):'';
+ const pres=p.rel==='friend'?FR.presence(p.id):p.rel==='self'?'online':undefined;
+ const fan=sc.map((c,i)=>{const k=i-(sc.length-1)/2;return `<img src="cards/${+c}.webp" alt="" style="--r:${k*8}deg;--y:${Math.abs(k)*6}px">`}).join('');
+ const card=`<div class="pmc"><div class="top"><span>ID ${esc(pidFmt(p.pid))}</span><span>${joined?'Sejak '+esc(joined):''}</span></div>
+ <div class="ava">${p.avatar?`<img src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc((p.name||'?')[0].toUpperCase())}</span>`}${rk?`<img class="rkm" src="ranks/${rk.t}.webp" alt="${esc(rk.n)}">`:''}${pres!==undefined&&p.rel==='friend'?`<i class="dot ${pres==='online'?'on':pres==='playing'?'play':''}"></i>`:''}</div>
+ <h2 translate="no">${esc(p.name||'Pemain')}</h2>
+ <span class="ln">${g?`${esc(rkName(g.rating))} · ${g.rating}`:'Belum ada peringkat'}${p.full&&S.t!=null?` · ${esc(GELAR[S.t]||'')}`:''}</span>
+ <div class="pmchips"><span>${p.friends} teman</span>${p.mutual?`<span>${p.mutual} teman bersama</span>`:''}${p.rel==='friend'?`<span>${pres==='playing'?'Sedang bermain':pres==='online'?'Online':p.seen?'Aktif '+ago(p.seen):'Offline'}</span>`:''}</div>
+ ${p.full?`<div class="ps"><div><b>${wr==null?'–':wr+'%'}</b><span>${g?'Winrate ranked':'Winrate'}</span></div><div><b>${S.dj??0}/12</b><span>Dojo</span></div><div><b>${S.c??0}/48</b><span>Kartu</span></div></div>
+ ${(S.y||[]).length?`<p class="yk"><b>Yaku andalan:</b> ${S.y.map(esc).join(' · ')}</p>`:''}
+ ${fan?`<div class="pmfan">${fan}</div>`:''}
+ ${p.bio?`<p class="bio" translate="no">“${esc(p.bio)}”</p>`:''}`:`<p class="lock">🔒 Profil ini hanya untuk teman. Berteman dulu untuk melihat kartu dan statistiknya.</p>`}</div>`;
+ const isG=!u;let btn='';
+ if(p.rel==='self')btn=`<a class="btn pri" href="#profil">Edit profil</a><button class="btn" data-pm="share">Bagikan profil</button>`;
+ else if(isG)btn=`<button class="btn pri" data-pm="login">Masuk untuk berteman</button>`;
+ else if(p.rel==='friend')btn=`<button class="btn pri" data-pm="duel">⚔ Ajak duel</button><button class="btn" data-pm="chat">Chat</button>`;
+ else if(p.rel==='out')btn=`<button class="btn" disabled>Permintaan terkirim</button>`;
+ else if(p.rel==='in')btn=`<button class="btn pri" data-pm="acc">Terima pertemanan</button>`;
+ else if(p.rel==='none')btn=`<button class="btn pri" data-pm="add">Tambah teman</button>`;
+ const h=p.h2h&&p.h2h.n?`<p class="pmh2h"><b>Kamu vs <span translate="no">${esc(p.name)}</span> di Ranked:</b> ${p.h2h.w} menang · ${p.h2h.l} kalah</p>`:'';
+ const act=p.act?`<h3>Aktivitas terbaru</h3>${p.act.length?`<ul class="pmact">${p.act.map(actHTML).join('')}</ul>`:'<p class="small" style="margin:4px 0 0">Belum ada aktivitas.</p>'}${p.rel==='self'?'<p class="small">Aktivitas hanya terlihat oleh temanmu.</p>':''}`:(p.full?'<p class="small">Aktivitas terbaru hanya terlihat oleh teman.</p>':'');
+ root.innerHTML=`<div class="pm">${card}<div class="pmbtn">${btn}</div><p class="frmsg" id="pmMsg" aria-live="polite"></p>${h}${act}</div>`;
+ root.onclick=async e=>{const b=e.target.closest('[data-pm]');if(!b)return;const a=b.dataset.pm,msg=$('#pmMsg');
+  if(a==='share'){const url=PSHARE(p.pid),t='Lihat profil Hanafuda-ku!';if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);b.textContent='Link tersalin ✓'}return}
+  if(a==='login'){HPO_ON.loginGoogle('#p='+p.pid).catch(x=>msg.textContent=x.message);return}
+  if(a==='chat'){openChat(p.id);return}if(a==='duel'){openChat(p.id,true);return}
+  b.disabled=true;try{if(a==='add'){const r=await FR.add(p.pid);track('friend_add',{r,from:'profile'})}if(a==='acc')await FR.respond(p.id,true);renderPemain()}catch(x){b.disabled=false;msg.textContent=x.message||String(x)}}}
+/* own profile page: Profil ID box and the public profile editor */
+let PE=null;
+function renderPedit(){const el=$('#pedit');if(!el)return;const me=FR&&FR.me();if(!me){el.hidden=true;return}
+ const SP=storyGet(),have=[...new Set(SP.cards)].sort((a,b)=>a-b);
+ if(!PE||PE.id!==me.id)PE={id:me.id,bio:me.bio||'',privacy:me.privacy||'public',showcase:(me.showcase||[]).slice(0,5)};
+ el.innerHTML=`<div class="frcard"><h3>Profil publik</h3>
+ <p class="fq"><b>Bio</b></p><input id="peBio" maxlength="120" placeholder="Tulis sesuatu tentang gayamu bermain" value="${esc(PE.bio)}" aria-label="Bio">
+ <p class="fq"><b>Siapa yang bisa melihat kartu profilmu</b></p><div class="fseg"><button data-pv="public" class="${PE.privacy==='public'?'on':''}">Publik</button><button data-pv="friends" class="${PE.privacy==='friends'?'on':''}">Teman saja</button></div>
+ <p class="small" style="margin-top:8px">${PE.privacy==='public'?'Semua pemain bisa melihat kartu profilmu.':'Selain teman, orang hanya melihat foto, nama, dan rank-mu.'} Aktivitas terbaru selalu hanya untuk teman. Email tidak pernah ditampilkan.</p>
+ <p class="fq"><b>Etalase kartu</b> (pilih sampai 5 dari kartu yang sudah kamu kumpulkan)</p>
+ ${have.length?`<div class="pshow">${have.map(c=>{const k=PE.showcase.indexOf(c);return `<button data-pc="${c}" class="${k>=0?'on':''}" data-n="${k+1}" aria-pressed="${k>=0}"><img src="cards/${c}.webp" alt="" loading="lazy"></button>`}).join('')}</div>`:'<p class="small" style="margin:0">Kumpulkan kartu di Story dulu untuk mengisi etalase.</p>'}
+ <div class="prow"><button class="mini pri" data-pe="save">Simpan profil</button><a class="mini" href="#pemain" data-pe="view">Lihat sebagai orang lain</a><span class="msg" id="peMsg" aria-live="polite"></span></div></div>`;
+ el.hidden=false;
+ $('#peBio').oninput=e=>{PE.bio=e.target.value};
+ el.onclick=async e=>{const v=e.target.closest('[data-pv]');if(v){PE.privacy=v.dataset.pv;renderPedit();return}
+  const c=e.target.closest('[data-pc]');if(c){const n=+c.dataset.pc,k=PE.showcase.indexOf(n);if(k>=0)PE.showcase.splice(k,1);else if(PE.showcase.length<5)PE.showcase.push(n);else{$('#peMsg').textContent='Etalase sudah 5 kartu.';return}renderPedit();return}
+  const b=e.target.closest('[data-pe]');if(!b)return;
+  if(b.dataset.pe==='view'){e.preventDefault();openProfile({pid:me.pid,uid:null});return}
+  b.disabled=true;$('#peMsg').textContent='Menyimpan…';
+  try{await FR.saveProfile({bio:PE.bio.trim(),privacy:PE.privacy,showcase:PE.showcase,stats:profStats()});$('#peMsg').textContent='Tersimpan ✓';track('profile_save',{})}catch(x){$('#peMsg').textContent=x.message||String(x)}finally{b.disabled=false}}}
 /* chat */
 let CH={id:null,msgs:[],duel:false};
 function openChat(id,duel){try{sessionStorage.setItem('hpo-chat',id)}catch(e){}CH={id,msgs:[],duel:!!duel};if(location.hash==='#chat')renderChat();else location.hash='chat'}
@@ -1132,7 +1258,7 @@ async function renderChat(){const root=$('#chRoot');let id=CH.id;if(!id){try{id=
  if(!FR.me()){root.innerHTML='<p class="frempty" style="padding:20px">Menyambungkan…</p>';try{await FR.start()}catch(e){root.innerHTML=`<p class="frmsg err" style="padding:20px">${esc(e.message)}</p>`;return}}
  const f=FR.list().find(x=>x.user_id===id&&x.status==='accepted');if(!f){location.hash='teman';return}
  const o=Object.assign({r:6,c:30},ls.get('kk-online-set',{}));
- root.innerHTML=`<div class="chhead" id="chHead"><a class="bk" href="#teman" aria-label="Kembali">←</a>${avHTML(f,FR.presence(f.user_id))}<div class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></div><div class="chmenu"><button aria-label="Opsi" data-c="menu">⋯</button><div hidden><button data-c="remove">Hapus teman</button><button data-c="block">Blokir</button></div></div></div>
+ root.innerHTML=`<div class="chhead" id="chHead"><a class="bk" href="#teman" aria-label="Kembali">←</a><button class="who2" data-c="prof" aria-label="Lihat profil">${avHTML(f,FR.presence(f.user_id))}<div class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></div></button><div class="chmenu"><button aria-label="Opsi" data-c="menu">⋯</button><div hidden><button data-c="remove">Hapus teman</button><button data-c="block">Blokir</button></div></div></div>
  <div class="chbody" id="chBody"><p class="chday">Memuat…</p></div>
  <div id="chDuel"></div>
  <div class="chquick">${QUICK.map(q=>`<button data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
@@ -1145,6 +1271,7 @@ async function renderChat(){const root=$('#chRoot');let id=CH.id;if(!id){try{id=
   const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;drawDuel();return}
   const b=e.target.closest('[data-c]');const mn=root.querySelector('.chmenu div');if(!b){if(mn)mn.hidden=true;return}const c=b.dataset.c;
   if(c==='menu'){mn.hidden=!mn.hidden;return}
+  if(c==='prof'){openProfile({pid:null,uid:id});return}
   if(c==='remove'||c==='block'){if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent=(c==='block'?'Blokir':'Hapus')+'? Tekan lagi';return}
    try{c==='block'?await FR.block(id):await FR.remove(id);location.hash='teman'}catch(x){toast('Gagal',x.message)}return}
   if(c==='duel'){CH.duel=!CH.duel;drawDuel();return}
@@ -1165,7 +1292,7 @@ if(FR)FR.on((t,d)=>{if(t==='ready'){let pa='';try{pa=sessionStorage.getItem('hpo
  const v=location.hash.slice(1)||'menu';
  if(t==='msg'){if(v==='chat'&&CH.id===d.sender){CH.msgs.push(d);drawMsgs();if(document.visibilityState==='visible')FR.read(d.sender)}
   else if(d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender),d.kind!=='invite')}}
- if(t==='list'||t==='presence'||t==='ready'){frBadge();if(v==='teman')renderTeman();if(v==='chat')chHead();if(v==='profil'&&t==='ready')renderPcode()}
+ if(t==='list'||t==='presence'||t==='ready'){frBadge();if(v==='teman')renderTeman();if(v==='chat')chHead();if(v==='profil'&&t==='ready')renderPcode();if(t==='ready')profSync()}
  if(t==='error'&&v==='teman')renderTeman()});
 
 /* ---------- update check (home-screen apps have no reload button) ---------- */
@@ -1180,7 +1307,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['ranked','menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat};
+const frame=$('#frame'),VIEWS=['ranked','menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -1218,10 +1345,12 @@ async function rkBoard(){const u=HPO_ON.user();if(!u)return;
  try{const sb=await HPO_ON.client();let q=sb.from('ranked_players').select('user_id,name,rating,games').gt('games',0).order('rating',{ascending:false}).limit(100);
   if(rkTab==='fr'){const ids=(window.HPO_FR?HPO_FR.list():[]).filter(f=>f.status==='accepted').map(f=>f.user_id).concat(u.id);q=q.in('user_id',ids)}
   const{data,error}=await q;if(error)throw error;
-  lb.innerHTML=(data||[]).length?data.map((p,i)=>{const t=rkTier(p.rating);return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><em class="tk ti t${t.t}"><img src="ranks/${t.t}.webp" alt="${t.n}" draggable="false"></em><span class="nm" translate="no">${esc(p.name)}</span><span class="rt">${p.rating}</span></li>`}).join(''):`<li class="small">${rkTab==='fr'?'Belum ada teman yang main Ranked.':'Belum ada pemain berperingkat. Jadilah yang pertama!'}</li>`;
+  lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
+  lb.innerHTML=(data||[]).length?data.map((p,i)=>{const t=rkTier(p.rating);return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><em class="tk ti t${t.t}"><img src="ranks/${t.t}.webp" alt="${t.n}" draggable="false"></em><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${p.rating}</span></li>`}).join(''):`<li class="small">${rkTab==='fr'?'Belum ada teman yang main Ranked.':'Belum ada pemain berperingkat. Jadilah yang pertama!'}</li>`;
   if(RKME&&RKME.games){const{count}=await sb.from('ranked_players').select('user_id',{count:'exact',head:true}).gt('games',0).gt('rating',RKME.rating);$('#rkPos').textContent=`Posisimu: #${(count||0)+1}`}else $('#rkPos').textContent=''}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-function route(){const am=location.hash.match(/^#add=([A-Za-z0-9-]{4,9})$/);if(am){try{sessionStorage.setItem('hpo-add',am[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#teman')}
+function route(){const pm=location.hash.match(/^#p=([0-9]{8}|[A-Za-z0-9]{6})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
+ const am=location.hash.match(/^#add=([A-Za-z0-9-]{4,9})$/);if(am){try{sessionStorage.setItem('hpo-add',am[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#teman')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
  document.body.classList.toggle('playing',play);$('#play').hidden=!play;
