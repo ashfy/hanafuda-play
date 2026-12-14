@@ -1178,7 +1178,7 @@ function actHTML(a){const m=a.m||{},t=ago(a.at);
  if(a.k==='rk'){const w=m.w===1?'w':m.w===0?'l':'d',vs=m.bot?'bot':(m.o?esc(m.o):'lawan'),dd=(m.d>0?'+':m.d<0?'−':'±')+Math.abs(m.d||0);
   const old=(m.r||0)-(m.d||0),up=rkTier(m.r||0).t>rkTier(old).t&&m.d>0;
   return `<li><i class="${w}">${w==='w'?'M':w==='l'?'K':'S'}</i><div><b>${w==='w'?'Menang':w==='l'?'Kalah':'Seri'} lawan <span translate="no">${vs}</span>, ${dd}</b><small>Ranked · ${m.r} rating · ${t}</small></div></li>`+(up?`<li><i><img src="ranks/${rkTier(m.r).t}.webp" alt=""></i><div><b>Naik ke tier ${rkTier(m.r).n}</b><small>Ranked · ${t}</small></div></li>`:'')}
- if(a.k==='dojo')return `<li><i>${['松','梅','桜','藤','菖','牡','萩','芒','菊','紅','柳','桐'][m.i]||'道'}</i><div><b>Menamatkan Dojo ${esc(DOJOS[m.i]||'')}</b><small>Story · ${t}</small></div></li>`;
+ if(a.k==='dojo')return `<li><i>${['松','梅','桜','藤','菖','牡','萩','芒','菊','紅','柳','桐'][m.i]||'道'}</i><div><b>Menamatkan ${esc(DOJOS[m.i]||'Dojo')}</b><small>Story · ${t}</small></div></li>`;
  if(a.k==='story')return `<li><i>道</i><div><b>Menamatkan semua 12 dojo Story</b><small>Story · ${t}</small></div></li>`;
  if(a.k==='own'){const id=String(m.t||'');let nm='',im='';
   if(id==='*')nm='semua tema kartu';else if(/^art:/.test(id)&&TH){nm='artwork '+TH.artName(id);im=TH.artPreview(id)}else if(/^pack:/.test(id))nm='paket artwork';else{const x=TH&&TH.LIST.find(q=>q.id===id);nm='tema '+(x?x.n:id)}
