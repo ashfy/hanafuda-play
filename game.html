@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes vfall{to{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
 
 .rkres .bkb{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;background:linear-gradient(90deg,#d4a017,#f2c94c);color:#3a2300;font-weight:800;font-size:12.5px;letter-spacing:.02em;box-shadow:0 2px 6px #0003;animation:bkp .9s ease-out 1.3s both}@keyframes bkp{0%{transform:scale(0);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
-</style><script>if(/^#bebas/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script>/* inside the app, use the app's own online client: one connection, already signed in */try{if(window.parent!==window&&window.parent.HPO_ON)window.HPO_ON=window.parent.HPO_ON}catch(e){}</script><script src="theme.js"></script><script src="sound.js"></script></head><body>
+</style><script>if(/^#(bebas|tutor)/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script>/* inside the app, use the app's own online client: one connection, already signed in */try{if(window.parent!==window&&window.parent.HPO_ON)window.HPO_ON=window.parent.HPO_ON}catch(e){}</script><script src="theme.js"></script><script src="sound.js"></script></head><body>
 <style>
 #home{max-width:560px;margin:0 auto;padding:22px 14px calc(24px + env(safe-area-inset-bottom))}
 html:not(.emb) .emb-only{display:none}.emb .emb-only{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.emb #bFree{display:none}
@@ -188,8 +188,29 @@ img[src^="arts/"]{aspect-ratio:200/328;object-fit:cover}
 <div id="scM" class="sc"></div>
 <section id="hand" aria-label="Kartu di tanganmu"></section>
 </main>
+<div id="tspot" hidden></div><div id="tcoach" hidden translate="no" role="dialog" aria-live="polite"></div>
 <style>
 #modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9}
+/* tutorial coach */
+#tspot{position:fixed;z-index:60;border-radius:14px;box-shadow:0 0 0 200vmax rgba(10,2,3,.72);outline:2px solid var(--hi);outline-offset:2px;pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s}
+#tspot.soft{box-shadow:0 0 0 200vmax rgba(10,2,3,.5)}
+#tcoach{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(94vw,420px);background:var(--washi);color:var(--cink);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px #000a;font-size:15px;line-height:1.45}
+#tcoach .hd,.tcm .hd{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+#tcoach .hd i,.tcm .hd i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#b3262b;color:#fff;font:800 17px/1 "Shippori Mincho B1",serif;font-style:normal}
+#tcoach h3,.tcm h3{margin:0;font:800 17px "Shippori Mincho B1",serif;color:#b3262b}
+#tcoach .hd span,.tcm .hd span{margin-left:auto;font-size:11px;opacity:.55;white-space:nowrap}
+#tcoach p{margin:4px 0}
+#tcoach .row{display:flex;justify-content:flex-end;margin-top:6px}
+#tcoach button{font:700 14px "Zen Kaku Gothic New",system-ui,sans-serif;border:0;border-radius:10px;padding:8px 16px;background:#b3262b;color:#fff;cursor:pointer}
+#tcoach .tap{font-size:13px;font-weight:700;color:#b3262b;display:flex;align-items:center;gap:6px;margin-top:2px}#tcoach .tap::before{content:'👆';font-size:16px}
+#tcoach .bar{height:4px;background:#0001;border-radius:2px;margin-top:8px;overflow:hidden}#tcoach .bar i{display:block;height:100%;background:#b3262b}
+.tmc{display:inline-flex;gap:3px;vertical-align:middle}.tmc img{width:22px;border-radius:3px;box-shadow:0 1px 2px #0005}
+.tcm{text-align:left;background:#f1e6cf;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}.tcm p{margin:4px 0 0}
+#game .card.ton{z-index:25!important}
+#game .card.ton::after{content:'';position:absolute;inset:-4px;border:3px solid #ffd21f;border-radius:9px;box-shadow:0 0 14px #ffd21f;animation:blink .9s ease-in-out infinite alternate;pointer-events:none}
+#game .card.toff{filter:brightness(.5) saturate(.6)}
+#modal button.tgo{box-shadow:0 0 0 3px #ffd21f,0 0 16px #ffd21f}#modal button[disabled]{opacity:.4;cursor:not-allowed}
+.box .row.col{flex-direction:column}.tend{text-align:center}.tend .seal{margin:0 auto}.tbig{text-align:center;font:800 34px "Shippori Mincho B1",serif;color:#b3262b;margin:2px 0}.tlist{text-align:left;padding-left:20px;margin:6px 0}.tlist li{margin:3px 0}
 #modal[hidden]{display:none}
 #setp{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:10}#setp[hidden]{display:none}
 .sprow{display:flex;gap:8px;margin-top:14px}.sprow button{flex:1}
@@ -413,7 +434,7 @@ function openSet(){const p=$('#setp');SND.panel($('#spBody'));p.hidden=false;SND
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sp2]');if(b){$('#setp').hidden=true;if(b.dataset.sp2==='quit')$('#bBack').click();return}
  if(e.target.id==='setp'){$('#setp').hidden=true;return}
  const bt=e.target.closest('button');if(bt&&!bt.classList.contains('card')&&!bt.closest('#setp'))SND.play('tap')},true);
-function toMenu(to){to=to||'menu';SND.bgm(false);try{window.parent.postMessage({kk:'menu',to},'*')}catch(e){}try{window.parent.location.hash=to}catch(e){}}
+function toMenu(to){tutOff();to=to||'menu';SND.bgm(false);try{window.parent.postMessage({kk:'menu',to},'*')}catch(e){}try{window.parent.location.hash=to}catch(e){}}
 if(EMB)document.documentElement.classList.add('emb');
 /* ---------- state ---------- */
 let G=null,busy=false,prog={u:0,st:{}},stats={w:0,l:0,d:0},story=null;
@@ -467,7 +488,7 @@ function renderHome(){const mo=monthNow(),cur=curDojo();
   const dots=[0,1,2,3].map(j=>`<i class="${mStars(i,j)?'on':''}${j===3?' boss':''}"></i>`).join('');
   return `<button class="dj${i===cur?' cur':''}${open?'':' lock'}" data-l="${i}" ${open?'':'disabled'}><span class="pt"><img src="${d.img}" alt="" loading="lazy"><em>${d.k}</em></span><span class="dt"><b>${i+1}. ${d.n}${i===mo?' <span class="mo">Bulan ini</span>':''}</b><small>${open?`${d.s} · ${d.t}`:'Terkunci, kalahkan sensei sebelumnya'}</small>${open?`<span class="dots">${dots}<small>${done?'Tamat':`Lawan ${nx+1}/4`}</small></span>`:''}</span><span class="stars">${open?`${st}<small>/12★</small>`:''}</span></button>`}).join('')}
 
-function goHome(){SND.bgm(false);G=null;busy=false;$('#kbar').hidden=true;document.body.classList.remove('kb');$('#game').hidden=true;$('#home').hidden=EMB&&ENTRY.startsWith('bebas');$('#modal').hidden=true;renderHome();scrollTo(0,0)}
+function goHome(){tutOff();SND.bgm(false);G=null;busy=false;$('#kbar').hidden=true;document.body.classList.remove('kb');$('#game').hidden=true;$('#home').hidden=EMB&&ENTRY.startsWith('bebas');$('#modal').hidden=true;renderHome();scrollTo(0,0)}
 
 async function openDojo(i){const d=DOJO[i];if(!dojoOpen(i))return;const nx=nextMatch(i),mo=monthNow()===i;
  const rows=d.matches.map((m,j)=>{const ok=j===0||mStars(i,j-1)>0,st=mStars(i,j);
@@ -493,7 +514,7 @@ async function gather(){const pile=$('#pile');if(!pile||RM.matches)return;const 
  els.forEach((e,i)=>{const r=e.getBoundingClientRect();if(!r.width)return;e.animate([{transform:e.style.transform||'none',opacity:1},{transform:`translate(${P.left-r.left}px,${P.top-r.top}px) scale(${P.width/r.width})`,opacity:.9}],{duration:420,delay:i*8,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'})});
  await wait(420+els.length*8)}
 async function nextRound(){const g=G;g.round++;g.sawStop=false;let d;g.fast=false;
- do{d=shuffle(DECK.slice())}while(d.slice(16,24).some((c,i,a)=>a.filter(x=>x.m===c.m).length===4));
+ if(g.tut)d=tutDeck();else do{d=shuffle(DECK.slice())}while(d.slice(16,24).some((c,i,a)=>a.filter(x=>x.m===c.m).length===4));
  busy=true;
  /* empty the table first (no gathering animation), then deal */
  Object.assign(g,{hands:[[],[]],field:[],deck:d.slice(),cap:[[],[]],koi:[0,0],last:[0,0],turn:g.dealer,sel:null,choose:null,drawn:null,land:null,ended:false,hideHand:false,lift:null,reveal:false,instCards:null,lastY:[[],[]],klog:[[],[]],msg:''});
@@ -501,6 +522,7 @@ async function nextRound(){const g=G;g.round++;g.sawStop=false;let d;g.fast=fals
  /* deal everything at once from the deck, like before */
  Object.assign(g,{hands:[d.slice(0,8).sort((a,b)=>a.id-b.id),d.slice(8,16)],field:d.slice(16,24),deck:d.slice(24),dealing:true});
  show();await wait(1100);if(g!==G)return;
+ if(g.tut){await banner('練習','Ronde latihan · kamu jalan duluan',1250);if(g!==G)return;await g.tut.intro();if(g!==G)return;return loop()}
  await banner(`${g.round}月`,`${MON[(g.round-1)%12]} · ronde ${g.round} dari ${g.rounds} · ${g.dealer===0?'kamu':g.ai.s} jalan duluan`,1250);if(g!==G)return;
  const inst=[instant(g.hands[0]),instant(g.hands[1])];
  if(inst[0]||inst[1]){const w=inst[g.dealer]?g.dealer:inst[0]?0:1,cs=instantCards(g.hands[w]);
@@ -509,8 +531,9 @@ async function nextRound(){const g=G;g.round++;g.sawStop=false;let d;g.fast=fals
 
 async function loop(){const g=G;
  if(!g.hands[0].length&&!g.hands[1].length)return endRound(null);
- if(g.turn===1){busy=true;setMsg(g.ai.s+' berpikir…');show();await wait(650+Math.random()*400);if(g!==G)return;const mv=aiMove();doTurn(1,mv[0],mv[1])}
- else{if(g.tb){const k=g.round+':'+g.hands[0].length;if(k!==g.tb.key){g.tb.key=k;g.tb.clock=Math.min(g.tb.bank,g.tb.clock+g.tb.add)}}busy=false;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show()}}
+ if(g.tut&&g.turn===1){await g.tut.at('turn',1);if(g!==G)return}
+ if(g.turn===1){busy=true;setMsg(g.ai.s+' berpikir…');show();await wait(650+Math.random()*400);if(g!==G)return;const mv=g.tut?g.tut.aiMove():aiMove();doTurn(1,mv[0],mv[1])}
+ else{if(g.tb){const k=g.round+':'+g.hands[0].length;if(k!==g.tb.key){g.tb.key=k;g.tb.clock=Math.min(g.tb.bank,g.tb.clock+g.tb.add)}}busy=false;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show();if(g.tut)g.tut.at('turn',0)}}
 
 async function resolve(p,c,t,from){const g=G,ms=g.field.filter(x=>x.m===c.m);
  if(!ms.length){g.field.push(c);if(from)SRC[c.id]=from;show();await wait(480);return}
@@ -519,12 +542,16 @@ async function resolve(p,c,t,from){const g=G,ms=g.field.filter(x=>x.m===c.m);
  g.land=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[p].push(c,...take);show();await wait(480)}
 
 async function doTurn(p,card,target){const g=G,who=p?g.ai.s:'Kamu';busy=true;g.sel=null;
+ if(g.tut){g.tut.allow=null;g.tut.hide()}
  g.hands[p]=g.hands[p].filter(c=>c!==card);setMsg(`${who} memainkan ${label(card)}.`);
  await resolve(p,card,target,p?'opp':null);if(g!==G)return;
+ if(g.tut){await g.tut.at('play',p);if(g!==G)return}
  const d=g.deck.pop();g.drawn=d;SRC[d.id]='deck';setMsg(`${who} membuka ${label(d)}.`);show();await wait(750);if(g!==G)return;
+ if(g.tut){await g.tut.at('drawn',p);if(g!==G)return}
  const ms=g.field.filter(c=>c.m===d.m);let t=null;
  if(ms.length===2){if(p===0)g.wait=1;t=p===0?await askChoose(d):bestFor(1,ms);g.wait=0}if(g!==G)return;
  g.drawn=null;await resolve(p,d,t);if(g!==G)return;
+ if(g.tut){await g.tut.at('draw',p);if(g!==G)return}
  const before=g.lastY[p]||[],ys=yaku(g.cap[p]),tot=score(g.cap[p]);
  if(tot>g.last[p]){g.last[p]=tot;g.lastY[p]=ys.map(y=>y[0]);
   /* every yaku held, one by one, then the total */
@@ -593,7 +620,7 @@ async function modalLook(html,barText,barBtns){const g=G;for(;;){const a=await m
 function koiBar(tot){const k=$('#kbar');k.innerHTML=`<p>Lihat meja dulu, lalu putuskan. Total kamu: <b>${tot} poin</b></p><div class="row"><button data-k2="back" class="ghost">Detail</button><button data-k2="koi">Koi-Koi!</button><button data-k2="stop" class="pri">Stop</button></div>`;
  k.hidden=false;document.body.classList.add('kb');setMsg('Lihat meja dulu — pilih Stop atau Koi-Koi di bawah.');
  return new Promise(r=>{k.onclick=e=>{const b=e.target.closest('[data-k2]');if(!b)return;k.hidden=true;k.onclick=null;document.body.classList.remove('kb');r(b.dataset.k2)}})}
-async function askKoi(){const g=G,tot=g.last[0];const _r=await askKoi0(g,tot);track('decision',{choice:_r?'stop':'koi',pts:tot,round:g.round});return _r}
+async function askKoi(){const g=G,tot=g.last[0];if(g.tut)return g.tut.koi();const _r=await askKoi0(g,tot);track('decision',{choice:_r?'stop':'koi',pts:tot,round:g.round});return _r}
 /* Emperor (Arena): stages if you stop now, each cut by the Koi-Koi count (both players) when it closed: none −4, one −2, two+ 0 */
 const empCut=n=>n<=0?4:n===1?2:0;
 function empStages(g){const sn=g.klog[0]||[],at=g.kat||[],n=g.koi[0]+g.koi[1],seen=new Map(),st=[],cuts=[];
@@ -605,7 +632,7 @@ async function askKoi0(g,tot){
   if(g!==G)return true;if(a!=='look')return a==='stop';
   const b=await koiBar(tot);if(g!==G)return true;if(b!=='back')return b==='stop'}}
 
-async function endRound(w,special){const g=G;busy=true;g.ended=true;g.sel=null;g.choose=null;show();let pts=0,pay=0,body='',notes=[],mults=[];
+async function endRound(w,special){const g=G;if(g.tut)return tutEnd(w);busy=true;g.ended=true;g.sel=null;g.choose=null;show();let pts=0,pay=0,body='',notes=[],mults=[];
  if(w!==null){
   if(special){pts=6;body=`<ul class="yl"><li><span>${special}</span><b>6 poin</b></li></ul>${cg(g.instCards||[],'big')}`}
   else{const base=score(g.cap[w]),M=[];pts=base;if(pts>=7){pts*=2;M.push('7 poin atau lebih');mults.push('7 poin ke atas')}if(g.koi[1-w]){pts*=2;M.push(TKO(w?'Kamu':g.ai.s));mults.push((w?'Kamu':g.ai.s)+' sudah Koi-Koi')}body=ycards(g.cap[w])+sumBox(base,M,pts)}
@@ -685,7 +712,7 @@ async function helpBox(){const rows=DEF.map((M,m)=>`<span><b class="mc">${M[0]}<
 
 const busyEnd=()=>!!(G&&G.ended);
 function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
- $('#rd').textContent=(g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.rounds?g.round+'/'+g.rounds:'ronde '+g.round}`:'')+(g.online&&g.view&&g.view.arena&&g.view.arena.mode==='emperor'&&g.round?` · 皇 Stop (−${empCut(g.koi[0]+g.koi[1])})`.replace('(−0)','(0)'):'')+(uj?' · UJI artwork lawan':'');
+ $('#rd').textContent=g.tut?'Ronde latihan':(g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.rounds?g.round+'/'+g.rounds:'ronde '+g.round}`:'')+(g.online&&g.view&&g.view.arena&&g.view.arena.mode==='emperor'&&g.round?` · 皇 Stop (−${empCut(g.koi[0]+g.koi[1])})`.replace('(−0)','(0)'):'')+(uj?' · UJI artwork lawan':'');
  const tag=p=>`${g.dealer===p?' <i class="oya">親</i>':''}${g.koi[p]?` <em data-koi="${p}" role="button">Koi ×${g.koi[p]}</em>`:''}`;
  const box=p=>{const y=score(g.cap[p]),tmd=(g.online&&g.view&&g.view.timed)||(g.tb&&!p);return `<div data-p="${p}" class="${g.turn===p&&!busyEnd()?'turn':''}${tmd?' timed':''}"><span class="nm">${p&&g.ai.img?`<img class="oav" src="${g.ai.img}" alt="">`:''}${p?(g.ai.short||g.ai.s):'Kamu'}${tag(p)}${y?`<span class="pt">· ${y} poin</span>`:''}${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tms${tmVal(g,p)<10000?' low':''}" data-tms="${p}">${Math.max(0,Math.ceil(tmVal(g,p)/1000))}s</span>`:''}</span><b>${g.coins[p]}<small>文</small></b>${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tm${tmAct(g,p)?' act':''}${tmVal(g,p)<10000?' low':''}" data-tm="${p}"><i style="width:${Math.max(0,Math.min(100,tmVal(g,p)/tmBank(g)*100))}%"></i></span>`:''}</div>`};$('#scM').innerHTML=box(0);
  const caps=p=>{const cs=g.cap[p],gs=['B','A','R','C'].map(t=>[t,cs.filter(c=>c.t===t)]).filter(x=>x[1].length),N=cs.length,G2=gs.length;
@@ -701,8 +728,8 @@ function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
  const my=g.turn===0&&!busy;
  const H=g.hands[0],n=H.length,hw=Math.min(92,Math.max(62,innerWidth*.21)),W=Math.min(innerWidth,560)-48,step=n>1?Math.min(hw+6,(W-hw)/(n-1)):0,mid=(n-1)/2;
  $('#hand').innerHTML=H.map((c,i)=>{const d=i-mid,sel=g.sel===c||!!(g.lift&&g.lift.has(c.id)),tf=sel?'translateY(-22px)':`rotate(${(d*3).toFixed(1)}deg) translateY(${(d*d*1.4).toFixed(1)}px)`;
-  return btn(c,'h',(sel?' sel':'')+(my&&!sel&&g.field.some(x=>x.m===c.m)?' hint':'')).replace('<button ',`<button style="margin-left:${i?(step-hw).toFixed(1):0}px;transform:${tf};z-index:${sel?20:i+1};position:relative" `)}).join('');
- $('#msg').textContent=g.msg||''}
+  return btn(c,'h',(sel?' sel':'')+(my&&!sel&&!g.tut&&g.field.some(x=>x.m===c.m)?' hint':'')).replace('<button ',`<button style="margin-left:${i?(step-hw).toFixed(1):0}px;transform:${tf};z-index:${sel?20:i+1};position:relative" `)}).join('');
+ $('#msg').textContent=g.msg||'';if(g.tut)g.tut.paint()}
 
 /* FLIP: every card keeps its data-k; it slides from where it was to where it is now */
 const zoneOf=e=>e.dataset.z||(e.closest('[data-cap]')?'c':e.closest('#opp .backs')?'o':'?');
@@ -751,21 +778,21 @@ function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[da
   const base=e.style.transform||'';e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''} ${base}`},{transform:base||'none'}],{duration:(flip?560:440)*SPD(),easing:'cubic-bezier(.2,.8,.2,1)',delay:G.dealing?(i++)*40*SPD():0,fill:'backwards'})});
  for(const k in SRC)delete SRC[k];G.dealing=false}
 
-function onHand(c){const g=G;if(busy||g.turn!==0||g.choose)return;const ms=g.field.filter(x=>x.m===c.m);
+function onHand(c){const g=G;if(busy||g.turn!==0||g.choose)return;if(g.tut&&!g.tut.okHand(c))return g.tut.nope(c);const ms=g.field.filter(x=>x.m===c.m);
  if(g.sel===c){if(ms.length===2){setMsg('Ada dua pasangan — ketuk kartu meja yang ingin kamu ambil.');return}return playAct(c,null)}
- g.sel=c;setMsg(ms.length===0?'Tidak ada pasangan. Ketuk lagi untuk menaruhnya di meja.':ms.length===2?'Dua kartu cocok — ketuk kartu meja yang ingin kamu ambil.':ms.length===3?'Tiga kartu sebulan! Ketuk lagi untuk mengambil semuanya.':'Ketuk lagi, atau ketuk kartu meja ber-border kuning, untuk mengambil.');show()}
+ g.sel=c;setMsg(ms.length===0?'Tidak ada pasangan. Ketuk lagi untuk menaruhnya di meja.':ms.length===2?'Dua kartu cocok — ketuk kartu meja yang ingin kamu ambil.':ms.length===3?'Tiga kartu sebulan! Ketuk lagi untuk mengambil semuanya.':'Ketuk lagi, atau ketuk kartu meja ber-border kuning, untuk mengambil.');show();if(g.tut)g.tut.at('sel',0)}
 function onField(c){const g=G;if(g.choose){if(c.m===g.choose.m){const r=g.choose.r;g.choose=null;r(c)}return}
- if(busy||g.turn!==0||!g.sel||c.m!==g.sel.m)return;playAct(g.sel,c)}
+ if(busy||g.turn!==0||!g.sel||c.m!==g.sel.m)return;if(g.tut&&!g.tut.okField(c))return g.tut.nope(c);playAct(g.sel,c)}
 document.addEventListener('click',e=>{if(!G||!$('#modal').hidden)return;const k=e.target.closest('[data-koi]');if(k){showKoi(+k.dataset.koi);return}const cp=e.target.closest('[data-cap]');if(cp)showPile(+cp.dataset.cap)});
 document.addEventListener('pointerdown',()=>{if(G&&G.hideHand)G.fast=true});
-function unsel(){const g=G;if(!g||!g.sel||busy||g.choose)return;g.sel=null;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show()}
+function unsel(){const g=G;if(!g||!g.sel||busy||g.choose||g.tut)return;g.sel=null;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show()}
 document.addEventListener('click',e=>{if(!G||!$('#modal').hidden||!$('#kbar').hidden)return;const b=e.target.closest('.card');
  if(!b||b.dataset.z==='d'||b.dataset.z==='l'||(b.dataset.z==='f'&&!G.choose&&G.sel&&DECK[+b.dataset.id].m!==G.sel.m)){if(!e.target.closest('header,[data-cap],[data-koi]'))unsel();return}const c=DECK[+b.dataset.id];if(b.dataset.z==='h')onHand(c);else if(b.dataset.z==='f')onField(c)});
 $('#ladder').onclick=e=>{const b=e.target.closest('.dj');if(b&&!b.disabled)openDojo(+b.dataset.l)};
 $('#bFree').onclick=openFree;$('#bSite').onclick=e=>{e.preventDefault();toMenu()};$('#bRules').onclick=showHelp;$('#bHelp').onclick=showHelp;$('#bSet').onclick=openSet;applySet();
 $('#bBack').onclick=async()=>{const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHTML,c:mo.onclick},on=G&&G.online&&G.view&&!['over','left','waiting'].includes(G.view.phase),rk=on&&G.view.ranked;
  const a=await modal(on?`<h2>Menyerah?</h2><p>${rk?'Kamu akan dihitung <b>kalah</b> dan ratingmu turun.':`Pertandingan selesai dan ${G.ai.s} dihitung menang.`}</p><div class="row"><button data-act="stay" class="pri">Lanjut main</button><button data-act="quit">Menyerah</button></div>`:`<h2>Keluar dari pertandingan?</h2><p>Pertandingan ini tidak akan disimpan.</p><div class="row"><button data-act="stay">Lanjut main</button><button data-act="quit" class="pri">Keluar</button></div>`,true);
- if(a==='quit'){if(on){busy=true;sendAct({action:'leave'})}else if(G&&G.online){sendAct({action:'leave'});stopOnline();toMenu()}else if(EMB&&ENTRY.startsWith('bebas'))toMenu();else goHome()}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
+ if(a==='quit'){if(on){busy=true;sendAct({action:'leave'})}else if(G&&G.online){sendAct({action:'leave'});stopOnline();toMenu()}else if(EMB&&(ENTRY.startsWith('bebas')||ENTRY==='tutor')){tutOff();toMenu()}else{tutOff();goHome()}}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
 /* ---------- online match (server is the referee; this only shows its views) ---------- */
 const playAct=(c,t)=>G&&G.online?onlinePlay(c,t):doTurn(0,c,t);
 function onlineErr(e){const m=(e&&e.message)||String(e);console.warn(m);const b=$('#banner');b.innerHTML=`<div><b>!</b><span>${m.replace(/[<>&]/g,'')}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
@@ -956,12 +983,93 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
 /* inside the app, a match starts only once the app's loading screen is gone ('shown'); 4 s at most */
 let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
 addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.kk==='shown'&&window.__kkOpen)window.__kkOpen()});newGate();
-const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB&&!window.__kkWarm?480:0)}
+const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='tutor'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor,EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB&&!window.__kkWarm?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
+/* ---------- tutorial: one guided round against Sensei Tutor, with a fixed deal ---------- */
+const TUT_EN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en');
+const TMC=(...ids)=>`<span class="tmc">${ids.map(i=>`<img src="${faceOf(DECK[i])}" alt="">`).join('')}</span>`;
+const TUT_STEPS={
+ intro:[
+  {t:'Selamat datang di dojo!',b:'Aku Sensei Tutor. Kita main <b>satu ronde sungguhan</b> berdua. Kartunya sudah kuatur supaya kamu belajar sambil bermain. Santai saja, koinmu tidak berkurang.',te:'Welcome to the dojo!',be:'I’m Sensei Tutor. We’ll play <b>one real round</b> together. I’ve arranged the cards so you learn as you play. Relax, your coins are safe.',btn:'Mulai',btne:'Start'},
+  {t:'Tanganmu',b:'Ini <b>8 kartu di tanganmu</b>. Hanya kamu yang bisa melihatnya. Setiap giliran kamu memainkan satu kartu dari sini.',te:'Your hand',be:'These are the <b>8 cards in your hand</b>. Only you can see them. Each turn you play one card from here.',sel:['#hand']},
+  {t:'Meja',b:'Kartu terbuka di tengah adalah <b>meja</b>. Kartu meja bisa kamu <b>tangkap</b> kalau bulannya sama dengan kartu yang kamu mainkan.',te:'The table',be:'The face-up cards in the middle are the <b>table</b>. You <b>capture</b> a table card when it is the same month as the card you play.',sel:['#field']},
+  {t:'Tumpukan (dek)',b:'Sisa kartu tertutup ada di <b>tumpukan</b>. Angkanya adalah jumlah kartu yang tersisa. Setelah kamu memainkan kartu, kartu teratas dibuka dan ikut dicocokkan ke meja.',te:'The deck',be:'The face-down cards are the <b>deck</b>. The number shows how many are left. After you play a card, the top card is turned over and matched to the table too.',sel:['#pile']},
+  {t:'Lawanmu',b:'Kartu lawan selalu tertutup. Di sini ada <b>koin</b> lawan (文) dan <b>kartu tangkapan</b> lawan. Intip di sini untuk tahu yaku apa yang sedang dia kejar.',te:'Your opponent',be:'Your opponent’s cards stay face down. Here you see their <b>coins</b> (文) and <b>captured cards</b>. Peek here to see which yaku they are chasing.',sel:['#opp']},
+  {t:'Kartu tangkapanmu',b:'Kartu yang kamu tangkap dikumpulkan di sini, dikelompokkan jadi <b>Cahaya, Hewan, Pita, Kasu</b>. Dari kumpulan inilah <b>yaku</b> (kombinasi berpoin) terbentuk. Koin dan poinmu ada di bawahnya.',te:'Your captures',be:'Cards you capture are collected here, grouped into <b>Brights, Animals, Ribbons, Plains</b>. <b>Yaku</b> (scoring combinations) are made from these. Your coins and points are just below.',sel:['#me','#scM']}],
+ 'm1.turn':{t:'Cara menangkap',b:'Tiap bulan punya 4 kartu dengan bunga yang sama. Kartu <b>Babi hutan</b> ini bulan <b>Juli (semanggi)</b>. Ketuk kartunya.',te:'How to capture',be:'Each month has 4 cards with the same flower. This <b>Boar</b> is <b>July (clover)</b>. Tap it.',tap:'Ketuk Babi hutan',tape:'Tap the Boar',sel:['#hand'],allow:{h:24}},
+ 'm1.sel':{t:'Cari bulan yang sama',b:()=>`Di meja ada kartu semanggi juga ${TMC(26)}. Ketuk untuk menangkapnya. Kedua kartu masuk ke tangkapanmu.`,te:'Find the same month',be:()=>`There is a clover card on the table too ${TMC(26)}. Tap it to capture. Both cards go to your captures.`,tap:'Ketuk kartu Juli di meja',tape:'Tap the July card on the table',sel:['#field .card[data-id="26"]','#hand .card[data-id="24"]'],allow:{f:26}},
+ 'm1.play':{t:'Tertangkap!',b:'Babi hutan termasuk <b>Hewan</b>. Ingat dia, nanti berguna.',te:'Captured!',be:'The Boar is an <b>Animal</b>. Remember it, it will come in handy.',sel:['#me']},
+ 'm1.drawn':{t:'Giliran tumpukan',b:()=>`Kartu teratas tumpukan dibuka: <b>Krisan (September)</b>. Di meja ada Krisan juga ${TMC(34)}, jadi langsung kamu tangkap.`,te:'Deck’s turn',be:()=>`The top card of the deck is turned over: <b>Chrysanthemum (September)</b>. There is one on the table too ${TMC(34)}, so you capture it right away.`,sel:['#deck','#field .card[data-id="34"]'],btn:'Tangkap',btne:'Capture'},
+ 'o1.play':{t:'Giliran lawan',b:'Lawan memainkan <b>Angsa (Agustus)</b>. Tidak ada kartu Agustus di meja, jadi kartunya <b>ditaruh di meja</b>. Siapa pun bisa menangkapnya nanti.',te:'Opponent’s turn',be:'Your opponent plays the <b>Geese (August)</b>. There is no August card on the table, so it is <b>left on the table</b>. Anyone can capture it later.',sel:['#field .card[data-id="29"]']},
+ 'o1.draw':{t:'Lawan menangkap',b:'Tumpukan lawan membuka Sakura dan menangkap <b>Pita puisi</b> Maret. Lihat, masuk ke tangkapan lawan.',te:'Opponent captures',be:'Your opponent’s deck card is a Cherry and captures the March <b>Poetry ribbon</b>. See, it went to their captures.',sel:['#opp [data-cap]'],btn:'Giliranku',btne:'My turn'},
+ 'm2.turn':{t:'Dua kartu cocok',b:()=>`Kartu Maple (Oktober) ini cocok dengan <b>dua</b> kartu meja: Rusa dan Pita biru ${TMC(36,37)}. Ketuk dulu kartunya.`,te:'Two matches',be:()=>`This Maple (October) card matches <b>two</b> table cards: the Deer and the Blue ribbon ${TMC(36,37)}. Tap it first.`,tap:'Ketuk kartu Maple',tape:'Tap the Maple card',sel:['#hand'],allow:{h:38}},
+ 'm2.sel':{t:'Pilih satu',b:'Kalau ada dua yang cocok, <b>kamu yang memilih</b>. Ambil <b>Rusa</b>: Babi hutan + Rusa + Kupu-kupu = yaku <b>Inoshikachō</b> (5 poin).',te:'Pick one',be:'When two cards match, <b>you choose</b>. Take the <b>Deer</b>: Boar + Deer + Butterfly = the <b>Inoshikachō</b> yaku (5 points).',tap:'Ketuk Rusa',tape:'Tap the Deer',sel:['#field .card[data-id="36"]','#field .card[data-id="37"]'],allow:{f:36},no:{37:['Pita biru juga boleh di permainan biasa, tapi kali ini ambil <b>Rusa</b> supaya kita bisa membentuk Inoshikachō.','The Blue ribbon is fine in a normal game, but this time take the <b>Deer</b> so we can make Inoshikachō.']}},
+ 'm2.drawn':{t:'Tidak ada pasangan',b:'Tumpukan membuka <b>Paulownia (Desember)</b>. Tidak ada kartu Desember di meja, jadi kartu ini <b>ditaruh di meja</b>.',te:'No match',be:'The deck turns over a <b>Paulownia (December)</b>. There is no December card on the table, so it is <b>left on the table</b>.',sel:['#deck']},
+ 'o2.draw':{t:'Lawan menangkap dua kali',b:'Lawan menangkap pasangan Iris (Mei) dan Pinus (Januari). Dia mengumpulkan Pita, tapi belum punya yaku.',te:'Opponent captures twice',be:'Your opponent captured the Iris (May) and Pine (January) pairs. They are collecting Ribbons, but have no yaku yet.',sel:['#opp [data-cap]'],btn:'Giliranku',btne:'My turn'},
+ 'm3.turn':{t:'Potongan terakhir',b:()=>`Kartu Peony (Juni) ini bisa menangkap <b>Kupu-kupu</b> ${TMC(20)}. Ini potongan terakhir Inoshikachō!`,te:'The last piece',be:()=>`This Peony (June) card can capture the <b>Butterfly</b> ${TMC(20)}. It is the last piece of Inoshikachō!`,tap:'Ketuk Peony',tape:'Tap the Peony',sel:['#hand','#field .card[data-id="20"]'],allow:{h:22}},
+ 'm3.sel':{t:'Tangkap Kupu-kupu',b:'Sekarang ketuk Kupu-kupu di meja.',te:'Capture the Butterfly',be:'Now tap the Butterfly on the table.',tap:'Ketuk Kupu-kupu',tape:'Tap the Butterfly',sel:['#field .card[data-id="20"]','#hand .card[data-id="22"]'],allow:{f:20}},
+ 'm3.drawn':{t:'Bonus dari tumpukan',b:()=>`Tumpukan membuka Maple dan menangkap <b>Pita biru</b> ${TMC(37)}.`,te:'Bonus from the deck',be:()=>`The deck turns over a Maple and captures the <b>Blue ribbon</b> ${TMC(37)}.`,sel:['#deck','#field .card[data-id="37"]'],btn:'Tangkap',btne:'Capture'},
+ koi1:{t:'Yaku pertamamu!',b:'Begitu punya yaku, kamu memilih:<br>• <b>Stop</b>: ronde selesai, ambil poinnya.<br>• <b>Koi-Koi</b>: lanjut main demi yaku tambahan. Risikonya, kalau lawan dapat yaku duluan, <b>poin lawan dikali 2</b> dan kamu tidak dapat apa-apa.<br>Kali ini kita coba <b>Koi-Koi</b>.',te:'Your first yaku!',be:'Once you have a yaku, you choose:<br>• <b>Stop</b>: the round ends and you take the points.<br>• <b>Koi-Koi</b>: keep playing for more yaku. The risk: if your opponent makes a yaku first, <b>their points are doubled</b> and you get nothing.<br>This time, let’s try <b>Koi-Koi</b>.',want:'koi'},
+ 'o3.draw':{t:'Deg-degan…',b:'Lawan menangkap Paulownia, lalu membuka Wisteria yang ditaruh di meja. <b>Lawan belum dapat yaku</b>, jadi Koi-Koimu aman.',te:'Nervous…',be:'Your opponent captured the Paulownia, then turned over a Wisteria that stays on the table. <b>They still have no yaku</b>, so your Koi-Koi is safe.',sel:['#opp [data-cap]','#field'],btn:'Giliranku',btne:'My turn'},
+ 'm4.turn':{t:'Kumpulkan Hewan',b:()=>`Kamu punya 3 Hewan. Kartu Ilalang (Agustus) ini menangkap <b>Angsa</b> ${TMC(29)} yang tadi ditaruh lawan.`,te:'Collect Animals',be:()=>`You have 3 Animals. This Pampas (August) card captures the <b>Geese</b> ${TMC(29)} your opponent left earlier.`,tap:'Ketuk Ilalang',tape:'Tap the Pampas card',sel:['#hand','#field .card[data-id="29"]'],allow:{h:30}},
+ 'm4.sel':{t:'Tangkap Angsa',b:'Ketuk Angsa di meja.',te:'Capture the Geese',be:'Tap the Geese on the table.',tap:'Ketuk Angsa',tape:'Tap the Geese',sel:['#field .card[data-id="29"]','#hand .card[data-id="30"]'],allow:{f:29}},
+ 'm4.drawn':{t:'Kukuk!',b:'Tumpukan membuka <b>Kukuk (April)</b> dan menangkap kartu Wisteria di meja. Itu Hewan kelima!',te:'Cuckoo!',be:'The deck turns over the <b>Cuckoo (April)</b> and captures the Wisteria on the table. That’s your fifth Animal!',sel:['#deck','#field .card[data-id="15"]'],btn:'Tangkap',btne:'Capture'},
+ koi2:{t:'Yaku bertambah',b:'<b>Tane</b> = 5 Hewan, 1 poin (+1 tiap Hewan berikutnya). Totalmu sekarang <b>6 poin</b>. Kartu di tangan makin sedikit dan lawan terus mengumpulkan Pita, jadi ini saat yang tepat untuk <b>Stop</b>.',te:'More yaku',be:'<b>Tane</b> = 5 Animals, 1 point (+1 for each extra Animal). You now have <b>6 points</b>. Your hand is getting small and your opponent keeps collecting Ribbons, so now is a good time to <b>Stop</b>.',want:'stop'}};
+const TUT_TOTAL=TUT_STEPS.intro.length+Object.keys(TUT_STEPS).length-1;
+/* deal: [your hand, opponent hand, table, deck (drawn from the end)] */
+function tutDeck(){const me=[24,38,22,47,13,30,6,41],op=[10,14,18,29,43,46,7,27],fd=[26,36,37,20,2,9,17,34],dr=[35,11,45,3,39,15,12],used=new Set([...me,...op,...fd,...dr]);
+ const rest=[0,5,40,44,28,16,32,21,33,25,42,1,4,8,19,23,31].filter(i=>!used.has(i));DECK.forEach(c=>{if(!used.has(c.id)&&!rest.includes(c.id))rest.push(c.id)});
+ return [...me,...op,...fd,...rest,...dr.slice().reverse()].map(i=>DECK[i])}
+const TUT_OPP=[29,18,46,47,13];
+function makeTut(){const T={n:[0,0],step:0,allow:null,cur:null,oi:0};
+ const sp=$('#tspot'),co=$('#tcoach');
+ const txt=(s,k)=>{const v=TUT_EN()&&s[k+'e']!==undefined?s[k+'e']:s[k];return typeof v==='function'?v():v};
+ const rectOf=sel=>{const rs=[];(sel||[]).forEach(q=>document.querySelectorAll(q).forEach(e=>{const r=e.getBoundingClientRect();if(r.width)rs.push(r)}));if(!rs.length)return null;
+  return rs.reduce((a,b)=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)}))};
+ T.place=()=>{if(co.hidden)return;const s=T.cur;const r=s&&rectOf(s.sel);const p=6,H=innerHeight;
+  if(r){sp.hidden=false;sp.classList.toggle('soft',!!s.tap);Object.assign(sp.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.right-r.left+2*p+'px',height:r.bottom-r.top+2*p+'px'})}else sp.hidden=true;
+  co.style.top='';co.style.bottom='';
+  if(!r){co.style.bottom='calc(14px + env(safe-area-inset-bottom))';return}
+  const ch=co.offsetHeight,below=H-r.bottom-p-12,above=r.top-p-12;
+  if(below>=ch+8)co.style.top=Math.round(r.bottom+p+12)+'px';else if(above>=ch+8)co.style.top=Math.round(r.top-p-12-ch)+'px';else co.style.bottom='10px'};
+ T.show=s=>{T.cur=s;T.step++;const btn=s.btn?txt(s,'btn'):(s.tap?null:(TUT_EN()?'Next':'Lanjut'));
+  co.innerHTML=`<div class="hd"><i>学</i><h3>${txt(s,'t')}</h3><span>${Math.min(T.step,TUT_TOTAL)}/${TUT_TOTAL}</span></div><p>${txt(s,'b')}</p>${s.tap?`<div class="tap">${txt(s,'tap')}</div>`:''}${btn?`<div class="row"><button class="pri" data-tn>${btn}</button></div>`:''}<div class="bar"><i style="width:${Math.min(100,T.step/TUT_TOTAL*100)}%"></i></div>`;
+  co.hidden=false;const target=s.sel&&s.sel.length&&document.querySelector(s.sel[0]);if(target&&target.scrollIntoView)target.scrollIntoView({block:'nearest'});
+  T.place();setTimeout(T.place,80);setTimeout(T.place,600);
+  return btn?new Promise(r=>{co.querySelector('[data-tn]').onclick=()=>{SND.play('open');T.hide();r()}}):Promise.resolve()};
+ T.hide=()=>{co.hidden=true;sp.hidden=true;T.cur=null};
+ T.at=async(ev,p)=>{if(ev==='turn')T.n[p]++;const k=(p?'o':'m')+T.n[p]+'.'+ev,s=TUT_STEPS[k];if(!s)return;
+  if(s.allow)T.allow=s.allow;else T.allow=null;show();return T.show(s)};
+ T.intro=async()=>{for(const s of TUT_STEPS.intro)await T.show(s)};
+ T.okHand=c=>!!(T.allow&&T.allow.h===c.id);
+ T.okField=c=>!!(T.allow&&T.allow.f===c.id);
+ T.nope=c=>{const e=document.querySelector(`#game .card[data-id="${c.id}"]`);if(e&&e.animate)e.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:260});
+  const s=T.cur,m=s&&s.no&&s.no[c.id];if(m){const pe=co.querySelector('p');if(pe)pe.innerHTML=TUT_EN()?m[1]:m[0];T.place()}};
+ T.paint=()=>{const a=T.allow;if(!a)return;document.querySelectorAll('#hand .card,#field .card').forEach(e=>{const id=+e.dataset.id,z=e.dataset.z;
+  const on=(z==='h'&&a.h===id)||(z==='f'&&a.f===id);e.classList.toggle('ton',on);e.classList.toggle('toff',z==='h'?!on&&a.h!=null:a.f!=null&&!on)})};
+ T.aiMove=()=>{const id=TUT_OPP[T.oi++],c=G.hands[1].find(x=>x.id===id)||G.hands[1][0];return [c,null]};
+ T.koi=async()=>{const g=G,k=g.koi[0]?'koi2':'koi1',s=TUT_STEPS[k];T.allow=null;T.hide();T.step++;const tot=g.last[0],w=s.want;
+  const a=await modal(`<div class="tcm" translate="no"><div class="hd"><i>学</i><h3>${txt(s,'t')}</h3><span>${Math.min(T.step,TUT_TOTAL)}/${TUT_TOTAL}</span></div><p>${txt(s,'b')}</p></div><h2>Stop atau Koi-Koi?</h2>${ycards(g.cap[0])}${sumBox(tot,[],tot)}<div class="row"><button data-act="stop" class="pri${w==='stop'?' tgo':''}"${w==='stop'?'':' disabled'}>Stop &amp; ambil poin</button><button data-act="koi" class="${w==='koi'?'pri tgo':''}"${w==='koi'?'':' disabled'}>Koi-Koi!</button></div>`);
+  return a==='stop'};
+ addEventListener('resize',()=>T.place());addEventListener('scroll',()=>T.place(),true);
+ return T}
+function tutOff(){const a=$('#tspot'),b=$('#tcoach');if(a)a.hidden=true;if(b)b.hidden=true}
+function startTutor(){tutOff();SND.bgm(true);track('tutorial_start',{mode:'live'});setBack();
+ G={tb:null,ai:{s:'Sensei Tutor',short:'Sensei Tutor',n:'Tutorial',d:0,koi:0},lvl:-2,mj:0,rounds:1,round:0,coins:[30,30],start:30,dealer:0,lostRound:false,tut:makeTut()};
+ $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);nextRound()}
+async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow=null;show();const pay=score(g.cap[0]);
+ await banner('勝',`Kamu menang ronde latihan · ${pay}文`,1200);if(g!==G)return;
+ await coinFly(1,0,pay,false,g.coins.slice());if(g!==G)return;g.coins=[g.coins[0]+pay,g.coins[1]-pay];show();await wait(300);if(g!==G)return;
+ let first=true;try{first=!JSON.parse(localStorage.getItem('hpo-tut'));localStorage.setItem('hpo-tut','1')}catch(e){}
+ if(first)track('tutorial_done',{mode:'live'});SND.play('win');
+ const a=await modal(`<div class="tend"><div class="seal">学</div><h2>Kamu menang ronde latihan!</h2><p class="tbig">+${pay}文</p></div><p><b>Yang sudah kamu pelajari:</b></p><ul class="tlist"><li>Tangan, meja, tumpukan, dan kartu tangkapan</li><li>Menangkap = kartu bulan yang sama</li><li>Memilih saat ada dua kartu cocok, dan kartu tanpa pasangan ditaruh di meja</li><li>Yaku: Inoshikachō dan Tane</li><li>Stop atau Koi-Koi</li></ul><p class="note">Tips: skor 7 poin ke atas dikali 2. Kalau lawan sudah Koi-Koi lalu kamu Stop, poinmu juga dikali 2. Daftar semua yaku ada di tombol Yaku di atas meja.</p><div class="row col"><button data-act="story" class="pri">Mulai Story</button><button data-act="again">Ulangi tutorial</button><button data-act="kuis">Kuis kartu &amp; yaku</button><button data-act="menu">Menu</button></div>`);
+ if(g!==G)return;if(a==='again')return startTutor();
+ const to=a==='story'?'storygo':a==='kuis'?'kuis':'menu';if(EMB)toMenu(to);else if(to==='storygo'){goHome();openDojo(curDojo())}else goHome()}
+
 /* the app reuses this page for the next match: clear the old one, re-read saved progress and theme, then go */
-window.__kkStop=()=>{IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
-window.__kkGo=async h=>{newGate();window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
+window.__kkStop=()=>{tutOff();IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
+window.__kkGo=async h=>{tutOff();newGate();window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
  ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
  document.body.classList.remove('kb');$('#game').hidden=true;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}

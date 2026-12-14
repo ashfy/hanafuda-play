@@ -608,10 +608,10 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     </section>
   </div></header>
 </div>
-<div data-view="tutorial" hidden>
+<div data-view="kuis" hidden>
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#menu">← Menu</a>
-    <h2>Tutorial</h2>
+    <h2>Kuis kartu &amp; yaku</h2>
     <div class="dots" id="tdots"></div>
     <div class="panel" id="tut"></div>
   </div></section>
@@ -886,7 +886,7 @@ function renderMenu(){checkResume();if(FR&&FR.me())setTimeout(profSync,1500);con
  $('#menu').innerHTML=tileHTML(MENU[0])+arenaTile()+MENU.slice(1).map(tileHTML).join('')+rankedHTML();
  $('#minirow').innerHTML=SUB.map(([h,k,t])=>`<a class="mini2" href="#${h}"><i>${k}</i><span>${t}</span>${h==='tantangan'&&dueD?'<em class="ddot" title="Belum dikerjakan hari ini"></em>':''}</a>`).join('');
  const SP=storyGet(),stars=stStars(SP),sb=$('#resume2'),cu=stCur(SP);
- if(stars>0){const done=cu>=12,u=Math.min(cu,11),nx=[0,1,2,3].find(j=>!((SP.m[u]||[])[j]));sb.innerHTML=`<i style="background:none;padding:0;overflow:hidden"><img src="sensei/${u+1}.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.3);transform-origin:50% 20%"></i><div><b>${done?'Story tamat! Kamu Master Hanafuda':'Lanjutkan Story'}</b><span>${done?`${stars} ★ · ${SP.cards.length}/48 kartu`:`${DOJOS[u]} · ${nx===3||nx===undefined?'Sensei '+SENSEI[u]:'Lawan '+(nx+1)+'/4'} · ${stars} ★`}</span></div><div class="rbtn"><a class="pri" href="#${done?'story':'storygo'}">${done?'Pilih dojo':'Lanjut main'}</a></div>`;sb.hidden=false}else sb.hidden=true;
+ if(stars>0){const done=cu>=12,u=Math.min(cu,11),nx=[0,1,2,3].find(j=>!((SP.m[u]||[])[j]));sb.innerHTML=`<i style="background:none;padding:0;overflow:hidden"><img src="sensei/${u+1}.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.3);transform-origin:50% 20%"></i><div><b>${done?'Story tamat! Kamu Master Hanafuda':'Lanjutkan Story'}</b><span>${done?`${stars} ★ · ${SP.cards.length}/48 kartu`:`${DOJOS[u]} · ${nx===3||nx===undefined?'Sensei '+SENSEI[u]:'Lawan '+(nx+1)+'/4'} · ${stars} ★`}</span></div><div class="rbtn"><a class="pri" href="#${done?'story':'storygo'}">${done?'Pilih dojo':'Lanjut main'}</a></div>`;sb.hidden=false}else if(!ls.get('hpo-tut',0)&&!ls.get('hpo-tut-skip',0)){sb.innerHTML=`<i>学</i><div><b>Tutorial</b><span>Baru pertama main? Coba tutorial 3 menit: satu ronde latihan dipandu Sensei.</span></div><div class="rbtn"><a class="pri" href="#tutorial">Mulai tutorial</a><button class="tskip" data-tskip>Nanti saja</button></div>`;sb.hidden=false;sb.querySelector('[data-tskip]').onclick=()=>{ls.set('hpo-tut-skip',1);sb.hidden=true}}else sb.hidden=true;
  {const sn=$('#saveNote'),uu=window.HPO_ON&&HPO_ON.user();if(sn)sn.textContent=uu?'Progresmu tersimpan otomatis di akun Google.':'Progres dan pengaturan tersimpan di browser perangkat ini saja. Masuk dengan Google di Profil agar bisa dilanjutkan di perangkat lain.'}
  if(typeof frBadge==='function')frBadge()}
 
@@ -1448,7 +1448,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['ranked','arena','menu','tutorial','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,tutorial:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['ranked','arena','menu','tutorial','kuis','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -1533,7 +1533,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tantangan:'Tantangan harian',tutorial:'Tutorial',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tantangan:'Tantangan harian',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
@@ -1557,7 +1557,7 @@ const tellShown=()=>{try{frame.contentWindow.postMessage({kk:'shown'},'*')}catch
 function hideLoad(){clearTimeout(lto);const l=$('#load');if(l.classList.contains('off')){tellShown();return}const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>{l.classList.add('off');setTimeout(tellShown,300)},w)}
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='ready'){frameReady=true;hideLoad()}});
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='prog'){const b=document.getElementById('lbar');if(b)b.style.width=Math.round(100*e.data.n/e.data.t)+'%'}});
-addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(window.HPO_ON)HPO_ON.push();const to=e.data.to==='ranked'?'ranked':e.data.to==='arena'?'arena':'menu';if(location.hash!=='#'+to)location.hash=to;else route()}});route();
+addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(window.HPO_ON)HPO_ON.push();const to=['ranked','arena','storygo','kuis','tutorial'].includes(e.data.to)?e.data.to:'menu';if(location.hash!=='#'+to)location.hash=to;else route()}});route();
 }
 </script>
 <script>
