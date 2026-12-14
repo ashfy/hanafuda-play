@@ -62,42 +62,22 @@ function yaku(ids: number[]): [string, number][] {
 const score = (ids: number[]) => yaku(ids).reduce((a, y) => a + y[1], 0);
 
 /* ---------------- Arena Musim: monthly seasonal modes ---------------- */
-// One mode per month (WIB), in a fixed order: Jan Ninja, Feb Samurai, Mar Emperor, Apr Matsuri, May Ninja, ...
+// One mode per month (WIB), three modes in a fixed order: Jan Ninja, Feb Samurai, Mar Emperor, Apr Ninja, ...
 // The arena is open from the 5th to the end of the month; the 1st-4th is a break ("coming soon").
 const BANK_ = 60000, ADD_ = 10000;
-type Mode = "ninja" | "samurai" | "emperor" | "matsuri";
-const MODES: Mode[] = ["ninja", "samurai", "emperor", "matsuri"];
+type Mode = "ninja" | "samurai" | "emperor";
+const MODES: Mode[] = ["ninja", "samurai", "emperor"];
 function seasonNow(now = Date.now()) {
   const d = new Date(now + 7 * 3600e3); // WIB
   const y = d.getUTCFullYear(), m = d.getUTCMonth();
-  return { mode: MODES[m % 4], mkey: `${y}-${String(m + 1).padStart(2, "0")}`, month: m, open: d.getUTCDate() >= 5 };
+  return { mode: MODES[m % 3], mkey: `${y}-${String(m + 1).padStart(2, "0")}`, month: m, open: d.getUTCDate() >= 5 };
 }
 // rounds, starting coins, time bank and the bonus added each turn
 const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: number }> = {
   ninja: { rounds: 3, coins: 20, bank: 20000, add: 4000 },
   samurai: { rounds: 0, coins: 20, bank: BANK_, add: ADD_ }, // 0 = no round limit: play until someone is bankrupt
   emperor: { rounds: 6, coins: 80, bank: BANK_, add: ADD_ },
-  matsuri: { rounds: 6, coins: 30, bank: BANK_, add: ADD_ },
 };
-// the cards that make a yaku (for the Matsuri bonus)
-function formers(ids: number[], name: string): number[] {
-  const cs = ids.map(C), by = (f: (c: typeof CARD[number]) => boolean) => cs.filter(f).map((c) => c.id);
-  if (["Gokō", "Shikō", "Ame-Shikō", "Sankō"].includes(name)) return by((c) => c.t === "B");
-  if (name === "Hanami-zake") return by((c) => c.s === "curtain" || c.s === "sake");
-  if (name === "Tsukimi-zake") return by((c) => c.s === "moon" || c.s === "sake");
-  if (name === "Inoshikachō") return by((c) => ["boar", "deer", "butterfly"].includes(c.s));
-  if (name === "Tane") return by((c) => c.t === "A");
-  if (name === "Akatan") return by((c) => c.s === "poem");
-  if (name === "Aotan") return by((c) => c.s === "blue");
-  if (name === "Akatan-Aotan") return by((c) => c.s === "poem" || c.s === "blue");
-  if (name === "Tanzaku") return by((c) => c.t === "R");
-  if (name === "Kasu") return by((c) => c.t === "C" || c.s === "sake");
-  return [];
-}
-const FEST = 3; // Matsuri: +3 for each yaku that holds a card of this month's flower
-function festYaku(ids: number[], month: number) {
-  return yaku(ids).filter((y) => formers(ids, y[0]).some((id) => C(id).m === month)).map((y) => y[0]);
-}
 // Emperor: every yaku ever reached in the round keeps counting. Each Koi-Koi closes a stage whose value is
 // the sum of all yaku reached so far; the payout is the sum of all stages, the last one included.
 // e.g. Sankō → koi → Ame-Shikō → koi → Gokō = 5 + (5+7) + (5+7+10) = 39
@@ -137,7 +117,7 @@ interface S {
   // friend rooms: who has left the result screen, and which match of the room this is (rematches)
   gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean } | null;
   // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
-  arena?: boolean; mode?: Mode; mkey?: string; fest?: number; emp?: number[][];
+  arena?: boolean; mode?: Mode; mkey?: string;
   ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[] } | null;
 }
 
@@ -200,7 +180,7 @@ function nextRound(s: S) {
   }
 }
 function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
-  let pts = 0, pay = 0; const mults: string[] = []; let stages: number[] | null = null, fest: string[] | null = null, base = 0;
+  let pts = 0, pay = 0; const mults: string[] = []; let stages: number[] | null = null, base = 0;
   if (w !== null) {
     if (special) pts = 6;
     else if (s.mode === "emperor") {
@@ -209,7 +189,6 @@ function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
       if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
     } else {
       pts = base = score(s.cap[w]);
-      if (s.mode === "matsuri" && s.fest != null) { fest = festYaku(s.cap[w], s.fest); pts = base = pts + FEST * fest.length; }
       if (pts >= 7) { pts *= 2; mults.push("seven"); } if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
     }
     // Samurai: from round 9 the payout is multiplied by round − 7 (×2, ×3, ×4, ...)
@@ -217,7 +196,7 @@ function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
     pay = Math.min(pts, s.coins[1 - w]); s.coins[w] += pay; s.coins[1 - w] -= pay; s.dealer = w;
   }
   const over = s.coins[0] <= 0 || s.coins[1] <= 0 || (s.rounds > 0 && s.round >= s.rounds);
-  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : yaku(s.cap[w]).map((y) => y[0]), over, base, stages, fest };
+  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : yaku(s.cap[w]).map((y) => y[0]), over, base, stages };
   s.phase = over ? "over" : "roundEnd"; s.ready = [false, false]; s.pending = null;
   if (over) s.final = { winner: s.coins[0] === s.coins[1] ? null : s.coins[0] > s.coins[1] ? 0 : 1, reason: "coins" };
 }
@@ -338,7 +317,7 @@ function view(s: S, p: number, status: string) {
     clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
-    arena: s.arena ? { mode: s.mode, mkey: s.mkey, fest: s.fest ?? null } : null,
+    arena: s.arena ? { mode: s.mode, mkey: s.mkey } : null,
     ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p] } : null,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p } : null,
   };
@@ -458,7 +437,6 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
   if (mode) {
     const P = PRESET[mode];
     s.arena = true; s.mode = mode; s.mkey = sea!.mkey; s.timed = true; s.bank = P.bank; s.add = P.add; s.clock = [P.bank - P.add, P.bank - P.add];
-    if (mode === "matsuri") s.fest = sea!.month;
   }
   const TL: Record<number, number[]> = { 1: [120000, 15000], 2: [60000, 10000], 3: [30000, 5000] };
   if (!ranked && TL[tl]) { s.timed = true; s.bank = TL[tl][0]; s.add = TL[tl][1]; s.clock = [s.bank - s.add, s.bank - s.add]; }

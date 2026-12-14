@@ -540,9 +540,8 @@ function formers(cs,name){const f=t=>cs.filter(t),S=(...a)=>f(c=>a.includes(c.s)
 const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${FACE(c.id)}" alt="${label(c)}">`).join('')}</div>`;
 /* points breakdown laid out like a sum: yaku subtotal, multipliers, then the grand total */
 const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
-/* Arena Musim: Emperor stages and Matsuri festival bonus on the round summary */
-const arenaSum=r=>{let h='';if(r.stages&&r.stages.length>1)h+=`<div class="sum"><div class="sr"><span><b>皇 Emperor:</b> tumpukan tiap Koi-Koi</span><b></b></div>${r.stages.map((x,i)=>`<div class="sr"><span>${i===r.stages.length-1?'Tahap akhir':'Tahap '+(i+1)+' (Koi-Koi)'}</span><b>${x} poin</b></div>`).join('')}</div>`;
- if(r.fest&&r.fest.length)h+=`<div class="sum"><div class="sr"><span><b>祭 Matsuri:</b> yaku dengan bunga festival (${r.fest.join(', ')})</span><b>+${r.fest.length*3} poin</b></div></div>`;return h};
+/* Arena Musim: Emperor stages on the round summary */
+const arenaSum=r=>{let h='';if(r.stages&&r.stages.length>1)h+=`<div class="sum"><div class="sr"><span><b>皇 Emperor:</b> tumpukan tiap Koi-Koi</span><b></b></div>${r.stages.map((x,i)=>`<div class="sr"><span>${i===r.stages.length-1?'Tahap akhir':'Tahap '+(i+1)+' (Koi-Koi)'}</span><b>${x} poin</b></div>`).join('')}</div>`;return h};
 const sumBox=(base,mul,fin)=>`<div class="sum">${mul.length?`<div class="sr"><span>Jumlah yaku</span><b>${base} poin</b></div>${mul.map(m=>Array.isArray(m)?`<div class="sr mul"><span>${m[0]}</span><b>${m[1]}</b></div>`:`<div class="sr mul"><span>${m}</span><b>×2</b></div>`).join('')}`:''}<div class="sr tot"><span>Total poin</span><b>${fin} poin</b></div></div>`;
 const ycards=cs=>{const y=yaku(cs);return y.length?y.map(x=>`<div class="yc"><div><span><strong>${x[3]} ${x[0]}</strong> · ${x[1]}</span><b>${x[2]} poin</b></div>${cg(formers(cs,x[0]))}</div>`).join(''):'<p class="note">Belum ada yaku.</p>'};
 async function showPile(p){const g=G,cs=g.cap[p],who=p?g.ai.s:'Kamu';
