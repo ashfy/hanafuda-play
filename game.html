@@ -139,7 +139,8 @@ header .btn{min-height:40px;padding:0 12px}
 .caps{cursor:pointer}.caps:active{background:#0004}
 .who em{cursor:pointer;border:1px solid #2a1a0855;padding:2px 7px!important}
 .cg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.cg img{width:44px;border-radius:4px;box-shadow:0 1px 3px #0004;display:block}
-.cg.big img{width:52px}
+.cg.big img{width:52px}.cg img{cursor:zoom-in}
+.zoomc{position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:zin .18s ease-out}.zoomc img{width:min(72vw,300px);border-radius:10px;box-shadow:0 10px 40px #000}@keyframes zin{from{opacity:0;transform:scale(.9)}}
 .yl li.yi{display:block}.yl li.yi>div:first-child{display:flex;justify-content:space-between;gap:10px}.cg.sm{margin:6px 0 2px;gap:4px}.cg.sm img{width:34px}
 .yc{border-bottom:1px solid #1c141018;padding:8px 0}.yc:last-child{border:0}.yc div:first-child{display:flex;justify-content:space-between;gap:10px}.yc b{color:#b3262b;white-space:nowrap}
 .ph{font-size:14px;font-weight:700;margin:12px 0 2px}
@@ -312,6 +313,8 @@ const UJI=()=>!!(G&&!G.online&&window.HPO_THEME&&HPO_THEME.uji&&HPO_THEME.uji())
 function trackOwn(g){if(!g.own||(g.hands[0].length===8&&g.hands[1].length===8&&!g.cap[0].length&&!g.cap[1].length))g.own={};
  g.hands.forEach((h,p)=>h.forEach(c=>g.own[c.id]=p));g.cap.forEach((cs,p)=>cs.forEach(c=>g.own[c.id]=p));
  if(g.drawn)g.own[g.drawn.id]=g.turn;if(g.land)g.own[g.land.c.id]=g.turn}
+/* how much longer a capture hangs before the slam: an artwork card stays up so it can be seen (test mode) */
+const holdOf=id=>UJI()&&G.own&&G.own[id]===1&&!/^cards\//.test(HPO_THEME.oppFace(id))?1300:0;
 const faceOf=c=>!UJI()?FACE(c.id):G.own&&G.own[c.id]===1?HPO_THEME.oppFace(c.id):`cards/${c.id}.webp`;
 function art(c){return `<img src="${faceOf(c)}" alt="" draggable="false" decoding="async">`}
 /* Preload every face of the current theme plus the chosen back, and keep them in an off-screen box so
@@ -446,7 +449,7 @@ function victory(kind,title,sub,coins){const v=$('#vict');if(!v)return Promise.r
  return new Promise(r=>{let done=false;const end=()=>{if(done)return;done=true;v.hidden=true;v.innerHTML='';v.onclick=null;r()};v.onclick=end;setTimeout(end,(kind==='win'?3200:2600)*D)})}
 function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD();const sn=BSND[big];if(sn){SND.play(sn);if(sn==='win'||sn==='yaku')SND.vib(sn==='win'?[40,60,40]:30);}
  if(cards&&cards.length){const n=cards.length,w=40,st=n>1?Math.min(w+5,(Math.min(innerWidth-80,320)-w)/(n-1)):0;
-  row=`<p class="bcards">${cards.map((c,k)=>`<img src="${FACE(c.id)}" alt="" style="margin-left:${k?(st-w).toFixed(1):0}px;animation-delay:${180+Math.min(k,12)*60}ms">`).join('')}</p>`}
+  row=`<p class="bcards">${cards.map((c,k)=>`<img src="${faceOf(c)}" alt="" style="margin-left:${k?(st-w).toFixed(1):0}px;animation-delay:${180+Math.min(k,12)*60}ms">`).join('')}</p>`}
  b.innerHTML=`<div><b>${big}</b>${row}<span>${small}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');return wait(ms).then(()=>b.classList.remove('on'))}
 
 function renderHome(){const mo=monthNow(),cur=curDojo();
@@ -503,7 +506,7 @@ async function loop(){const g=G;
 async function resolve(p,c,t,from){const g=G,ms=g.field.filter(x=>x.m===c.m);
  if(!ms.length){g.field.push(c);if(from)SRC[c.id]=from;show();await wait(480);return}
  const take=ms.length===2?[t&&ms.includes(t)?t:bestFor(p,ms)]:ms;
- g.land={c,on:take};if(from)SRC[c.id]=from;show();await wait(520);if(g!==G)return;
+ g.land={c,on:take};if(from)SRC[c.id]=from;show();await wait(520+holdOf(c.id)*SPD());if(g!==G)return;
  g.land=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[p].push(c,...take);show();await wait(480)}
 
 async function doTurn(p,card,target){const g=G,who=p?g.ai.s:'Kamu';busy=true;g.sel=null;
@@ -545,7 +548,7 @@ const KN={B:'光',A:'タネ',R:'タン',C:'カス'};
 function formers(cs,name){const f=t=>cs.filter(t),S=(...a)=>f(c=>a.includes(c.s));
  return({'Gokō':f(c=>c.t==='B'),'Shikō':f(c=>c.t==='B'),'Ame-Shikō':f(c=>c.t==='B'),'Sankō':f(c=>c.t==='B'),'Hanami-zake':S('curtain','sake'),'Tsukimi-zake':S('moon','sake'),'Inoshikachō':S('boar','deer','butterfly'),
   'Tane':f(c=>c.t==='A'),'Akatan-Aotan':S('poem','blue'),'Akatan':S('poem'),'Aotan':S('blue'),'Tanzaku':f(c=>c.t==='R'),'Kasu':f(c=>c.t==='C'||c.s==='sake')})[name]||[]}
-const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${FACE(c.id)}" alt="${label(c)}">`).join('')}</div>`;
+const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${faceOf(c)}" alt="${label(c)}">`).join('')}</div>`;
 /* points breakdown laid out like a sum: yaku subtotal, multipliers, then the grand total */
 const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
 /* Arena Musim: Emperor stages on the round summary */
@@ -634,7 +637,7 @@ async function yakuSeq(w,pay,mults){const g=G,cs=g.cap[w],ys=yaku(cs),o=$('#yseq
  o.onclick=()=>{g.fast=true};const M=o.querySelector('.ys-main'),T=o.querySelector('.ys-tot b');let tot=0;
  const pop=html=>{M.innerHTML=html;M.classList.remove('in');void M.offsetWidth;M.classList.add('in')};
  const bump=v=>{T.textContent=v;T.classList.remove('bump');void T.offsetWidth;T.classList.add('bump')};
- for(const y of ys){const fc=formers(cs,y[0]);pop(`<b>${y[3]}</b><span>${y[0]} · ${y[1]}</span><div class="ys-cards">${fc.map((c,k)=>`<img src="${FACE(c.id)}" alt="" style="animation-delay:${Math.min(k,12)*70}ms">`).join('')}</div><em>+${y[2]}</em>`);
+ for(const y of ys){const fc=formers(cs,y[0]);pop(`<b>${y[3]}</b><span>${y[0]} · ${y[1]}</span><div class="ys-cards">${fc.map((c,k)=>`<img src="${faceOf(c)}" alt="" style="animation-delay:${Math.min(k,12)*70}ms">`).join('')}</div><em>+${y[2]}</em>`);
   await pause((550+Math.min(fc.length,12)*70)*sl);if(g!==G)return;tot+=y[2];bump(tot);await pause(650*sl);if(g!==G)return}
  for(const m of mults){pop(`<i class="stamp">×2</i><span>${m}</span>`);await pause(450*sl);tot*=2;bump(tot);await pause(650*sl);if(g!==G)return}
  pop(`<b class="fin"><span id="ysn">0</span><small>文</small></b><span>${pay<tot?'Koin lawan hanya tersisa '+pay+'文':w?'diambil dari koinmu':'diambil dari '+g.ai.s}</span>`);
@@ -656,6 +659,9 @@ async function coinFly(from,to,n,sting=true,start=null){if(!n)return;SND.playArg
 /* ---------- UI ---------- */
 function modal(html,closable){const m=$('#modal');m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;m.scrollTop=0;
  return new Promise(r=>{m.onclick=e=>{const b=e.target.closest('[data-act]');if(b||(closable&&e.target===m)){m.hidden=true;m.onclick=null;r(b?b.dataset.act:'close')}};const f=m.querySelector('.row button.pri,.row button');if(f)f.focus({preventScroll:true})})}
+/* tap a card picture in a dialog to see it big; tap again to close */
+$('#modal').addEventListener('click',e=>{const im=e.target.closest('.cg img,.yc img');if(!im)return;e.stopPropagation();
+ const z=document.createElement('div');z.className='zoomc';z.innerHTML=`<img src="${im.getAttribute('src')}" alt="${im.alt||''}">`;z.onclick=()=>z.remove();document.body.appendChild(z)},true);
 async function showHelp(){const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHTML,c:mo.onclick};await helpBox();if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}}
 async function helpBox(){const rows=DEF.map((M,m)=>`<span><b class="mc">${M[0]}</b> ${M[1]}</span><div>${DECK.filter(c=>c.m===m).map(art).join('')}</div>`).join('');
  const Y=[['五光 Gokō','5 Cahaya',10],['四光 Shikō','4 Cahaya tanpa Orang hujan',8],['雨四光 Ame-Shikō','4 Cahaya dengan Orang hujan',7],['三光 Sankō','3 Cahaya tanpa Orang hujan',5],['花見酒 Hanami-zake','Tirai sakura + cawan sake',5],['月見酒 Tsukimi-zake','Bulan + cawan sake',5],['猪鹿蝶 Inoshikachō','Babi hutan + rusa + kupu-kupu',5],['赤短 Akatan','3 pita puisi (Jan, Feb, Mar)',5],['青短 Aotan','3 pita biru (Jun, Sep, Okt)',5],['赤短青短','Akatan dan Aotan sekaligus',10],['タネ Tane','5 Hewan, +1 tiap kartu lebih','1+'],['タン Tanzaku','5 Pita, +1 tiap kartu lebih','1+'],['カス Kasu','10 Kasu, +1 tiap kartu lebih','1+']];
@@ -686,22 +692,24 @@ function render(){const g=G;if(!g)return;const uj=UJI();if(uj)trackOwn(g);
 /* FLIP: every card keeps its data-k; it slides from where it was to where it is now */
 const zoneOf=e=>e.dataset.z||(e.closest('[data-cap]')?'c':e.closest('#opp .backs')?'o':'?');
 /* capture: the card rises over its match, hangs for a beat, then slams down onto it */
-const SLAM={dur:()=>520*SPD(),hit:.9};
-function slam(e,dx,dy,s,flip){const D=SLAM.dur(),lift='translate(0px,-22px) scale(1.12)';
+const SLAM={dur:()=>520*SPD(),hit:.9,
+ /* timing for one card: [duration, rise end, hang end, hit] in ms; an extra hold lengthens only the hang */
+ t:e=>{const B=SLAM.dur(),x=e?holdOf(+e.dataset.id)*SPD():0,D=B+x;return [D,B*.6,B*.78+x,B*SLAM.hit+x]}};
+function slam(e,dx,dy,s,flip){const [D,r,h,k]=SLAM.t(e),lift='translate(0px,-22px) scale(1.12)';
  e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''}`,boxShadow:'0 6px 12px #0006',easing:'cubic-bezier(.2,.8,.3,1)'},
-  {transform:lift,boxShadow:'0 26px 30px #0005',offset:.6},{transform:lift,boxShadow:'0 26px 30px #0005',offset:.78,easing:'cubic-bezier(.7,0,1,1)'},
-  {transform:'translate(0px,2px) scale(1.04,.93)',boxShadow:'0 2px 4px #000a',offset:SLAM.hit},{transform:'none'}],{duration:D,fill:'backwards'});
+  {transform:lift,boxShadow:'0 26px 30px #0005',offset:r/D},{transform:lift,boxShadow:'0 26px 30px #0005',offset:h/D,easing:'cubic-bezier(.7,0,1,1)'},
+  {transform:'translate(0px,2px) scale(1.04,.93)',boxShadow:'0 2px 4px #000a',offset:k/D},{transform:'none'}],{duration:D,fill:'backwards'});
  const t=e.parentElement&&e.parentElement.querySelector('[data-z="f"]');
- if(t)t.animate([{transform:'none'},{transform:'translateY(3px) rotate(-1.5deg)'},{transform:'translateY(-1px) rotate(1deg)'},{transform:'none'}],{duration:180,delay:D*SLAM.hit});
+ if(t)t.animate([{transform:'none'},{transform:'translateY(3px) rotate(-1.5deg)'},{transform:'translateY(-1px) rotate(1deg)'},{transform:'none'}],{duration:180,delay:k});
  return true}
 function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[data-k]').forEach(e=>{prev.set(e.dataset.k,e.getBoundingClientRect());pz.set(e.dataset.k,zoneOf(e))});
  const wasDeal=G&&G.dealing,srcNow={...SRC};
  render();
  if(G){let nd=0,fx={};document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k,a=pz.get(k),z=zoneOf(e);
    if(wasDeal){if(!a&&z!=='c')nd++;return}
-   if(z==='l'&&a!=='l')fx.slam=1;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
+   if(z==='l'&&a!=='l')fx.slam=e;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
   if(wasDeal)for(let j=0;j<Math.min(nd,24);j+=2)SND.play('deal',j*.04*SPD());
-  if(fx.slam)SND.play('pachi',SLAM.hit*SLAM.dur()/1000);else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
+  if(fx.slam)SND.play('pachi',SLAM.t(fx.slam)[3]/1000);else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
  if(RM.matches||!G){for(const k in SRC)delete SRC[k];if(G)G.dealing=false;return}
  const pile=$('#pile').getBoundingClientRect(),ob=$('#opp .backs').getBoundingClientRect();let i=0;
  document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k;let r=prev.get(k),flip=false;
