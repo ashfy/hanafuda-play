@@ -140,13 +140,13 @@ body.inchat{overflow:hidden}
 .pmc .ln{font-size:14px;font-weight:700;color:#9a1f24}
 .pmc .ps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%}
 .pmc .ps div{background:#f1e4cc;border-radius:10px;padding:8px 2px}.pmc .ps b{display:block;font-size:19px}.pmc .ps span{font-size:13px}
-.pmc .yk{width:100%;text-align:left;font-size:14px;margin:0}
+.pmc .pyk{width:100%;text-align:left;font-size:14px;margin:0}
 .pmfan{display:flex;justify-content:center;align-items:flex-end;height:120px;margin-top:4px}
 .pmfan img{width:64px;border-radius:5px;margin:0 -9px;transform:rotate(var(--r)) translateY(var(--y));box-shadow:0 2px 6px #0003}
 .pmc .bio{margin:0;font-style:italic;overflow-wrap:anywhere}
 .pmc .lock{margin:0;font-size:14px;background:#f1e4cc;border-radius:10px;padding:10px 12px}
 .pmchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}.pmchips span{background:#f1e4cc;border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
-.pmbtn{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.pmbtn .btn{flex:1 1 130px}.pmbtn .btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}
+.pmbtn{display:flex;gap:8px;margin:16px 0;flex-wrap:wrap}.pmbtn .btn{flex:1 1 130px;color:inherit;background:none;-webkit-appearance:none;appearance:none}.pmbtn .btn.pri{background:var(--seal);border-color:var(--seal);color:#fff}
 .pmh2h{margin:0 0 14px;padding:10px 14px;border-radius:12px;background:light-dark(#f1e4cc,#ffffff10);font-size:15px}
 .pm h3{font-size:17px;margin:18px 0 4px}
 .pmact{list-style:none;margin:0;padding:0}.pmact li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid light-dark(#1c141018,#ffffff20)}
@@ -1216,7 +1216,7 @@ async function renderPemain(){const root=$('#pmRoot');if(!root)return;
  <div class="pmchips"><span>${p.friends} teman</span>${p.mutual?`<span>${p.mutual} teman bersama</span>`:''}${p.rel==='friend'?`<span>${pres==='playing'?'Sedang bermain':pres==='online'?'Online':p.seen?'Aktif '+ago(p.seen):'Offline'}</span>`:''}</div>
  ${p.full?`<div class="ps"><div><b>${wr==null?'–':wr+'%'}</b><span>${g?'Winrate ranked':'Winrate'}</span></div><div><b>${S.yt??0}</b><span>Yaku dibuat</span></div><div><b>${S.db??0}</b><span>Rekor harian</span></div></div>
  <div class="sbar">Story · ${S.dj??0}/12 dojo<div class="pbar"><i style="width:${(S.dj||0)/12*100}%"></i></div></div>
- ${(S.y||[]).length?`<p class="yk"><b>Yaku andalan:</b> ${S.y.map(esc).join(' · ')}</p>`:''}
+ ${(S.y||[]).length?`<p class="pyk"><b>Yaku andalan:</b> ${S.y.map(esc).join(' · ')}</p>`:''}
  ${fan?`<div class="pmfan">${fan}</div>`:''}
  ${p.bio?`<p class="bio" translate="no">“${esc(p.bio)}”</p>`:''}`:`<p class="lock">🔒 Profil ini hanya untuk teman. Berteman dulu untuk melihat kartu dan statistiknya.</p>`}</div>`;
  const isG=!u;let btn='';
