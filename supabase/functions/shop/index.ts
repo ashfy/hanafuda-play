@@ -49,9 +49,9 @@ const unlocks = (p: string): string[] => PACKS[p] ? PACKS[p].cards.map((c) => `a
 const priceOf = (p: string) => p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
 const nameOf = (p: string) => {
   if (p === "*") return `Semua tema kartu (${THEMES.length})`;
-  if (PACKS[p]) return `${PACKS[p].n} · ${ART_SETS[PACKS[p].set].n}`;
+  if (PACKS[p]) return `${PACKS[p].n} (${PACKS[p].cards.length} artwork kartu)`;
   const m = p.match(/^art:(\w+)-(\d+)$/);
-  if (m) return `Artwork ${ART_NAMES[+m[2]] || m[2]} · ${ART_SETS[m[1]]?.n || m[1]}`;
+  if (m) return `Artwork kartu ${ART_NAMES[+m[2]] || m[2]}`;
   return `Tema kartu: ${NAMES[p] || p}`;
 };
 const validProduct = (p: string) => p === "*" || THEMES.includes(p) || ARTS.includes(p) || !!PACKS[p];
