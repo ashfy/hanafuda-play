@@ -98,11 +98,11 @@ const wears=cid=>!!WORN[cid];
 /* online: the artworks I wear (card id -> art id), sent to the room so my opponent sees them */
 const wornMap=()=>{const m={};DECKIDS.forEach(c=>{const a=artOf(c);if(a&&WORN[c])m[c]=a});return m};
 /* online: the opponent's artworks. The room hands out the key of the opponent-view copy only
-   (arts/<set>/<cid>.c.bin: the card picture, never the pop-out) */
+   (storage bucket artc/<set>/<cid>.c.bin, made by supabase/functions/artc-gen: the card picture, never the pop-out) */
 const OPPON={},OPPK={};
 function setOppArts(map){const jobs=[];for(const cid in map||{}){const [aid,k]=map[cid];if(OPPK[cid]===aid)continue;OPPK[cid]=aid;
   const a=ARTS.find(x=>x.id===aid);if(!a||!k)continue;
-  jobs.push((async()=>{const res=await fetch(`arts/${a.set}/${a.cid}.c.bin`);if(!res.ok)throw new Error('download');
+  jobs.push((async()=>{const res=await fetch(`https://kqlqewzwdbbupbewpbye.supabase.co/storage/v1/object/public/artc/${a.set}/${a.cid}.c.bin`);if(!res.ok)throw new Error('download');
    const buf=new Uint8Array(await res.arrayBuffer());const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
    const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)));
    const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
