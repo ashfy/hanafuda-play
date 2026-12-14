@@ -139,9 +139,9 @@ header .btn{min-height:40px;padding:0 12px}
 .caps{cursor:pointer}.caps:active{background:#0004}
 .who em{cursor:pointer;border:1px solid #2a1a0855;padding:2px 7px!important}
 .cg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.cg img{width:44px;border-radius:4px;box-shadow:0 1px 3px #0004;display:block}
-.cg.big img{width:52px}.reveal{position:fixed;z-index:40;pointer-events:none;transform-style:preserve-3d;perspective:600px}.reveal img{width:100%;display:block;border-radius:6%;box-shadow:0 0 0 2px #e8fbff,0 0 18px 4px #7fe6ffcc,0 0 46px 10px #6a7dff88}
-.rring{position:fixed;z-index:39;pointer-events:none;border-radius:50%;border:3px solid #bff4ff;box-shadow:0 0 24px #7fe6ff,inset 0 0 24px #7fe6ff88}
-.rspark{position:fixed;z-index:41;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px 2px #ffe58a}.cg img{cursor:zoom-in}
+.cg.big img{width:52px}.reveal{position:fixed;z-index:40;pointer-events:none;transform-style:preserve-3d;perspective:600px}.reveal img{width:100%;display:block;border-radius:6%;box-shadow:0 0 0 1px #e8fbff,0 0 5px 1px #7fe6ffcc,0 0 12px 3px #6a7dff88}
+.rring{position:fixed;z-index:39;pointer-events:none;border-radius:50%;border:2px solid #bff4ff;box-shadow:0 0 12px #7fe6ff,inset 0 0 10px #7fe6ff88}
+.rspark{position:fixed;z-index:41;pointer-events:none;width:4px;height:4px;border-radius:50%;background:#fff6c8;box-shadow:0 0 6px 1px #ffe58a}.cg img{cursor:zoom-in}
 .zoomc{position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:zin .18s ease-out}.zoomc img{width:min(72vw,300px);border-radius:10px;box-shadow:0 10px 40px #000}@keyframes zin{from{opacity:0;transform:scale(.9)}}
 .yl li.yi{display:block}.yl li.yi>div:first-child{display:flex;justify-content:space-between;gap:10px}.cg.sm{margin:6px 0 2px;gap:4px}.cg.sm img{width:34px}
 .yc{border-bottom:1px solid #1c141018;padding:8px 0}.yc:last-child{border:0}.yc div:first-child{display:flex;justify-content:space-between;gap:10px}.yc b{color:#b3262b;white-space:nowrap}
@@ -706,16 +706,16 @@ function slam(e,dx,dy,s,flip){const D=SLAM.dur(),lift='translate(0px,-22px) scal
    then shrinks back into its place. It runs on top of the table and never holds up the game. */
 const RVL=new Set();
 function reveal(e){if(!e.isConnected||RM.matches)return;const r=e.getBoundingClientRect();if(!r.width)return;
- const T=1250*SPD(),W=Math.min(150,innerWidth*.34),sc=W/r.width,cx=Math.min(Math.max(r.left+r.width/2,W/2+10),innerWidth-W/2-10),cy=Math.max(r.top+r.height/2+W*.55,W*.85+10);
+ const T=1250*SPD(),sc=2,W=r.width*sc,cx=Math.min(Math.max(r.left+r.width/2,W/2+6),innerWidth-W/2-6),cy=Math.max(r.top+r.height/2,W*.85+6);
  const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
  const el=document.createElement('div');el.className='reveal';el.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px`;el.innerHTML=e.innerHTML;document.body.appendChild(el);e.style.opacity='0';const id=+e.dataset.k;RVL.add(id);const done=()=>{el.remove();RVL.delete(id);const m=document.querySelector(`.mini[data-k="${id}"]`);if(m)m.style.opacity=''};
  const up=`translate(${dx}px,${dy}px) scale(${sc})`;
  el.animate([{transform:'translate(0px,0px) scale(1) rotateY(0deg)',offset:0},{transform:`translate(${dx*.6}px,${dy*.6}px) scale(${sc*.75}) rotateY(90deg)`,offset:.16},{transform:`${up} rotateY(0deg)`,offset:.32,easing:'cubic-bezier(.2,1.6,.4,1)'},
   {transform:`${up} scale(1.04)`,offset:.5},{transform:up,offset:.72,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'none'}],{duration:T,fill:'both'}).finished.then(done).catch(done);
- const R0=W*.5,ring=document.createElement('div');ring.className='rring';ring.style.cssText=`left:${cx-R0}px;top:${cy-R0}px;width:${R0*2}px;height:${R0*2}px`;document.body.appendChild(ring);
+ const R0=W*.6,ring=document.createElement('div');ring.className='rring';ring.style.cssText=`left:${cx-R0}px;top:${cy-R0}px;width:${R0*2}px;height:${R0*2}px`;document.body.appendChild(ring);
  ring.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(.5)',opacity:1},{transform:'scale(2)',opacity:0}],{duration:620*SPD(),delay:T*.3,fill:'both',easing:'ease-out'}).finished.then(()=>ring.remove()).catch(()=>ring.remove());
  for(let j=0;j<14;j++){const p=document.createElement('div');p.className='rspark';p.style.left=cx+'px';p.style.top=cy+'px';document.body.appendChild(p);
-  const a=Math.random()*Math.PI*2,d=W*(.5+Math.random()*.7);
+  const a=Math.random()*Math.PI*2,d=W*(.6+Math.random()*.8);
   p.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${Math.cos(a)*d*.6}px,${Math.sin(a)*d*.6}px) scale(1)`,opacity:1,offset:.3},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+W*.5}px) scale(.3)`,opacity:0}],
    {duration:(900+Math.random()*500)*SPD(),delay:T*.3+Math.random()*120,fill:'both',easing:'ease-out'}).finished.then(()=>p.remove()).catch(()=>p.remove())}}
 function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[data-k]').forEach(e=>{prev.set(e.dataset.k,e.getBoundingClientRect());pz.set(e.dataset.k,zoneOf(e))});
