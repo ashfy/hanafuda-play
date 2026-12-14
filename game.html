@@ -139,7 +139,9 @@ header .btn{min-height:40px;padding:0 12px}
 .caps{cursor:pointer}.caps:active{background:#0004}
 .who em{cursor:pointer;border:1px solid #2a1a0855;padding:2px 7px!important}
 .cg{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 10px}.cg img{width:44px;border-radius:4px;box-shadow:0 1px 3px #0004;display:block}
-.cg.big img{width:52px}.mini.gold{border-radius:3px;box-shadow:0 0 0 1.5px #f5c84c,0 0 6px #f5c84ccc}.cg img.gold{box-shadow:0 0 0 2px #f5c84c,0 0 8px #f5c84caa}.cg img{cursor:zoom-in}
+.cg.big img{width:52px}.reveal{position:fixed;z-index:40;pointer-events:none;transform-style:preserve-3d;perspective:600px}.reveal img{width:100%;display:block;border-radius:6%;box-shadow:0 0 0 2px #e8fbff,0 0 18px 4px #7fe6ffcc,0 0 46px 10px #6a7dff88}
+.rring{position:fixed;z-index:39;pointer-events:none;border-radius:50%;border:3px solid #bff4ff;box-shadow:0 0 24px #7fe6ff,inset 0 0 24px #7fe6ff88}
+.rspark{position:fixed;z-index:41;pointer-events:none;width:6px;height:6px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px 2px #ffe58a}.cg img{cursor:zoom-in}
 .zoomc{position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:zin .18s ease-out}.zoomc img{width:min(72vw,300px);border-radius:10px;box-shadow:0 10px 40px #000}@keyframes zin{from{opacity:0;transform:scale(.9)}}
 .yl li.yi{display:block}.yl li.yi>div:first-child{display:flex;justify-content:space-between;gap:10px}.cg.sm{margin:6px 0 2px;gap:4px}.cg.sm img{width:34px}
 .yc{border-bottom:1px solid #1c141018;padding:8px 0}.yc:last-child{border:0}.yc div:first-child{display:flex;justify-content:space-between;gap:10px}.yc b{color:#b3262b;white-space:nowrap}
@@ -548,7 +550,7 @@ const KN={B:'光',A:'タネ',R:'タン',C:'カス'};
 function formers(cs,name){const f=t=>cs.filter(t),S=(...a)=>f(c=>a.includes(c.s));
  return({'Gokō':f(c=>c.t==='B'),'Shikō':f(c=>c.t==='B'),'Ame-Shikō':f(c=>c.t==='B'),'Sankō':f(c=>c.t==='B'),'Hanami-zake':S('curtain','sake'),'Tsukimi-zake':S('moon','sake'),'Inoshikachō':S('boar','deer','butterfly'),
   'Tane':f(c=>c.t==='A'),'Akatan-Aotan':S('poem','blue'),'Akatan':S('poem'),'Aotan':S('blue'),'Tanzaku':f(c=>c.t==='R'),'Kasu':f(c=>c.t==='C'||c.s==='sake')})[name]||[]}
-const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${faceOf(c)}" alt="${label(c)}"${isArt(c)?' class="gold"':''}>`).join('')}</div>`;
+const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${faceOf(c)}" alt="${label(c)}">`).join('')}</div>`;
 /* points breakdown laid out like a sum: yaku subtotal, multipliers, then the grand total */
 const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
 /* Arena Musim: Emperor stages on the round summary */
@@ -675,7 +677,7 @@ function render(){const g=G;if(!g)return;const uj=UJI();if(uj)trackOwn(g);
  const box=p=>{const y=score(g.cap[p]),tmd=(g.online&&g.view&&g.view.timed)||(g.tb&&!p);return `<div data-p="${p}" class="${g.turn===p&&!busyEnd()?'turn':''}${tmd?' timed':''}"><span class="nm">${p&&g.ai.img?`<img class="oav" src="${g.ai.img}" alt="">`:''}${p?(g.ai.short||g.ai.s):'Kamu'}${tag(p)}${y?`<span class="pt">· ${y} poin</span>`:''}${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tms${tmVal(g,p)<10000?' low':''}" data-tms="${p}">${Math.max(0,Math.ceil(tmVal(g,p)/1000))}s</span>`:''}</span><b>${g.coins[p]}<small>文</small></b>${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tm${tmAct(g,p)?' act':''}${tmVal(g,p)<10000?' low':''}" data-tm="${p}"><i style="width:${Math.max(0,Math.min(100,tmVal(g,p)/tmBank(g)*100))}%"></i></span>`:''}</div>`};$('#scM').innerHTML=box(0);
  const caps=p=>{const cs=g.cap[p],gs=['B','A','R','C'].map(t=>[t,cs.filter(c=>c.t===t)]).filter(x=>x[1].length),N=cs.length,G2=gs.length;
   const mw=N>30?18:21,avail=Math.min(innerWidth,560)-42-G2*50-Math.max(0,G2-1)*8,step=N>G2?Math.max(3,Math.min(mw-6,(avail-G2*mw)/(N-G2))):0;
-  const grp=gs.map(([t,a])=>`<div class="grp" aria-label="${TN[t]} ${a.length}">${a.map((c,k)=>`<span class="mini${isArt(c)?' gold':''}" data-k="${c.id}" style="width:${mw}px;margin-left:${k?(step-mw).toFixed(1):0}px">${art(c)}</span>`).join('')}<small>${KN[t]} ${a.length}</small></div>`).join('');
+  const grp=gs.map(([t,a])=>`<div class="grp" aria-label="${TN[t]} ${a.length}">${a.map((c,k)=>`<span class="mini" data-k="${c.id}" style="${RVL.has(c.id)?'opacity:0;':''}width:${mw}px;margin-left:${k?(step-mw).toFixed(1):0}px">${art(c)}</span>`).join('')}<small>${KN[t]} ${a.length}</small></div>`).join('');
   return `<div class="caps" data-cap="${p}" role="button" aria-label="Lihat kartu tangkapan ${p?g.ai.s:'kamu'}">${grp||'<span class="empty">Belum ada kartu tangkapan</span>'}</div>`};
  $('#opp').innerHTML=`<div class="backs" aria-label="Lawan memegang ${g.hands[1].length} kartu">${(()=>{const n=g.hands[1].length,mid=(n-1)/2,st=n>1?Math.min(30,180/(n-1)):0;return g.hands[1].map((c,i)=>{const d=i-mid;const up=g.lift&&g.lift.has(c.id);return `<span class="bk${up?' up':''}" data-k="ob${i}" style="margin-left:${i?(st-42).toFixed(1):0}px;transform:rotate(${(-d*4).toFixed(1)}deg) translateY(${(-d*d*1.2+(up?16:0)).toFixed(1)}px);z-index:${i+1}">${g.reveal?art(c):BACK}</span>`}).join('')})()}</div><div id="scO" class="sc">${box(1)}</div>${caps(1)}`;
  $('#me').innerHTML=caps(0);
@@ -694,31 +696,45 @@ const zoneOf=e=>e.dataset.z||(e.closest('[data-cap]')?'c':e.closest('#opp .backs
 /* capture: the card rises over its match, hangs for a beat, then slams down onto it */
 const SLAM={dur:()=>520*SPD(),hit:.9};
 function slam(e,dx,dy,s,flip){const D=SLAM.dur(),lift='translate(0px,-22px) scale(1.12)';
- if(isArt(DECK[+e.dataset.id])){const im=e.querySelector('img');if(im)im.animate([{filter:'none'},{filter:'brightness(1.45) drop-shadow(0 0 12px #ffd54a)',offset:.35},{filter:'none'}],{duration:520*SPD(),delay:D*SLAM.hit-60*SPD()})}
  e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''}`,boxShadow:'0 6px 12px #0006',easing:'cubic-bezier(.2,.8,.3,1)'},
   {transform:lift,boxShadow:'0 26px 30px #0005',offset:.6},{transform:lift,boxShadow:'0 26px 30px #0005',offset:.78,easing:'cubic-bezier(.7,0,1,1)'},
   {transform:'translate(0px,2px) scale(1.04,.93)',boxShadow:'0 2px 4px #000a',offset:SLAM.hit},{transform:'none'}],{duration:D,fill:'backwards'});
  const t=e.parentElement&&e.parentElement.querySelector('[data-z="f"]');
  if(t)t.animate([{transform:'none'},{transform:'translateY(3px) rotate(-1.5deg)'},{transform:'translateY(-1px) rotate(1deg)'},{transform:'none'}],{duration:180,delay:D*SLAM.hit});
  return true}
+/* test mode: an artwork card that lands in the opponent's pile flips out, grows with a glow, a ring and sparks,
+   then shrinks back into its place. It runs on top of the table and never holds up the game. */
+const RVL=new Set();
+function reveal(e){if(!e.isConnected||RM.matches)return;const r=e.getBoundingClientRect();if(!r.width)return;
+ const T=1250*SPD(),W=Math.min(150,innerWidth*.34),sc=W/r.width,cx=Math.min(Math.max(r.left+r.width/2,W/2+10),innerWidth-W/2-10),cy=Math.max(r.top+r.height/2+W*.55,W*.85+10);
+ const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
+ const el=document.createElement('div');el.className='reveal';el.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px`;el.innerHTML=e.innerHTML;document.body.appendChild(el);e.style.opacity='0';const id=+e.dataset.k;RVL.add(id);const done=()=>{el.remove();RVL.delete(id);const m=document.querySelector(`.mini[data-k="${id}"]`);if(m)m.style.opacity=''};
+ const up=`translate(${dx}px,${dy}px) scale(${sc})`;
+ el.animate([{transform:'translate(0px,0px) scale(1) rotateY(0deg)',offset:0},{transform:`translate(${dx*.6}px,${dy*.6}px) scale(${sc*.75}) rotateY(90deg)`,offset:.16},{transform:`${up} rotateY(0deg)`,offset:.32,easing:'cubic-bezier(.2,1.6,.4,1)'},
+  {transform:`${up} scale(1.04)`,offset:.5},{transform:up,offset:.72,easing:'cubic-bezier(.6,0,.9,.6)'},{transform:'none'}],{duration:T,fill:'both'}).finished.then(done).catch(done);
+ const R0=W*.5,ring=document.createElement('div');ring.className='rring';ring.style.cssText=`left:${cx-R0}px;top:${cy-R0}px;width:${R0*2}px;height:${R0*2}px`;document.body.appendChild(ring);
+ ring.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(.5)',opacity:1},{transform:'scale(2)',opacity:0}],{duration:620*SPD(),delay:T*.3,fill:'both',easing:'ease-out'}).finished.then(()=>ring.remove()).catch(()=>ring.remove());
+ for(let j=0;j<14;j++){const p=document.createElement('div');p.className='rspark';p.style.left=cx+'px';p.style.top=cy+'px';document.body.appendChild(p);
+  const a=Math.random()*Math.PI*2,d=W*(.5+Math.random()*.7);
+  p.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${Math.cos(a)*d*.6}px,${Math.sin(a)*d*.6}px) scale(1)`,opacity:1,offset:.3},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+W*.5}px) scale(.3)`,opacity:0}],
+   {duration:(900+Math.random()*500)*SPD(),delay:T*.3+Math.random()*120,fill:'both',easing:'ease-out'}).finished.then(()=>p.remove()).catch(()=>p.remove())}}
 function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[data-k]').forEach(e=>{prev.set(e.dataset.k,e.getBoundingClientRect());pz.set(e.dataset.k,zoneOf(e))});
  const wasDeal=G&&G.dealing,srcNow={...SRC};
  render();
  if(G){let nd=0,fx={};document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k,a=pz.get(k),z=zoneOf(e);
    if(wasDeal){if(!a&&z!=='c')nd++;return}
-   if(z==='l'&&a!=='l')fx.slam=isArt(DECK[+k])?2:1;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
+   if(z==='l'&&a!=='l')fx.slam=1;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
   if(wasDeal)for(let j=0;j<Math.min(nd,24);j+=2)SND.play('deal',j*.04*SPD());
-  if(fx.slam)SND.play(fx.slam===2?'pachiChime':'pachi',SLAM.hit*SLAM.dur()/1000);else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
+  if(fx.slam)SND.play('pachi',SLAM.hit*SLAM.dur()/1000);else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
  if(RM.matches||!G){for(const k in SRC)delete SRC[k];if(G)G.dealing=false;return}
- const pile=$('#pile').getBoundingClientRect(),ob=$('#opp .backs').getBoundingClientRect();let i=0;
+ const pile=$('#pile').getBoundingClientRect(),ob=$('#opp .backs').getBoundingClientRect();let i=0,rv=0;
  document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k;let r=prev.get(k),flip=false;
   if(!r){const s=SRC[k]||(G.dealing?'deck':null);if(s==='deck'){r=pile;flip=true}else if(s==='opp')r={left:ob.left+ob.width/2-10,top:ob.top,width:20};}
   else if(SRC[k]==='deck')flip=true;
   if(!r)return;const n=e.getBoundingClientRect();if(!n.width)return;
   const dx=r.left-n.left,dy=r.top-n.top,s=r.width/n.width;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(s-1)<.02)return;
   if(e.dataset.z==='l'&&slam(e,dx,dy,s,flip))return;
-  if(zoneOf(e)==='c'&&prev.get(k)&&pz.get(k)!=='c'&&isArt(DECK[+k])){const D=440*SPD();e.style.zIndex=5;e.style.position='relative';
-   e.animate([{transform:'none'},{transform:'scale(1.8)',offset:.5},{transform:'none'}],{duration:340*SPD(),delay:D,composite:'add'}).finished.then(()=>{e.style.zIndex=''}).catch(()=>{})}
+  if(zoneOf(e)==='c'&&prev.get(k)&&pz.get(k)!=='c'&&isArt(DECK[+k]))setTimeout(()=>reveal(e),440*SPD()+(rv++)*260*SPD());
   const base=e.style.transform||'';e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''} ${base}`},{transform:base||'none'}],{duration:(flip?560:440)*SPD(),easing:'cubic-bezier(.2,.8,.2,1)',delay:G.dealing?(i++)*40*SPD():0,fill:'backwards'})});
  for(const k in SRC)delete SRC[k];G.dealing=false}
 
