@@ -339,10 +339,19 @@ nav .lang{margin-left:4px}
 
 
 /* support page → shop */
-.dshop{display:flex;gap:26px;align-items:center;overflow:hidden;padding:20px 24px!important;background:linear-gradient(135deg,#6b2228,#2c0b0e);color:#fbf5e8;border-radius:18px;padding:18px;margin:14px 0 8px;text-decoration:none;box-shadow:0 10px 24px #0003}
-.dsf{flex:none;width:38%;max-width:230px;display:flex;justify-content:center;padding:8px 0 14px}.dsf img{width:24%;margin:0 -3%;border-radius:5px;box-shadow:0 4px 10px #0008;transform:translateY(var(--y)) rotate(var(--r))}
-.dst{flex:1;min-width:0}.dst b{display:block;font-size:20px;margin-bottom:4px}.dst span{display:block;font-size:14px;opacity:.88;margin-bottom:10px}.dst em{font-style:normal;font-weight:800;color:#e9b84a}
-@media(max-width:480px){.dshop{flex-direction:column;text-align:center}.dsf{width:80%}}
+.dsup{display:flex;gap:14px;align-items:center;background:light-dark(#fff,#2a201b);border-radius:16px;padding:14px 16px;box-shadow:0 4px 14px #0000000f;margin:14px 0 4px}
+.dsup>span:last-child{display:flex;flex-direction:column;font-size:14px}.dsup b{font-size:17px}.dsup>span:last-child>span{opacity:.82}
+.dsup.on{outline:2px solid var(--gold)}
+.dseal,.pmsup i{flex:none;display:grid;place-items:center;border-radius:50%;background:radial-gradient(#f0c866,#b8862a);color:#5a1010;font:800 28px/1 "Shippori Mincho B1",serif;font-style:normal}
+.dseal{width:58px;height:58px;box-shadow:0 0 0 3px light-dark(#fff,#2a201b),0 0 0 5px var(--gold)}
+.dstrip{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:4px 4px 10px;text-decoration:none}.dstrip::-webkit-scrollbar{display:none}
+.dstrip img{flex:none;width:92px;border-radius:7px;box-shadow:0 4px 10px #0003}
+.dgo{display:block;text-align:center;margin:6px 0 4px}
+.dfree{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px}
+.dfree a,.dfree button{width:100%;display:flex;gap:12px;align-items:center;background:light-dark(#fff,#2a201b);color:inherit;border:0;border-radius:14px;padding:10px 14px;box-shadow:0 3px 10px #0000000d;font:inherit;text-decoration:none;cursor:pointer;text-align:left}
+.dfree i{flex:none;font-style:normal;width:36px;height:36px;border-radius:10px;background:var(--seal);color:#fff;display:grid;place-items:center;font:800 18px/1 "Shippori Mincho B1",serif}
+.dfree b{font-size:15px}.dfree em{margin-left:auto;font-style:normal;font-weight:800;color:var(--seal);font-size:14px;white-space:nowrap}
+.pmchips .pmsup{display:inline-flex;align-items:center;gap:5px;background:#f6e2a8;color:#5a1010;padding:2px 10px 2px 3px}.pmsup i{width:20px;height:20px;font-size:12px}
 /* shop */
 .thero{position:relative;margin:14px 0 6px}.hsl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;scrollbar-width:none}.hsl::-webkit-scrollbar{display:none}
 .hs{flex:0 0 100%;scroll-snap-align:start;display:flex;gap:18px;align-items:center;padding:18px 20px;color:#fbf5e8;min-height:190px;box-sizing:border-box}
@@ -680,11 +689,19 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
 <div data-view="dukung" hidden>
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#menu">← Menu</a>
-    <h2>Dukung Hanafuda Play Online</h2>
-    <p class="lead">Game ini gratis dan tanpa iklan. Dukunganmu dipakai untuk biaya server, mode online, dan pembuatan tema baru. Terima kasih! ありがとう</p>
-    <a class="dshop" href="#toko"><span class="dsf" id="dsf"></span><span class="dst"><b>Dukung lewat tema kartu</b><span>Beli tema kartu spesial untuk mengganti tampilan 48 kartu. Sekali bayar lewat QRIS, GoPay, atau Virtual Account, dan tema langsung terbuka di akunmu.</span><em>Buka Toko →</em></span></a>
+    <h2>Dukung Hanafuda Play</h2>
+    <p class="lead">Gratis dan tanpa iklan. Setiap dukungan membiayai server dan artwork baru. <span style="white-space:nowrap">ありがとう</span></p>
+    <div class="dsup" id="dsup"><span class="dseal">援</span><span><b>Lencana Pendukung</b><span id="dsupT">Muncul di kartu profilmu setelah pembelian pertama. Terlihat oleh teman dan lawan.</span></span></div>
+    <h3 class="sub">Artwork terbaru</h3>
+    <a class="dstrip" id="dstrip" href="#toko" aria-label="Lihat artwork di Toko"></a>
+    <a class="btn pri dgo" href="#toko">Buka Toko · mulai <span id="dfrom">Rp15.000</span></a>
+    <h3 class="sub">Bantu tanpa bayar</h3>
+    <ul class="dfree">
+     <li><button type="button" data-dk="share"><i>送</i><b>Bagikan game</b><em>Bagikan</em></button></li>
+     <li><a href="#teman"><i>友</i><b>Ajak teman main</b><em>Teman ›</em></a></li>
+    </ul>
     <div id="donwrap"><h3 class="sub">Donasi sukarela</h3><div class="dons" id="dons"></div></div>
-    <p class="small">Semua mode permainan tetap gratis. Tema hanya mengubah tampilan, tanpa keuntungan dalam permainan. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a></p>
+    <p class="small">Semua mode permainan tetap gratis. Artwork dan tema hanya mengubah tampilan, tanpa keuntungan dalam permainan. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a></p>
   </div></section>
 </div>
 
@@ -1101,7 +1118,9 @@ const DONATE={
 };
 let qrLib=null;function loadQR(){return qrLib||(qrLib=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';s.onload=()=>res(window.QRCode);s.onerror=rej;document.head.appendChild(s)}))}
 function renderDukung(){const D=DONATE,ok=u=>/^https:\/\//.test(u||'');
- if(TH)$('#dsf').innerHTML=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*9}deg;--y:${Math.abs(i-2)*7}px">`).join('');
+ if(TH){const st=[...TH.ART_SETS].reverse().flatMap(x=>x.cards.map(c=>`art:${x.id}-${c}`));$('#dstrip').innerHTML=st.map(a=>`<img src="${TH.artPreview(a)}" alt="${esc(TH.artName(a,ART_EN()))}" loading="lazy">`).join('');$('#dfrom').textContent=TH.artPrice();
+  const m=TH.mine(),sup=!!(m.owned.length||m.arts.length);$('#dsup').classList.toggle('on',sup);$('#dsupT').textContent=sup?'Kamu sudah Pendukung. Lencananya tampil di kartu profilmu. Terima kasih!':'Muncul di kartu profilmu setelah pembelian pertama. Terlihat oleh teman dan lawan.'}
+ document.querySelector('[data-dk=share]').onclick=e=>{const url=location.origin+location.pathname,t='Main Hanafuda Koi-Koi gratis di browser, yuk!';track('share_game',{from:'dukung'});if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);e.currentTarget.querySelector('em').textContent='Link tersalin ✓'}};
  /* donation channels show only once their link or wallet is filled in */
  const anyDon=ok(D.id.url)||ok(D.intl.url)||D.crypto.some(w=>w.addr);$('#donwrap').hidden=!anyDon;if(!anyDon)return;
  const card=(k,t,sub,o)=>`<article class="don${ok(o.url)?'':' off'}"><header><i>${k}</i><div><h3>${t}</h3><p>${sub}</p></div></header>${ok(o.url)?`<a class="btn pri" href="${esc(o.url)}" target="_blank" rel="noopener">Buka ${esc(o.name)}</a>`:`<span class="wait">Link ${esc(o.name)} belum dipasang</span>`}</article>`;
@@ -1213,7 +1232,7 @@ async function renderPemain(){const root=$('#pmRoot');if(!root)return;
  <div class="ava">${p.avatar?`<img src="${esc(p.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span>${esc((p.name||'?')[0].toUpperCase())}</span>`}${rk?`<img class="rkm" src="ranks/${rk.t}.webp" alt="${esc(rk.n)}">`:''}${pres!==undefined&&p.rel==='friend'?`<i class="dot ${pres==='online'?'on':pres==='playing'?'play':''}"></i>`:''}</div>
  <h2 translate="no">${esc(p.name||'Pemain')}</h2>
  <span class="ln">${g?`${esc(rkName(g.rating))} · ${g.rating}`:'Belum ada peringkat'}${p.full&&S.t!=null?` · ${esc(GELAR[S.t]||'')}`:''}</span>
- <div class="pmchips"><span>${p.friends} teman</span>${p.mutual?`<span>${p.mutual} teman bersama</span>`:''}${p.rel==='friend'?`<span>${pres==='playing'?'Sedang bermain':pres==='online'?'Online':p.seen?'Aktif '+ago(p.seen):'Offline'}</span>`:''}</div>
+ <div class="pmchips">${p.sup?'<span class="pmsup"><i>援</i>Pendukung</span>':''}<span>${p.friends} teman</span>${p.mutual?`<span>${p.mutual} teman bersama</span>`:''}${p.rel==='friend'?`<span>${pres==='playing'?'Sedang bermain':pres==='online'?'Online':p.seen?'Aktif '+ago(p.seen):'Offline'}</span>`:''}</div>
  ${p.full?`<div class="ps"><div><b>${wr==null?'–':wr+'%'}</b><span>${g?'Winrate ranked':'Winrate'}</span></div><div><b>${S.yt??0}</b><span>Yaku dibuat</span></div><div><b>${S.db??0}</b><span>Rekor harian</span></div></div>
  <div class="sbar">Story · ${S.dj??0}/12 dojo<div class="pbar"><i style="width:${(S.dj||0)/12*100}%"></i></div></div>
  ${(S.y||[]).length?`<p class="pyk"><b>Yaku andalan:</b> ${S.y.map(esc).join(' · ')}</p>`:''}
