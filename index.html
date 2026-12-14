@@ -117,6 +117,19 @@ body.inchat{overflow:hidden}
 .pshow button.on{border-color:var(--seal)}.pshow button.on::after{content:attr(data-n);position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;background:var(--seal);color:#fff;font:800 12px/20px system-ui;text-align:center}
 .prow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}.prow .msg{font-size:14px;opacity:.8}
 .pm{max-width:460px;margin:0 auto}
+.pcode{flex-wrap:nowrap;gap:8px;padding:8px 10px 8px 14px}.pcode span{flex:none}.pcode b{flex:1 1 auto;white-space:nowrap;font-size:clamp(15px,4.6vw,20px);letter-spacing:.06em;overflow:hidden;text-overflow:ellipsis}
+.pcode .mini{flex:none;min-height:36px;padding:0 12px;font-size:14px}
+.pbar{height:10px;border-radius:99px;background:light-dark(#1c141018,#ffffff1a);overflow:hidden;margin:6px 0 8px}.pbar i{display:block;height:100%;width:0;background:var(--seal);border-radius:99px}
+.kgrid{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}.kgrid figure{cursor:pointer}.kgrid img{margin:0;border-radius:4px;box-shadow:0 1px 4px #0003}.kgrid figcaption{display:none}
+.kfold{border-top:1px solid light-dark(#1c141018,#ffffff20);margin-top:18px}.kfold summary{font:700 20px/1.3 "Shippori Mincho B1",serif;cursor:pointer;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.kfold summary::-webkit-details-marker{display:none}.kfold summary::after{content:"＋";font-size:18px;opacity:.7}.kfold[open] summary::after{content:"−"}
+.pst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pst div{background:light-dark(#fff,#ffffff10);border-radius:12px;padding:10px 12px}.pst b{display:block;font:800 19px/1.2 "Shippori Mincho B1",serif;color:light-dark(var(--seal),var(--gold))}.pst span{font-size:13px;opacity:.8}
+.pslots{display:flex;gap:8px;margin:4px 0}.pslots button{flex:1 1 0;max-width:64px;aspect-ratio:.62;border-radius:6px;border:2px dashed light-dark(#1c141040,#ffffff40);background:none;color:inherit;font-size:22px;padding:0;cursor:pointer;overflow:hidden}
+.pslots button img{width:100%;height:100%;object-fit:cover;display:block}.pslots button.on{border:0}
+.pkdlg{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:end center}.pkdlg[hidden]{display:none}
+.pkbox{width:min(100%,560px);max-height:80vh;display:flex;flex-direction:column;gap:10px;background:var(--washi);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
+.pkbox h3{margin:0;font-size:18px}.pkbox .pshow{max-height:none;overflow-y:auto;flex:1;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pkbox .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pmc .sbar{width:100%;text-align:left;font-size:13px;font-weight:700}.pmc .sbar .pbar{background:#e4d6bf;margin:4px 0 0}
 .pmc{background:#fbf5e8;color:#1c1410;border:6px solid var(--seal);outline:2px solid var(--gold);outline-offset:2px;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .pmc .top{display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:700;color:#9a1f24}
 .pmc .ava{position:relative;width:120px;height:120px}
@@ -572,26 +585,22 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
   <section class="band"><div class="wrap">
     <a class="back" href="#profil">← Profil</a>
     <h2>Koleksi kartu</h2>
-    <p class="lead">Semua 48 kartu dan yaku yang sudah pernah kamu buat saat bermain.</p>
-    <h3 class="sub">Yaku</h3>
-    <div class="yaku" id="kyaku"></div>
-    <h3 class="sub">Kartu</h3>
-    <p class="small" id="kown"></p>
-    <div class="seg" id="kseg"></div>
-    <div class="kgrid" id="kgrid"></div>
-    <h3 class="sub">Penghargaan sensei</h3>
-    <p class="small" id="ksown"></p>
-    <div class="sgrid" id="ksen"></div>
-    <h3 class="sub">Motif belakang kartu</h3>
-    <p class="small" id="kbown"></p>
-    <div class="bgrid" id="kbacks"></div>
-    <h3 class="sub">Tema kartu</h3>
-    <p class="small" id="ktown"></p>
-    <div class="tgrid" id="kthemes"></div>
+    <p class="lead">Artwork dan tema milikmu, kartu yang terkumpul di Story, dan hadiah dari sensei.</p>
     <h3 class="sub">Artwork kartu</h3>
     <p class="small" id="kaown"></p>
     <div class="agrid" id="karts"></div>
+    <h3 class="sub">Tema kartu</h3>
+    <p class="small" id="ktown"></p>
+    <div class="tgrid" id="kthemes"></div>
     <p class="small" id="kadm" hidden><button class="lnk" id="kadmBtn">Panel admin tema</button></p>
+    <h3 class="sub">Kartu Story</h3>
+    <div class="pbar" id="kbar"><i></i></div>
+    <p class="small" id="kown"></p>
+    <div class="seg" id="kseg"></div>
+    <div class="kgrid" id="kgrid"></div>
+    <details class="kfold"><summary>Yaku</summary><div class="yaku" id="kyaku"></div></details>
+    <details class="kfold"><summary>Penghargaan sensei</summary><p class="small" id="ksown"></p><div class="sgrid" id="ksen"></div></details>
+    <details class="kfold"><summary>Motif belakang kartu</summary><p class="small" id="kbown"></p><div class="bgrid" id="kbacks"></div></details>
   </div></section>
 </div>
 
@@ -604,10 +613,12 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <div class="pedit" id="pedit" hidden></div>
     <div class="menu ptiles" id="ptiles"></div>
     <h3 class="sub">Statistik</h3>
-    <div class="stats" id="pstats"></div>
-    <h3 class="sub">Bintang per dojo</h3>
-    <div class="dbars" id="pdojo"></div>
-    <h3 class="sub">Yaku yang paling sering kamu buat</h3>
+    <div class="pst" id="pstats"></div>
+    <h3 class="sub">Story</h3>
+    <div class="pbar" id="pbar"><i></i></div>
+    <p class="small" id="pstory" style="margin-top:0"></p>
+    <details class="kfold" style="margin-top:6px"><summary>Bintang per dojo</summary><div class="dbars" id="pdojo"></div></details>
+    <h3 class="sub">Yaku andalanmu</h3>
     <div class="dbars" id="pyaku"></div>
   </div></section>
 </div>
@@ -1024,8 +1035,9 @@ function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();renderKArt
  $('#kyaku').innerHTML=Y.map(y=>{const k=y[0].split(' ').pop(),n=Yc[k]||0;return `<article class="yk${n?'':' lock'}"><header><b>${y[0]}</b><em>${y[1]} poin</em></header><p class="cnt">${n?`Sudah dibuat ${n}×`:'Belum pernah dibuat'}</p><div>${y[3].map(id=>img(id)).join('')}</div></article>`}).join('');
  $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
  $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};
- const OWN=new Set(storyGet().cards);$('#kown').textContent=`Terkumpul dari Story: ${OWN.size}/48 kartu`;
- $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure class="${OWN.has(c.id)?'own':'nown'}">${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓':''}</figcaption></figure>`).join('');
+ const OWN=new Set(storyGet().cards);$('#kown').textContent=`Terkumpul dari Story: ${OWN.size}/48 kartu. Ketuk kartu untuk melihat namanya.`;$('#kbar i').style.width=OWN.size/48*100+'%';
+ $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure class="${OWN.has(c.id)?'own':'nown'}" data-kc="${c.id}">${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓':''}</figcaption></figure>`).join('');
+ $('#kgrid').onclick=e=>{const f=e.target.closest('[data-kc]');if(!f)return;const c=DECK[+f.dataset.kc];toast(c.nm,`${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓ terkumpul':' · belum terkumpul'}`)};
  /* sensei awards: portrait, title, stars and the card back won from each sensei */
  {const SPa=storyGet(),wonA=i=>((SPa.m[i]||[])[3]||0)>0,stA=i=>(SPa.m[i]||[]).reduce((x,y)=>x+(+y||0),0),nW=[...Array(12).keys()].filter(wonA).length;
   $('#ksown').textContent=`Sensei dikalahkan: ${nW}/12`;
@@ -1040,10 +1052,11 @@ function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();renderKArt
 function renderProfil(){renderAcct();$('#ptiles').innerHTML=PTILES.map(tileHTML).join('');renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
  const stars=stStars(SP),ytot=Object.values(Yc).reduce((a,b)=>a+b,0),cu=stCur(SP);
  $('#pname').textContent=n?`Profil ${n}`:'Profil';
- const T=[[GELAR[Math.min(cu,12)],'Gelar'],[`${Math.min(cu,12)}/12`,'Dojo ditamatkan'],[`${stars} ★`,'Bintang story'],[`${SP.cards.length}/48`,'Kartu terkumpul'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian'],[ls.get('hpo-tut',0)?'Selesai':'Belum','Tutorial']];
- $('#pstats').innerHTML=T.map(t=>`<div class="stat"><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
+ const T=[[GELAR[Math.min(cu,12)],'Gelar'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian']];
+ $('#pstats').innerHTML=T.map(t=>`<div><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
+ $('#pbar i').style.width=Math.min(cu,12)/12*100+'%';$('#pstory').textContent=`${Math.min(cu,12)}/12 dojo ditamatkan · ${stars} ★ · ${SP.cards.length}/48 kartu`;
  $('#pdojo').innerHTML=DOJOS.map((d,i)=>{const s=(SP.m[i]||[]).reduce((a,b)=>a+b,0);return `<div class="dbar"><span>${i+1}. ${d}</span><div><i style="width:${s/12*100}%"></i></div><em>${s?s+'/12 ★':(i>cu?'Terkunci':'–')}</em></div>`}).join('');
- const top=Object.entries(Yc).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=top.length?top[0][1]:1;
+ const top=Object.entries(Yc).sort((a,b)=>b[1]-a[1]).slice(0,3),mx=top.length?top[0][1]:1;
  $('#pyaku').innerHTML=top.length?top.map(([k,v])=>`<div class="dbar"><span>${esc(k)}</span><div><i style="width:${v/mx*100}%"></i></div><em>${v}×</em></div>`).join(''):'<p class="small" style="margin:0">Belum ada. Menangkan ronde di Story atau Main bebas untuk mulai mengisi.</p>'}
 
 
@@ -1132,7 +1145,7 @@ function frBadge(){const L=FR.list(),me=FR.me();const n=L.reduce((a,f)=>a+(f.sta
 let frMsg='',frErr=false;
 const SHARE=c=>PSHARE(c);const myId=me=>me.pid;
 function renderPcode(){const el=$('#pcode');if(!el)return;const me=FR&&FR.me();renderPedit();if(!me){el.hidden=true;return}profSync();
- el.innerHTML=`<span>Profil ID</span><b>${esc(pidFmt(myId(me)))}</b><button class="mini" data-pc="share">Bagikan</button><a class="mini" href="#pemain" data-pc="view">Lihat profilku</a>`;el.hidden=false;
+ el.innerHTML=`<span>ID</span><b>${esc(pidFmt(myId(me)))}</b><button class="mini" data-pc="share">Bagikan</button><a class="mini" href="#pemain" data-pc="view">Lihat</a>`;el.hidden=false;
  el.onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;if(b.dataset.pc==='view'){e.preventDefault();openProfile({pid:myId(me),uid:null});return}const url=SHARE(myId(me)),t='Ayo berteman dan main Hanafuda bareng aku!';if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t+' '+url);b.textContent='Link tersalin ✓'}}}
 function renderTeman(){const root=$('#frRoot');if(!root)return;const u=window.HPO_ON&&HPO_ON.user();
  if(!u){root.innerHTML=`<div class="acct" data-acct></div><p class="small">Teman & chat hanya untuk pemain yang masuk dengan Google, supaya daftar teman dan obrolanmu tidak hilang.</p>`;renderAcct();return}
@@ -1164,7 +1177,7 @@ let PM=null;try{PM=JSON.parse(sessionStorage.getItem('hpo-pm')||'null')}catch(e)
 function openProfile(o){PM=o;try{sessionStorage.setItem('hpo-pm',JSON.stringify(o))}catch(e){}if(location.hash==='#pemain')renderPemain();else location.hash='pemain'}
 /* the stats card other players see: a small snapshot of this browser's progress */
 function profStats(){const SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Y=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{}),cu=stCur(SP);
- return{t:Math.min(cu,12),dj:Math.min(cu,12),st:stStars(SP),c:SP.cards.length,fw:S.w||0,fl:S.l||0,fd:S.d||0,y:Object.entries(Y).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>String(x[0]).slice(0,40)),db:D.best||0}}
+ return{t:Math.min(cu,12),dj:Math.min(cu,12),st:stStars(SP),c:SP.cards.length,yt:Object.values(Y).reduce((a,b)=>a+(+b||0),0),fw:S.w||0,fl:S.l||0,fd:S.d||0,y:Object.entries(Y).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>String(x[0]).slice(0,40)),db:D.best||0}}
 let profBusy=false;
 async function profSync(){const me=FR&&FR.me();if(!me||profBusy)return;profBusy=true;
  try{const st=profStats(),js=JSON.stringify(st);if(ls.get('hpo-pst','')!==me.id+js){await FR.saveProfile({stats:st});ls.set('hpo-pst',me.id+js)}
@@ -1201,7 +1214,8 @@ async function renderPemain(){const root=$('#pmRoot');if(!root)return;
  <h2 translate="no">${esc(p.name||'Pemain')}</h2>
  <span class="ln">${g?`${esc(rkName(g.rating))} · ${g.rating}`:'Belum ada peringkat'}${p.full&&S.t!=null?` · ${esc(GELAR[S.t]||'')}`:''}</span>
  <div class="pmchips"><span>${p.friends} teman</span>${p.mutual?`<span>${p.mutual} teman bersama</span>`:''}${p.rel==='friend'?`<span>${pres==='playing'?'Sedang bermain':pres==='online'?'Online':p.seen?'Aktif '+ago(p.seen):'Offline'}</span>`:''}</div>
- ${p.full?`<div class="ps"><div><b>${wr==null?'–':wr+'%'}</b><span>${g?'Winrate ranked':'Winrate'}</span></div><div><b>${S.dj??0}/12</b><span>Dojo</span></div><div><b>${S.c??0}/48</b><span>Kartu</span></div></div>
+ ${p.full?`<div class="ps"><div><b>${wr==null?'–':wr+'%'}</b><span>${g?'Winrate ranked':'Winrate'}</span></div><div><b>${S.yt??0}</b><span>Yaku dibuat</span></div><div><b>${S.db??0}</b><span>Rekor harian</span></div></div>
+ <div class="sbar">Story · ${S.dj??0}/12 dojo<div class="pbar"><i style="width:${(S.dj||0)/12*100}%"></i></div></div>
  ${(S.y||[]).length?`<p class="yk"><b>Yaku andalan:</b> ${S.y.map(esc).join(' · ')}</p>`:''}
  ${fan?`<div class="pmfan">${fan}</div>`:''}
  ${p.bio?`<p class="bio" translate="no">“${esc(p.bio)}”</p>`:''}`:`<p class="lock">🔒 Profil ini hanya untuk teman. Berteman dulu untuk melihat kartu dan statistiknya.</p>`}</div>`;
@@ -1229,14 +1243,18 @@ function renderPedit(){const el=$('#pedit');if(!el)return;const me=FR&&FR.me();i
  <p class="fq"><b>Bio</b></p><input id="peBio" maxlength="120" placeholder="Tulis sesuatu tentang gayamu bermain" value="${esc(PE.bio)}" aria-label="Bio">
  <p class="fq"><b>Siapa yang bisa melihat kartu profilmu</b></p><div class="fseg"><button data-pv="public" class="${PE.privacy==='public'?'on':''}">Publik</button><button data-pv="friends" class="${PE.privacy==='friends'?'on':''}">Teman saja</button></div>
  <p class="small" style="margin-top:8px">${PE.privacy==='public'?'Semua pemain bisa melihat kartu profilmu.':'Selain teman, orang hanya melihat foto, nama, dan rank-mu.'} Aktivitas terbaru selalu hanya untuk teman. Email tidak pernah ditampilkan.</p>
- <p class="fq"><b>Etalase kartu</b> (pilih sampai 5 dari kartu yang sudah kamu kumpulkan)</p>
- ${have.length?`<div class="pshow">${have.map(c=>{const k=PE.showcase.indexOf(c);return `<button data-pc="${c}" class="${k>=0?'on':''}" data-n="${k+1}" aria-pressed="${k>=0}"><img src="cards/${c}.webp" alt="" loading="lazy"></button>`}).join('')}</div>`:'<p class="small" style="margin:0">Kumpulkan kartu di Story dulu untuk mengisi etalase.</p>'}
+ <p class="fq"><b>Etalase kartu</b> (ketuk slot untuk memilih)</p>
+ ${have.length?`<div class="pslots">${[0,1,2,3,4].map(i=>{const c=PE.showcase[i];return `<button data-pe="pick" class="${c!=null?'on':''}" aria-label="Pilih kartu etalase">${c!=null?`<img src="cards/${c}.webp" alt="">`:'+'}</button>`}).join('')}</div>`:'<p class="small" style="margin:0">Kumpulkan kartu di Story dulu untuk mengisi etalase.</p>'}
+ <div class="pkdlg" id="peDlg" ${PE.pick?'':'hidden'}><div class="pkbox" role="dialog" aria-label="Pilih kartu etalase"><div class="row"><h3>Pilih sampai 5 kartu</h3><button class="mini pri" data-pe="done">Selesai</button></div><div class="pshow">${have.map(c=>{const k=PE.showcase.indexOf(c);return `<button data-pc="${c}" class="${k>=0?'on':''}" data-n="${k+1}" aria-pressed="${k>=0}"><img src="cards/${c}.webp" alt="" loading="lazy"></button>`}).join('')}</div></div></div>
  <div class="prow"><button class="mini pri" data-pe="save">Simpan profil</button><a class="mini" href="#pemain" data-pe="view">Lihat sebagai orang lain</a><span class="msg" id="peMsg" aria-live="polite"></span></div></div>`;
  el.hidden=false;
  $('#peBio').oninput=e=>{PE.bio=e.target.value};
  el.onclick=async e=>{const v=e.target.closest('[data-pv]');if(v){PE.privacy=v.dataset.pv;renderPedit();return}
-  const c=e.target.closest('[data-pc]');if(c){const n=+c.dataset.pc,k=PE.showcase.indexOf(n);if(k>=0)PE.showcase.splice(k,1);else if(PE.showcase.length<5)PE.showcase.push(n);else{$('#peMsg').textContent='Etalase sudah 5 kartu.';return}renderPedit();return}
+  const c=e.target.closest('[data-pc]');if(c){const n=+c.dataset.pc,k=PE.showcase.indexOf(n);if(k>=0)PE.showcase.splice(k,1);else if(PE.showcase.length<5)PE.showcase.push(n);else{$('#peMsg').textContent='Etalase sudah 5 kartu.';return}const g=el.querySelector('.pkbox .pshow'),st=g?g.scrollTop:0;renderPedit();const g2=el.querySelector('.pkbox .pshow');if(g2)g2.scrollTop=st;return}
+  if(e.target.id==='peDlg'){PE.pick=false;renderPedit();return}
   const b=e.target.closest('[data-pe]');if(!b)return;
+  if(b.dataset.pe==='pick'){PE.pick=true;renderPedit();return}
+  if(b.dataset.pe==='done'){PE.pick=false;renderPedit();return}
   if(b.dataset.pe==='view'){e.preventDefault();openProfile({pid:me.pid,uid:null});return}
   b.disabled=true;$('#peMsg').textContent='Menyimpan…';
   try{await FR.saveProfile({bio:PE.bio.trim(),privacy:PE.privacy,showcase:PE.showcase,stats:profStats()});$('#peMsg').textContent='Tersimpan ✓';track('profile_save',{})}catch(x){$('#peMsg').textContent=x.message||String(x)}finally{b.disabled=false}}}
