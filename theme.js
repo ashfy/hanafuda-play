@@ -92,6 +92,9 @@ function readyArts(){const ids=[...new Set(DECKIDS.map(artOf).filter(Boolean))];
  return Promise.all(ids.map(aid=>loadArt(aid).then(u=>{const a=ARTS.find(x=>x.id===aid);WORN[a.cid]=u.card}).catch(()=>{})))}
 const DECKIDS=[...Array(48).keys()];
 const face=cid=>WORN[cid]||ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
+/* the deck without this player's artworks (theme or classic): used for cards another player owns */
+const baseFace=cid=>ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
+const wears=cid=>!!WORN[cid];
 /* test mode, admin only: open the site with ?uji=artlawan (?uji=off ends it). In matches against the AI the
    opponent wears every artwork on the cards it owns, while your own cards stay classic. */
 try{const q=new URLSearchParams(location.search).get('uji');if(q==='artlawan')JS('hpo-uji','artlawan');else if(q==='off')JS('hpo-uji',null)}catch(e){}
@@ -105,5 +108,5 @@ const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
 window.HPO_THEME={ART_SETS,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
- uji,oppFace,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
+ uji,oppFace,baseFace,wears,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
