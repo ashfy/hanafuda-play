@@ -81,13 +81,25 @@ const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: n
 // Emperor: every yaku ever reached in the round keeps counting. Each Koi-Koi closes a stage whose value is
 // the sum of all yaku reached so far; the payout is the sum of all stages, the last one included.
 // e.g. Sankō → koi → Ame-Shikō → koi → Gokō = 5 + (5+7) + (5+7+10) = 39
-function emperorStages(snaps: number[][], final: number[]): number[] {
-  const seen = new Map<string, number>(), out: number[] = [];
-  for (const ids of [...snaps, final]) {
+// Each stage carries a cut set by how many Koi-Koi had been called in the round (both players) when it closed:
+// none −4, one −2, two or more none. The stages are added up first, doubled if the opponent had called Koi-Koi,
+// and only then are the cuts taken off (Zaenal, 15 Dec). The same hand pays 39 − (4 + 2 + 0) = 33. A takeover
+// is never negative (at least 1 × 2 − 2); a plain early stop can be (Kasu before any Koi-Koi: 1 − 4 = −3),
+// and then the round winner pays the opponent.
+const EMP_CUT = (n: number) => (n <= 0 ? 4 : n === 1 ? 2 : 0);
+function emperorStages(snaps: number[][], final: number[], at?: number[], finalAt?: number): { stages: number[]; cuts: number[] } {
+  const seen = new Map<string, number>(), stages: number[] = [], cuts: number[] = [];
+  [...snaps, final].forEach((ids, i) => {
     for (const [n, v] of yaku(ids)) seen.set(`${n}:${v}`, v);
-    out.push([...seen.values()].reduce((a, b) => a + b, 0));
-  }
-  return out;
+    stages.push([...seen.values()].reduce((a, b) => a + b, 0));
+    cuts.push(EMP_CUT(i < snaps.length ? (at?.[i] ?? i) : (finalAt ?? snaps.length)));
+  });
+  return { stages, cuts };
+}
+function emperorPts(s: S, w: number) {
+  const { stages, cuts } = emperorStages(s.klog[w] || [], s.cap[w], s.kat?.[w], s.koi[0] + s.koi[1]);
+  const base = stages.reduce((a, b) => a + b, 0), cut = cuts.reduce((a, b) => a + b, 0), x2 = s.koi[1 - w] > 0;
+  return { stages, cuts, base, cut, x2, pts: base * (x2 ? 2 : 1) - cut };
 }
 function instant(h: number[]): { name: string; cards: number[] } | null {
   const n = Array(12).fill(0); h.forEach((id) => n[C(id).m]++);
@@ -106,7 +118,7 @@ function shuffle<X>(a: X[]): X[] {
 type Last = { by: number; played?: number; playTake?: number[]; drawn?: number; drawTake?: number[] } | null;
 interface S {
   players: string[]; names: string[]; rounds: number; start: number; coins: number[]; round: number; dealer: number;
-  deck: number[]; hands: number[][]; field: number[]; cap: number[][]; koi: number[]; klog: number[][][]; last: number[];
+  deck: number[]; hands: number[][]; field: number[]; cap: number[][]; koi: number[]; klog: number[][][]; kat?: number[][]; last: number[];
   turn: number; phase: "waiting" | "play" | "choose" | "decide" | "roundEnd" | "over" | "left";
   pending: { p: number; card: number; options: number[] } | null; decider: number; ready: boolean[];
   log: Last; result: Record<string, unknown> | null; reveal: number | null; lift: number[]; seq: number; leftBy: number | null;
@@ -173,7 +185,7 @@ function nextRound(s: S) {
   const first = 1 - s.dealer;
   s.hands = [[], []]; s.hands[first] = d.slice(0, 8); s.hands[s.dealer] = d.slice(8, 16);
   s.field = d.slice(16, 24); s.deck = d.slice(24);
-  s.cap = [[], []]; s.koi = [0, 0]; s.klog = [[], []]; s.last = [0, 0];
+  s.cap = [[], []]; s.koi = [0, 0]; s.klog = [[], []]; s.kat = [[], []]; s.last = [0, 0];
   s.turn = s.dealer; s.phase = "play"; s.pending = null; s.ready = [false, false]; s.log = null; s.result = null; s.reveal = null; s.lift = [];
   const inst = [instant(s.hands[0]), instant(s.hands[1])];
   if (inst[0] || inst[1]) {
@@ -183,23 +195,23 @@ function nextRound(s: S) {
   }
 }
 function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
-  let pts = 0, pay = 0; const mults: string[] = []; let stages: number[] | null = null, base = 0;
+  let pts = 0, pay = 0; const mults: string[] = []; let stages: number[] | null = null, cuts: number[] | null = null, base = 0, cut = 0;
   if (w !== null) {
     if (special) pts = 6;
     else if (s.mode === "emperor") {
-      // Emperor: stacked stages, no "7 points or more" doubling; the opponent's Koi-Koi still doubles
-      stages = emperorStages(s.klog[w] || [], s.cap[w]); pts = base = stages.reduce((a, b) => a + b, 0);
-      if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
+      // Emperor: stacked stages, no "7 points or more" doubling; the opponent's Koi-Koi doubles, then the cuts
+      const e = emperorPts(s, w); stages = e.stages; cuts = e.cuts; base = e.base; cut = e.cut; pts = e.pts;
+      if (e.x2) mults.push("koi");
     } else {
       pts = base = score(s.cap[w]);
       if (pts >= 7) { pts *= 2; mults.push("seven"); } if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
     }
     // Samurai: from round 9 the payout is multiplied by round − 7 (×2, ×3, ×4, ...)
     if (s.mode === "samurai" && s.round >= 9) { pts *= s.round - 7; mults.push("bushido" + (s.round - 7)); }
-    pay = Math.min(pts, s.coins[1 - w]); s.coins[w] += pay; s.coins[1 - w] -= pay; s.dealer = w;
+    pay = pts >= 0 ? Math.min(pts, s.coins[1 - w]) : -Math.min(-pts, s.coins[w]); s.coins[w] += pay; s.coins[1 - w] -= pay; s.dealer = w;
   }
   const over = s.coins[0] <= 0 || s.coins[1] <= 0 || (s.rounds > 0 && s.round >= s.rounds);
-  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : yaku(s.cap[w]).map((y) => y[0]), over, base, stages };
+  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : yaku(s.cap[w]).map((y) => y[0]), over, base, stages, cuts, cut };
   s.phase = over ? "over" : "roundEnd"; s.ready = [false, false]; s.pending = null;
   if (over) s.final = { winner: s.coins[0] === s.coins[1] ? null : s.coins[0] > s.coins[1] ? 0 : 1, reason: "coins" };
 }
@@ -244,7 +256,7 @@ function act(s: S, p: number, b: Record<string, unknown>) {
     if (s.phase !== "decide" || s.decider !== p) throw new Bad("tidak ada keputusan");
     s.log = null;
     if (b.stop) return endRound(s, p);
-    s.koi[p]++; s.klog[p].push(s.cap[p].slice());
+    (s.kat ??= [[], []])[p].push(s.koi[0] + s.koi[1]); s.koi[p]++; s.klog[p].push(s.cap[p].slice());
     return passTurn(s, p);
   }
   if (a === "ready") {
@@ -278,6 +290,20 @@ function val(id: number) {
   if (c.s === "sake") v += 8; if (["boar", "deer", "butterfly"].includes(c.s)) v += 3; if (["poem", "blue"].includes(c.s)) v += 3;
   return v;
 }
+// Emperor Koi-Koi choice for the bot (seat 1). Stopping early is cut hard (−4 / −2), and a negative total is
+// paid to the opponent, so a sharp bot keeps going while the cut still bites and stops once the stack is big
+// or the hand is nearly empty; a stop at a loss is avoided while cards remain (a round nobody wins pays 0).
+function empKoi(s: S, sharp: boolean): boolean {
+  const hand = s.hands[1].length, n = s.koi[0] + s.koi[1];
+  const now = emperorPts(s, 1).pts;
+  if (hand === 0) return false;
+  if (now <= 0) return sharp || Math.random() < 0.6;
+  if (!sharp) return hand >= 3 && Math.random() < 0.5;
+  if (hand < 3) return false;
+  if (s.koi[0]) return now < 6 && Math.random() < 0.35; // opponent already Koi-Koi'd: our stop is doubled, take it
+  if (n < 2) return now < 12 && Math.random() < 0.8;    // the cut still bites: one more stage is worth a lot
+  return now < 20 && hand >= 4 && Math.random() < 0.5;
+}
 function botStep(s: S) {
   const sharp = Math.random() < (s.botD ?? 0.6);
   if (s.phase === "play") {
@@ -295,7 +321,7 @@ function botStep(s: S) {
     return act(s, 1, { action: "choose", target: t });
   }
   if (s.phase === "decide") {
-    const tot = score(s.cap[1]), koi = s.mode === "emperor" ? tot < 8 && s.hands[1].length >= 3 && Math.random() < 0.6 : tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
+    const tot = score(s.cap[1]), koi = s.mode === "emperor" ? empKoi(s, sharp) : tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
     return act(s, 1, { action: "decide", stop: !koi });
   }
 }
@@ -309,7 +335,7 @@ function view(s: S, p: number, status: string) {
     hand: s.hands[p] || [], oppCount: (s.hands[o] || []).length,
     oppHand: s.reveal === o ? s.hands[o] : null, lift: s.lift || [],
     field: s.field || [], deckCount: (s.deck || []).length, cap: [s.cap[p] || [], s.cap[o] || []],
-    koi: [s.koi[p], s.koi[o]], klog: [s.klog[p] || [], s.klog[o] || []],
+    koi: [s.koi[p], s.koi[o]], klog: [s.klog[p] || [], s.klog[o] || []], kat: [s.kat?.[p] || [], s.kat?.[o] || []],
     last: s.log ? { ...s.log, by: rel(s.log.by) } : null,
     pending: s.pending ? { mine: s.pending.p === p, card: s.pending.card, options: s.pending.options } : null,
     decide: s.phase === "decide" ? { mine: s.decider === p } : null,
