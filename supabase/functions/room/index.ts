@@ -60,6 +60,55 @@ function yaku(ids: number[]): [string, number][] {
   return o;
 }
 const score = (ids: number[]) => yaku(ids).reduce((a, y) => a + y[1], 0);
+
+/* ---------------- Arena Musim: monthly seasonal modes ---------------- */
+// One mode per month (WIB), in a fixed order: Jan Ninja, Feb Samurai, Mar Emperor, Apr Matsuri, May Ninja, ...
+// The arena is open from the 5th to the end of the month; the 1st-4th is a break ("coming soon").
+const BANK_ = 60000, ADD_ = 10000;
+type Mode = "ninja" | "samurai" | "emperor" | "matsuri";
+const MODES: Mode[] = ["ninja", "samurai", "emperor", "matsuri"];
+function seasonNow(now = Date.now()) {
+  const d = new Date(now + 7 * 3600e3); // WIB
+  const y = d.getUTCFullYear(), m = d.getUTCMonth();
+  return { mode: MODES[m % 4], mkey: `${y}-${String(m + 1).padStart(2, "0")}`, month: m, open: d.getUTCDate() >= 5 };
+}
+// rounds, starting coins, time bank and the bonus added each turn
+const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: number }> = {
+  ninja: { rounds: 3, coins: 20, bank: 20000, add: 4000 },
+  samurai: { rounds: 0, coins: 20, bank: BANK_, add: ADD_ }, // 0 = no round limit: play until someone is bankrupt
+  emperor: { rounds: 6, coins: 80, bank: BANK_, add: ADD_ },
+  matsuri: { rounds: 6, coins: 30, bank: BANK_, add: ADD_ },
+};
+// the cards that make a yaku (for the Matsuri bonus)
+function formers(ids: number[], name: string): number[] {
+  const cs = ids.map(C), by = (f: (c: typeof CARD[number]) => boolean) => cs.filter(f).map((c) => c.id);
+  if (["Gokō", "Shikō", "Ame-Shikō", "Sankō"].includes(name)) return by((c) => c.t === "B");
+  if (name === "Hanami-zake") return by((c) => c.s === "curtain" || c.s === "sake");
+  if (name === "Tsukimi-zake") return by((c) => c.s === "moon" || c.s === "sake");
+  if (name === "Inoshikachō") return by((c) => ["boar", "deer", "butterfly"].includes(c.s));
+  if (name === "Tane") return by((c) => c.t === "A");
+  if (name === "Akatan") return by((c) => c.s === "poem");
+  if (name === "Aotan") return by((c) => c.s === "blue");
+  if (name === "Akatan-Aotan") return by((c) => c.s === "poem" || c.s === "blue");
+  if (name === "Tanzaku") return by((c) => c.t === "R");
+  if (name === "Kasu") return by((c) => c.t === "C" || c.s === "sake");
+  return [];
+}
+const FEST = 3; // Matsuri: +3 for each yaku that holds a card of this month's flower
+function festYaku(ids: number[], month: number) {
+  return yaku(ids).filter((y) => formers(ids, y[0]).some((id) => C(id).m === month)).map((y) => y[0]);
+}
+// Emperor: every yaku ever reached in the round keeps counting. Each Koi-Koi closes a stage whose value is
+// the sum of all yaku reached so far; the payout is the sum of all stages, the last one included.
+// e.g. Sankō → koi → Ame-Shikō → koi → Gokō = 5 + (5+7) + (5+7+10) = 39
+function emperorStages(snaps: number[][], final: number[]): number[] {
+  const seen = new Map<string, number>(), out: number[] = [];
+  for (const ids of [...snaps, final]) {
+    for (const [n, v] of yaku(ids)) seen.set(`${n}:${v}`, v);
+    out.push([...seen.values()].reduce((a, b) => a + b, 0));
+  }
+  return out;
+}
 function instant(h: number[]): { name: string; cards: number[] } | null {
   const n = Array(12).fill(0); h.forEach((id) => n[C(id).m]++);
   const m = n.indexOf(4);
@@ -87,10 +136,13 @@ interface S {
   final?: { winner: number | null; reason: string } | null;
   // friend rooms: who has left the result screen, and which match of the room this is (rematches)
   gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean } | null;
+  // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
+  arena?: boolean; mode?: Mode; mkey?: string; fest?: number; emp?: number[][];
+  ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[] } | null;
 }
 
 /* ---------------- time bank ---------------- */
-const BANK = 60000, ADD = 10000, LAG = 3000, RE_WAIT = 25000;
+const BANK = BANK_, ADD = ADD_, LAG = 3000, RE_WAIT = 25000;
 function actorOf(s: S): number {
   if (s.phase === "play") return s.turn;
   if (s.phase === "choose") return s.pending ? s.pending.p : -1;
@@ -148,14 +200,24 @@ function nextRound(s: S) {
   }
 }
 function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
-  let pts = 0, pay = 0; const mults: string[] = [];
+  let pts = 0, pay = 0; const mults: string[] = []; let stages: number[] | null = null, fest: string[] | null = null, base = 0;
   if (w !== null) {
     if (special) pts = 6;
-    else { pts = score(s.cap[w]); if (pts >= 7) { pts *= 2; mults.push("seven"); } if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); } }
+    else if (s.mode === "emperor") {
+      // Emperor: stacked stages, no "7 points or more" doubling; the opponent's Koi-Koi still doubles
+      stages = emperorStages(s.klog[w] || [], s.cap[w]); pts = base = stages.reduce((a, b) => a + b, 0);
+      if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
+    } else {
+      pts = base = score(s.cap[w]);
+      if (s.mode === "matsuri" && s.fest != null) { fest = festYaku(s.cap[w], s.fest); pts = base = pts + FEST * fest.length; }
+      if (pts >= 7) { pts *= 2; mults.push("seven"); } if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
+    }
+    // Samurai: from round 9 the payout is multiplied by round − 7 (×2, ×3, ×4, ...)
+    if (s.mode === "samurai" && s.round >= 9) { pts *= s.round - 7; mults.push("bushido" + (s.round - 7)); }
     pay = Math.min(pts, s.coins[1 - w]); s.coins[w] += pay; s.coins[1 - w] -= pay; s.dealer = w;
   }
-  const over = s.coins[0] <= 0 || s.coins[1] <= 0 || s.round >= s.rounds;
-  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : yaku(s.cap[w]).map((y) => y[0]), over };
+  const over = s.coins[0] <= 0 || s.coins[1] <= 0 || (s.rounds > 0 && s.round >= s.rounds);
+  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : yaku(s.cap[w]).map((y) => y[0]), over, base, stages, fest };
   s.phase = over ? "over" : "roundEnd"; s.ready = [false, false]; s.pending = null;
   if (over) s.final = { winner: s.coins[0] === s.coins[1] ? null : s.coins[0] > s.coins[1] ? 0 : 1, reason: "coins" };
 }
@@ -212,7 +274,7 @@ function act(s: S, p: number, b: Record<string, unknown>) {
   if (a === "rematch") {
     // friend rooms only: the host starts a new match with the same settings; the loser of the last match plays first
     if (s.phase !== "over") throw new Bad("pertandingan belum selesai");
-    if (s.ranked || s.bot) throw new Bad("tidak tersedia di ranked");
+    if (s.ranked || s.bot || s.arena) throw new Bad("tidak tersedia di ranked");
     if (p !== 0) throw new Bad("hanya pembuat ruangan yang bisa memulai lagi");
     if (s.gone?.[1]) throw new Bad("lawan sudah keluar");
     const loser = s.coins[0] === s.coins[1] ? (Math.random() < 0.5 ? 0 : 1) : s.coins[0] < s.coins[1] ? 0 : 1;
@@ -251,7 +313,7 @@ function botStep(s: S) {
     return act(s, 1, { action: "choose", target: t });
   }
   if (s.phase === "decide") {
-    const tot = score(s.cap[1]), koi = tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
+    const tot = score(s.cap[1]), koi = s.mode === "emperor" ? tot < 8 && s.hands[1].length >= 3 && Math.random() < 0.6 : tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
     return act(s, 1, { action: "decide", stop: !koi });
   }
 }
@@ -276,6 +338,8 @@ function view(s: S, p: number, status: string) {
     clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
+    arena: s.arena ? { mode: s.mode, mkey: s.mkey, fest: s.fest ?? null } : null,
+    ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p] } : null,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p } : null,
   };
 }
@@ -344,10 +408,45 @@ async function rateMatch(roomId: string, s: S) {
   s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d, bk };
 }
 
-async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0, tl = 0) {
+/* ---------------- Arena Musim: ladder ---------------- */
+// 4 tiers (Kasu, Tan, Tane, Hikari). Up one tier after 3 wins in a row or 5 wins in the tier. Never down.
+const A_TOP = 3;
+type ArenaRow = { user_id: string; mkey: string; mode: string; name: string; tier: number; streak: number; tier_wins: number; wins: number; losses: number; draws: number; games: number };
+const arenaBlank = (u: string, s: S, name: string): ArenaRow => ({ user_id: u, mkey: s.mkey!, mode: s.mode!, name, tier: 0, streak: 0, tier_wins: 0, wins: 0, losses: 0, draws: 0, games: 0 });
+async function arenaRow(uid: string, mkey: string) {
+  const { data } = await admin.from("arena_players").select("*").eq("user_id", uid).eq("mkey", mkey).maybeSingle();
+  return data as ArenaRow | null;
+}
+function arenaStep(x: ArenaRow, sc: number): ArenaRow & { up: boolean } {
+  const y = { ...x, games: x.games + 1, up: false };
+  if (sc === 1) {
+    y.wins++; y.streak++; y.tier_wins++;
+    if (y.tier < A_TOP && (y.streak >= 3 || y.tier_wins >= 5)) { y.tier++; y.streak = 0; y.tier_wins = 0; y.up = true; }
+  } else { y.streak = 0; if (sc === 0) y.losses++; else y.draws++; }
+  return y;
+}
+async function rateArena(roomId: string, s: S) {
+  if (!s.arena || s.ladder || !s.final) return;
+  const { error } = await admin.from("arena_matches").insert({ room_id: roomId, mkey: s.mkey, mode: s.mode, p0: s.players[0], p1: s.bot ? null : s.players[1], bot: !!s.bot, winner: s.final.winner, reason: s.final.reason });
+  if (error) return; // already counted (another request got here first)
+  const w = s.final.winner, L = { old: [0, 0], tier: [0, 0], streak: [0, 0], tw: [0, 0], up: [false, false] };
+  for (const i of [0, 1]) {
+    if (s.bot && i === 1) continue;
+    const u = s.players[i], x = (await arenaRow(u, s.mkey!)) || arenaBlank(u, s, s.names[i]);
+    const y = arenaStep(x, w === null ? 0.5 : w === i ? 1 : 0);
+    const { up: _up, ...row } = y;
+    await admin.from("arena_players").upsert({ ...row, name: s.names[i] || x.name, updated_at: new Date().toISOString() }, { onConflict: "user_id,mkey" });
+    L.old[i] = x.tier; L.tier[i] = y.tier; L.streak[i] = y.streak; L.tw[i] = y.tier_wins; L.up[i] = y.up;
+  }
+  s.ladder = L;
+}
+
+async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0, tl = 0, mode: Mode | null = null) {
+  const sea = mode ? seasonNow() : null;
+  if (mode) { rounds = PRESET[mode].rounds; coins = PRESET[mode].coins; }
   let room: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !room; i++) {
-    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot, tl } }).select("id,code").single();
+    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot, tl, ...(mode ? { arena: true, mode, mkey: sea!.mkey } : {}) } }).select("id,code").single();
     if (!error) room = data;
   }
   if (!room) throw new Bad("gagal membuat ruangan", 500);
@@ -356,6 +455,11 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
     ready: [false, false], log: null, result: null, reveal: null, lift: [], seq: 1, leftBy: null };
   if (ranked) { s.ranked = true; s.timed = true; s.clock = [BANK - ADD, BANK - ADD]; }
   if (bot) { s.bot = true; s.botD = bot; s.players[1] = "bot"; }
+  if (mode) {
+    const P = PRESET[mode];
+    s.arena = true; s.mode = mode; s.mkey = sea!.mkey; s.timed = true; s.bank = P.bank; s.add = P.add; s.clock = [P.bank - P.add, P.bank - P.add];
+    if (mode === "matsuri") s.fest = sea!.month;
+  }
   const TL: Record<number, number[]> = { 1: [120000, 15000], 2: [60000, 10000], 3: [30000, 5000] };
   if (!ranked && TL[tl]) { s.timed = true; s.bank = TL[tl][0]; s.add = TL[tl][1]; s.clock = [s.bank - s.add, s.bank - s.add]; }
   if (guest || bot) { nextRound(s); arm(s, Date.now()); }
@@ -365,9 +469,18 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
 }
 
 /* ---------------- ranked: matchmaking queue ---------------- */
-async function rqTry(uid: string) {
+async function rqTry(uid: string, kind = "ranked") {
   const { data: opp } = await admin.rpc("rq_pair", { p_uid: uid });
   if (!opp) return null;
+  if (kind === "arena") {
+    const sea = seasonNow();
+    const { data: P } = await admin.from("arena_players").select("user_id,name").eq("mkey", sea.mkey).in("user_id", [uid, opp]);
+    const nm = (u: string) => ((P || []).find((x) => x.user_id === u) || { name: "Pemain" }).name;
+    const [a, b] = Math.random() < 0.5 ? [uid, opp as string] : [opp as string, uid];
+    const room = await makeRoom(a, nm(a), b, nm(b), 6, 30, false, 0, 0, sea.mode);
+    await admin.from("ranked_queue").update({ room_id: room.id, code: room.code }).in("user_id", [uid, opp]);
+    return room;
+  }
   const { data: P } = await admin.from("ranked_players").select("user_id,name").in("user_id", [uid, opp]);
   const nm = (u: string) => ((P || []).find((x) => x.user_id === u) || { name: "Pemain" }).name;
   const first = Math.random() < 0.5;
@@ -376,9 +489,9 @@ async function rqTry(uid: string) {
   await admin.from("ranked_queue").update({ room_id: room.id, code: room.code }).in("user_id", [uid, opp]);
   return room;
 }
-async function rqStatus(uid: string) {
+async function rqStatus(_uid: string, kind = "ranked") {
   const since = new Date(Date.now() - 10000).toISOString();
-  const { count } = await admin.from("ranked_queue").select("user_id", { count: "exact", head: true }).is("room_id", null).gt("seen_at", since);
+  const { count } = await admin.from("ranked_queue").select("user_id", { count: "exact", head: true }).eq("kind", kind).is("room_id", null).gt("seen_at", since);
   return count || 0;
 }
 
@@ -400,6 +513,42 @@ Deno.serve(async (req) => {
       const tl = [1, 2, 3].includes(Number(b.tl)) ? Number(b.tl) : 0; // optional time bank from the Advanced menu
       const room = await makeRoom(uid, name, null, "", rounds, coins, false, 0, tl);
       return json({ room: room.id, code: room.code });
+    }
+
+    /* Arena Musim: queue join / poll / leave, and a bot when nobody is around */
+    if (b.action === "aq_bot" || b.action === "aq_join" || b.action === "aq_poll" || b.action === "aq_leave") {
+      if (isAnon) throw new Bad("Masuk dengan Google dulu untuk main Arena Musim.", 403);
+      const sea = seasonNow(), name = cleanName(b.name);
+      if (!sea.open && b.action !== "aq_leave") throw new Bad("Arena Musim dibuka lagi tanggal 5.", 403);
+      if (b.action === "aq_leave") { await admin.from("ranked_queue").delete().eq("user_id", uid).eq("kind", "arena").is("room_id", null); return json({ ok: true }); }
+      if (b.action === "aq_bot" || b.action === "aq_join") {
+        const ex = await arenaRow(uid, sea.mkey);
+        if (!ex) await admin.from("arena_players").upsert({ user_id: uid, mkey: sea.mkey, mode: sea.mode, name }, { onConflict: "user_id,mkey" });
+        else if (ex.name !== name && b.name) await admin.from("arena_players").update({ name }).eq("user_id", uid).eq("mkey", sea.mkey);
+      }
+      if (b.action === "aq_bot") {
+        const { data: q } = await admin.from("ranked_queue").select("*").eq("user_id", uid).maybeSingle();
+        if (q && q.room_id) return json({ status: "matched", room: q.room_id, code: q.code });
+        await admin.from("ranked_queue").delete().eq("user_id", uid);
+        const me = await arenaRow(uid, sea.mkey), tier = me ? me.tier : 0;
+        const room = await makeRoom(uid, name, null, "Bot " + BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], 6, 30, false, [0.4, 0.55, 0.7, 0.85][tier], 0, sea.mode);
+        return json({ status: "matched", room: room.id, code: room.code, bot: true });
+      }
+      const now = new Date().toISOString();
+      if (b.action === "aq_join") {
+        const me = await arenaRow(uid, sea.mkey);
+        await admin.from("ranked_queue").upsert({ user_id: uid, rating: 1000 + 100 * (me ? me.tier : 0), joined_at: now, seen_at: now, matched_with: null, matched_at: null, room_id: null, code: null, kind: "arena" });
+      }
+      let { data: q } = await admin.from("ranked_queue").select("*").eq("user_id", uid).eq("kind", "arena").maybeSingle();
+      if (!q) return json({ status: "none" });
+      await admin.from("ranked_queue").update({ seen_at: now }).eq("user_id", uid);
+      if (!q.room_id && q.matched_with && q.matched_at && Date.now() - Date.parse(q.matched_at) > 15000) {
+        await admin.from("ranked_queue").update({ matched_with: null, matched_at: null }).in("user_id", [uid, q.matched_with]).is("room_id", null);
+        q = { ...q, matched_with: null };
+      }
+      if (!q.room_id && !q.matched_with) { const room = await rqTry(uid, "arena"); if (room) q = { ...q, room_id: room.id, code: room.code }; }
+      if (q.room_id) { await admin.from("ranked_queue").delete().eq("user_id", uid); return json({ status: "matched", room: q.room_id, code: q.code }); }
+      return json({ status: "waiting", n: await rqStatus(uid, "arena"), wait: Math.round((Date.now() - Date.parse(q.joined_at)) / 1000) });
     }
 
     /* ranked queue: join / poll / leave */
@@ -424,9 +573,9 @@ Deno.serve(async (req) => {
         const name = cleanName(b.name);
         await admin.from("ranked_players").upsert({ user_id: uid, name }, { onConflict: "user_id" });
         const { data: me } = await admin.from("ranked_players").select("rating").eq("user_id", uid).single();
-        await admin.from("ranked_queue").upsert({ user_id: uid, rating: me!.rating, joined_at: now, seen_at: now, matched_with: null, matched_at: null, room_id: null, code: null });
+        await admin.from("ranked_queue").upsert({ user_id: uid, rating: me!.rating, joined_at: now, seen_at: now, matched_with: null, matched_at: null, room_id: null, code: null, kind: "ranked" });
       }
-      let { data: q } = await admin.from("ranked_queue").select("*").eq("user_id", uid).maybeSingle();
+      let { data: q } = await admin.from("ranked_queue").select("*").eq("user_id", uid).eq("kind", "ranked").maybeSingle();
       if (!q) return json({ status: "none" });
       await admin.from("ranked_queue").update({ seen_at: now }).eq("user_id", uid);
       if (!q.room_id && q.matched_with && q.matched_at && Date.now() - Date.parse(q.matched_at) > 15000) {
@@ -494,6 +643,7 @@ Deno.serve(async (req) => {
         if (!late) { act(s, p, b); if (s.timed) arm(s, now); }
       }
       if ((s.phase === "over" || s.phase === "left") && s.ranked) await rateMatch(roomId, s);
+      if ((s.phase === "over" || s.phase === "left") && s.arena) await rateArena(roomId, s);
       s.seq = st!.seq + 1;
       const { data: ok } = await admin.from("room_state").update({ state: s, seq: s.seq, updated_at: new Date().toISOString() }).eq("room_id", roomId).eq("seq", st!.seq).select("room_id");
       if (!ok?.length) continue; // someone else wrote first: retry on fresh state

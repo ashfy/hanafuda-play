@@ -1,12 +1,12 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v85';
+const V='hpo-v86';
 const IMG=V+'-img', APP=V+'-app', EXT=V+'-ext';
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const BACKS=[...Array(12).keys()].map(i=>'backs/'+(i+1)+'.webp');
 const RANKS=[0,1,2,3,4].map(i=>'ranks/'+i+'.webp');
-const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','sound.js','theme.js','manifest.webmanifest','icon-192.png'];
+const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','sound.js','theme.js','arena.js','manifest.webmanifest','icon-192.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(Promise.all([
