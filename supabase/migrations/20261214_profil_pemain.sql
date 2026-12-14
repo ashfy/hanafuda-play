@@ -68,7 +68,7 @@ end $$;
 
 create or replace function public.profile_get(p_id text default null, p_uid uuid default null)
 returns jsonb language plpgsql stable security definer set search_path=public as $$
-declare me uuid := auth.uid(); p players; f friendships; rel text := 'none'; full boolean; rk ranked_players;
+declare me uuid := auth.uid(); p players; f friendships; rel text := 'none'; vis boolean; rk ranked_players;
   act jsonb := null; h2h jsonb := null; mutual int := 0; q text; n int;
 begin
   if me is null then raise exception 'Masuk dulu.'; end if;
@@ -91,7 +91,7 @@ begin
       else rel := 'in'; end if;
     end if;
   end if;
-  full := rel in ('self','friend') or (p.privacy = 'public' and rel <> 'blocked');
+  vis := rel in ('self','friend') or (p.privacy = 'public' and rel <> 'blocked');
   select * into rk from ranked_players where user_id = p.user_id;
   if rel in ('self','friend') then
     select coalesce(jsonb_agg(x order by (x->>'at') desc), '[]'::jsonb) into act from (
@@ -123,14 +123,14 @@ begin
   end if;
   select count(*) into n from friendships where p.user_id in (a, b) and status = 'accepted';
   return jsonb_build_object(
-    'id', p.user_id, 'pid', p.pid, 'name', p.name, 'avatar', p.avatar, 'rel', rel, 'full', full,
+    'id', p.user_id, 'pid', p.pid, 'name', p.name, 'avatar', p.avatar, 'rel', rel, 'full', vis,
     'privacy', case when rel = 'self' then p.privacy end,
     'joined', p.created_at,
     'friends', n, 'mutual', mutual,
     'rank', case when rk.user_id is null then null else jsonb_build_object('rating', rk.rating, 'games', rk.games, 'wins', rk.wins, 'losses', rk.losses, 'draws', rk.draws, 'peak', rk.peak, 'placement', rk.placement) end,
-    'bio', case when full then p.bio end,
-    'showcase', case when full then to_jsonb(p.showcase) end,
-    'stats', case when full then p.pstats end,
+    'bio', case when vis then p.bio end,
+    'showcase', case when vis then to_jsonb(p.showcase) end,
+    'stats', case when vis then p.pstats end,
     'seen', case when rel in ('self','friend') then p.last_seen end,
     'act', act, 'h2h', h2h);
 end $$;
