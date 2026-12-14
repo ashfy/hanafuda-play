@@ -304,7 +304,7 @@ nav .lang{margin-left:4px}
 .ht{flex:1;min-width:0}.ht em{display:inline-block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#e9b84a;color:#1c1410;border-radius:999px;padding:2px 9px;margin-bottom:6px}.ht b{display:block;font-size:19px;line-height:1.2}.ht span{display:block;font-size:13px;opacity:.85;margin:4px 0 10px}.ht button{min-height:40px;border-radius:11px;border:0;background:#e9b84a;color:#1c1410;font:inherit;font-weight:800;padding:0 14px;cursor:pointer}
 .hdots{display:flex;gap:6px;justify-content:center;margin-top:8px}.hdots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}.hdots i.on{opacity:.8;width:18px;border-radius:4px}
 @media(max-width:480px){.hs{flex-direction:column;text-align:center;gap:6px}.hf{height:120px}}
-.ttabs{position:sticky;top:0;z-index:3;display:flex;gap:4px;padding:6px;margin:14px 0 8px;border-radius:14px;background:light-dark(#efe4cf,#2a1d1a)}.ttabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}.ttabs button.on{background:#b3262b;color:#fff}
+.ttabs{display:flex;gap:4px;padding:6px;margin:14px 0 8px;border-radius:14px;background:light-dark(#efe4cf,#2a1d1a)}.ttabs button{flex:1;min-height:40px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}.ttabs button.on{background:#b3262b;color:#fff}
 .pkrow{display:flex;gap:10px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}.pkrow::-webkit-scrollbar{display:none}
 .pkc{flex:0 0 min(300px,86%);display:flex;align-items:center;gap:12px;text-align:left;border:0;border-radius:16px;padding:12px 14px;background:linear-gradient(135deg,#2a1a5e,#130b2c);color:#fbf5e8;font:inherit;cursor:pointer;box-shadow:0 6px 16px #2a1a5e40;transition:transform .15s}.pkc:active{transform:scale(.98)}.pkc.wide{flex-basis:100%}
 .pkf{position:relative;flex:none;width:96px;height:96px}.pkf img{position:absolute;left:28px;top:4px;width:44px;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 115%;filter:drop-shadow(0 3px 4px #0007)}
@@ -312,6 +312,17 @@ nav .lang{margin-left:4px}
 .pkh{font-style:normal;font-size:11px;font-weight:900;letter-spacing:.05em;background:#e9b84a;color:#1c1410;border-radius:999px;padding:2px 9px}.pkb{margin-top:4px;font-size:13px;font-weight:800;background:#fbf5e8;color:#2a1a5e;border-radius:10px;padding:6px 12px}
 .pkc.own{background:light-dark(#e6ddd0,#3a2f2b);color:inherit;box-shadow:none}.pko{font-style:normal;font-weight:800;color:#2e7d4f;font-size:13px}
 .ahint{display:block;font-size:11px;opacity:.6;margin-top:-2px}
+.agrid.ag3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ag3 .ac{padding:6px;border-radius:12px;gap:2px}.ag3 .acv{padding:4px}.ag3 .ac b{font-size:12.5px}.ag3 .ac small{font-size:10.5px}.ag3 .ahint{display:none}.ag3 .pcb button,.ag3 .pcb .btn{min-height:32px;font-size:12px;padding:4px}
+.ac.pkt{background:linear-gradient(160deg,#2a1a5e,#130b2c);color:#fbf5e8;border:0}.ac.pkt .acv{background:none;position:relative;aspect-ratio:460/717;display:block;width:100%}.ac.pkt .pkf{position:absolute;inset:0;width:auto;height:auto}.ac.pkt .pkf img{position:absolute;left:30%;top:12%;width:40%;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 120%;filter:drop-shadow(0 3px 4px #0008)}
+.ac.pkt .pkh{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:nowrap;font-size:9.5px}.ac.pkt .pkp s{opacity:.6}.ac.pkt .pkp strong{color:#ffd36b}.ac.pkt .pcb button{background:#e9b84a;border-color:#e9b84a;color:#1c1410}.ac.pkt.own{background:light-dark(#e6ddd0,#3a2f2b);color:inherit}
+.play{font-weight:700;color:#2e7d4f;white-space:nowrap}.mth{margin:14px 0 6px;font-size:15px}
+.mt{position:relative;aspect-ratio:16/11;background:radial-gradient(circle at 50% 40%,#2f7a43,#163b21);border-radius:14px;overflow:hidden}.mtc,.mta{position:absolute;width:14%;aspect-ratio:200/328}.mtc{border-radius:3px;box-shadow:0 2px 4px #0006}.mta img{width:100%;height:100%;border-radius:3px;box-shadow:0 0 0 2px #ffd36b,0 0 14px #ffd36b}
+.mtp{position:absolute;right:3%;top:40%;font:700 10px system-ui;color:#fff9;letter-spacing:.05em}
+.mth0{left:18%;top:62%;transform:rotate(-12deg)}.mth1{left:30%;top:59%;transform:rotate(-6deg)}.mth2{left:56%;top:59%;transform:rotate(6deg)}.mth3{left:68%;top:62%;transform:rotate(12deg)}
+.mtm{left:42%;top:10%;animation:mtm 3.6s infinite}.mta{z-index:2;animation:mta 3.6s infinite}
+@keyframes mta{0%,12%{left:43%;top:57%;transform:scale(1)}30%{left:44%;top:8%;transform:scale(1.25) rotate(-6deg)}36%{left:45%;top:13%;transform:scale(.96)}40%,58%{left:45%;top:13%;transform:scale(1)}78%,90%{left:83%;top:52%;transform:scale(.8);opacity:1}100%{left:83%;top:52%;transform:scale(.8);opacity:0}}
+@keyframes mtm{0%,58%{left:42%;top:10%;opacity:1}78%,90%{left:81%;top:50%;transform:scale(.8);opacity:1}100%{left:81%;top:50%;transform:scale(.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.mta,.mtm{animation:none}}
 .aset{margin:6px 0 18px}.ash{display:flex;align-items:baseline;justify-content:space-between;gap:10px}.ash small{opacity:.65;font-size:12px;white-space:nowrap}
 .pchips{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 10px}.pchip{border:2px solid #b3262b;background:#b3262b10;color:#b3262b;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.pchip.own{border-color:#2e7d4f;color:#2e7d4f;background:#2e7d4f12}
 .arow{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 10px;margin:0 -2px}.arow .ac{flex:0 0 148px;scroll-snap-align:start}
@@ -878,7 +889,7 @@ $('#tzoom').onclick=()=>{$('#tzoom').hidden=true;$('#tzoom').classList.remove('p
 /* ---------- card artworks (sold one by one) ---------- */
 const ART_EN=()=>window.HPO_I18N&&HPO_I18N.get()==='en';
 function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artOf(a.cid)===a.id,nm=TH.artName(a.id,ART_EN());
- const st=own?(on?'Dipakai':'Milikmu · tidak dipakai'):TH.artPrice();
+ const st=own?(on?'✓ Dipakai':'✓ Milikmu'):'Satuan · '+TH.artPrice();
  const btn=own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${a.id}" data-cid="${a.cid}">Pakai</button>`):(shop?`<button data-buy="${a.id}">Beli</button>`:`<a class="btn" href="#toko">Lihat di Toko</a>`);
  return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy"></button>${shop?'<span class="ahint">Ketuk untuk lihat ›</span>':''}<b>${esc(nm)}</b><small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
 /* owned artworks show their clean picture instead of the watermarked preview */
@@ -886,23 +897,22 @@ function artClean(root){root.querySelectorAll('img[data-aimg]').forEach(im=>{con
 const rb=v=>'Rp'+(v/1000).toLocaleString('id-ID')+'rb';
 const packSave=pk=>pk.cards.length*15000-pk.idr;
 const packOwn=pk=>pk.cards.every(c=>TH.ownsArt(`art:${pk.set}-${c}`));
-function renderArts(){const en=ART_EN();
- $('#artsets').innerHTML=TH.ART_SETS.slice().reverse().map(S=>{
-  const list=TH.ARTS.filter(a=>a.set===S.id).sort((a,b)=>TH.ownsArt(a.id)-TH.ownsArt(b.id));
-  const ps=TH.PACKS.filter(p=>p.set===S.id).sort((a,b)=>b.cards.length-a.cards.length);
-  const chips=ps.map(pk=>{const own=packOwn(pk),fan=pk.cards.slice(0,5);
-   return `<button class="pkc${own?' own':''}${ps.length===1?' wide':''}" data-apk="${pk.id}"><span class="pkf">${fan.map((c,i)=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="" style="--r:${(i-(fan.length-1)/2)*12}deg;--y:${Math.abs(i-(fan.length-1)/2)*6}px">`).join('')}</span><span class="pki"><b>${esc(pk.n.split(' · ')[0])}</b><small>${pk.cards.length} kartu</small>${own?'<em class="pko">✓ Milikmu</em>':`<span class="pkp"><s>${rb(pk.cards.length*15000)}</s> <strong>${rb(pk.idr)}</strong></span><em class="pkh">HEMAT ${rb(packSave(pk))}</em><span class="pkb">Lihat paket ›</span>`}</span></button>`}).join('');
-  return `<section class="aset" id="set-${S.id}"><div class="ash"><h3 class="sub">${esc(en?S.e:S.n)}</h3><small>${list.length} kartu · ${rb(15000)}/kartu</small></div><div class="pkrow">${chips}</div><div class="arow">${list.map(a=>artTile(a,true)).join('')}</div></section>`}).join('');
- artClean($('#artsets'));
- if(!sessionStorage.getItem('hpo-nudge')){try{sessionStorage.setItem('hpo-nudge','1')}catch(e){}const r=document.querySelector('#artsets .arow');if(r)setTimeout(()=>{r.scrollTo({left:70,behavior:'smooth'});setTimeout(()=>r.scrollTo({left:0,behavior:'smooth'}),650)},900)}}
+function packTile(pk){const own=packOwn(pk),fan=pk.cards.slice(0,5),nm=pk.n.split(' · ')[0];
+ return `<article class="ac pkt${own?' own':''}"><button class="acv" data-apk="${pk.id}" aria-label="Lihat ${esc(nm)}"><span class="pkf">${fan.map((c,i)=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="" style="--r:${(i-(fan.length-1)/2)*12}deg;--y:${Math.abs(i-(fan.length-1)/2)*6}px">`).join('')}</span>${own?'':`<em class="pkh">HEMAT ${rb(packSave(pk))}</em>`}</button><b>${esc(nm)}</b><small>Paket · ${pk.cards.length} kartu</small>${own?'<small class="pko">✓ Milikmu</small>':`<small class="pkp"><s>${rb(pk.cards.length*15000)}</s> <strong>${rb(pk.idr)}</strong></small>`}<div class="pcb"><button data-apk="${pk.id}"${own?' class="alt"':''}>Lihat</button></div></article>`}
+function renderArts(){
+ const packs=TH.PACKS.slice().sort((a,b)=>packOwn(a)-packOwn(b)||b.cards.length-a.cards.length);
+ const order=TH.ART_SETS.slice().reverse().flatMap(S=>TH.ARTS.filter(a=>a.set===S.id));
+ const singles=order.filter(a=>!TH.ownsArt(a.id)).concat(order.filter(a=>TH.ownsArt(a.id)));
+ $('#artsets').innerHTML=`<div class="agrid ag3">${packs.map(packTile).join('')}${singles.map(a=>artTile(a,true)).join('')}</div>`;
+ artClean($('#artsets'))}
 /* banner slides at the top of the shop: newest series, a pack, all themes */
 let heroT=0;
 function renderHero(){const N=TH.ART_SETS[TH.ART_SETS.length-1],pg=TH.PACKS.find(p=>p.id==='pack:ka1-goko');
  const fanA=(set,cs)=>cs.slice(0,5).map((c,i,arr)=>`<img src="${TH.artPreview(`art:${set}-${c}`)}" alt="" style="--r:${(i-(arr.length-1)/2)*11}deg;--y:${Math.abs(i-(arr.length-1)/2)*9}px">`).join('');
  const fanT=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*11}deg;--y:${Math.abs(i-2)*9}px">`).join('');
  const slides=[
-  `<div class="hs h1"><div class="hf">${fanA(N.id,[20,24,36,29,41])}</div><div class="ht"><em>Baru</em><b>${esc(N.n)}</b><span>${N.cards.length} kartu hewan, digambar ulang dan menembus bingkai.</span><button data-hgo="set-${N.id}">Lihat seri</button></div></div>`,
-  `<div class="hs h2"><div class="hf">${fanA(pg.set,pg.cards)}</div><div class="ht"><em>Paket hemat</em><b>${esc(pg.n)}</b><span>Hemat ${rb(packSave(pg))} dibanding beli satuan.</span><button data-apk="${pg.id}">${packOwn(pg)?'Sudah milikmu ✓':'Lihat paket · '+rb(pg.idr)}</button></div></div>`,
+  `<div class="hs h1"><div class="hf">${fanA(N.id,[20,24,36,29,41])}</div><div class="ht"><em>Baru</em><b>8 artwork hewan</b><span>Uguisu sampai Babi Hutan, digambar ulang dan menembus bingkai. Ada Paket Tane.</span><button data-apk="pack:ka2-tane">Lihat Paket Tane</button></div></div>`,
+  `<div class="hs h2"><div class="hf">${fanA(pg.set,pg.cards)}</div><div class="ht"><em>Paket hemat</em><b>${esc(pg.n.split(' · ')[0])}</b><span>5 kartu Cahaya. Hemat ${rb(packSave(pg))} dibanding beli satuan.</span><button data-apk="${pg.id}">${packOwn(pg)?'Sudah milikmu ✓':'Lihat paket · '+rb(pg.idr)}</button></div></div>`,
   `<div class="hs h3"><div class="hf">${fanT}</div><div class="ht"><em>Tema kartu</em><b>Semua tema (${TH.LIST.length})</b><span>Ganti tampilan ke-48 kartu sekaligus.</span><button data-tab="tema">Lihat tema</button></div></div>`];
  const h=$('#thero');h.innerHTML=`<div class="hsl">${slides.join('')}</div><div class="hdots">${slides.map((_,i)=>`<i data-hd="${i}"></i>`).join('')}</div>`;
  const sl=h.querySelector('.hsl'),dots=[...h.querySelectorAll('[data-hd]')];
@@ -922,16 +932,22 @@ function setTab(t){tokoTab=t;try{sessionStorage.setItem('hpo-ttab',t)}catch(e){}
  document.querySelectorAll('[data-tp]').forEach(d=>d.hidden=d.dataset.tp!==t)}
 /* detail sheet: one artwork, or one pack */
 function openSheet(html,after){const d=$('#asheet');d.querySelector('.asbody').innerHTML=html;d.hidden=false;d.querySelector('.asbox').scrollTop=0;after&&after(d)}
+/* a little looping table: the artwork leaves the hand, captures its month-mate on the field, goes to the pile */
+function miniTable(a){const m=Math.floor(a.cid/4),mate=m*4+(a.cid%4===3?2:3),cc=c=>`cards/${c}.webp`;
+ const fld=[((m+3)%12)*4+2,((m+6)%12)*4+3,((m+9)%12)*4+1],hand=[((m+1)%12)*4+2,((m+4)%12)*4+3,((m+7)%12)*4+2,((m+10)%12)*4+3];
+ return `<div class="mt"><img class="mtc" style="left:8%;top:10%" src="${cc(fld[0])}" alt=""><img class="mtc" style="left:25%;top:10%" src="${cc(fld[1])}" alt=""><img class="mtc mtm" src="${cc(mate)}" alt=""><img class="mtc" style="left:59%;top:10%" src="${cc(fld[2])}" alt="">
+<span class="mtp">Tangkapan</span>${hand.map((c,i)=>`<img class="mtc mth${i}" src="${cc(c)}" alt="">`).join('')}<span class="mta"><img src="${TH.artPreview(a.id)}" alt=""></span></div>`}
 function artSheet(id){const a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artOf(a.cid)===id,S=TH.ART_SETS.find(x=>x.id===a.set);
  const packs=TH.PACKS.filter(p=>p.cards.includes(a.cid)&&p.set===a.set&&!packOwn(p));
  openSheet(`<div class="asfig"><img class="asbig" data-azoom src="${TH.artPreview(id)}" alt=""><figure><img src="cards/${a.cid}.webp" alt=""><figcaption>Klasik</figcaption></figure></div>
-<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${esc(en?S.e:S.n)} · ${own?(on?'Sedang dipakai':'Milikmu'):'Artwork satuan'}</p>
+<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Artwork satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p>
 <div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):`<button data-buy="${id}">Beli · ${TH.artPrice()}</button>`}</div>
 ${!own&&packs.length?packs.map(pk=>`<div class="aspk"><span>Kartu ini juga ada di <b>${esc(pk.n.split(' · ')[0])}</b> (${pk.cards.length} kartu) · hemat ${rb(packSave(pk))}</span><button class="alt" data-apk="${pk.id}">Lihat paket</button></div>`).join(''):''}
-<p class="tnote tmsg" hidden></p>`,d=>{if(own)TH.loadArt(id).then(u=>{const im=d.querySelector('.asbig');if(im)im.src=u.pop}).catch(()=>{})})}
+<h4 class="mth">Begini tampilannya saat bermain</h4>${miniTable(a)}<p class="tnote">${own?'Kartu ini':'Setelah dibeli, kartu ini'} otomatis tampil di tangan, meja, dan tumpukan tangkapanmu di semua mode.</p>
+<p class="tnote tmsg" hidden></p>`,d=>{if(own)TH.loadArt(id).then(u=>{const im=d.querySelector('.asbig');if(im)im.src=u.pop;d.querySelectorAll('.mta img').forEach(m=>m.src=u.card)}).catch(()=>{})})}
 function packSheet(pid){const pk=TH.PACKS.find(p=>p.id===pid),own=packOwn(pk),en=ART_EN(),S=TH.ART_SETS.find(x=>x.id===pk.set);
  const have=pk.cards.filter(c=>TH.ownsArt(`art:${pk.set}-${c}`)).length;
- openSheet(`<h3>${esc(pk.n)}</h3><p class="tnote">${esc(en?S.e:S.n)} · ${pk.cards.length} kartu</p>
+ openSheet(`<h3>${esc(pk.n.split(' · ')[0])}</h3><p class="tnote">Paket · ${pk.cards.length} kartu · <span class="play">🎴 Dipakai langsung saat bermain</span></p>
 <div class="aspg">${pk.cards.map(c=>`<button data-asee="art:${pk.set}-${c}"><img data-aimg="art:${pk.set}-${c}" src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt=""><small>${esc(TH.ART_NAMES[c][en?1:0])}${TH.ownsArt(`art:${pk.set}-${c}`)?' ✓':''}</small></button>`).join('')}</div>
 <p class="asprice">${own?'Paket ini sudah milikmu ✓':`<s>${rb(pk.cards.length*15000)}</s> <b>${TH.artPrice(pk.id)}</b> · hemat ${rb(packSave(pk))}`}</p>
 ${own?'':`<div class="asact"><button data-buy="${pk.id}">Beli paket · ${TH.artPrice(pk.id)}</button></div>${have?`<p class="tnote">Kamu sudah punya ${have} kartu dari paket ini.</p>`:''}`}
