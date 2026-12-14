@@ -128,7 +128,12 @@ body.inchat{overflow:hidden}
 .pslots button img{width:100%;height:100%;object-fit:cover;display:block}.pslots button.on{border:0}
 .pkdlg{position:fixed;inset:0;z-index:60;background:#000a;display:grid;place-items:end center}.pkdlg[hidden]{display:none}
 .pkbox{width:min(100%,560px);max-height:80vh;display:flex;flex-direction:column;gap:10px;background:var(--washi);color:var(--ink);border-radius:18px 18px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom))}
-.pkbox h3{margin:0;font-size:18px}.pkbox .pshow{max-height:none;overflow-y:auto;flex:1;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pkbox .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pkbox h3{margin:0;font-size:18px}.pkbox.pset{overflow-y:auto;gap:4px}.pkbox.pset .row{margin-bottom:6px}
+.pset .fseg button{color:inherit;border-color:light-dark(#1c141026,#ffffff30)}.pset .fseg button.on{color:#fff}
+.pset input{width:100%;font:inherit;font-size:16px;min-height:46px;padding:0 12px;border-radius:12px;border:1.5px solid light-dark(#1c141030,#ffffff30);background:light-dark(#fff,#00000030);color:inherit}
+.psetbtn{display:flex;align-items:center;gap:14px;width:100%;margin:0 0 16px;padding:12px 16px;border-radius:14px;border:1px solid light-dark(#1c141018,#ffffff20);background:light-dark(#fff,#ffffff10);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.psetbtn i{flex:none;width:44px;height:44px;border-radius:10px;display:grid;place-items:center;background:var(--seal);color:#fff;font:800 20px/1 "Shippori Mincho B1",serif;font-style:normal}
+.psetbtn span{flex:1;min-width:0}.psetbtn b{display:block}.psetbtn small{display:block;font-size:13px;opacity:.75}.psetbtn em{font-style:normal;font-size:24px;opacity:.6}.pkbox .pshow{max-height:none;overflow-y:auto;flex:1;grid-template-columns:repeat(auto-fill,minmax(52px,1fr))}.pkbox .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .pmc .sbar{width:100%;text-align:left;font-size:13px;font-weight:700}.pmc .sbar .pbar{background:#e4d6bf;margin:4px 0 0}
 .pmc{background:#fbf5e8;color:#1c1410;border:6px solid var(--seal);outline:2px solid var(--gold);outline-offset:2px;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
 .pmc .top{display:flex;justify-content:space-between;width:100%;font-size:13px;font-weight:700;color:#9a1f24}
@@ -1258,23 +1263,28 @@ let PE=null;
 function renderPedit(){const el=$('#pedit');if(!el)return;const me=FR&&FR.me();if(!me){el.hidden=true;return}
  const SP=storyGet(),have=[...new Set(SP.cards)].sort((a,b)=>a-b);
  if(!PE||PE.id!==me.id)PE={id:me.id,bio:me.bio||'',privacy:me.privacy||'public',showcase:(me.showcase||[]).slice(0,5)};
- el.innerHTML=`<div class="frcard"><h3>Profil publik</h3>
+ const sumTxt=`${PE.privacy==='public'?'Publik':'Teman saja'} · etalase ${PE.showcase.length}/5${PE.bio?' · bio terisi':''}`;
+ el.innerHTML=`<button class="psetbtn" data-pe="open"><i>設</i><span><b>Pengaturan profil publik</b><small>${esc(sumTxt)}</small></span><em aria-hidden="true">›</em></button>
+ <div class="pkdlg" id="peSet" ${PE.open?'':'hidden'}><div class="pkbox pset" role="dialog" aria-label="Pengaturan profil publik"><div class="row"><h3>Pengaturan profil publik</h3><button class="mini" data-pe="close">Tutup</button></div>
  <p class="fq"><b>Bio</b></p><input id="peBio" maxlength="120" placeholder="Tulis sesuatu tentang gayamu bermain" value="${esc(PE.bio)}" aria-label="Bio">
  <p class="fq"><b>Siapa yang bisa melihat kartu profilmu</b></p><div class="fseg"><button data-pv="public" class="${PE.privacy==='public'?'on':''}">Publik</button><button data-pv="friends" class="${PE.privacy==='friends'?'on':''}">Teman saja</button></div>
  <p class="small" style="margin-top:8px">${PE.privacy==='public'?'Semua pemain bisa melihat kartu profilmu.':'Selain teman, orang hanya melihat foto, nama, dan rank-mu.'} Aktivitas terbaru selalu hanya untuk teman. Email tidak pernah ditampilkan.</p>
  <p class="fq"><b>Etalase kartu</b> (ketuk slot untuk memilih)</p>
  ${have.length?`<div class="pslots">${[0,1,2,3,4].map(i=>{const c=PE.showcase[i];return `<button data-pe="pick" class="${c!=null?'on':''}" aria-label="Pilih kartu etalase">${c!=null?`<img src="cards/${c}.webp" alt="">`:'+'}</button>`}).join('')}</div>`:'<p class="small" style="margin:0">Kumpulkan kartu di Story dulu untuk mengisi etalase.</p>'}
  <div class="pkdlg" id="peDlg" ${PE.pick?'':'hidden'}><div class="pkbox" role="dialog" aria-label="Pilih kartu etalase"><div class="row"><h3>Pilih sampai 5 kartu</h3><button class="mini pri" data-pe="done">Selesai</button></div><div class="pshow">${have.map(c=>{const k=PE.showcase.indexOf(c);return `<button data-pc="${c}" class="${k>=0?'on':''}" data-n="${k+1}" aria-pressed="${k>=0}"><img src="cards/${c}.webp" alt="" loading="lazy"></button>`}).join('')}</div></div></div>
- <div class="prow"><button class="mini pri" data-pe="save">Simpan profil</button><a class="mini" href="#pemain" data-pe="view">Lihat sebagai orang lain</a><span class="msg" id="peMsg" aria-live="polite"></span></div></div>`;
+ <div class="prow"><button class="mini pri" data-pe="save">Simpan profil</button><a class="mini" href="#pemain" data-pe="view">Lihat sebagai orang lain</a><span class="msg" id="peMsg" aria-live="polite"></span></div></div></div>`;
  el.hidden=false;
  $('#peBio').oninput=e=>{PE.bio=e.target.value};
  el.onclick=async e=>{const v=e.target.closest('[data-pv]');if(v){PE.privacy=v.dataset.pv;renderPedit();return}
   const c=e.target.closest('[data-pc]');if(c){const n=+c.dataset.pc,k=PE.showcase.indexOf(n);if(k>=0)PE.showcase.splice(k,1);else if(PE.showcase.length<5)PE.showcase.push(n);else{$('#peMsg').textContent='Etalase sudah 5 kartu.';return}const g=el.querySelector('.pkbox .pshow'),st=g?g.scrollTop:0;renderPedit();const g2=el.querySelector('.pkbox .pshow');if(g2)g2.scrollTop=st;return}
   if(e.target.id==='peDlg'){PE.pick=false;renderPedit();return}
+  if(e.target.id==='peSet'){PE.open=false;renderPedit();return}
   const b=e.target.closest('[data-pe]');if(!b)return;
+  if(b.dataset.pe==='open'){PE.open=true;renderPedit();return}
+  if(b.dataset.pe==='close'){PE.open=false;PE.pick=false;renderPedit();return}
   if(b.dataset.pe==='pick'){PE.pick=true;renderPedit();return}
   if(b.dataset.pe==='done'){PE.pick=false;renderPedit();return}
-  if(b.dataset.pe==='view'){e.preventDefault();openProfile({pid:me.pid,uid:null});return}
+  if(b.dataset.pe==='view'){e.preventDefault();PE.open=false;PE.pick=false;openProfile({pid:me.pid,uid:null});return}
   b.disabled=true;$('#peMsg').textContent='Menyimpan…';
   try{await FR.saveProfile({bio:PE.bio.trim(),privacy:PE.privacy,showcase:PE.showcase,stats:profStats()});$('#peMsg').textContent='Tersimpan ✓';track('profile_save',{})}catch(x){$('#peMsg').textContent=x.message||String(x)}finally{b.disabled=false}}}
 /* chat */
