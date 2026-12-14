@@ -147,6 +147,7 @@ header .btn{min-height:40px;padding:0 12px}
 .yk{margin-left:auto;font:800 17px "Shippori Mincho B1",serif;color:var(--gold);white-space:nowrap}
 .table{display:flex;gap:10px;background:var(--felt);border-radius:16px;padding:10px;box-shadow:inset 0 0 0 1px #fff2,inset 0 10px 30px #0003;min-height:calc(var(--cw)*3.2 + 34px)}
 #deck{flex:none;width:var(--cw);display:flex;flex-direction:column;gap:8px;align-items:center}
+img[src^="arts/"]{aspect-ratio:200/328;object-fit:cover}
 .pile{position:relative;width:100%;aspect-ratio:976/1600;border-radius:5px;box-shadow:0 0 0 1px #ffffff40,3px 3px 0 #0005;filter:drop-shadow(2px 3px 0 #0004)}
 .pile span{position:absolute;inset:auto 0 -2px;text-align:center;font-size:12px;font-weight:700;color:#fff;text-shadow:0 1px 2px #000}
 #field{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start}
@@ -305,7 +306,14 @@ function artOld(c){if(ART[c.id])return ART[c.id];const M=DEF[c.m];
 const backSel=()=>{let n=0;try{n=+JSON.parse(localStorage.getItem('hpo-back'))||0}catch(e){}if(n<1||n>12)return 0;try{const st=JSON.parse(localStorage.getItem('kk-story'))||{};return((st.m||{})[n-1]||[])[3]>0?n:0}catch(e){return 0}};
 let BACK='';const setBack=()=>{const n=backSel();BACK=`<img src="${n?`backs/${n}.webp`:'cards/back.webp'}" alt="" draggable="false">`};setBack();
 const FACE=id=>window.HPO_THEME?HPO_THEME.face(id):`cards/${id}.webp`;
-function art(c){return `<img src="${FACE(c.id)}" alt="" draggable="false" decoding="async">`}
+/* test mode (theme.js uji): against the AI, a card wears its owner's art. The AI's cards (its hand, what it
+   plays or draws, its captures) show artwork; yours and the untouched table cards stay classic. */
+const UJI=()=>!!(G&&!G.online&&window.HPO_THEME&&HPO_THEME.uji&&HPO_THEME.uji());
+function trackOwn(g){if(!g.own||(g.hands[0].length===8&&g.hands[1].length===8&&!g.cap[0].length&&!g.cap[1].length))g.own={};
+ g.hands.forEach((h,p)=>h.forEach(c=>g.own[c.id]=p));g.cap.forEach((cs,p)=>cs.forEach(c=>g.own[c.id]=p));
+ if(g.drawn)g.own[g.drawn.id]=g.turn;if(g.land)g.own[g.land.c.id]=g.turn}
+const faceOf=c=>!UJI()?FACE(c.id):G.own&&G.own[c.id]===1?HPO_THEME.oppFace(c.id):`cards/${c.id}.webp`;
+function art(c){return `<img src="${faceOf(c)}" alt="" draggable="false" decoding="async">`}
 /* Preload every face of the current theme plus the chosen back, and keep them in an off-screen box so
    the browser keeps them decoded: the first deal then paints at once instead of popping in. Runs again
    when the frame is reused for a new match (theme or back may have changed). */
@@ -655,8 +663,8 @@ async function helpBox(){const rows=DEF.map((M,m)=>`<span><b class="mc">${M[0]}<
  await modal(`<h2>Aturan &amp; Yaku</h2><ol><li>Tiap ronde: 8 kartu di tangan, 8 di meja. Oya (pemenang ronde sebelumnya) jalan duluan.</li><li>Mainkan satu kartu. Kalau ada kartu meja dengan bulan sama, ambil keduanya. Kalau tidak, kartumu ditaruh di meja.</li><li>Lalu kartu teratas tumpukan dibuka dengan aturan yang sama.</li><li>Ada 3 kartu sebulan di meja? Kartu keempat mengambil semuanya.</li><li>Begitu punya yaku: <b>Stop</b> untuk ambil poin, atau <b>Koi-Koi</b> untuk lanjut. Skor 7+ dikali 2.</li></ol><h3>Yaku</h3><ul class="yl">${Y.map((y,k)=>`<li class="yi"><div><span><strong>${y[0]}</strong> · ${y[1]}</span><b>${y[2]}</b></div><div class="cg sm">${YI[k].map(i=>`<img src="${FACE(i)}" alt="" loading="lazy">`).join('')}</div></li>`).join('')}</ul><p class="note">Cawan sake dihitung sebagai Hewan sekaligus Kasu.</p><h3>手役 Tangan beruntung</h3><ul class="yl">${[['手四 Teshi','4 kartu sebulan di tangan',[8,9,10,11]],['喰付 Kuttsuki','4 pasang di tangan (2 kartu × 4 bulan)',[4,6,16,18,28,30,32,34]]].map(y=>`<li class="yi"><div><span><strong>${y[0]}</strong> · ${y[1]}</span><b>6</b></div><div class="cg sm">${y[2].map(i=>`<img src="${FACE(i)}" alt="" loading="lazy">`).join('')}</div></li>`).join('')}</ul><p class="note">Dicek tepat setelah kartu dibagikan. Pemegangnya langsung menang ronde dengan 6 poin.</p><h3>12 bulan</h3><div class="months">${rows}</div><h3>Kredit gambar kartu</h3><p class="note">Kartu Hanafuda karya Louie Mantia, Spenĉjo, dan すけじょ, dari <a href="https://commons.wikimedia.org/wiki/Category:SVG_Hanafuda_with_traditional_colors_(black_border)">Wikimedia Commons</a>, lisensi <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Gambar dikonversi ke WebP dan diperkecil, tanpa perubahan desain.</p><h3>Pasang di iPhone</h3><p>Buka halaman ini di Safari → tombol Bagikan → <b>Tambah ke Layar Utama</b>.</p><div class="row"><button data-act="ok" class="pri">Tutup</button></div>`,true)}
 
 const busyEnd=()=>!!(G&&G.ended);
-function render(){const g=G;if(!g)return;
- $('#rd').textContent=g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.rounds?g.round+'/'+g.rounds:'ronde '+g.round}`:'';
+function render(){const g=G;if(!g)return;const uj=UJI();if(uj)trackOwn(g);
+ $('#rd').textContent=(g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.rounds?g.round+'/'+g.rounds:'ronde '+g.round}`:'')+(uj?' · UJI artwork lawan':'');
  const tag=p=>`${g.dealer===p?' <i class="oya">親</i>':''}${g.koi[p]?` <em data-koi="${p}" role="button">Koi ×${g.koi[p]}</em>`:''}`;
  const box=p=>{const y=score(g.cap[p]),tmd=(g.online&&g.view&&g.view.timed)||(g.tb&&!p);return `<div data-p="${p}" class="${g.turn===p&&!busyEnd()?'turn':''}${tmd?' timed':''}"><span class="nm">${p&&g.ai.img?`<img class="oav" src="${g.ai.img}" alt="">`:''}${p?(g.ai.short||g.ai.s):'Kamu'}${tag(p)}${y?`<span class="pt">· ${y} poin</span>`:''}${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tms${tmVal(g,p)<10000?' low':''}" data-tms="${p}">${Math.max(0,Math.ceil(tmVal(g,p)/1000))}s</span>`:''}</span><b>${g.coins[p]}<small>文</small></b>${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tm${tmAct(g,p)?' act':''}${tmVal(g,p)<10000?' low':''}" data-tm="${p}"><i style="width:${Math.max(0,Math.min(100,tmVal(g,p)/tmBank(g)*100))}%"></i></span>`:''}</div>`};$('#scM').innerHTML=box(0);
  const caps=p=>{const cs=g.cap[p],gs=['B','A','R','C'].map(t=>[t,cs.filter(c=>c.t===t)]).filter(x=>x[1].length),N=cs.length,G2=gs.length;

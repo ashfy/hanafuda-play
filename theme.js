@@ -65,7 +65,7 @@ function load(id){
  })().finally(()=>{delete LOADING[id]})}
 /* the card art in use: the chosen theme once it is unlocked, else the classic deck */
 let ON='';
-function ready(ms=6000){const id=active(),arts=readyArts();
+function ready(ms=6000){const id=active(),arts=Promise.all([readyArts(),readyOpp()]);
  const th=id?load(id).then(()=>ON=id).catch(()=>{ON='';return''}):(ON='',Promise.resolve(''));
  return Promise.race([Promise.all([th,arts]).then(()=>ON),new Promise(r=>setTimeout(r,ms))])}
 /* artworks: owned ones are worn automatically; hpo-art keeps the player's choice per card ('' = classic/theme) */
@@ -92,10 +92,18 @@ function readyArts(){const ids=[...new Set(DECKIDS.map(artOf).filter(Boolean))];
  return Promise.all(ids.map(aid=>loadArt(aid).then(u=>{const a=ARTS.find(x=>x.id===aid);WORN[a.cid]=u.card}).catch(()=>{})))}
 const DECKIDS=[...Array(48).keys()];
 const face=cid=>WORN[cid]||ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
+/* test mode, admin only: open the site with ?uji=artlawan (?uji=off ends it). In matches against the AI the
+   opponent wears every artwork on the cards it owns, while your own cards stay classic. */
+try{const q=new URLSearchParams(location.search).get('uji');if(q==='artlawan')JS('hpo-uji','artlawan');else if(q==='off')JS('hpo-uji',null)}catch(e){}
+const uji=()=>J('hpo-uji','')==='artlawan'&&!!mine.admin;
+const OPP={};
+function readyOpp(){if(!uji())return Promise.resolve();
+ return Promise.all(ARTS.map(a=>OPP[a.cid]?0:loadArt(a.id).then(u=>{OPP[a.cid]=u.card}).catch(()=>{OPP[a.cid]=artPreview(a.id)})))}
+const oppFace=cid=>OPP[cid]||`cards/${cid}.webp`;
 const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
 window.HPO_THEME={ART_SETS,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
- mine:()=>mine,isAdmin:()=>!!mine.admin,local};
+ uji,oppFace,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
