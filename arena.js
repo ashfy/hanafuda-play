@@ -17,7 +17,9 @@ const TIERS=[{n:'Kasu',k:'カス',card:2},{n:'Tan',k:'短',card:1},{n:'Tane',k:'
 function now(t){const d=new Date((t||Date.now())+7*3600e3),y=d.getUTCFullYear(),m=d.getUTCMonth();
  const start=Date.UTC(y,m,5)-7*3600e3,end=Date.UTC(y,m+1,1)-7*3600e3,open=d.getUTCDate()>=5;
  return{mode:MODES[m%3],month:m,mkey:y+'-'+String(m+1).padStart(2,'0'),label:BULAN[m]+' '+y,monthName:BULAN[m],flower:FLOWER[m],open,start,end,next:MODES[(m+1)%3],nextLabel:BULAN[(m+1)%12]}}
-const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5);return d>0?`${d} hari ${h} jam`:`${h} jam ${Math.floor(ms%36e5/6e4)} menit`};
+const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),mi=Math.floor(ms%36e5/6e4);
+ const en=window.HPO_I18N&&HPO_I18N.get()==='en';
+ return en?(d>0?`${d} day${d===1?'':'s'} ${h} h`:`${h} h ${mi} min`):(d>0?`${d} hari ${h} jam`:`${h} jam ${mi} menit`)};
 /* while open: time until the month's mode ends; on the 1st-4th: time until it opens on the 5th */
 function left(t){const A=now(t),x=t||Date.now();return dur((A.open?A.end:A.start)-x)}
 const mode=id=>MODES.find(m=>m.id===id)||MODES[0];

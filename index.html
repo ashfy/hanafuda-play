@@ -529,10 +529,10 @@ body.playing main,body.playing footer{display:none}
 @media(max-width:600px){nav .logo{flex-basis:100%;margin-right:0}nav .wrap{row-gap:10px;padding-top:10px;padding-bottom:10px}}
 
 /* Arena Musim */
-.tile.arn{grid-column:span 2;background:linear-gradient(120deg,#1f2a5c,#3b2a6b 60%,#6b2a4f);color:#fff;border-color:#ffffff30;position:relative;overflow:hidden}
+.tile.arn{grid-column:1/-1;background:linear-gradient(120deg,#1f2a5c,#3b2a6b 60%,#6b2a4f);color:#fff;border-color:#ffffff30;position:relative;overflow:hidden}
 .tile.arn::after{content:attr(data-k);position:absolute;right:-6px;bottom:-34px;font:800 130px/1 "Shippori Mincho B1",serif;color:#ffffff14;pointer-events:none}
 .tile.arn i{background:#ffd76a;color:#2a1a08}.tile.arn:hover{filter:brightness(1.08);transform:translateY(-2px)}
-.tile.arn .anew{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.06em;background:#ffd76a;color:#2a1a08;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px}
+.tile.arn .anew{display:inline-block;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:.06em;background:#ffd76a;color:#2a1a08;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px}
 .tile.arn .acd{display:block;margin-top:6px;font-size:13px;opacity:.8}
 .arhero{border-radius:18px;padding:18px;background:linear-gradient(120deg,#1f2a5c,#3b2a6b 60%,#6b2a4f);color:#fff;position:relative;overflow:hidden;margin:8px 0 14px}
 .arhero .ak{position:absolute;right:8px;top:-18px;font:800 120px/1 "Shippori Mincho B1",serif;color:#ffffff1c}
@@ -844,7 +844,7 @@ const rkName=r=>{const x=rkTier(r);return x.n+(x.d?' '+x.d:'')};
 let RKME=null;async function rkLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null;try{const sb=await HPO_ON.client();const{data}=await sb.from('ranked_players').select('*').eq('user_id',u.id).maybeSingle();RKME=data||{rating:1000,games:0,wins:0,losses:0,draws:0,placement:5,peak:1000};return RKME}catch(e){return null}}
 const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(async()=>{const m=await rkLoadMe();const el=$('#rkTile');if(m&&el){const t=rkTier(m.rating);el.innerHTML=m.games?`<span class="rkb"><em>${t.k}</em> ${rkName(m.rating)} · ${m.rating}</span>`:`<span class="rkb">Belum ada peringkat · ${m.placement} penempatan</span>`}},0);return `<a class="tile rk on" href="#ranked"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span><br><span id="rkTile"></span></div></a>`}return `<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Login untuk main mode Ranked.</span><br><button class="glogin sm" data-rk="in">${GSVG}<span>Masuk dengan Google</span></button></div></div>`};
 /* Arena Musim: the month's mode, as a banner tile in the main menu */
-const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName.toUpperCase():'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:`Segera hadir 5 ${A.monthName}.`}</span><span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span></div></a>`};
+const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:`Segera hadir 5 ${A.monthName}.`}</span><span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span></div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung'],['toko','店','Toko']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['toko','店','Toko tema kartu','Lihat dan beli tema kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
