@@ -19,6 +19,10 @@ async function sha512(s: string) {
   return [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("");
 }
 
+// packs of card artworks unlock several items (keep in step with shop/index.ts)
+const PACKS: Record<string, string[]> = { "pack:ka1-goko": [0, 8, 28, 40, 44].map((c) => `art:ka1-${c}`) };
+const unlocks = (p: string): string[] => PACKS[p] || [p];
+
 Deno.serve(async (req) => {
   if (req.method !== "POST") return ok({ ok: true, hint: "Midtrans notification endpoint" });
   try {
@@ -40,13 +44,13 @@ Deno.serve(async (req) => {
       if (Number(st.gross_amount) !== o.amount) return ok({ error: "amount" }, 400);
       if (o.status !== "paid") {
         await db.from("shop_orders").update({ status: "paid", paid_at: now, updated_at: now, pay_type: st.payment_type ?? null, raw: st }).eq("order_id", orderId);
-        await db.from("theme_owned").upsert({ user_id: o.user_id, theme: o.theme, source: "midtrans", ref: orderId });
+        for (const t of unlocks(o.theme)) await db.from("theme_owned").upsert({ user_id: o.user_id, theme: t, source: "midtrans", ref: orderId });
         await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "grant", theme: o.theme, note: `Midtrans ${orderId} · Rp${o.amount.toLocaleString("id-ID")}` });
       }
     } else if (ts === "refund" || ts === "partial_refund") {
       if (o.status !== "refunded") {
         await db.from("shop_orders").update({ status: "refunded", updated_at: now, raw: st }).eq("order_id", orderId);
-        await db.from("theme_owned").delete().eq("user_id", o.user_id).eq("theme", o.theme).eq("ref", orderId);
+        await db.from("theme_owned").delete().eq("user_id", o.user_id).in("theme", unlocks(o.theme)).eq("ref", orderId);
         await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "revoke", theme: o.theme, note: `Refund Midtrans ${orderId}` });
       }
     } else if (FAILED.includes(ts) && o.status === "pending") {

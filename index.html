@@ -297,6 +297,13 @@ nav .lang{margin-left:4px}
 .dst{flex:1;min-width:0}.dst b{display:block;font-size:20px;margin-bottom:4px}.dst span{display:block;font-size:14px;opacity:.88;margin-bottom:10px}.dst em{font-style:normal;font-weight:800;color:#e9b84a}
 @media(max-width:480px){.dshop{flex-direction:column;text-align:center}.dsf{width:80%}}
 /* shop */
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px;margin:10px 0 18px}.ac{background:#fff;border:1px solid #1c141018;border-radius:14px;padding:10px;text-align:center;display:flex;flex-direction:column;gap:4px}.ac.on{border-color:#b3262b;box-shadow:0 0 0 2px #b3262b33}.acv{border:0;background:radial-gradient(circle at 50% 40%,#fff3d6,#f1e3c4);border-radius:10px;padding:6px;cursor:zoom-in}.acv img{width:100%;aspect-ratio:460/717;object-fit:contain;display:block;filter:drop-shadow(0 4px 6px #0004)}.ac b{font-size:14px}.ac small{font-size:12px;opacity:.75}.ac .pcb{display:flex;gap:6px;justify-content:center}.ac .pcb button,.ac .pcb .btn{flex:1;font-size:13px;padding:7px 8px}
+.abund{display:flex;gap:22px;align-items:center;padding:16px 22px;background:linear-gradient(135deg,#2a1a5e,#130b2c);color:#fbf5e8;border-radius:18px;overflow:hidden;margin:8px 0}.abf{position:relative;width:200px;height:150px;flex:none}.abf img{position:absolute;left:62px;top:0;width:78px;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 110%;filter:drop-shadow(0 4px 6px #0006)}
+@media(max-width:480px){.abund{flex-direction:column;text-align:center}}
+
+.ac .pcb a.btn{border:2px solid #b3262b;border-radius:10px;color:#b3262b;text-decoration:none;font-weight:700;display:grid;place-items:center;min-height:40px}
+#tzoom.pop img{background:none!important;box-shadow:none!important;filter:drop-shadow(0 10px 24px #000a)}
+@media (prefers-color-scheme:dark){.ac{background:#2a1d1a;border-color:#ffffff1a}.acv{background:radial-gradient(circle at 50% 40%,#3a2a24,#1d1412)}}
 .tbundle{display:flex;gap:26px;align-items:center;overflow:hidden;padding:20px 24px!important;background:linear-gradient(135deg,#6b2228,#2c0b0e);color:#fbf5e8;border-radius:18px;padding:18px;margin:10px 0 6px;box-shadow:0 10px 24px #0003}
 .tbf{flex:none;width:38%;max-width:230px;display:flex;justify-content:center;padding:8px 0 14px}.tbf img{width:24%;margin:0 -3%;border-radius:5px;box-shadow:0 4px 10px #0008;transform:translateY(var(--y)) rotate(var(--r))}
 .tbt{flex:1;min-width:0}.tbt b{display:block;font-size:20px;margin-bottom:4px}.tbt span{display:block;font-size:14px;opacity:.85;margin-bottom:12px}
@@ -508,6 +515,9 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <h3 class="sub">Tema kartu</h3>
     <p class="small" id="ktown"></p>
     <div class="tgrid" id="kthemes"></div>
+    <h3 class="sub">Artwork kartu</h3>
+    <p class="small" id="kaown"></p>
+    <div class="agrid" id="karts"></div>
     <p class="small" id="kadm" hidden><button class="lnk" id="kadmBtn">Panel admin tema</button></p>
   </div></section>
 </div>
@@ -562,6 +572,10 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <p class="small" id="tcur"></p>
     <div class="tpay" id="tpay" hidden></div>
     <div class="tbundle" id="tbundle"></div>
+    <h3 class="sub">Artwork kartu · Komik Aksi #1</h3>
+    <p class="small">Kartu favoritmu digambar ulang, lengkap dengan efek yang menembus bingkai. Beli satuan atau paket. Artwork dipakai otomatis dan hanya tampil di layarmu.</p>
+    <div class="abund" id="abund"></div>
+    <div class="agrid" id="ashop"></div>
     <h3 class="sub">Pilih tema</h3>
     <div class="pgrid" id="tshop"></div>
     <h3 class="sub">Cara membeli</h3>
@@ -768,7 +782,9 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
  show('','Memeriksa pembayaranmu…');
  for(let i=0;i<tries;i++){let r;try{r=await TH.shop(orderId?{action:'confirm',order_id:orderId}:{action:'confirm'})}catch(e){r=null}
   const os=(r&&r.orders)||[],paid=os.find(o=>o.status==='paid'),pend=os.find(o=>o.status==='pending'),bad=os.find(o=>['deny','cancel','expire','failure'].includes(o.status));
-  if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme);show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
+  if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme),pk=TH.PACKS.find(x=>x.id===paid.theme);
+  if(pk||/^art:/.test(paid.theme))show('ok',`Pembayaran berhasil! ${pk?'<b>'+esc(pk.n)+'</b>':'Artwork <b>'+esc(TH.artName(paid.theme))+'</b>'} sudah terbuka dan langsung dipakai di kartumu. Atur di Koleksi kapan saja.`);
+  else show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
   if(bad&&!pend){show('bad','Pembayaran dibatalkan atau kedaluwarsa. Tidak ada tagihan yang masuk.');return}
   if(!os.length){if(box)box.hidden=true;return}
   show('','Menunggu pembayaran selesai… Untuk QRIS atau Virtual Account, selesaikan pembayaran di aplikasimu. Halaman ini akan memperbarui sendiri.');
@@ -776,7 +792,7 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
  show('','Pembayaranmu belum terkonfirmasi. Kalau sudah membayar, tema akan terbuka otomatis setelah dikonfirmasi. Buka lagi Toko nanti untuk memeriksa.')}
 const TH=window.HPO_THEME,MK='松梅桜藤菖牡萩芒菊紅柳桐';
 let thBusy=false,thUid=null;
-function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(location.hash==='#koleksi')renderThemes();if(location.hash==='#toko')renderToko()})}
+function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(location.hash==='#koleksi'){renderThemes();renderKArts()}if(location.hash==='#toko')renderToko()})}
 function renderThemes(){if(!TH)return;const cur=TH.active(),m=TH.mine();
  const tile=(id,nm,a,b,st,cls)=>`<button class="tt${cls}" data-th="${id}"><span class="tc"><img src="${a}" alt="" loading="lazy"><img src="${b}" alt="" loading="lazy"></span><b>${nm}</b><small>${st}</small></button>`;
  $('#kthemes').innerHTML=tile('','Klasik','cards/0.webp','cards/44.webp',cur?'Pakai':'Dipakai',cur?'':' on')+TH.LIST.map(t=>{const own=TH.owns(t.id);return tile(t.id,TH.name(t),TH.preview(t.id,0),TH.preview(t.id,44),t.id===cur?'Dipakai':own?'Milikmu':'🔒 '+TH.price(0),(t.id===cur?' on':'')+(own?'':' lock'))}).join('');
@@ -809,7 +825,7 @@ async function thBuy(theme,btn,msg){
  btn.disabled=true;
  try{const r=await TH.shop({action:'checkout',theme,cur:TH.cur()});if(r&&r.url){location.href=r.url;return}}
  catch(err){const me=window.HPO_FR&&HPO_FR.me(),code=me&&me.code;msg.hidden=false;
-  const M={usd_soon:'Pembayaran dalam dolar segera hadir. Untuk sekarang, ganti ke rupiah (IDR).',owned:'Tema ini sudah milikmu.',login:'Masuk dengan Google dulu.',gateway:'Halaman pembayaran gagal dibuat. Coba lagi sebentar lagi.'};
+  const M={usd_soon:'Pembayaran dalam dolar segera hadir. Untuk sekarang, ganti ke rupiah (IDR).',owned:'Sudah milikmu.',login:'Masuk dengan Google dulu.',gateway:'Halaman pembayaran gagal dibuat. Coba lagi sebentar lagi.'};
   if(M[err.message]){msg.hidden=false;msg.textContent=M[err.message];btn.disabled=false;return}
   msg.innerHTML=err.message==='soon'?`Pembayaran otomatis segera hadir. Sementara itu, dukung lewat halaman <a href="#dukung">Dukung</a> dan tulis kode pertemananmu${code?` <b>${esc(code)}</b>`:''} di pesan donasi. Tema akan dibuka untukmu secara manual.`:'Gagal: '+esc(err.message)}
  btn.disabled=false}
@@ -818,12 +834,33 @@ function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.
  const fan=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*9}deg;--y:${Math.abs(i-2)*7}px">`).join('');
  $('#tbundle').innerHTML=`<div class="tbf">${fan}</div><div class="tbt"><b>Semua tema (${TH.LIST.length})</b><span>Semua tema sekarang, plus tema baru yang ditambahkan nanti.</span>${allOwn?'<em class="own">Semua tema sudah milikmu ✓</em>':`<button data-buy="*">Beli semua tema · ${TH.price(1)}</button>`}<p class="tnote tmsg" hidden></p></div>`;
  $('#tshop').innerHTML=TH.LIST.map(t=>{const own=TH.owns(t.id),on=act===t.id;return `<article class="pc${own?' own':''}"><button class="pcv" data-see="${t.id}" aria-label="Lihat ${esc(TH.name(t))}"><img src="${TH.preview(t.id,0)}" alt="" loading="lazy"><img src="${TH.preview(t.id,44)}" alt="" loading="lazy"><img src="${TH.preview(t.id,8)}" alt="" loading="lazy"></button><b>${esc(TH.name(t))}</b><small>48 kartu · ${own?(on?'Sedang dipakai':'Milikmu'):TH.price(0)}</small><div class="pcb"><button data-see="${t.id}" class="alt">Lihat</button>${own?(on?'<button disabled>Dipakai</button>':`<button data-use="${t.id}">Pakai</button>`):`<button data-buy="${t.id}">Beli</button>`}</div><p class="tnote tmsg" hidden></p></article>`}).join('');
+ renderArts();
  $('[data-view=toko]').onclick=e=>{const x=e.target;
+  if(artClick(x,renderToko))return;
   if(x.closest('[data-cur]')){TH.setCur(TH.cur()==='idr'?'usd':'idr');renderToko();return}
   const see=x.closest('[data-see]');if(see){openTheme(see.dataset.see);return}
   const use=x.closest('[data-use]');if(use){TH.set(use.dataset.use);renderToko();return}
   const buy=x.closest('[data-buy]');if(buy){const box=buy.closest('.pc,.tbt');thBuy(buy.dataset.buy,buy,box.querySelector('.tmsg'))}}}
-$('#tzoom').onclick=()=>{$('#tzoom').hidden=true};
+$('#tzoom').onclick=()=>{$('#tzoom').hidden=true;$('#tzoom').classList.remove('pop')};
+/* ---------- card artworks (sold one by one) ---------- */
+const ART_EN=()=>window.HPO_I18N&&HPO_I18N.get()==='en';
+function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artOf(a.cid)===a.id,nm=TH.artName(a.id,ART_EN());
+ const st=own?(on?'Dipakai':'Milikmu · tidak dipakai'):TH.artPrice();
+ const btn=own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${a.id}" data-cid="${a.cid}">Pakai</button>`):(shop?`<button data-buy="${a.id}">Beli</button>`:`<a class="btn" href="#toko">Lihat di Toko</a>`);
+ return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy"></button><b>${esc(nm)}</b><small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
+/* owned artworks show their clean picture instead of the watermarked preview */
+function artClean(root){root.querySelectorAll('img[data-aimg]').forEach(im=>{const id=im.dataset.aimg;if(TH.ownsArt(id))TH.loadArt(id).then(u=>{im.src=u.pop}).catch(()=>{})})}
+function renderArts(){const S=TH.ART_SETS[0],list=TH.ARTS.filter(a=>a.set===S.id),pk=TH.PACKS[0],allOwn=pk.cards.every(c=>TH.ownsArt(`art:${pk.set}-${c}`));
+ $('#abund').innerHTML=`<div class="abf">${pk.cards.map((c,i)=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="" style="--r:${(i-2)*10}deg;--y:${Math.abs(i-2)*8}px">`).join('')}</div><div class="tbt"><b>${esc(pk.n)} · 5 Cahaya</b><span>Bangau, Tirai Sakura, Bulan, Orang Hujan, dan Phoenix. Hemat dibanding beli satuan.</span>${allOwn?'<em class="own">Paket ini sudah milikmu ✓</em>':`<button data-buy="${pk.id}">Beli paket · ${TH.artPrice(pk.id)}</button>`}<p class="tnote tmsg" hidden></p></div>`;
+ $('#ashop').innerHTML=list.map(a=>artTile(a,true)).join('');artClean($('#ashop'))}
+function renderKArts(){if(!TH)return;const own=TH.ARTS.filter(a=>TH.ownsArt(a.id));
+ $('#kaown').innerHTML=own.length?`Artwork milikmu: ${own.length} dari ${TH.ARTS.length}. Ketuk <b>Lepas</b> untuk kembali ke gambar biasa.`:'Belum punya artwork. Lihat koleksinya di <a href="#toko">Toko</a>.';
+ $('#karts').innerHTML=TH.ARTS.map(a=>artTile(a,false)).join('');artClean($('#karts'));
+ $('#karts').onclick=e=>{artClick(e.target,renderKArts)}}
+function artClick(x,redraw){
+ const see=x.closest('[data-asee]');if(see){const id=see.dataset.asee,z=$('#tzoom'),im=z.querySelector('img');im.src=TH.artPreview(id);z.classList.add('pop');z.hidden=false;if(TH.ownsArt(id))TH.loadArt(id).then(u=>{im.src=u.pop}).catch(()=>{});return true}
+ const w=x.closest('[data-awear]');if(w){TH.wearArt(+w.dataset.cid,w.dataset.awear);redraw();return true}
+ return false}
 function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
  body.innerHTML=`<p class="tnote">Buka atau cabut tema untuk pemain lewat kode pertemanannya.</p>
 <p class="fq"><b>Kode pertemanan</b></p><div class="ain"><input id="aCode" autocomplete="off" maxlength="12" placeholder="Kode"><button id="aFind">Cek</button></div>
@@ -841,7 +878,7 @@ function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
  $('#aGrant').onclick=act('grant');$('#aRev').onclick=act('revoke');
  d.hidden=false;log();d.onclick=e=>{if(e.target===d||e.target.closest('[data-a=x]'))d.hidden=true}}
 if(TH&&window.HPO_ON){const chk=()=>{const u=HPO_ON.user(),id=u?u.id:'';if(id!==thUid){thUid=id;thRefresh()}};HPO_ON.on(chk);setTimeout(chk,1500)}
-function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();thRefresh();
+function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();renderKArts();thRefresh();
  $('#kyaku').innerHTML=Y.map(y=>{const k=y[0].split(' ').pop(),n=Yc[k]||0;return `<article class="yk${n?'':' lock'}"><header><b>${y[0]}</b><em>${y[1]} poin</em></header><p class="cnt">${n?`Sudah dibuat ${n}×`:'Belum pernah dibuat'}</p><div>${y[3].map(id=>img(id)).join('')}</div></article>`}).join('');
  $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
  $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};

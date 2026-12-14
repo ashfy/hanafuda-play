@@ -34,6 +34,23 @@ const MT_AUTH = "Basic " + btoa(MT_KEY + ":");
 const SITE = "https://ashfy.github.io/hanafuda-play/";
 /* prices live on the server so the browser cannot change them: [one theme, all themes] */
 const PRICE_IDR = [49000, 249000];
+/* card artworks, sold one by one or in packs: product ids "art:<set>-<card>" and "pack:<set>-<name>" */
+const ART_SETS: Record<string, { n: string; cards: number[] }> = { ka1: { n: "Komik Aksi #1", cards: [0, 8, 28, 32, 40, 44] } };
+const ART_NAMES: Record<number, string> = { 0: "Bangau", 8: "Tirai Sakura", 28: "Bulan", 32: "Sake", 40: "Orang Hujan", 44: "Phoenix" };
+const PACKS: Record<string, { n: string; set: string; cards: number[]; price: number }> = { "pack:ka1-goko": { n: "Paket Gokō", set: "ka1", cards: [0, 8, 28, 40, 44], price: 59000 } };
+const ART_PRICE = 15000;
+const ARTS = Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`));
+// what a product unlocks (theme, '*', one artwork, or a pack of artworks)
+const unlocks = (p: string): string[] => PACKS[p] ? PACKS[p].cards.map((c) => `art:${PACKS[p].set}-${c}`) : [p];
+const priceOf = (p: string) => p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
+const nameOf = (p: string) => {
+  if (p === "*") return `Semua tema kartu (${THEMES.length})`;
+  if (PACKS[p]) return `${PACKS[p].n} · ${ART_SETS[PACKS[p].set].n}`;
+  const m = p.match(/^art:(\w+)-(\d+)$/);
+  if (m) return `Artwork ${ART_NAMES[+m[2]] || m[2]} · ${ART_SETS[m[1]]?.n || m[1]}`;
+  return `Tema kartu: ${NAMES[p] || p}`;
+};
+const validProduct = (p: string) => p === "*" || THEMES.includes(p) || ARTS.includes(p) || !!PACKS[p];
 const NAMES: Record<string, string> = { malam: "Malam Minimalis", minimal: "Minimalis", ukiyoe: "Ukiyo-e", pop: "Pop Ceria", kertas: "Potongan Kertas", imut: "Imut", komik: "Komik Aksi", komikklasik: "Komik Klasik", lofi: "Lo-Fi Santai", kontemporer: "Kontemporer", flora: "Bunga Tersembunyi" };
 const PAID = (st: Record<string, unknown>) => st.transaction_status === "settlement" || (st.transaction_status === "capture" && (st.fraud_status ?? "accept") === "accept");
 const FAILED = ["deny", "cancel", "expire", "failure"];
@@ -50,7 +67,7 @@ async function applyStatus(orderId: string, st: Record<string, unknown>) {
     if (Number(st.gross_amount) !== o.amount) return { status: "amount_mismatch" };
     if (o.status !== "paid") {
       await db.from("shop_orders").update({ status: "paid", paid_at: new Date().toISOString(), updated_at: new Date().toISOString(), pay_type: st.payment_type ?? null, raw: st }).eq("order_id", orderId);
-      await db.from("theme_owned").upsert({ user_id: o.user_id, theme: o.theme, source: "midtrans", ref: orderId });
+      for (const t of unlocks(o.theme)) await db.from("theme_owned").upsert({ user_id: o.user_id, theme: t, source: "midtrans", ref: orderId });
       await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "grant", theme: o.theme, note: `Midtrans ${orderId} · Rp${o.amount.toLocaleString("id-ID")}` });
     }
     return { status: "paid", theme: o.theme };
@@ -58,7 +75,7 @@ async function applyStatus(orderId: string, st: Record<string, unknown>) {
   if (ts === "refund" || ts === "partial_refund") {
     if (o.status !== "refunded") {
       await db.from("shop_orders").update({ status: "refunded", updated_at: new Date().toISOString(), raw: st }).eq("order_id", orderId);
-      await db.from("theme_owned").delete().eq("user_id", o.user_id).eq("theme", o.theme).eq("ref", orderId);
+      await db.from("theme_owned").delete().eq("user_id", o.user_id).in("theme", unlocks(o.theme)).eq("ref", orderId);
       await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "revoke", theme: o.theme, note: `Refund Midtrans ${orderId}` });
     }
     return { status: "refunded", theme: o.theme };
@@ -78,28 +95,29 @@ Deno.serve(async (req) => {
     const act = String(b.action || "");
     if (act === "mine") {
       if (!uid || anon) return json({ owned: [], keys: {}, admin: false, guest: true });
-      const own = await ownedOf(uid), all = own.some((o) => o.theme === "*");
+      const own = await ownedOf(uid), all = own.some((o) => o.theme === "*"), admin = await isAdmin(uid);
       const list = all ? THEMES : own.map((o) => o.theme).filter((t) => THEMES.includes(t));
-      const keys: Record<string, string> = {};
-      if (list.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", list)).data || []) keys[r.theme] = r.k;
-      return json({ owned: list, all, keys, admin: await isAdmin(uid) });
+      const arts = admin ? ARTS : own.map((o) => o.theme).filter((t) => ARTS.includes(t));
+      const keys: Record<string, string> = {}, want = [...list, ...arts];
+      if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
+      return json({ owned: list, arts, all, keys, admin });
     }
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });
       if (b.cur === "usd") return json({ error: "usd_soon" });
       if (!MT_KEY) return json({ error: "soon" });
       const th = String(b.theme || "");
-      if (th !== "*" && !THEMES.includes(th)) return json({ error: "theme" });
+      if (!validProduct(th)) return json({ error: "theme" });
       const own = (await ownedOf(uid)).map((o) => o.theme);
-      if (own.includes("*") || own.includes(th)) return json({ error: "owned" });
-      const amount = th === "*" ? PRICE_IDR[1] : PRICE_IDR[0];
+      if (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t))) return json({ error: "owned" });
+      const amount = priceOf(th);
       const orderId = `HPO-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-      const name = th === "*" ? `Semua tema kartu (${THEMES.length})` : `Tema kartu: ${NAMES[th] || th}`;
+      const name = nameOf(th);
       const email = String(cl.email || (cl.user_metadata as Record<string, unknown>)?.email || "");
       const fname = String((cl.user_metadata as Record<string, unknown>)?.full_name || "Pemain").slice(0, 40);
       const body = {
         transaction_details: { order_id: orderId, gross_amount: amount },
-        item_details: [{ id: th === "*" ? "all-themes" : `theme-${th}`, price: amount, quantity: 1, name: name.slice(0, 50) }],
+        item_details: [{ id: th === "*" ? "all-themes" : th.replace(":", "-"), price: amount, quantity: 1, name: name.slice(0, 50) }],
         customer_details: { first_name: fname, ...(email ? { email } : {}) },
         callbacks: { finish: `${SITE}#toko` },
         expiry: { unit: "hours", duration: 24 },
@@ -138,9 +156,11 @@ Deno.serve(async (req) => {
     if (act === "grant" || act === "revoke") {
       const t = await byCode(b.code), th = String(b.theme || "");
       if (!t) return json({ error: "notfound" });
-      if (th !== "*" && !THEMES.includes(th)) return json({ error: "theme" });
-      if (act === "grant") await db.from("theme_owned").upsert({ user_id: t.uid, theme: th, source: "admin", ref: String(b.note || "").slice(0, 200) || null, granted_by: uid });
-      else await db.from("theme_owned").delete().eq("user_id", t.uid).eq("theme", th);
+      if (!validProduct(th)) return json({ error: "theme" });
+      for (const x of unlocks(th)) {
+        if (act === "grant") await db.from("theme_owned").upsert({ user_id: t.uid, theme: x, source: "admin", ref: String(b.note || "").slice(0, 200) || null, granted_by: uid });
+        else await db.from("theme_owned").delete().eq("user_id", t.uid).eq("theme", x);
+      }
       await db.from("shop_log").insert({ actor: uid, target: t.uid, action: act, theme: th, note: String(b.note || "").slice(0, 200) || null });
       return json({ ok: true, name: t.name, code: t.code, owned: (await ownedOf(t.uid)).map((o) => o.theme) });
     }

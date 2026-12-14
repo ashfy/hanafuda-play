@@ -17,10 +17,18 @@ const LIST=[
  {id:'flora',n:'Bunga Tersembunyi',e:'Hidden Blossoms'}];
 /* [one theme, all themes] */
 const PRICE={idr:[49000,249000],usd:[10,60]};
+/* card artworks: single cards redrawn, sold one by one or in packs (prices are checked again on the server).
+   pop = where the card sits inside its pop-out picture: [x, y, picture width, picture height] */
+const ART_SETS=[{id:'ka1',n:'Komik Aksi #1',e:'Action Comic #1',cards:[0,8,28,32,40,44],
+ pop:{0:[41,41,460,717],8:[20,41,440,716],28:[20,41,460,716],32:[41,20,460,717],40:[20,20,440,716],44:[20,20,460,716]}}];
+const ART_NAMES={0:['Bangau','Crane'],8:['Tirai Sakura','Cherry Curtain'],28:['Bulan','Moon'],32:['Sake','Sake Cup'],40:['Orang Hujan','Rain Man'],44:['Phoenix','Phoenix']};
+const PACKS=[{id:'pack:ka1-goko',n:'Paket Gokō',set:'ka1',cards:[0,8,28,40,44],idr:59000}];
+const ART_PRICE={idr:15000};
+const ARTS=ART_SETS.flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c})));
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const EMPTY={owned:[],keys:{},admin:false};
-let mine=J('hpo-themes',EMPTY);
+const EMPTY={owned:[],arts:[],keys:{},admin:false};
+let mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];
 const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}})();
 const local=/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz)||/^id\b/i.test(navigator.language||'');
 const cur=()=>J('hpo-cur',null)||(local?'idr':'usd');
@@ -35,7 +43,7 @@ const user=()=>window.HPO_ON&&HPO_ON.user();
 async function shop(body){if(!window.HPO_ON)throw new Error('offline');return HPO_ON.shop(body)}
 async function refresh(){
  if(!user()){mine=EMPTY;JS('hpo-themes',null);return mine}
- const r=await shop({action:'mine'});mine={owned:r.owned||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all};JS('hpo-themes',mine);return mine}
+ const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all};JS('hpo-themes',mine);return mine}
 /* decrypt a theme once per page; result: 48 object URLs */
 const URLS={},LOADING={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -53,13 +61,37 @@ function load(id){
  })().finally(()=>{delete LOADING[id]})}
 /* the card art in use: the chosen theme once it is unlocked, else the classic deck */
 let ON='';
-function ready(ms=6000){const id=active();if(!id){ON='';return Promise.resolve('')}
- return Promise.race([load(id).then(()=>ON=id),new Promise(r=>setTimeout(r,ms))]).catch(()=>{ON='';return''})}
-const face=cid=>ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
+function ready(ms=6000){const id=active(),arts=readyArts();
+ const th=id?load(id).then(()=>ON=id).catch(()=>{ON='';return''}):(ON='',Promise.resolve(''));
+ return Promise.race([Promise.all([th,arts]).then(()=>ON),new Promise(r=>setTimeout(r,ms))])}
+/* artworks: owned ones are worn automatically; hpo-art keeps the player's choice per card ('' = classic/theme) */
+const ownsArt=a=>(mine.arts||[]).includes(a)&&!!mine.keys[a];
+const artOf=cid=>{const ch=J('hpo-art',{});if(cid in ch)return ch[cid]&&ownsArt(ch[cid])?ch[cid]:'';const a=ARTS.find(x=>x.cid===cid&&ownsArt(x.id));return a?a.id:''};
+function wearArt(cid,aid){const ch=J('hpo-art',{});ch[cid]=aid||'';JS('hpo-art',ch)}
+const AURL={},ALOAD={};
+function loadArt(aid){
+ if(AURL[aid])return Promise.resolve(AURL[aid]);if(ALOAD[aid])return ALOAD[aid];
+ const a=ARTS.find(x=>x.id===aid);
+ return ALOAD[aid]=(async()=>{const k=mine.keys[aid];if(!a||!k)throw new Error('locked');
+  const res=await fetch(`arts/${a.set}/${a.cid}.bin`);if(!res.ok)throw new Error('download');
+  const buf=new Uint8Array(await res.arrayBuffer());
+  const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)));
+  const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
+  const [card,pop]=idx.map(([s,l])=>URL.createObjectURL(new Blob([plain.slice(o+s,o+s+l)],{type:'image/webp'})));
+  return AURL[aid]={card,pop}})().finally(()=>{delete ALOAD[aid]})}
+const artPreview=aid=>{const a=ARTS.find(x=>x.id===aid);return a?`arts/${a.set}/${a.cid}.webp`:''};
+const artName=(aid,en)=>{const a=ARTS.find(x=>x.id===aid);return a?ART_NAMES[a.cid][en?1:0]:''};
+const artPrice=packId=>{const c='idr';const v=packId?PACKS.find(p=>p.id===packId)[c]:ART_PRICE[c];return money(c,v)};
+let WORN={};
+function readyArts(){const ids=[...new Set(DECKIDS.map(artOf).filter(Boolean))];WORN={};
+ return Promise.all(ids.map(aid=>loadArt(aid).then(u=>{const a=ARTS.find(x=>x.id===aid);WORN[a.cid]=u.card}).catch(()=>{})))}
+const DECKIDS=[...Array(48).keys()];
+const face=cid=>WORN[cid]||ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
 const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
-function reload(){mine=J('hpo-themes',EMPTY)}
-window.HPO_THEME={reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+function reload(){mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
+window.HPO_THEME={ART_SETS,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
