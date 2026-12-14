@@ -894,7 +894,7 @@ function ratedHTML(v){if(v&&v.ladder&&!v.rated)return ladderHTML(v);const R=v.ra
  return `<div class="rkres"><em class="tk ti t${t1.t}">${RKIMG(t1.t)}</em><div><b>${rkName(n)}</b><span>Rating <b class="cnt" data-from="${o}" data-to="${n}">${o}</b> <span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${Math.abs(d)}</span></span>${R.bk?'<span class="bkb">💥 Bonus Bangkrut ×2</span>':''}${up?`<span class="promo">Naik ke ${t1.n}!</span>`:dn?`<span class="small">Turun ke ${t1.n}</span>`:''}</div></div>`}
 function countRated(){const el=document.querySelector('#modal .rkres .cnt');if(!el)return;const a=+el.dataset.from,b=+el.dataset.to,t0=performance.now()+400;const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
 function onlineArts(g,v){if(!window.HPO_THEME||!HPO_THEME.wornMap||!v.arts)return;
- if(!v.arts.mine&&!g.artsSent&&v.phase!=='over'&&v.phase!=='left'){const m=HPO_THEME.wornMap();if(Object.keys(m).length){g.artsSent=1;HPO_ON.call({action:'arts',room:g.room,arts:m}).catch(()=>{g.artsSent=0})}}
+ if(!v.arts.mine&&!g.artsSent&&v.phase!=='waiting'&&v.phase!=='over'&&v.phase!=='left'){/* not while waiting: a room's status must stay 'waiting' until the guest joins */const m=HPO_THEME.wornMap();if(Object.keys(m).length){g.artsSent=1;HPO_ON.call({action:'arts',room:g.room,arts:m}).catch(()=>{g.artsSent=0})}}
  HPO_THEME.setOppArts(v.arts.opp).then(n=>{if(n&&g===G&&!busy)show()})}
 async function applyView(g,v){if(g!==G)return;
  /* a late copy of a round end we already answered (the opponent got ready first): just keep waiting, never ask twice */
