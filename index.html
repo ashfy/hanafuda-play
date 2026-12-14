@@ -1552,7 +1552,9 @@ function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:
  if(v!=='ranked'&&RQ.on)rkStop();if(v!=='arena'&&AQ.on)arStop();if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&window.HPO_I18N)HPO_I18N.set(b.dataset.lang)});
 addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);const b=document.getElementById('lbar');if(b)b.style.width=(window.__kkPre||0)+'%';lto=setTimeout(hideLoad,20000)}
-function hideLoad(){clearTimeout(lto);const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>$('#load').classList.add('off'),w)}
+/* the game page waits for 'shown' before dealing, so no card is dealt (or heard) under the loading screen */
+const tellShown=()=>{try{frame.contentWindow.postMessage({kk:'shown'},'*')}catch(e){}};
+function hideLoad(){clearTimeout(lto);const l=$('#load');if(l.classList.contains('off')){tellShown();return}const w=Math.max(0,450-(Date.now()-lt));setTimeout(()=>{l.classList.add('off');setTimeout(tellShown,300)},w)}
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='ready'){frameReady=true;hideLoad()}});
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='prog'){const b=document.getElementById('lbar');if(b)b.style.width=Math.round(100*e.data.n/e.data.t)+'%'}});
 addEventListener('message',e=>{if(e.source===frame.contentWindow&&e.data&&e.data.kk==='menu'){if(window.HPO_ON)HPO_ON.push();const to=e.data.to==='ranked'?'ranked':e.data.to==='arena'?'arena':'menu';if(location.hash!=='#'+to)location.hash=to;else route()}});route();

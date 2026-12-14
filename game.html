@@ -953,12 +953,15 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
  if(g!==G)return;await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);g.readySent=g.round;await sendAct({action:'ready'});
  if(v.timed){const rd=g.round;setTimeout(()=>{if(G===g&&g.view&&g.view.phase==='roundEnd'&&g.round===rd)sendAct({action:'timeout'})},27000)}}
 
-const hh=()=>{const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB&&!window.__kkWarm?480:0)}
+/* inside the app, a match starts only once the app's loading screen is gone ('shown'); 4 s at most */
+let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
+addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.kk==='shown'&&window.__kkOpen)window.__kkOpen()});newGate();
+const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),-1),EMB&&!window.__kkWarm?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 /* the app reuses this page for the next match: clear the old one, re-read saved progress and theme, then go */
 window.__kkStop=()=>{IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
-window.__kkGo=async h=>{window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
+window.__kkGo=async h=>{newGate();window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
  ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
  document.body.classList.remove('kb');$('#game').hidden=true;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
