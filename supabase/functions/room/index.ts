@@ -147,7 +147,8 @@ interface S {
   arena?: boolean; mode?: Mode; mkey?: string; dev?: boolean; // dev: a developer's trial room, on its own test ladder (mkey dev-<mode>)
   ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[]; mp?: number[]; mc?: boolean[] } | null;
   // Matsuri: the theme, each player's progress (counted duels) when the match began, and the theme's key
-  mat?: { theme: string; prog: number[]; k: string } | null;
+  // ks: the keys of the Matsuri copy, one per two months (theme_keys 'mat:<theme>-<g>'); each player only gets the ones they opened
+  mat?: { theme: string; prog: number[]; ks: string[] } | null;
   // card artworks each player wears (card id -> art id, checked against theme_owned) and the keys of the
   // opponent-view copies (theme_keys 'artc:<set>-<cid>': card picture only, never the pop-out)
   arts?: (Record<string, string> | null)[]; akeys?: Record<string, string>;
@@ -378,7 +379,7 @@ function view(s: S, p: number, status: string) {
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
     arena: s.arena ? { mode: s.mode, mkey: s.mkey, dev: !!s.dev } : null,
-    mat: s.mat ? { theme: s.mat.theme, months: matMonths(s.mat.prog[p] || 0), k: s.mat.k } : null,
+    mat: s.mat ? { theme: s.mat.theme, months: matMonths(s.mat.prog[p] || 0), ks: (s.mat.ks || []).slice(0, matMonths(s.mat.prog[p] || 0) / 2) } : null,
     arts: { mine: !!s.arts?.[p], opp: Object.fromEntries(Object.entries(s.arts?.[o] || {}).map(([cid, aid]) => [cid, [aid, s.akeys?.["artc:" + aid.slice(4)] || ""]]).filter((x) => (x[1] as string[])[1])) },
     ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p], ...(s.ladder.mp ? { mp: s.ladder.mp[p], mc: !!s.ladder.mc?.[p] } : {}) } : null,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p } : null,
@@ -492,6 +493,11 @@ async function rateArena(roomId: string, s: S) {
 async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0, tl = 0, mode: Mode | null = null, dev = false) {
   const sea = mode ? seasonNow() : null;
   if (mode) { rounds = PRESET[mode].rounds; coins = PRESET[mode].coins; }
+  if (!guest) {
+    // a room the player opens alone (friend room or a bot): at most 30 in 10 minutes, so nobody can flood the tables
+    const { count } = await admin.from("rooms").select("id", { count: "exact", head: true }).eq("host", host).gt("created_at", new Date(Date.now() - 600e3).toISOString());
+    if ((count || 0) >= 30) throw new Bad("Terlalu sering membuat ruangan. Tunggu beberapa menit.", 429);
+  }
   let room: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !room; i++) {
     const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot, tl, ...(mode ? { arena: true, mode, mkey: dev ? "dev-" + mode : sea!.mkey, ...(dev ? { dev: true } : {}) } : {}) } }).select("id,code").single();
@@ -505,11 +511,14 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
   if (bot) { s.bot = true; s.botD = bot; s.players[1] = "bot"; }
   if (mode === "matsuri") {
     const mk = dev ? "dev-matsuri" : sea!.mkey, ids = [host, guest].filter((x): x is string => !!x);
-    const [{ data: rows }, { data: key }] = await Promise.all([
+    // never the full theme's key (a paid theme): the Matsuri copy has its own key per two months (made by mat-gen)
+    const names = [0, 1, 2, 3, 4, 5].map((g) => `mat:${MATSURI_THEME}-${g}`);
+    const [{ data: rows }, { data: keys }] = await Promise.all([
       admin.from("arena_players").select("user_id,mprog").eq("mkey", mk).in("user_id", ids),
-      admin.from("theme_keys").select("k").eq("theme", MATSURI_THEME).maybeSingle()]);
+      admin.from("theme_keys").select("theme,k").in("theme", names)]);
+    const km: Record<string, string> = {}; for (const r of keys || []) km[r.theme] = r.k;
     const pr = (u: string) => ((rows || []).find((r) => r.user_id === u) || { mprog: 0 }).mprog || 0;
-    s.mat = { theme: MATSURI_THEME, prog: [pr(host), guest ? pr(guest) : 0], k: key?.k || "" };
+    s.mat = { theme: MATSURI_THEME, prog: [pr(host), guest ? pr(guest) : 0], ks: names.map((n) => km[n] || "") };
   }
   if (mode) {
     const P = PRESET[mode];
@@ -566,6 +575,8 @@ Deno.serve(async (req) => {
       const name = cleanName(b.name);
       await admin.from("profiles").upsert({ id: uid, name });
       const tl = [1, 2, 3].includes(Number(b.tl)) ? Number(b.tl) : 0; // optional time bank from the Advanced menu
+      // a host waits in one friend room at a time: older rooms nobody joined are closed
+      await admin.from("rooms").update({ status: "left", updated_at: new Date().toISOString() }).eq("host", uid).eq("status", "waiting").is("guest", null);
       const room = await makeRoom(uid, name, null, "", rounds, coins, false, 0, tl);
       return json({ room: room.id, code: room.code });
     }

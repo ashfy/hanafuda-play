@@ -56,6 +56,8 @@ const nameOf = (p: string) => {
   if (m) return `Skin kartu ${ART_NAMES[+m[2]] || m[2]}${REWARD_ARTS.includes(p) ? " (" + m[1] + ")" : ""}`;
   return `Tema kartu: ${NAMES[p] || p}`;
 };
+// what an order unlocks: the list saved with the order at checkout (shop_orders.items), so shop-notify never needs its own copy of the packs
+const itemsOf = (o: { theme: string; items?: string[] | null }) => (o.items && o.items.length ? o.items : unlocks(o.theme));
 const validProduct = (p: string) => p === "*" || THEMES.includes(p) || ARTS.includes(p) || !!PACKS[p];
 const NAMES: Record<string, string> = { malam: "Malam Minimalis", minimal: "Minimalis", ukiyoe: "Ukiyo-e", pop: "Pop Ceria", kertas: "Potongan Kertas", imut: "Imut", komik: "Komik Aksi", komikklasik: "Komik Klasik", lofi: "Lo-Fi Santai", kontemporer: "Kontemporer", flora: "Bunga Tersembunyi" };
 const PAID = (st: Record<string, unknown>) => st.transaction_status === "settlement" || (st.transaction_status === "capture" && (st.fraud_status ?? "accept") === "accept");
@@ -73,7 +75,7 @@ async function applyStatus(orderId: string, st: Record<string, unknown>) {
     if (Number(st.gross_amount) !== o.amount) return { status: "amount_mismatch" };
     if (o.status !== "paid") {
       await db.from("shop_orders").update({ status: "paid", paid_at: new Date().toISOString(), updated_at: new Date().toISOString(), pay_type: st.payment_type ?? null, raw: st }).eq("order_id", orderId);
-      for (const t of unlocks(o.theme)) await db.from("theme_owned").upsert({ user_id: o.user_id, theme: t, source: "midtrans", ref: orderId });
+      for (const t of itemsOf(o)) await db.from("theme_owned").upsert({ user_id: o.user_id, theme: t, source: "midtrans", ref: orderId });
       await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "grant", theme: o.theme, note: `Midtrans ${orderId} · Rp${o.amount.toLocaleString("id-ID")}` });
     }
     return { status: "paid", theme: o.theme };
@@ -81,7 +83,7 @@ async function applyStatus(orderId: string, st: Record<string, unknown>) {
   if (ts === "refund" || ts === "partial_refund") {
     if (o.status !== "refunded") {
       await db.from("shop_orders").update({ status: "refunded", updated_at: new Date().toISOString(), raw: st }).eq("order_id", orderId);
-      await db.from("theme_owned").delete().eq("user_id", o.user_id).in("theme", unlocks(o.theme)).eq("ref", orderId);
+      await db.from("theme_owned").delete().eq("user_id", o.user_id).in("theme", itemsOf(o)).eq("ref", orderId);
       await db.from("shop_log").insert({ actor: o.user_id, target: o.user_id, action: "revoke", theme: o.theme, note: `Refund Midtrans ${orderId}` });
     }
     return { status: "refunded", theme: o.theme };
@@ -144,7 +146,7 @@ Deno.serve(async (req) => {
         callbacks: { finish: `${SITE}#toko` },
         expiry: { unit: "hours", duration: 24 },
       };
-      await db.from("shop_orders").insert({ order_id: orderId, user_id: uid, theme: th, cur: "idr", amount });
+      await db.from("shop_orders").insert({ order_id: orderId, user_id: uid, theme: th, cur: "idr", amount, items: unlocks(th) });
       const r = await fetch(SNAP, { method: "POST", headers: { Authorization: MT_AUTH, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.redirect_url) {

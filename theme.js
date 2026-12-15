@@ -63,7 +63,7 @@ function load(id){
  if(URLS[id])return Promise.resolve(URLS[id]);
  if(LOADING[id])return LOADING[id];
  return LOADING[id]=(async()=>{
-  const k=mine.keys[id]||MATK[id];if(!k)throw new Error('locked');
+  const k=mine.keys[id];if(!k)throw new Error('locked');
   const res=await fetch(`themes/${id}/full.bin`);if(!res.ok)throw new Error('download');
   const buf=new Uint8Array(await res.arrayBuffer());
   const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
@@ -71,13 +71,23 @@ function load(id){
   const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
   return URLS[id]=idx.map(([s,l])=>URL.createObjectURL(new Blob([plain.slice(o+s,o+s+l)],{type:'image/webp'})))
  })().finally(()=>{delete LOADING[id]})}
-/* Matsuri: the room hands out the festival theme and how many months (from January) wear it for this player;
-   the other cards stay Klasik, the player's own theme and skins are off. matsuri(null) ends it. */
-let MAT=null;const MATK={};
+/* Matsuri: the room hands out the festival theme, how many months (from January) wear it for this player, and
+   only the keys of those months (ks[g] opens cards 8g..8g+7 of the Matsuri copy in storage artc/mat/<theme>/<g>.bin,
+   made by supabase/functions/mat-gen; the paid theme's own key is never sent). The other cards stay Klasik,
+   the player's own theme and skins are off. matsuri(null) ends it. */
+let MAT=null;const MURL={};
+const MAT_BASE='https://kqlqewzwdbbupbewpbye.supabase.co/storage/v1/object/public/artc/mat/';
+function matGroup(theme,g,k){const id=theme+'-'+g;if(MURL[id])return Promise.resolve(MURL[id]);
+ return (async()=>{const res=await fetch(`${MAT_BASE}${theme}/${g}.bin`);if(!res.ok)throw new Error('download');
+  const buf=new Uint8Array(await res.arrayBuffer());
+  const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)));
+  const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
+  return MURL[id]=idx.map(([s,l])=>URL.createObjectURL(new Blob([plain.slice(o+s,o+s+l)],{type:'image/webp'})))})()}
 function matsuri(m){if(!m||!m.theme){MAT=null;return Promise.resolve(false)}
- if(m.k)MATK[m.theme]=m.k;MAT={id:m.theme,n:Math.max(0,Math.min(12,m.months|0))};WORN={};
- return load(m.theme).then(()=>true).catch(()=>false)}
-const matFace=cid=>MAT&&(cid>>2)<MAT.n&&URLS[MAT.id]?URLS[MAT.id][cid]:`cards/${cid}.webp`;
+ MAT={id:m.theme,n:Math.max(0,Math.min(12,m.months|0)),u:{}};WORN={};const M=MAT;
+ return Promise.all((m.ks||[]).map((k,g)=>k?matGroup(m.theme,g,k).then(us=>{us.forEach((u,i)=>{M.u[8*g+i]=u})}).catch(()=>{}):0)).then(()=>Object.keys(M.u).length>0)}
+const matFace=cid=>MAT&&(cid>>2)<MAT.n&&MAT.u[cid]?MAT.u[cid]:`cards/${cid}.webp`;
 /* the card art in use: the chosen theme once it is unlocked, else the classic deck */
 let ON='';
 function ready(ms=6000){const id=active(),arts=Promise.all([readyArts(),readyOpp()]);
