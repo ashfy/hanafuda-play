@@ -1,8 +1,11 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v130'
-const IMG=V+'-img', APP=V+'-app', EXT=V+'-ext';
+const V='hpo-v131'
+/* Gambar & mp3 TIDAK ikut V: cache-nya tetap antar rilis, jadi pemain tidak unduh ulang ±10MB tiap update.
+   WAJIB naikkan IV kalau ada file gambar/mp3 yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu). */
+const IV='img-1';
+const IMG='hpo-'+IV, APP=V+'-app', EXT='hpo-ext-1'; /* EXT: font & library CDN, URL-nya sudah berversi */
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const BACKS=[...Array(12).keys()].map(i=>'backs/'+(i+1)+'.webp');
 const RANKS=[0,1,2,3,4].map(i=>'ranks/'+i+'.webp');
@@ -10,12 +13,12 @@ const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','s
 
 self.addEventListener('install',e=>{
   e.waitUntil(Promise.all([
-    caches.open(IMG).then(c=>c.addAll(CARDS.concat(BACKS,RANKS))),
+    caches.open(IMG).then(c=>Promise.all(CARDS.concat(BACKS,RANKS).map(u=>c.match(u).then(h=>h||c.add(u))))),
     caches.open(APP).then(c=>c.addAll(SHELL))
   ]).catch(()=>{}).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!k.startsWith(V)).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!k.startsWith(V)&&k!==IMG&&k!==EXT).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 
 const cacheFirst=async(req,name)=>{
