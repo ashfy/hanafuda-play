@@ -442,7 +442,7 @@ nav .lang{margin-left:4px}
 .tt .tc{position:relative;display:block;margin:0 12% 8px 0}
 .tt .tc img{width:100%;aspect-ratio:200/328;object-fit:cover;border-radius:6px;box-shadow:0 3px 8px #0003;display:block}
 .tt .tc img+img{position:absolute;width:70%;right:-14%;bottom:-6%;transform:rotate(9deg);box-shadow:0 4px 10px #0005}
-.tt b{display:block;font-size:13px;line-height:1.25}.tt small{font-size:12px;opacity:.75}
+.tt b{display:block;font-size:13px;line-height:1.25}.tt .tv{display:block;margin-top:5px;font-size:12px;font-weight:700;color:var(--seal);padding:3px 6px;border:1px solid currentColor;border-radius:99px}.tt small{font-size:12px;opacity:.75}
 .tt.on{border-color:#b3262b;background:#b3262b10}.tt.on small{color:#b3262b;opacity:1;font-weight:700}
 .tt.lock small{opacity:.85}
 .tfelt{background:radial-gradient(120% 90% at 50% 20%,#6b2228,#2c0b0e);border-radius:14px;padding:14px 10px 10px;margin:10px 0 4px;overflow:hidden}
@@ -975,12 +975,21 @@ function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}
 function renderThemes(){if(!TH)return;const cur=TH.active(),m=TH.mine(),adm=TH.isAdmin(),sec=$('#kthsec');
  if(adm&&sec.parentNode.id!=='dvThemes')$('#dvThemes').appendChild(sec);
  const LIST=adm?TH.LIST:TH.LIST.filter(t=>TH.owns(t.id));sec.hidden=!LIST.length;
- const tile=(id,nm,a,b,st,cls)=>`<button class="tt${cls}" data-th="${id}"><span class="tc"><img src="${a}" alt="" loading="lazy"><img src="${b}" alt="" loading="lazy"></span><b>${nm}</b><small>${st}</small></button>`;
+ const tile=(id,nm,a,b,st,cls)=>`<button class="tt${cls}" data-th="${id}"><span class="tc"><img src="${a}" alt="" loading="lazy"><img src="${b}" alt="" loading="lazy"></span><b>${nm}</b><small>${st}</small>${adm?`<span class="tv" data-deck="${id}" role="button">👁 Lihat kartu</span>`:''}</button>`;
  $('#kthemes').innerHTML=tile('','Klasik','cards/0.webp','cards/44.webp',cur?'Pakai':'Dipakai',cur?'':' on')+LIST.map(t=>{const own=TH.owns(t.id);return tile(t.id,TH.name(t),TH.preview(t.id,0),TH.preview(t.id,44),t.id===cur?'Dipakai':own?'Milikmu':'🔒 '+TH.price(0),(t.id===cur?' on':'')+(own?'':' lock'))}).join('');
  $('#ktown').textContent=!adm?'Tema milikmu. Ketuk untuk memakai.':m.all?'Semua tema sudah terbuka. Terima kasih atas dukunganmu!':'Tema spesial untuk pendukung. Ketuk tema untuk melihat semua kartunya, atau buka Toko.'+(m.owned.length?` Terbuka: ${m.owned.length} dari ${TH.LIST.length}.`:'');
  $('#kadm').hidden=!TH.isAdmin();
- $('#kthemes').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;if(!id){TH.set('');renderThemes();return}openTheme(id)};
+ $('#kthemes').onclick=e=>{const v=e.target.closest('[data-deck]');if(v){viewDeck(v.dataset.deck);return}const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;if(!id){TH.set('');renderThemes();return}openTheme(id)};
  $('#kadmBtn').onclick=openAdmin}
+/* Developer: just look at a theme's 48 cards, laid out by month (Klasik = id '') */
+function viewDeck(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>id?TH.preview(id,k):`cards/${k}.webp`;
+ $('#tdt').textContent='Susunan kartu · '+(t?TH.name(t):'Klasik');
+ d.querySelector('.tbody').innerHTML=`<div class="tgal">${Array.from({length:12},(_,m)=>`<span>${MK[m]}</span>`+[0,1,2,3].map(j=>`<img data-k="${m*4+j}" src="${src(m*4+j)}" alt="" loading="lazy">`).join('')).join('')}</div><p class="tnote">Ketuk kartu untuk memperbesar.</p>`;
+ const use=d.querySelector('[data-t=use]');use.hidden=true;
+ if(id&&TH.owns(id))TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{});
+ d.hidden=false;d.querySelector('.fbox').scrollTop=0;
+ d.onclick=e=>{const x=e.target;if(x===d||x.closest('[data-t=x]')){d.hidden=true;use.hidden=false;return}
+  const im=x.closest('img[data-k]');if(im){const z=$('#tzoom');z.querySelector('img').src=im.src;z.hidden=false}}}
 function openTheme(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>TH.preview(id,k),field=[0,8,44,32],hand=[1,13,20,29,36];
  const draw=()=>{const own=TH.owns(id),on=TH.active()===id,c=TH.cur(),u=window.HPO_ON&&HPO_ON.user();
   $('#tdt').textContent=TH.name(t);
@@ -991,7 +1000,7 @@ function openTheme(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>TH
 ${own?'':`<div class="tbuy"><button data-b="0">Beli tema ini · ${TH.price(0)}</button><button data-b="1" class="alt">Semua tema (${TH.LIST.length}) · ${TH.price(1)}</button></div>
 <p class="tnote">Sekali bayar, berlaku untuk akunmu. <a href="terms.html" target="_blank" rel="noopener">Syarat &amp; pengembalian dana</a></p><p class="tnote">Harga dalam ${c==='idr'?'rupiah':'dolar AS'}. <button class="lnk" data-cur>${c==='idr'?'Pakai dolar (USD)':'Pakai rupiah (IDR)'}</button></p>
 ${u?'':'<p class="tnote">Masuk dengan Google dulu supaya tema tersimpan di akunmu.</p>'}<p class="tnote tmsg" hidden></p>`}`;
-  const use=d.querySelector('[data-t=use]');use.disabled=!own||on;use.textContent=own?(on?'Sedang dipakai':'Pakai tema ini'):'🔒 Untuk pendukung';
+  const use=d.querySelector('[data-t=use]');use.hidden=false;use.disabled=!own||on;use.textContent=own?(on?'Sedang dipakai':'Pakai tema ini'):'🔒 Untuk pendukung';
   if(own)TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{})};
  draw();d.hidden=false;d.querySelector('.fbox').scrollTop=0;
  d.onclick=async e=>{const x=e.target;
