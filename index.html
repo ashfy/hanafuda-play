@@ -436,6 +436,7 @@ nav .lang{margin-left:4px}
 
 #tdlg,#adlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
 #tdlg[hidden],#adlg[hidden],#tzoom[hidden]{display:none}
+#tdlg img.nown{filter:grayscale(1) opacity(.45)}
 #tzoom figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}#tzoom figure:has(.zcap:not([hidden])) img{max-height:72dvh}.zcap{color:#fff;text-align:center;font-size:14px;line-height:1.45;max-width:320px}.zcap b{display:block;font-size:17px}.zcap[hidden]{display:none}
 .tsrow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;margin:8px 0 6px;scroll-snap-type:x proximity}
 .ts{flex:0 0 132px;scroll-snap-align:start;background:#fff;border:2px solid #1c141018;border-radius:14px;padding:8px 8px 10px;text-align:center;display:flex;flex-direction:column;gap:5px;cursor:pointer}
@@ -869,7 +870,8 @@ const advHTML=o=>{const on=CCOK(o.cc),P=[10,20,30,50,100];return `<details class
 const coinNote=o=>CCOK(o.cc)?`<p class="fnote">Modal koin: <b>${o.cc}文</b> untuk tiap pemain (diatur di Lanjutan)</p>`:`<p class="fnote">Modal koin otomatis: <b>${CF(o.r)}文</b> untuk tiap pemain (3 ronde 20文 · 6 ronde 30文 · 12 ronde 50文)</p>`;
 const advBind=(d,o,draw)=>{d.ontoggle=null;d.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.adv'))o.advOpen=e.target.open},true);
  d.oninput=e=>{const i=e.target.closest('[data-cc]');if(!i)return;const v=Math.round(+i.value);if(CCOK(v)){o.cc=v;d.querySelectorAll('.adv [data-v^="cc:"]').forEach(b=>b.classList.remove('on'));i.classList.add('on');const n=d.querySelector('.coinN');if(n)n.outerHTML=coinNote(o).replace('class="fnote"','class="fnote coinN"')}}};
-const storyGet=()=>{const st=ls.get('kk-story',null);if(st&&st.v===2)return st;const P=ls.get('kk-prog',{st:{}}),o={v:2,m:{},b:{},cards:[]},MAP=[0,1,2,3,4,9,10,11];for(const k in P.st||{}){const n=+P.st[k];if(n>0&&MAP[k]!=null){o.m[MAP[k]]=[n,n,n,n];for(let j=0;j<4;j++)o.cards.push(MAP[k]*4+j)}}return o};
+const ukTop=st=>{st.cards=st.cards||[];for(let i=0;i<12;i++)if((((st.m||{})[i]||[])[3]||0)>0)for(let j=0;j<4;j++)if(!st.cards.includes(i*4+j))st.cards.push(i*4+j);return st};
+const storyGet=()=>{const st=ls.get('kk-story',null);if(st&&st.v===2)return ukTop(st);const P=ls.get('kk-prog',{st:{}}),o={v:2,m:{},b:{},cards:[]},MAP=[0,1,2,3,4,9,10,11];for(const k in P.st||{}){const n=+P.st[k];if(n>0&&MAP[k]!=null){o.m[MAP[k]]=[n,n,n,n];for(let j=0;j<4;j++)o.cards.push(MAP[k]*4+j)}}return o};
 const stStars=st=>{let t=0;for(const i in st.m)t+=st.m[i].reduce((a,b)=>a+b,0);for(const i in st.b||{})t+=st.b[i].reduce((a,b)=>a+b,0);return t};
 const stCur=st=>{for(let i=0;i<12;i++)if(!((st.m[i]||[])[3]))return i;return 12};
 
@@ -1000,10 +1002,12 @@ function viewDeck(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>id?
  $('#tdt').textContent='Susunan kartu · '+(t?TH.name(t):'Klasik');
  d.querySelector('.tbody').innerHTML=`<div class="tgal">${Array.from({length:12},(_,m)=>`<span>${MK[m]}</span>`+[0,1,2,3].map(j=>`<img data-k="${m*4+j}" src="${src(m*4+j)}" alt="" loading="lazy">`).join('')).join('')}</div><p class="tnote">Ketuk kartu untuk memperbesar.</p>`;
  const use=d.querySelector('[data-t=use]');use.hidden=true;
+ const UK=id===TH.STORY_THEME?new Set(storyGet().cards):null;
+ if(UK){d.querySelectorAll('img[data-k]').forEach(im=>{if(!UK.has(+im.dataset.k))im.classList.add('nown')});d.querySelector('.tnote').textContent=`Kartu Ukiyo-e terkumpul: ${UK.size}/48. Kalahkan boss tiap dojo Story untuk mendapat 4 kartu bulannya. Ketuk kartu untuk memperbesar.`}
  if(id&&TH.owns(id))TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{});
  d.hidden=false;d.querySelector('.fbox').scrollTop=0;
  d.onclick=e=>{const x=e.target;if(x===d||x.closest('[data-t=x]')){d.hidden=true;use.hidden=false;return}
-  const im=x.closest('img[data-k]');if(im)zoomCard(im.src,cardInfo(+im.dataset.k)+`<br><small>Tema ${esc(t?TH.name(t):'Klasik')} · ${thSource(id)}</small>`)}}
+  const im=x.closest('img[data-k]');if(im){const k=+im.dataset.k,no=UK&&!UK.has(k);zoomCard(im.src,cardInfo(k)+`<br><small>Tema ${esc(t?TH.name(t):'Klasik')} · ${no?`🔒 Belum didapat · kalahkan boss ${DOJOS[Math.floor(k/4)]}`:UK?'✓ Sudah didapat':thSource(id)}</small>`)}}}
 function openTheme(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>TH.preview(id,k),field=[0,8,44,32],hand=[1,13,20,29,36];
  const draw=()=>{const own=TH.owns(id),on=TH.active()===id,c=TH.cur(),u=window.HPO_ON&&HPO_ON.user();
   $('#tdt').textContent=TH.name(t);
@@ -1126,7 +1130,7 @@ function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.
  if(!stOwn()&&pr.done&&u&&!kOpenTry){kOpenTry=true;HPO_ON.push().catch(()=>{}).then(()=>thRefresh())}
  $('#ktsrow').innerHTML=ids.map(id=>{const t=TH.LIST.find(x=>x.id===id),nm=id?TH.name(t):'Klasik',a=id?TH.preview(id,0):'cards/0.webp',b=id?TH.preview(id,44):'cards/44.webp';
   const free=!id||TH.FREE.includes(id),own=!id||TH.owns(id)||TH.FREE.includes(id),on=act===id||(!id&&!act),lock=id===ST&&!stOwn();
-  const src=lock?`<div class="tlk">🔒 Tamatkan Story untuk mendapatkan tema Ukiyo-e</div><div class="tpb"><i style="width:${pr.c/48*100}%"></i></div><small>Kartu Story ${pr.c}/48 · Sensei ${pr.d}/12${pr.done&&!u?'<br>Masuk dengan Google untuk membuka':''}</small>`:`<small>${free?(id?'Gratis':'Milik semua pemain'):thSource(id)}</small>`;
+  const src=lock?`<div class="tlk">🔒 Tamatkan Story untuk mendapatkan tema Ukiyo-e</div><div class="tpb"><i style="width:${pr.c/48*100}%"></i></div><small>Kartu Ukiyo-e ${pr.c}/48 · Boss ${pr.d}/12${pr.done&&!u?'<br>Masuk dengan Google untuk membuka':''}</small>`:`<small>${free?(id?'Gratis':'Milik semua pemain'):thSource(id)}</small>`;
   return `<article class="ts${kSel===id?' sel':''}${lock?' lock':''}" data-ks="${id}"><span class="tc"><img data-tk="${id}" data-k="0" src="${a}" alt="" loading="lazy"><img data-tk="${id}" data-k="44" src="${b}" alt="" loading="lazy"></span><b>${esc(nm)}</b>${src}<div class="pcb">${lock?'':on?'<button class="on" disabled>✓ Dipakai</button>':`<button data-kuse="${id}"${own?'':' disabled'}>Pakai</button>`}<button class="alt" data-deck="${id}">👁 Lihat kartu</button></div></article>`}).join('');
  $('#ktsrow').querySelectorAll('img[data-tk]').forEach(im=>{const id=im.dataset.tk;if(id&&TH.owns(id))TH.load(id).then(U=>{im.src=U[+im.dataset.k]}).catch(()=>{})});
  $('#ktsrow').onclick=async e=>{const v=e.target.closest('[data-deck]');if(v){viewDeck(v.dataset.deck);return}
