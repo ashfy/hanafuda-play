@@ -436,6 +436,18 @@ nav .lang{margin-left:4px}
 
 #tdlg,#adlg{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}
 #tdlg[hidden],#adlg[hidden],#tzoom[hidden]{display:none}
+#tzoom figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:10px}#tzoom figure:has(.zcap:not([hidden])) img{max-height:72dvh}.zcap{color:#fff;text-align:center;font-size:14px;line-height:1.45;max-width:320px}.zcap b{display:block;font-size:17px}.zcap[hidden]{display:none}
+.tsrow{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;margin:8px 0 6px;scroll-snap-type:x proximity}
+.ts{flex:0 0 132px;scroll-snap-align:start;background:#fff;border:2px solid #1c141018;border-radius:14px;padding:8px 8px 10px;text-align:center;display:flex;flex-direction:column;gap:5px;cursor:pointer}
+.ts.sel{border-color:#b3262b;box-shadow:0 0 0 3px #b3262b22}.ts .tc{position:relative;display:block;margin:0 14% 6px 0}
+.ts .tc img{width:100%;aspect-ratio:200/328;object-fit:cover;border-radius:6px;box-shadow:0 3px 8px #0003;display:block}
+.ts .tc img+img{position:absolute;width:70%;right:-14%;bottom:-6%;transform:rotate(9deg);box-shadow:0 4px 10px #0005}
+.ts b{font-size:13.5px;line-height:1.25}.ts small{font-size:11.5px;opacity:.75;line-height:1.3}.ts .pcb{display:flex;flex-direction:column;gap:5px;margin-top:auto}
+.ts .pcb button{font-size:12.5px;padding:6px 6px;min-height:32px}.ts button.on{background:#b3262b14;color:#b3262b;border-color:#b3262b55;font-weight:700}
+.ts.lock .tc img{filter:grayscale(.9) opacity(.6)}.ts .tlk{font-size:11.5px;line-height:1.35;color:#7a5b2e;background:#f6ecd8;border-radius:8px;padding:5px 6px}
+.ts .tpb{height:6px;border-radius:9px;background:#0001;overflow:hidden}.ts .tpb i{display:block;height:100%;background:#b3262b}
+.ac.lock .acv img{filter:grayscale(1) opacity(.55)}.acv{position:relative}.amek{position:absolute;top:8px;left:8px;background:#1c1410d9;color:#fff;font-weight:700;border-radius:8px;padding:2px 7px;font-size:15px}
+.skempty{grid-column:1/-1;opacity:.75;font-size:14px;margin:4px 0}
 .tbox{max-width:560px}
 .tgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:8px}
 .tt{border:2px solid transparent;background:none;border-radius:12px;padding:6px 6px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;position:relative}
@@ -631,22 +643,19 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
   <section class="band"><div class="wrap">
     <a class="back" href="#profil">← Profil</a>
     <h2>Koleksi kartu</h2>
-    <p class="lead">Artwork dan tema milikmu, kartu yang terkumpul di Story, dan hadiah dari sensei.</p>
-    <h3 class="sub">Artwork kartu</h3>
-    <p class="small" id="kaown"></p>
-    <div class="agrid" id="karts"></div>
+    <p class="lead">Pilih tema kartu dan skin yang kamu pakai saat bermain.</p>
+    <h3 class="sub">Tema &amp; skin</h3>
+    <p class="small">Tema mengubah semua kartu dan hanya terlihat olehmu. Ketuk tema untuk melihat skinnya.</p>
+    <div class="tsrow" id="ktsrow"></div>
+    <h3 class="sub" id="kskh">Skin</h3>
+    <p class="small" id="ksknote"></p>
+    <div class="agrid ag3" id="kskins"></div>
     <div id="kthsec" hidden>
     <h3 class="sub">Tema kartu</h3>
     <p class="small" id="ktown"></p>
     <div class="tgrid" id="kthemes"></div>
     <p class="small" id="kadm" hidden><button class="lnk" id="kadmBtn">Panel admin tema</button></p>
     </div>
-    <h3 class="sub">Kartu Story</h3>
-    <div class="pbar" id="kbar"><i></i></div>
-    <p class="small" id="kown"></p>
-    <div class="seg" id="kseg"></div>
-    <div class="kgrid" id="kgrid"></div>
-    <details class="kfold"><summary>Yaku</summary><div class="yaku" id="kyaku"></div></details>
     <details class="kfold"><summary>Penghargaan sensei</summary><p class="small" id="ksown"></p><div class="sgrid" id="ksen"></div></details>
     <details class="kfold"><summary>Motif belakang kartu</summary><p class="small" id="kbown"></p><div class="bgrid" id="kbacks"></div></details>
   </div></section>
@@ -800,7 +809,7 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
 <div id="cdlg" hidden role="dialog" aria-modal="true" aria-labelledby="cdt"><div class="fbox"><h2 id="cdt"></h2><div class="cwait"><div class="cring" id="cring"><b id="ctime">1:00</b></div><p id="cmsg"></p></div><div class="frow"><button data-cw="x">Batalkan tantangan</button></div></div></div>
 <div id="cban" hidden role="alertdialog" aria-live="assertive"></div><div id="cpill" hidden></div>
 <div id="tdlg" hidden role="dialog" aria-modal="true" aria-labelledby="tdt"><div class="fbox tbox"><h2 id="tdt"></h2><div class="tbody"></div><div class="frow"><button data-t="x">Tutup</button><button data-t="use" class="pri">Pakai tema ini</button></div></div></div>
-<div id="tzoom" hidden><img alt=""></div>
+<div id="tzoom" hidden><figure><img alt=""><figcaption class="zcap" hidden></figcaption></figure></div>
 <div id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adt"><div class="fbox"><h2 id="adt">Panel admin tema</h2><div class="abody"></div><div class="frow"><button data-a="x">Tutup</button></div></div></div>
 <div id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fdt"><div class="fbox"><h2 id="fdt">Main bebas</h2><div class="fbody"></div><div class="frow"><button data-f="x">Batal</button><button data-f="go" class="pri">Mulai</button></div></div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
@@ -874,7 +883,7 @@ const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(asyn
 const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung'],['toko','店','Toko']];
-const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['toko','店','Toko','Artwork kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
+const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Artwork kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
 async function checkResume(){const box=$('#resume');let has=false;try{has=!!(sessionStorage.getItem('hpo-tab')==='1'?sessionStorage:localStorage).getItem('hpo-auth')}catch(e){}
@@ -969,19 +978,23 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
  show('','Pembayaranmu belum terkonfirmasi. Kalau sudah membayar, tema akan terbuka otomatis setelah dikonfirmasi. Buka lagi Toko nanti untuk memeriksa.')}
 const TH=window.HPO_THEME,MK='松梅桜藤菖牡萩芒菊紅柳桐';
 let thBusy=false,thUid=null;
-function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(location.hash==='#koleksi'){renderThemes();renderKArts()}if(location.hash==='#toko')renderToko()})}
+function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(location.hash==='#koleksi'){renderThemes();renderTS()}if(location.hash==='#toko')renderToko()})}
 /* Card themes are hidden from the public for now (planned for the seasonal modes): the developer sees them all on
    the Developer page; other players only see themes they already own, so they can keep using them. */
 function renderThemes(){if(!TH)return;const cur=TH.active(),m=TH.mine(),adm=TH.isAdmin(),sec=$('#kthsec');
  if(adm&&sec.parentNode.id!=='dvThemes')$('#dvThemes').appendChild(sec);
- const LIST=adm?TH.LIST:TH.LIST.filter(t=>TH.owns(t.id));sec.hidden=!LIST.length;
+ if(!adm){sec.hidden=true;return}const LIST=TH.LIST;sec.hidden=false;
  const tile=(id,nm,a,b,st,cls)=>`<button class="tt${cls}" data-th="${id}"><span class="tc"><img src="${a}" alt="" loading="lazy"><img src="${b}" alt="" loading="lazy"></span><b>${nm}</b><small>${st}</small>${adm?`<span class="tv" data-deck="${id}" role="button">👁 Lihat kartu</span>`:''}</button>`;
  $('#kthemes').innerHTML=tile('','Klasik','cards/0.webp','cards/44.webp',cur?'Pakai':'Dipakai',cur?'':' on')+LIST.map(t=>{const own=TH.owns(t.id);return tile(t.id,TH.name(t),TH.preview(t.id,0),TH.preview(t.id,44),t.id===cur?'Dipakai':own?'Milikmu':'🔒 '+TH.price(0),(t.id===cur?' on':'')+(own?'':' lock'))}).join('');
  $('#ktown').textContent=!adm?'Tema milikmu. Ketuk untuk memakai.':m.all?'Semua tema sudah terbuka. Terima kasih atas dukunganmu!':'Tema spesial untuk pendukung. Ketuk tema untuk melihat semua kartunya, atau buka Toko.'+(m.owned.length?` Terbuka: ${m.owned.length} dari ${TH.LIST.length}.`:'');
  $('#kadm').hidden=!TH.isAdmin();
  $('#kthemes').onclick=e=>{const v=e.target.closest('[data-deck]');if(v){viewDeck(v.dataset.deck);return}const b=e.target.closest('[data-th]');if(!b)return;const id=b.dataset.th;if(!id){TH.set('');renderThemes();return}openTheme(id)};
  $('#kadmBtn').onclick=openAdmin}
-/* Developer: just look at a theme's 48 cards, laid out by month (Klasik = id '') */
+/* big picture of one card, with its name, month and where it comes from */
+function cardInfo(cid){const c=DECK[cid];return c?`<b>${c.nm}</b>${M[c.m][1]} (${M[c.m][2]}) · ${TY[c.t]}`:''}
+function zoomCard(src,cap,pop){const z=$('#tzoom'),f=z.querySelector('.zcap');z.querySelector('img').src=src;f.innerHTML=cap||'';f.hidden=!cap;z.classList.toggle('pop',!!pop);z.hidden=false}
+const thSource=id=>!id?'Tema dasar, milik semua pemain':TH.FREE.includes(id)?'Gratis untuk semua pemain':id===TH.STORY_THEME?'Hadiah tamat Story':TH.mine().admin?'Akses developer':'Dibeli di Toko';
+/* look at a theme's 48 cards, laid out by month (Klasik = id ''); tap a card for the big picture */
 function viewDeck(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>id?TH.preview(id,k):`cards/${k}.webp`;
  $('#tdt').textContent='Susunan kartu · '+(t?TH.name(t):'Klasik');
  d.querySelector('.tbody').innerHTML=`<div class="tgal">${Array.from({length:12},(_,m)=>`<span>${MK[m]}</span>`+[0,1,2,3].map(j=>`<img data-k="${m*4+j}" src="${src(m*4+j)}" alt="" loading="lazy">`).join('')).join('')}</div><p class="tnote">Ketuk kartu untuk memperbesar.</p>`;
@@ -989,7 +1002,7 @@ function viewDeck(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>id?
  if(id&&TH.owns(id))TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{});
  d.hidden=false;d.querySelector('.fbox').scrollTop=0;
  d.onclick=e=>{const x=e.target;if(x===d||x.closest('[data-t=x]')){d.hidden=true;use.hidden=false;return}
-  const im=x.closest('img[data-k]');if(im){const z=$('#tzoom');z.querySelector('img').src=im.src;z.hidden=false}}}
+  const im=x.closest('img[data-k]');if(im)zoomCard(im.src,cardInfo(+im.dataset.k)+`<br><small>Tema ${esc(t?TH.name(t):'Klasik')} · ${thSource(id)}</small>`)}}
 function openTheme(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>TH.preview(id,k),field=[0,8,44,32],hand=[1,13,20,29,36];
  const draw=()=>{const own=TH.owns(id),on=TH.active()===id,c=TH.cur(),u=window.HPO_ON&&HPO_ON.user();
   $('#tdt').textContent=TH.name(t);
@@ -1007,7 +1020,7 @@ ${u?'':'<p class="tnote">Masuk dengan Google dulu supaya tema tersimpan di akunm
   if(x===d||x.closest('[data-t=x]')){d.hidden=true;return}
   if(x.closest('[data-t=use]')){if(!TH.owns(id))return;TH.set(id);d.hidden=true;renderThemes();if(location.hash==='#toko')renderToko();return}
   if(x.closest('[data-cur]')){TH.setCur(TH.cur()==='idr'?'usd':'idr');draw();return}
-  const im=x.closest('img[data-k]');if(im){const z=$('#tzoom');z.querySelector('img').src=im.src;z.hidden=false;return}
+  const im=x.closest('img[data-k]');if(im){zoomCard(im.src,cardInfo(+im.dataset.k)+`<br><small>Tema ${esc(TH.name(t))}</small>`);return}
   const b=x.closest('[data-b]');if(!b)return;thBuy(b.dataset.b==='1'?'*':id,b,d.querySelector('.tmsg'))}}
 /* buy one theme ('*' = all): sign in first, then the server starts the payment */
 async function thBuy(theme,btn,msg){
@@ -1034,10 +1047,10 @@ function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.
   const see=x.closest('[data-see]');if(see){openTheme(see.dataset.see);return}
   const use=x.closest('[data-use]');if(use){TH.set(use.dataset.use);renderToko();return}
   const buy=x.closest('[data-buy]');if(buy){const box=buy.closest('.pc,.tbt,.ac,.asbody');thBuy(buy.dataset.buy,buy,box.querySelector('.tmsg'))}}}
-$('#tzoom').onclick=()=>{$('#tzoom').hidden=true;$('#tzoom').classList.remove('pop')};
+$('#tzoom').onclick=()=>{$('#tzoom').hidden=true;$('#tzoom').classList.remove('pop');$('#tzoom .zcap').hidden=true};
 /* ---------- card artworks (sold one by one) ---------- */
 const ART_EN=()=>window.HPO_I18N&&HPO_I18N.get()==='en';
-function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artOf(a.cid)===a.id,nm=TH.artName(a.id,ART_EN());
+function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artPick(a.cid)===a.id,nm=TH.artName(a.id,ART_EN());
  const st=own?(on?'✓ Dipakai':'✓ Milikmu'):'Satuan · '+TH.artPrice();
  const btn=own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${a.id}" data-cid="${a.cid}">Pakai</button>`):(shop?`<button data-buy="${a.id}">Beli</button>`:`<a class="btn" href="#toko">Lihat di Toko</a>`);
  return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy"></button>${shop?'<span class="ahint">Ketuk untuk lihat ›</span>':''}<b>${esc(nm)}</b><small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
@@ -1085,10 +1098,10 @@ function miniTable(a){const m=Math.floor(a.cid/4),mate=m*4+(a.cid%4===3?2:3),cc=
  const fld=[((m+3)%12)*4+2,((m+6)%12)*4+3,((m+9)%12)*4+1],hand=[((m+1)%12)*4+2,((m+4)%12)*4+3,((m+7)%12)*4+2,((m+10)%12)*4+3];
  return `<div class="mt"><img class="mtc" style="left:8%;top:10%" src="${cc(fld[0])}" alt=""><img class="mtc" style="left:25%;top:10%" src="${cc(fld[1])}" alt=""><img class="mtc mtm" src="${cc(mate)}" alt=""><img class="mtc" style="left:59%;top:10%" src="${cc(fld[2])}" alt="">
 <span class="mtp">Tangkapan</span>${hand.map((c,i)=>`<img class="mtc mth${i}" src="${cc(c)}" alt="">`).join('')}<span class="mta"><img src="${TH.artPreview(a.id)}" alt=""></span></div>`}
-function artSheet(id){const a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artOf(a.cid)===id,S=TH.ART_SETS.find(x=>x.id===a.set);
+function artSheet(id){const a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artPick(a.cid)===id,S=TH.ART_SETS.find(x=>x.id===a.set);
  const packs=TH.PACKS.filter(p=>p.cards.includes(a.cid)&&p.set===a.set&&!packOwn(p));
- openSheet(`<div class="asfig"><img class="asbig" data-azoom src="${TH.artPreview(id)}" alt=""><figure><img src="cards/${a.cid}.webp" alt=""><figcaption>Klasik</figcaption></figure></div>
-<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Artwork satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p>
+ openSheet(`<div class="asfig"><img class="asbig" data-azoom="${id}" src="${TH.artPreview(id)}" alt=""><figure><img src="cards/${a.cid}.webp" alt=""><figcaption>Klasik</figcaption></figure></div>
+<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Artwork satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema Klasik${own?' · Dibeli di Toko':''}</p>
 <div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):`<button data-buy="${id}">Beli · ${TH.artPrice()}</button>`}</div>
 ${!own&&packs.length?packs.map(pk=>`<div class="aspk"><span>Kartu ini juga ada di <b>${esc(pk.n.split(' · ')[0])}</b> (${pk.cards.length} kartu) · hemat ${rb(packSave(pk))}</span><button class="alt" data-apk="${pk.id}">Lihat paket</button></div>`).join(''):''}
 <h4 class="mth">Begini tampilannya saat bermain</h4>${miniTable(a)}<p class="tnote">${own?'Kartu ini':'Setelah dibeli, kartu ini'} otomatis tampil di tangan, meja, dan tumpukan tangkapanmu di semua mode.</p>
@@ -1100,14 +1113,43 @@ function packSheet(pid){const pk=TH.PACKS.find(p=>p.id===pid),own=packOwn(pk),en
 <p class="asprice">${own?'Paket ini sudah milikmu ✓':`<s>${rb(pk.cards.length*15000)}</s> <b>${TH.artPrice(pk.id)}</b> · hemat ${rb(packSave(pk))}`}</p>
 ${own?'':`<div class="asact"><button data-buy="${pk.id}">Beli paket · ${TH.artPrice(pk.id)}</button></div>${have?`<p class="tnote">Kamu sudah punya ${have} kartu dari paket ini.</p>`:''}`}
 <p class="tnote tmsg" hidden></p>`,d=>artClean(d))}
-function renderKArts(){if(!TH)return;const own=TH.ARTS.filter(a=>TH.ownsArt(a.id));
- $('#kaown').innerHTML=own.length?`Artwork milikmu: ${own.length} dari ${TH.ARTS.length}. Ketuk <b>Lepas</b> untuk kembali ke gambar biasa.`:'Belum punya artwork. Lihat koleksinya di <a href="#toko">Toko</a>.';
- $('#karts').innerHTML=TH.ARTS.map(a=>artTile(a,false)).join('');artClean($('#karts'));
- $('#karts').onclick=e=>{artClick(e.target,renderKArts)}}
+/* Koleksi: themes (Klasik, the free Bunga Tersembunyi, owned ones, Ukiyo-e locked until Story is finished),
+   then the skins usable with the theme picked here. Skins only work on their own theme (artworks = Klasik). */
+let kSel=null,kOpenTry=false;
+const AME=[['ninja','Jan, Mei, Sep'],['samurai','Feb, Jun, Okt'],['emperor2','Des 2026, Mar, Jul, Nov']];
+function storyProg(){const SP=storyGet();let d=0;for(let i=0;i<12;i++)if(((SP.m[i]||[])[3]||0)>0)d++;return{d,c:new Set(SP.cards).size,done:d>=12}}
+function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.user(),pr=storyProg(),ST=TH.STORY_THEME;
+ const ids=['',...TH.FREE,...TH.LIST.map(t=>t.id).filter(id=>!TH.FREE.includes(id)&&TH.owns(id))];if(!ids.includes(ST))ids.push(ST);
+ if(kSel===null||!ids.includes(kSel))kSel=act||'';
+ /* Story finished on this device but the server has not seen it yet: sync the save, then ask again (once per visit) */
+ if(!TH.owns(ST)&&pr.done&&u&&!kOpenTry){kOpenTry=true;HPO_ON.push().catch(()=>{}).then(()=>thRefresh())}
+ $('#ktsrow').innerHTML=ids.map(id=>{const t=TH.LIST.find(x=>x.id===id),nm=id?TH.name(t):'Klasik',a=id?TH.preview(id,0):'cards/0.webp',b=id?TH.preview(id,44):'cards/44.webp';
+  const free=!id||TH.FREE.includes(id),own=!id||TH.owns(id)||TH.FREE.includes(id),on=act===id||(!id&&!act),lock=id===ST&&!TH.owns(id);
+  const src=lock?`<div class="tlk">🔒 Tamatkan Story untuk mendapatkan tema Ukiyo-e</div><div class="tpb"><i style="width:${pr.c/48*100}%"></i></div><small>Kartu Story ${pr.c}/48 · Sensei ${pr.d}/12${pr.done&&!u?'<br>Masuk dengan Google untuk membuka':''}</small>`:`<small>${free?(id?'Gratis':'Milik semua pemain'):thSource(id)}</small>`;
+  return `<article class="ts${kSel===id?' sel':''}${lock?' lock':''}" data-ks="${id}"><span class="tc"><img data-tk="${id}" data-k="0" src="${a}" alt="" loading="lazy"><img data-tk="${id}" data-k="44" src="${b}" alt="" loading="lazy"></span><b>${esc(nm)}</b>${src}<div class="pcb">${lock?'':on?'<button class="on" disabled>✓ Dipakai</button>':`<button data-kuse="${id}"${own?'':' disabled'}>Pakai</button>`}<button class="alt" data-deck="${id}">👁 Lihat kartu</button></div></article>`}).join('');
+ $('#ktsrow').querySelectorAll('img[data-tk]').forEach(im=>{const id=im.dataset.tk;if(id&&TH.owns(id))TH.load(id).then(U=>{im.src=U[+im.dataset.k]}).catch(()=>{})});
+ $('#ktsrow').onclick=async e=>{const v=e.target.closest('[data-deck]');if(v){viewDeck(v.dataset.deck);return}
+  const us=e.target.closest('[data-kuse]');if(us){const id=us.dataset.kuse;
+   if(id&&!TH.owns(id)){us.disabled=true;us.textContent='Membuka…';await TH.refresh().catch(()=>{});if(!TH.owns(id)){us.textContent='Gagal, coba lagi';us.disabled=false;return}}
+   TH.set(id);kSel=id;renderTS();toast('Tema dipakai',id?TH.name(TH.LIST.find(x=>x.id===id)):'Klasik');return}
+  const c=e.target.closest('[data-ks]');if(c&&c.dataset.ks!==kSel){kSel=c.dataset.ks;renderTS()}};
+ /* skins for the picked theme */
+ const t=TH.LIST.find(x=>x.id===kSel),tn=kSel?TH.name(t):'Klasik';$('#kskh').textContent='Skin untuk tema '+tn;
+ if(kSel){$('#ksknote').textContent='';$('#kskins').innerHTML='<p class="skempty">Belum ada skin untuk tema ini.</p>';$('#kskins').onclick=null;return}
+ const own=TH.ARTS.filter(a=>TH.ownsArt(a.id));
+ $('#ksknote').innerHTML=(act?`<b>Skin tidak aktif selama memakai tema ${esc(TH.name(TH.LIST.find(x=>x.id===act)))}.</b> Pakai Klasik untuk memakai skin. `:'')+`Skin mengganti satu kartu dan ikut terlihat oleh lawan, apa pun tema lawan. ${own.length?`Milikmu: ${own.length}. Ketuk gambar untuk detail, <b>Lepas</b> untuk kembali ke gambar biasa.`:'Beli skin di <a href="#toko">Toko</a>, atau raih skin Ame dari Arena Musim.'}`;
+ $('#kskins').innerHTML=own.map(a=>artTile(a,false)).join('')+AME.map(([m])=>{const A=ARENA.mode(m);return `<article class="ac lock"><button class="acv" data-ame="${m}" aria-label="Ame ${A.n}"><img src="cards/40.webp" alt="" loading="lazy"><span class="amek">${A.k}</span></button><b>Ame · ${A.n}</b><small>🔒 Hadiah Hikari</small><div class="pcb"><button class="alt" data-ame="${m}">Detail</button></div></article>`}).join('');
+ artClean($('#kskins'));
+ $('#kskins').onclick=e=>{const am=e.target.closest('[data-ame]');if(am){ameSheet(am.dataset.ame);return}artClick(e.target,renderTS)}}
+function ameSheet(m){const A=ARENA.mode(m),mo=(AME.find(x=>x[0]===m)||[])[1]||'';
+ openSheet(`<div class="asfig"><img class="asbig" style="filter:grayscale(1) opacity(.6)" src="cards/40.webp" alt=""></div><h3>Ame · gaya ${A.n} ${A.k}</h3>
+<p class="tnote">🔒 Belum didapat · ${M[10][1]} · Cahaya · Skin untuk tema Klasik</p>
+<p class="tnote">Hadiah saat mencapai tier <b>Hikari</b> di Arena Musim pada bulan ${A.n} Mode (${mo}). Tiap mode punya versi Ame sendiri.</p>
+<p class="tnote">Gambar skin sedang dibuat.</p>`)}
 function artClick(x,redraw){
  const see=x.closest('[data-asee]');if(see){artSheet(see.dataset.asee);return true}
  const pk=x.closest('[data-apk]');if(pk){packSheet(pk.dataset.apk);return true}
- const zm=x.closest('[data-azoom]');if(zm){const z=$('#tzoom');z.querySelector('img').src=zm.src;z.classList.add('pop');z.hidden=false;return true}
+ const zm=x.closest('[data-azoom]');if(zm){const a=TH.ARTS.find(q=>q.id===zm.dataset.azoom);zoomCard(zm.src,a?`<b>${esc(TH.artName(a.id,ART_EN()))}</b>${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]}<br><small>Skin tema Klasik · ${TH.ownsArt(a.id)?'Dibeli di Toko':'Dijual di Toko'}</small>`:'',true);return true}
  const w=x.closest('[data-awear]');if(w){TH.wearArt(+w.dataset.cid,w.dataset.awear);redraw();const sh=$('#asheet');if(sh&&!sh.hidden&&w.closest('#asheet'))artSheet(w.dataset.awear||TH.ARTS.find(q=>q.cid===+w.dataset.cid&&TH.ownsArt(q.id)).id);return true}
  return false}
 function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
@@ -1148,13 +1190,7 @@ async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.
  if(!m){me.innerHTML='<p>Gagal memuat tangga uji.</p>';}
  else{const T=ARENA.TIERS[m.tier]||ARENA.TIERS[0];me.innerHTML=`<h3 class="sub">Tier uji ${M.n}</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>`;
   $('#dvQ').innerHTML=`<button class="btn pri big" data-dv="go">🤖 Main lawan bot (${T.n})</button><p class="small" style="text-align:center">Kekuatan bot ikut tier ujimu.</p><p style="text-align:center"><button class="btn" data-dv="reset">↺ Reset tangga uji</button></p>`}}
-function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();renderKArts();thRefresh();
- $('#kyaku').innerHTML=Y.map(y=>{const k=y[0].split(' ').pop(),n=Yc[k]||0;return `<article class="yk${n?'':' lock'}"><header><b>${y[0]}</b><em>${y[1]} poin</em></header><p class="cnt">${n?`Sudah dibuat ${n}×`:'Belum pernah dibuat'}</p><div>${y[3].map(id=>img(id)).join('')}</div></article>`}).join('');
- $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
- $('#kseg').onclick=e=>{const b=e.target.closest('[data-f]');if(b){kf=b.dataset.f;renderKoleksi()}};
- const OWN=new Set(storyGet().cards);$('#kown').textContent=`Terkumpul dari Story: ${OWN.size}/48 kartu. Ketuk kartu untuk melihat namanya.`;$('#kbar i').style.width=OWN.size/48*100+'%';
- $('#kgrid').innerHTML=DECK.filter(c=>kf==='all'||c.t===kf).map(c=>`<figure class="${OWN.has(c.id)?'own':'nown'}" data-kc="${c.id}">${img(c.id,M[c.m][1]+' '+c.nm)}<figcaption><b>${c.nm}</b>${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓':''}</figcaption></figure>`).join('');
- $('#kgrid').onclick=e=>{const f=e.target.closest('[data-kc]');if(!f)return;const c=DECK[+f.dataset.kc];toast(c.nm,`${M[c.m][1]} · ${TY[c.t]}${OWN.has(c.id)?' · ✓ terkumpul':' · belum terkumpul'}`)};
+function renderKoleksi(){renderThemes();renderTS();thRefresh();
  /* sensei awards: portrait, title, stars and the card back won from each sensei */
  {const SPa=storyGet(),wonA=i=>((SPa.m[i]||[])[3]||0)>0,stA=i=>(SPa.m[i]||[]).reduce((x,y)=>x+(+y||0),0),nW=[...Array(12).keys()].filter(wonA).length;
   $('#ksown').textContent=`Sensei dikalahkan: ${nW}/12`;

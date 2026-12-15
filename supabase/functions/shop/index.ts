@@ -88,6 +88,21 @@ async function applyStatus(orderId: string, st: Record<string, unknown>) {
   return { status: FAILED.includes(ts) ? ts : (o.status === "paid" ? "paid" : "pending"), theme: o.theme };
 }
 
+/* free for every player (guests too), and the theme won by finishing Story Mode (all 12 dojos, from the synced save) */
+const FREE = ["flora"], STORY_THEME = "ukiyoe";
+const keysOf = async (ids: string[]) => {
+  const k: Record<string, string> = {};
+  for (const r of (await db.from("theme_keys").select("theme,k").in("theme", ids)).data || []) k[r.theme] = r.k;
+  return k;
+};
+async function storyOf(uid: string) {
+  const { data } = await db.from("saves").select("data").eq("user_id", uid).maybeSingle();
+  const st = ((data?.data || {}) as Record<string, any>)["kk-story"] || {}, m = st.m || {};
+  let dojos = 0;
+  for (let i = 0; i < 12; i++) if (Number((m[i] || [])[3]) > 0) dojos++;
+  const cards = Array.isArray(st.cards) ? new Set(st.cards).size : 0;
+  return { dojos, cards: Math.min(48, cards), done: dojos >= 12 };
+}
 const ownedOf = async (uid: string) => ((await db.from("theme_owned").select("theme,source,created_at").eq("user_id", uid)).data || []);
 
 Deno.serve(async (req) => {
@@ -98,20 +113,21 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     const act = String(b.action || "");
     if (act === "mine") {
-      if (!uid || anon) return json({ owned: [], keys: {}, admin: false, guest: true });
+      if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true });
       const own = await ownedOf(uid), all = own.some((o) => o.theme === "*"), admin = await isAdmin(uid);
-      const list = all ? THEMES : own.map((o) => o.theme).filter((t) => THEMES.includes(t));
+      const story = await storyOf(uid);
+      const list = [...new Set([...FREE, ...(story.done ? [STORY_THEME] : []), ...(all ? THEMES : own.map((o) => o.theme).filter((t) => THEMES.includes(t)))])];
       const arts = admin ? ARTS : own.map((o) => o.theme).filter((t) => ARTS.includes(t));
       const keys: Record<string, string> = {}, want = [...list, ...arts];
       if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
-      return json({ owned: list, arts, all, keys, admin });
+      return json({ owned: list, arts, all, keys, admin, story });
     }
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });
       if (b.cur === "usd") return json({ error: "usd_soon" });
       if (!MT_KEY) return json({ error: "soon" });
       const th = String(b.theme || "");
-      if (!validProduct(th)) return json({ error: "theme" });
+      if (!validProduct(th) || FREE.includes(th) || th === STORY_THEME) return json({ error: "theme" });
       const own = (await ownedOf(uid)).map((o) => o.theme);
       if (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t))) return json({ error: "owned" });
       const amount = priceOf(th);
