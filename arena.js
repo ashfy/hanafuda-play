@@ -24,7 +24,7 @@ const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%86
 function left(t){const A=now(t),x=t||Date.now();return dur((A.open?A.end:A.start)-x)}
 /* Developer only: modes still on trial, never in the monthly rotation */
 const DEV=MODES.concat([
- {id:'emperor2',k:'皇',n:'Emperor v2',tag:'Pengali Koi-Koi',short:'Tiap Koi-Koi menaikkan pengali poinmu: 1 kali ×2, 2 kali ×3, dan seterusnya. Modal 50文.',
+ {id:'emperor2',k:'将',n:'Shogun',tag:'Pengali Koi-Koi',short:'Tiap Koi-Koi menaikkan pengali poinmu: 1 kali ×2, 2 kali ×3, dan seterusnya. Modal 50文.',
   rules:['Poin dihitung seperti biasa: total yaku saat kamu stop.','Setiap Koi-Koi menaikkan pengalimu: 1 kali Koi-Koi ×2, 2 kali ×3, 3 kali ×4, dan seterusnya. Contoh: Sankō, Koi-Koi 2 kali, lalu stop dengan Sankō + Tane 1 = 6 × 3 = 18.','Pengalimu tampil di sebelah namamu di meja.','Kalau lawan sudah Koi-Koi lalu kamu yang menang ronde, poinmu dikali 2 lagi. Begitu juga sebaliknya.','Tidak ada aturan "7 poin ke atas ×2" dan tidak ada potongan. 6 ronde, modal 50文.']}]);
 const mode=id=>DEV.find(m=>m.id===id)||MODES[0];
 window.ARENA={MODES,DEV,TIERS,FLOWER,BULAN,now,left,mode};

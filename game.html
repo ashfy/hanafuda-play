@@ -628,7 +628,7 @@ async function askKoi(){const g=G,tot=g.last[0];if(g.tut)return g.tut.koi();cons
 const empCut=n=>n<=0?4:n===1?2:0;
 function empStages(g){const sn=g.klog[0]||[],at=g.kat||[],n=g.koi[0]+g.koi[1],seen=new Map(),st=[],cuts=[];
  [...sn,g.cap[0]].forEach((cs,i)=>{for(const y of yaku(cs))seen.set(y[0]+':'+y[2],y[2]);st.push([...seen.values()].reduce((a,b)=>a+b,0));cuts.push(i<sn.length?0:empCut(n))});return{st,cuts}}
-/* Emperor v2 (Developer trial): the yaku total times (own Koi-Koi + 1), then ×2 if the opponent has called Koi-Koi */
+/* Shogun (mode id emperor2, Developer trial): the yaku total times (own Koi-Koi + 1), then ×2 if the opponent has called Koi-Koi */
 const isE2=g=>!!(g&&g.online&&g.view&&g.view.arena&&g.view.arena.mode==='emperor2');
 const e2Box=(g,tot)=>{const k=g.koi[0],M=[];let fin=tot;if(k){fin*=k+1;M.push([`Pengali Koi-Koi (${k} kali)`,'×'+(k+1)])}if(g.koi[1]){fin*=2;M.push(TKO(g.ai.s))}
  return sumBox(tot,M,fin)+`<p class="note">Kalau Koi-Koi sekarang, pengalimu naik jadi ×${k+2}.</p>`};
