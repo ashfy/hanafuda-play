@@ -1012,7 +1012,7 @@ function renderThemes(){if(!TH)return;const cur=TH.active(),m=TH.mine(),adm=TH.i
 /* big picture of one card, with its name, month and where it comes from */
 function cardInfo(cid){const c=DECK[cid];return c?`<b>${c.nm}</b>${M[c.m][1]} (${M[c.m][2]}) · ${TY[c.t]}`:''}
 function zoomCard(src,cap,pop){const z=$('#tzoom'),f=z.querySelector('.zcap');z.querySelector('img').src=src;f.innerHTML=cap||'';f.hidden=!cap;z.classList.toggle('pop',!!pop);z.hidden=false}
-const thSource=id=>!id?'Tema dasar, milik semua pemain':TH.FREE.includes(id)?'Gratis untuk semua pemain':id===TH.STORY_THEME?'Hadiah tamat Story':TH.mine().admin?'Akses developer':'Dibeli di Toko';
+const thSource=id=>!id?'Tema dasar, milik semua pemain':TH.FREE.includes(id)?'Gratis untuk semua pemain':id===TH.STORY_THEME?'Hadiah tamat Story':TH.isReward&&TH.isReward(id)?'🎁 Hadiah Hikari Matsuri':TH.mine().admin?'Akses developer':'Dibeli di Toko';
 /* look at a theme's 48 cards, laid out by month (Klasik = id ''); tap a card for the big picture */
 function viewDeck(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>id?TH.preview(id,k):`cards/${k}.webp`;
  $('#tdt').textContent='Susunan kartu · '+(t?TH.name(t):'Klasik');
@@ -1139,7 +1139,7 @@ ${own?'':`<div class="asact"><button data-buy="${pk.id}">Beli paket · ${TH.artP
 let kSel=null,kOpenTry=false;
 function storyProg(){const SP=storyGet();let d=0;for(let i=0;i<12;i++)if(((SP.m[i]||[])[3]||0)>0)d++;return{d,c:new Set(SP.cards).size,done:d>=12}}
 function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.user(),pr=storyProg(),ST=TH.STORY_THEME,stOwn=()=>{const q=TH.mine().story;return TH.owns(ST)&&(pr.done||!!(q&&q.done))};
- const ids=['',...TH.FREE,ST];
+ const ids=['',...TH.FREE,ST,...(TH.mine().reward||[]).filter(x=>x!==ST&&!TH.FREE.includes(x))];
  if(kSel===null||!ids.includes(kSel))kSel=act||'';
  /* Story finished on this device but the server has not seen it yet: sync the save, then ask again (once per visit) */
  if(!stOwn()&&pr.done&&u&&!kOpenTry){kOpenTry=true;HPO_ON.push().catch(()=>{}).then(()=>thRefresh())}
@@ -1605,7 +1605,7 @@ const AR_CHAR={ninja:'ninja',samurai:'samurai',emperor2:'shogun'};
 /* Matsuri hero: a fan of the festival theme's Hikari cards (the preview until the clean deck is unlocked) */
 const MAT_FAN=[0,8,28,40,44];
 function matFan(M){const t=M.theme;setTimeout(()=>{if(TH&&TH.mine().keys[t])TH.load(t).then(u=>document.querySelectorAll('.arfan img[data-c]').forEach(i=>{i.src=u[+i.dataset.c]})).catch(()=>{})},0);
- return `<div class="arvis arfanw"><div class="arfan">${MAT_FAN.map((c,i)=>`<img data-c="${c}" src="${TH?TH.preview(t,c):`cards/${c}.webp`}" alt="" draggable="false" style="--i:${i-2}">`).join('')}</div><span class="arbadge">祭 Tema eksklusif festival</span></div>`}
+ return `<div class="arvis arfanw"><div class="arfan">${MAT_FAN.map((c,i)=>`<img data-c="${c}" src="${TH?TH.preview(t,c):`cards/${c}.webp`}" alt="" draggable="false" style="--i:${i-2}">`).join('')}</div><span class="arbadge">🎁 Capai Hikari: tema ini milikmu selamanya</span></div>`}
 /* Matsuri: which months already wear the theme for this player */
 function matProg(M,n){const k=ARENA.matMonths(n),B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
  return `<h3 class="sub">Tema ${esc(M.themeName)} terbuka: ${k}/12 bulan</h3><div class="matm">${B.map((b,i)=>`<span class="${i<k?'on':''}"><img src="${i<k&&TH?TH.preview(M.theme,i*4):`cards/${i*4}.webp`}" alt="" draggable="false">${b}</span>`).join('')}</div><p class="small" style="text-align:center">${k<12?`Duel berikutnya: kartu Jan–${B[k-1]} bertema${n?` · ${n} duel dihitung`:''}. Selesaikan duel untuk membuka ${B[k]}–${B[k+1]}.`:'Semua 48 kartu sudah bertema. Selamat menikmati festival!'}</p>`}

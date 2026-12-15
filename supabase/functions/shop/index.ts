@@ -124,7 +124,9 @@ Deno.serve(async (req) => {
       const arts = admin ? ARTS : own.map((o) => o.theme).filter((t) => ARTS.includes(t));
       const keys: Record<string, string> = {}, want = [...list, ...arts];
       if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
-      return json({ owned: list, arts, all, keys, admin, story });
+      // themes won in Arena (Hikari in Matsuri): usable even though the other themes are hidden from players
+      const reward = own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme);
+      return json({ owned: list, arts, all, keys, admin, story, reward });
     }
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });

@@ -19,8 +19,9 @@ const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus',
 /* ladder tiers, named after the four card classes; the picture is a card of that class */
 const TIERS=[{n:'Kasu',k:'カス',card:2},{n:'Tan',k:'短',card:1},{n:'Tane',k:'種',card:24},{n:'Hikari',k:'光',card:0}];
 /* Matsuri (Developer trial only for now): one set theme for everyone, opened two months per counted duel */
-const MATSURI_DEV={id:'matsuri',k:'祭',n:'Matsuri',tag:'Festival tema',theme:'kontemporer',themeName:'Kontemporer',short:'Tiap duel membuka 2 bulan kartu Kontemporer. Kumpulkan 48 kartu sebelum festival usai!',
-  rules:['Semua pemain bertanding dengan tema Kontemporer','Duel 1: kartu Jan–Feb tampil Kontemporer, sisanya Klasik','Tiap duel selesai, 2 bulan berikutnya terbuka · duel 6: 48 kartu penuh','Menyerah atau kehabisan waktu tidak membuka bulan baru','Skin mati · 6 ronde · modal 30文 · aturan Koi-Koi biasa']};
+const MATSURI_DEV={id:'matsuri',k:'祭',n:'Matsuri',tag:'Festival tema',theme:'kontemporer',themeName:'Kontemporer',short:'Tiap duel membuka 2 bulan kartu Kontemporer. Tembus Hikari, dan tema eksklusif ini jadi milikmu selamanya!',
+  reward:'Capai Hikari: tema Kontemporer masuk Koleksi dan bisa kamu pakai di semua pertandingan, selamanya.',
+  rules:['🎁 Hadiah Hikari: tema Kontemporer jadi milikmu, bisa dipakai di semua pertandingan','Semua pemain bertanding dengan tema Kontemporer','Duel 1: kartu Jan–Feb tampil Kontemporer, sisanya Klasik','Tiap duel selesai, 2 bulan berikutnya terbuka · duel 6: 48 kartu penuh','Menyerah atau kehabisan waktu tidak membuka bulan baru','Skin mati · 6 ronde · modal 30文 · aturan Koi-Koi biasa']};
 /* Matsuri month for the public while Matsuri is not released: the arena stays closed ("segera hadir") */
 const MATSURI={id:'matsuri',k:'祭',n:'Matsuri',tag:'Segera hadir',short:'Mode baru sedang disiapkan.',rules:['Mode baru sedang disiapkan.']};
 const ROT=['ninja','samurai','emperor2','matsuri'];

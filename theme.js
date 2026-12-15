@@ -47,7 +47,9 @@ const owns=id=>mine.owned.includes(id)&&!!mine.keys[id];
 const sel=()=>J('hpo-theme','')||'';
 /* players may use Klasik, the free themes and Ukiyo-e once Story is finished; the developer may use any theme */
 const storyDone=()=>{if(mine.story&&mine.story.done)return true;try{const m=(JSON.parse(localStorage.getItem('kk-story'))||{}).m||{};for(let i=0;i<12;i++)if(!((m[i]||[])[3]>0))return false;return true}catch(e){return false}};
-const usable=id=>owns(id)&&(mine.admin||FREE.includes(id)||id===STORY_THEME&&storyDone());
+/* reward themes: won by reaching Hikari in Matsuri (the shop lists them in mine.reward) */
+const isReward=id=>(mine.reward||[]).includes(id);
+const usable=id=>owns(id)&&(mine.admin||FREE.includes(id)||isReward(id)||id===STORY_THEME&&storyDone());
 const active=()=>{const s=sel();return s&&usable(s)?s:''};
 function set(id){JS('hpo-theme',id||null);if(window.HPO_ON)HPO_ON.push()}
 const user=()=>window.HPO_ON&&HPO_ON.user();
@@ -55,7 +57,7 @@ async function shop(body){if(!window.HPO_ON)throw new Error('offline');return HP
 async function refresh(){
  /* guests get the free themes too (the shop answers a guest sign-in with them) */
  if(!user()&&mine.owned.some(t=>!FREE.includes(t))){mine=EMPTY;JS('hpo-themes',null)}
- const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest};JS('hpo-themes',mine);return mine}
+ const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[]};JS('hpo-themes',mine);return mine}
 /* decrypt a theme once per page; result: 48 object URLs */
 const URLS={},LOADING={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -150,6 +152,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){MAT=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
-window.HPO_THEME={matsuri,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={isReward,matsuri,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
