@@ -18,10 +18,13 @@ const FLOWER=['Matsu (Pinus)','Ume (Plum)','Sakura','Fuji (Wisteria)','Ayame (Ir
 const BULAN=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 /* ladder tiers, named after the four card classes; the picture is a card of that class */
 const TIERS=[{n:'Kasu',k:'カス',card:2},{n:'Tan',k:'短',card:1},{n:'Tane',k:'種',card:24},{n:'Hikari',k:'光',card:0}];
-/* Matsuri month while Matsuri is not built: the arena stays closed ("segera hadir") */
+/* Matsuri (Developer trial only for now): one set theme for everyone, opened two months per counted duel */
+const MATSURI_DEV={id:'matsuri',k:'祭',n:'Matsuri',tag:'Festival tema',theme:'kontemporer',themeName:'Kontemporer',short:'Tiap duel membuka 2 bulan kartu Kontemporer. Kumpulkan 48 kartu sebelum festival usai!',
+  rules:['Semua pemain bertanding dengan tema Kontemporer','Duel 1: kartu Jan–Feb tampil Kontemporer, sisanya Klasik','Tiap duel selesai, 2 bulan berikutnya terbuka · duel 6: 48 kartu penuh','Menyerah atau kehabisan waktu tidak membuka bulan baru','Skin mati · 6 ronde · modal 30文 · aturan Koi-Koi biasa']};
+/* Matsuri month for the public while Matsuri is not released: the arena stays closed ("segera hadir") */
 const MATSURI={id:'matsuri',k:'祭',n:'Matsuri',tag:'Segera hadir',short:'Mode baru sedang disiapkan.',rules:['Mode baru sedang disiapkan.']};
 const ROT=['ninja','samurai','emperor2','matsuri'];
-function modeOf(y,m){if(y===2026&&m===11)return SHOGUN;return ALL.find(x=>x.id===ROT[m%4])||null}
+function modeOf(y,m){if(y===2026&&m===11)return SHOGUN;return MODES.find(x=>x.id===ROT[m%4])||null} /* Matsuri: not public yet */
 function now(t){const d=new Date((t||Date.now())+7*3600e3),y=d.getUTCFullYear(),m=d.getUTCMonth();
  const start=Date.UTC(y,m,5)-7*3600e3,end=Date.UTC(y,m+1,1)-7*3600e3,open=d.getUTCDate()>=5;
  const M=modeOf(y,m);return{mode:M||MATSURI,soon:!M,month:m,mkey:y+'-'+String(m+1).padStart(2,'0'),label:BULAN[m]+' '+y,monthName:BULAN[m],flower:FLOWER[m],open:open&&!!M,start,end}}
@@ -31,7 +34,9 @@ const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%86
 /* while open: time until the month's mode ends; on the 1st-4th: time until it opens on the 5th */
 function left(t){const A=now(t),x=t||Date.now();return dur((A.open?A.end:A.start)-x)}
 /* Developer: every rotation mode, any day */
-const DEV=MODES;
-const mode=id=>ALL.find(m=>m.id===id)||MODES[0];
-window.ARENA={MODES,DEV,TIERS,FLOWER,BULAN,now,left,mode};
+const DEV=[...MODES,MATSURI_DEV];
+const mode=id=>ALL.find(m=>m.id===id)||(id==='matsuri'?MATSURI_DEV:MODES[0]);
+/* Matsuri: months whose cards wear the theme after n counted duels (duel 1 = 2 months, duel 6 on = 12) */
+const matMonths=n=>Math.min(12,2*((n||0)+1));
+window.ARENA={MODES,DEV,TIERS,FLOWER,BULAN,now,left,mode,matMonths};
 })();

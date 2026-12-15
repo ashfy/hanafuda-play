@@ -814,7 +814,7 @@ function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=perfo
  show();sendAct({action:'play',card:c.id,target:t?t.id:null});
  if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},LANDMS())}
 const LANDMS=()=>Math.round(520*SPD());
-async function startOnline(){SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
+async function startOnline(){SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();if(window.HPO_THEME&&HPO_THEME.matsuri)HPO_THEME.matsuri(null);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
  G={online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
@@ -932,17 +932,22 @@ function rankShow(v){const R=v&&v.rated;if(!R)return Promise.resolve();const o=R
 /* .bkb: bankruptcy bonus badge */
 const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'developer':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Developer':'Ke Arena Musim'):'Menu';
 /* Arena Musim: the ladder result after a match */
+/* Matsuri: theme months opened after this duel */
+function matHTML(v){const L=v.ladder;if(!L||L.mp==null||!v.mat)return'';const B=MON.map(x=>x.slice(0,3)),was=v.mat.months,k=ARENA.matMonths(L.mp),M=ARENA.mode('matsuri');
+ return `<div class="rkres arl"><em class="tk">祭</em><div><b>${k>was?`Bulan baru terbuka: ${B[was]}–${B[k-1]}!`:k>=12?`Tema ${M.themeName} penuh: 48 kartu`:'Belum ada bulan baru'}</b><span>${L.mc?`Tema ${M.themeName}: ${k}/12 bulan`:'Menyerah atau kehabisan waktu tidak dihitung.'}</span></div></div>`}
 function ladderHTML(v){const L=v.ladder;if(!L)return'';const T=ARENA.TIERS,t=T[L.tier]||T[0];
- return `<div class="rkres arl"><em class="tk"><img src="cards/${t.card}.webp" alt="" draggable="false" style="width:34px;border-radius:4px"></em><div><b>${v.arena&&v.arena.dev?'Tangga uji · ':''}${L.up?`Naik tier: ${t.n}!`:`Tier ${t.n}`}</b><span>${L.tier>=3?'Puncak tangga bulan ini':`Beruntun ${L.streak}/3 · Menang di tier ini ${L.tw}/4`}</span>${L.up?'<span class="bkb">⬆ Naik tier</span>':''}${L.up&&L.tier>=3&&!(v.arena&&v.arena.dev)?'<span>🎁 Hadiah: skin Ame baru! Lihat di Koleksi › Tema &amp; skin.</span>':''}</div></div>`}
+ return matHTML(v)+`<div class="rkres arl"><em class="tk"><img src="cards/${t.card}.webp" alt="" draggable="false" style="width:34px;border-radius:4px"></em><div><b>${v.arena&&v.arena.dev?'Tangga uji · ':''}${L.up?`Naik tier: ${t.n}!`:`Tier ${t.n}`}</b><span>${L.tier>=3?'Puncak tangga bulan ini':`Beruntun ${L.streak}/3 · Menang di tier ini ${L.tw}/4`}</span>${L.up?'<span class="bkb">⬆ Naik tier</span>':''}${L.up&&L.tier>=3&&!(v.arena&&v.arena.dev)?'<span>🎁 Hadiah: skin Ame baru! Lihat di Koleksi › Tema &amp; skin.</span>':''}</div></div>`}
 function ratedHTML(v){if(v&&v.ladder&&!v.rated)return ladderHTML(v);const R=v.rated;if(!R)return'';const o=R.old[0],n=R.r[0],d=R.d[0],t0=rkTier(o),t1=rkTier(n),up=t1.t>t0.t,dn=t1.t<t0.t;
  return `<div class="rkres"><em class="tk ti t${t1.t}">${RKIMG(t1.t)}</em><div><b>${rkName(n)}</b><span>Rating <b class="cnt" data-from="${o}" data-to="${n}">${o}</b> <span class="${d>=0?'up':'down'}">${d>=0?'+':'−'}${Math.abs(d)}</span></span>${R.bk?'<span class="bkb">💥 Bonus Bangkrut ×2</span>':''}${up?`<span class="promo">Naik ke ${t1.n}!</span>`:dn?`<span class="small">Turun ke ${t1.n}</span>`:''}</div></div>`}
 function countRated(){const el=document.querySelector('#modal .rkres .cnt');if(!el)return;const a=+el.dataset.from,b=+el.dataset.to,t0=performance.now()+400;const st=n=>{const k=Math.max(0,Math.min(1,(n-t0)/900));el.textContent=Math.round(a+(b-a)*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(st)};requestAnimationFrame(st)}
-function onlineArts(g,v){if(!window.HPO_THEME||!HPO_THEME.wornMap||!v.arts)return;
+function onlineArts(g,v){if(!window.HPO_THEME||!HPO_THEME.wornMap||!v.arts||v.mat)return; /* Matsuri: skins off */
  if(!v.arts.mine&&!g.artsSent&&v.phase!=='waiting'&&v.phase!=='over'&&v.phase!=='left'){/* not while waiting: a room's status must stay 'waiting' until the guest joins */const m=HPO_THEME.wornMap();if(Object.keys(m).length){g.artsSent=1;HPO_ON.call({action:'arts',room:g.room,arts:m}).catch(()=>{g.artsSent=0})}}
  HPO_THEME.setOppArts(v.arts.opp).then(n=>{if(n&&g===G&&!busy)show()})}
 async function applyView(g,v){if(g!==G)return;
  /* a late copy of a round end we already answered (the opponent got ready first): just keep waiting, never ask twice */
  if(v.phase==='roundEnd'&&g.readySent===v.round&&g.view&&g.view.round===v.round&&(v.match||1)===(g.match||1)){g.view=v;return}if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';onlineArts(g,v);g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';else if(v.arena)$('#where').textContent='Arena · '+ARENA.mode(v.arena.mode).n+(v.bot?' · Bot':'');
+ /* Matsuri: wear the festival theme on the months this player has opened (decrypted once, before the deal) */
+ if(v.mat&&window.HPO_THEME&&HPO_THEME.matsuri&&g.matOn!==v.mat.months){g.matOn=v.mat.months;await Promise.race([HPO_THEME.matsuri(v.mat),wait(6000)]);if(g!==G)return}
  if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
  if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
  if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;await rankShow(v);if(g!==G)return;
@@ -955,7 +960,8 @@ async function applyView(g,v){if(g!==G)return;
   busy=true;show();await wait(300);if(g!==G)return;
   setFromView(g,v);if(v.result&&v.result.special){g.lift=null;g.reveal=false;g.hands[1]=Array.from({length:8},(_,i)=>({id:-1-i}))}
   g.dealing=true;show();await wait(1100);if(g!==G)return;
-  if(v.arena&&v.round===1&&g.modeShown!==g.view){g.modeShown=g.view;const M=ARENA.mode(v.arena.mode);await banner(M.k,`${M.n} Mode · ${M.short}`,2200);if(g!==G)return}
+  if(v.arena&&v.round===1&&g.modeShown!==g.view){g.modeShown=g.view;const M=ARENA.mode(v.arena.mode);await banner(M.k,`${M.n} Mode · ${M.short}`,2200);if(g!==G)return
+   if(v.mat){const B=MON.map(x=>x.slice(0,3)),k=v.mat.months;await banner('祭',k>=12?`Tema ${M.themeName||'festival'} penuh: 48 kartu!`:`Tema ${M.themeName||'festival'}: kartu ${B[0]}–${B[k-1]} terbuka (${k}/12 bulan)`,1800);if(g!==G)return}}
   if(v.arena&&v.arena.mode==='samurai'&&v.round>=9){await banner('武士道',`Bushido · ronde ${v.round}: poin ×${v.round-7}`,1300);if(g!==G)return}
   await banner(`${g.round}月`,`${MON[(g.round-1)%12]} · ${v.rounds?`ronde ${g.round} dari ${g.rounds}`:`ronde ${g.round}`} · ${v.dealer===0?'kamu':g.ai.s} jalan duluan`,1250);if(g!==G)return}
  else if(prev&&v.last&&JSON.stringify(prev.last)!==JSON.stringify(v.last)){busy=true;await animateAction(g,prev,v);if(g!==G)return}

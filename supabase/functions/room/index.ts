@@ -64,12 +64,12 @@ const score = (ids: number[]) => yaku(ids).reduce((a, y) => a + y[1], 0);
 /* ---------------- Arena Musim: monthly seasonal modes ---------------- */
 // One mode per month (WIB). Rotation (Zaenal 15 Dec): Ninja, Samurai, Shogun, Matsuri; Emperor left the rotation.
 // December 2026 is Shogun; from January 2027: Jan Ninja, Feb Samurai, Mar Shogun, Apr Matsuri, May Ninja, ...
-// Matsuri is not built yet: its months stay closed. The arena is open from the 5th to the end of the month.
+// Matsuri is built for the Developer page only (dev-matsuri); its public months stay closed. The arena is open from the 5th to the end of the month.
 const BANK_ = 60000, ADD_ = 10000;
-type Mode = "ninja" | "samurai" | "emperor" | "emperor2";
+type Mode = "ninja" | "samurai" | "emperor" | "emperor2" | "matsuri";
 const MODES: Mode[] = ["ninja", "samurai", "emperor2"]; // the modes in the monthly rotation (emperor2 = Shogun)
-const DEV_MODES: Mode[] = MODES;                          // Developer: any rotation mode, any day
-const ROT: (Mode | null)[] = ["ninja", "samurai", "emperor2", null]; // null = Matsuri, not built yet
+const DEV_MODES: Mode[] = [...MODES, "matsuri"];         // Developer: any rotation mode, any day, plus Matsuri (trial only)
+const ROT: (Mode | null)[] = ["ninja", "samurai", "emperor2", null]; // null = Matsuri, not public yet (Developer only)
 function seasonNow(now = Date.now()) {
   const d = new Date(now + 7 * 3600e3); // WIB
   const y = d.getUTCFullYear(), m = d.getUTCMonth();
@@ -82,7 +82,15 @@ const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: n
   samurai: { rounds: 0, coins: 20, bank: BANK_, add: ADD_ }, // 0 = no round limit: play until someone is bankrupt
   emperor: { rounds: 6, coins: 50, bank: BANK_, add: ADD_ },
   emperor2: { rounds: 6, coins: 50, bank: BANK_, add: ADD_ },
+  matsuri: { rounds: 6, coins: 30, bank: BANK_, add: ADD_ }, // standard Koi-Koi (same as Ranked) until Zaenal picks other rules
 };
+// Matsuri (Developer trial, Zaenal 15 Dec): every player duels with one set theme, which opens two months at a time
+// per player: duel 1 = Jan-Feb cards in the theme, the rest Klasik; each counted duel +2 months; duel 6 on = all 48.
+// Counted: every finished duel (win, loss or draw); not counted for whoever surrendered or ran out of time
+// (their opponent's duel still counts). Progress lives on the ladder row (arena_players.mprog), so a new
+// Matsuri (new mkey) starts again from Jan-Feb. Skins are off in Matsuri.
+const MATSURI_THEME = "kontemporer";
+const matMonths = (prog: number) => Math.min(12, 2 * (prog + 1));
 // Emperor v2 (Developer trial, Zaenal 15 Dec): the yaku total at stop, times (own Koi-Koi + 1): 1 koi ×2, 2 koi ×3, ...;
 // no "7 points or more ×2", no cuts; the opponent's Koi-Koi still doubles.
 // Emperor: every yaku ever reached in the round keeps counting. Each Koi-Koi closes a stage whose value is
@@ -137,7 +145,9 @@ interface S {
   gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean } | null;
   // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
   arena?: boolean; mode?: Mode; mkey?: string; dev?: boolean; // dev: a developer's trial room, on its own test ladder (mkey dev-<mode>)
-  ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[] } | null;
+  ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[]; mp?: number[]; mc?: boolean[] } | null;
+  // Matsuri: the theme, each player's progress (counted duels) when the match began, and the theme's key
+  mat?: { theme: string; prog: number[]; k: string } | null;
   // card artworks each player wears (card id -> art id, checked against theme_owned) and the keys of the
   // opponent-view copies (theme_keys 'artc:<set>-<cid>': card picture only, never the pop-out)
   arts?: (Record<string, string> | null)[]; akeys?: Record<string, string>;
@@ -368,8 +378,9 @@ function view(s: S, p: number, status: string) {
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
     arena: s.arena ? { mode: s.mode, mkey: s.mkey, dev: !!s.dev } : null,
+    mat: s.mat ? { theme: s.mat.theme, months: matMonths(s.mat.prog[p] || 0), k: s.mat.k } : null,
     arts: { mine: !!s.arts?.[p], opp: Object.fromEntries(Object.entries(s.arts?.[o] || {}).map(([cid, aid]) => [cid, [aid, s.akeys?.["artc:" + aid.slice(4)] || ""]]).filter((x) => (x[1] as string[])[1])) },
-    ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p] } : null,
+    ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p], ...(s.ladder.mp ? { mp: s.ladder.mp[p], mc: !!s.ladder.mc?.[p] } : {}) } : null,
     rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p } : null,
   };
 }
@@ -441,8 +452,8 @@ async function rateMatch(roomId: string, s: S) {
 /* ---------------- Arena Musim: ladder ---------------- */
 // 4 tiers (Kasu, Tan, Tane, Hikari). Up one tier after 3 wins in a row or 4 wins in the tier. Never down.
 const A_TOP = 3;
-type ArenaRow = { user_id: string; mkey: string; mode: string; name: string; tier: number; streak: number; tier_wins: number; wins: number; losses: number; draws: number; games: number };
-const arenaBlank = (u: string, s: S, name: string): ArenaRow => ({ user_id: u, mkey: s.mkey!, mode: s.mode!, name, tier: 0, streak: 0, tier_wins: 0, wins: 0, losses: 0, draws: 0, games: 0 });
+type ArenaRow = { user_id: string; mkey: string; mode: string; name: string; tier: number; streak: number; tier_wins: number; wins: number; losses: number; draws: number; games: number; mprog?: number };
+const arenaBlank = (u: string, s: S, name: string): ArenaRow => ({ user_id: u, mkey: s.mkey!, mode: s.mode!, name, tier: 0, streak: 0, tier_wins: 0, wins: 0, losses: 0, draws: 0, games: 0, mprog: 0 });
 async function arenaRow(uid: string, mkey: string) {
   const { data } = await admin.from("arena_players").select("*").eq("user_id", uid).eq("mkey", mkey).maybeSingle();
   return data as ArenaRow | null;
@@ -459,12 +470,19 @@ async function rateArena(roomId: string, s: S) {
   if (!s.arena || s.ladder || !s.final) return; // developer rooms go to their own test ladder (mkey dev-<mode>)
   const { error } = await admin.from("arena_matches").insert({ room_id: roomId, mkey: s.mkey, mode: s.mode, p0: s.players[0], p1: s.bot ? null : s.players[1], bot: !!s.bot, winner: s.final.winner, reason: s.final.reason });
   if (error) return; // already counted (another request got here first)
-  const w = s.final.winner, L = { old: [0, 0], tier: [0, 0], streak: [0, 0], tw: [0, 0], up: [false, false] };
+  const w = s.final.winner, L: NonNullable<S["ladder"]> = { old: [0, 0], tier: [0, 0], streak: [0, 0], tw: [0, 0], up: [false, false] };
+  const mat = s.mode === "matsuri";
+  if (mat) { L.mp = [0, 0]; L.mc = [false, false]; }
   for (const i of [0, 1]) {
     if (s.bot && i === 1) continue;
     const u = s.players[i], x = (await arenaRow(u, s.mkey!)) || arenaBlank(u, s, s.names[i]);
     const y = arenaStep(x, w === null ? 0.5 : w === i ? 1 : 0);
     const { up: _up, ...row } = y;
+    if (mat) {
+      // Matsuri theme progress: a finished duel counts; surrender ("left") or timeout counts only for the other player
+      const counted = s.final.reason === "coins" || w === i;
+      row.mprog = (x.mprog || 0) + (counted ? 1 : 0); L.mp![i] = row.mprog; L.mc![i] = counted;
+    }
     await admin.from("arena_players").upsert({ ...row, name: s.names[i] || x.name, updated_at: new Date().toISOString() }, { onConflict: "user_id,mkey" });
     L.old[i] = x.tier; L.tier[i] = y.tier; L.streak[i] = y.streak; L.tw[i] = y.tier_wins; L.up[i] = y.up;
   }
@@ -485,6 +503,14 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
     ready: [false, false], log: null, result: null, reveal: null, lift: [], seq: 1, leftBy: null };
   if (ranked) { s.ranked = true; s.timed = true; s.clock = [BANK - ADD, BANK - ADD]; }
   if (bot) { s.bot = true; s.botD = bot; s.players[1] = "bot"; }
+  if (mode === "matsuri") {
+    const mk = dev ? "dev-matsuri" : sea!.mkey, ids = [host, guest].filter((x): x is string => !!x);
+    const [{ data: rows }, { data: key }] = await Promise.all([
+      admin.from("arena_players").select("user_id,mprog").eq("mkey", mk).in("user_id", ids),
+      admin.from("theme_keys").select("k").eq("theme", MATSURI_THEME).maybeSingle()]);
+    const pr = (u: string) => ((rows || []).find((r) => r.user_id === u) || { mprog: 0 }).mprog || 0;
+    s.mat = { theme: MATSURI_THEME, prog: [pr(host), guest ? pr(guest) : 0], k: key?.k || "" };
+  }
   if (mode) {
     const P = PRESET[mode];
     s.arena = true; s.mode = mode; s.mkey = dev ? "dev-" + mode : sea!.mkey; s.timed = true; if (dev) s.dev = true; s.bank = P.bank; s.add = P.add; s.clock = [P.bank - P.add, P.bank - P.add];
@@ -656,6 +682,7 @@ Deno.serve(async (req) => {
     if (b.action === "sync") return json({ view: view(first.data!.state as S, p, room.status) });
     // the artworks this player wears: only ones they own (admins own every artwork), and only those with an opponent-view copy
     let wear: { m: Record<string, string>; keys: Record<string, string> } | null = null;
+    if (b.action === "arts" && (room.settings as Record<string, unknown> | null)?.mode === "matsuri") return json({ ok: true }); // skins are off in Matsuri
     if (b.action === "arts") {
       const want = b.arts && typeof b.arts === "object" ? Object.entries(b.arts as Record<string, unknown>).slice(0, 48) : [];
       const [{ data: own }, { data: adm }] = await Promise.all([

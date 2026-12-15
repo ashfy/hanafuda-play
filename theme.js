@@ -63,7 +63,7 @@ function load(id){
  if(URLS[id])return Promise.resolve(URLS[id]);
  if(LOADING[id])return LOADING[id];
  return LOADING[id]=(async()=>{
-  const k=mine.keys[id];if(!k)throw new Error('locked');
+  const k=mine.keys[id]||MATK[id];if(!k)throw new Error('locked');
   const res=await fetch(`themes/${id}/full.bin`);if(!res.ok)throw new Error('download');
   const buf=new Uint8Array(await res.arrayBuffer());
   const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
@@ -71,6 +71,13 @@ function load(id){
   const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
   return URLS[id]=idx.map(([s,l])=>URL.createObjectURL(new Blob([plain.slice(o+s,o+s+l)],{type:'image/webp'})))
  })().finally(()=>{delete LOADING[id]})}
+/* Matsuri: the room hands out the festival theme and how many months (from January) wear it for this player;
+   the other cards stay Klasik, the player's own theme and skins are off. matsuri(null) ends it. */
+let MAT=null;const MATK={};
+function matsuri(m){if(!m||!m.theme){MAT=null;return Promise.resolve(false)}
+ if(m.k)MATK[m.theme]=m.k;MAT={id:m.theme,n:Math.max(0,Math.min(12,m.months|0))};WORN={};
+ return load(m.theme).then(()=>true).catch(()=>false)}
+const matFace=cid=>MAT&&(cid>>2)<MAT.n&&URLS[MAT.id]?URLS[MAT.id][cid]:`cards/${cid}.webp`;
 /* the card art in use: the chosen theme once it is unlocked, else the classic deck */
 let ON='';
 function ready(ms=6000){const id=active(),arts=Promise.all([readyArts(),readyOpp()]);
@@ -80,7 +87,7 @@ function ready(ms=6000){const id=active(),arts=Promise.all([readyArts(),readyOpp
 const ownsArt=a=>(mine.arts||[]).includes(a)&&!!mine.keys[a];
 /* skins belong to the Klasik theme: with another theme on, none is worn (on my screen nor sent to the opponent) */
 const artPick=cid=>{const ch=J('hpo-art',{});if(cid in ch)return ch[cid]&&ownsArt(ch[cid])?ch[cid]:'';const a=ARTS.find(x=>x.cid===cid&&ownsArt(x.id));return a?a.id:''};
-const artOf=cid=>active()?'':artPick(cid);
+const artOf=cid=>MAT||active()?'':artPick(cid);
 function wearArt(cid,aid){const ch=J('hpo-art',{});ch[cid]=aid||'';JS('hpo-art',ch)}
 const AURL={},ALOAD={};
 function loadArt(aid){
@@ -101,10 +108,10 @@ let WORN={};
 function readyArts(){const ids=[...new Set(DECKIDS.map(artOf).filter(Boolean))];WORN={};
  return Promise.all(ids.map(aid=>loadArt(aid).then(u=>{const a=ARTS.find(x=>x.id===aid);WORN[a.cid]=u.card}).catch(()=>{})))}
 const DECKIDS=[...Array(48).keys()];
-const face=cid=>WORN[cid]||ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
+const face=cid=>MAT?matFace(cid):WORN[cid]||ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
 /* the deck without this player's artworks (theme or classic): used for cards another player owns */
-const baseFace=cid=>ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
-const wears=cid=>!!WORN[cid];
+const baseFace=cid=>MAT?matFace(cid):ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
+const wears=cid=>!MAT&&!!WORN[cid];
 /* online: the artworks I wear (card id -> art id), sent to the room so my opponent sees them */
 const wornMap=()=>{const m={};DECKIDS.forEach(c=>{const a=artOf(c);if(a)m[c]=a});return m}; /* not WORN: it may still be loading when the room starts */
 /* online: the opponent's artworks. The room hands out the key of the opponent-view copy only
@@ -132,7 +139,7 @@ const oppFace=cid=>OPP[cid]||`cards/${cid}.webp`;
 const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
-function reload(){mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
-window.HPO_THEME={storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+function reload(){MAT=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
+window.HPO_THEME={matsuri,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
