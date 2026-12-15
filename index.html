@@ -562,6 +562,11 @@ body.playing main,body.playing footer{display:none}
 .tile.arn .anew{display:inline-block;text-transform:uppercase;font-size:11px;font-weight:800;letter-spacing:.06em;background:#ffd76a;color:#2a1a08;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:3px}
 .tile.arn .acd{display:block;margin-top:6px;font-size:13px;opacity:.8}
 .arhero{border-radius:18px;padding:18px;background:linear-gradient(120deg,#1f2a5c,#3b2a6b 60%,#6b2a4f);color:#fff;position:relative;overflow:hidden;margin:8px 0 14px}
+.arvis{position:relative;display:flex;justify-content:center;align-items:flex-end;height:230px;margin:-6px -6px 8px}
+.arvis .archar{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 18px #0008);animation:archin .6s cubic-bezier(.2,1.4,.4,1)}
+@keyframes archin{from{transform:scale(.85) translateY(12px);opacity:0}}
+.arrwd{position:absolute;right:0;bottom:0;width:86px;text-align:center;background:#1c1410cc;border:2px solid #ffd76a;border-radius:12px;padding:6px 6px 5px;box-shadow:0 6px 16px #0007}
+.arrwd img{width:100%;display:block;border-radius:4px}.arrwd b{display:block;font-size:9.5px;letter-spacing:.03em;white-space:nowrap;color:#ffd76a;margin-top:4px;text-transform:uppercase}.arrwd small{display:block;font-size:10.5px;line-height:1.2;opacity:.9}
 .arhero .ak{position:absolute;right:8px;top:-18px;font:800 120px/1 "Shippori Mincho B1",serif;color:#ffffff1c}
 .arhero h3{margin:0 0 2px;font-size:24px}.arhero .tg{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd76a}
 .arhero .hook{margin:6px 0 2px;font:700 17px/1.35 "Shippori Mincho B1",serif}
@@ -1178,7 +1183,7 @@ async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.
  const M=ARENA.mode(dvMode);dvMode=M.id;
  if(!b.querySelector('#dvSeg'))b.innerHTML=`<h3 class="sub">Arena uji</h3><p class="small">Coba mode musiman lawan bot kapan saja, tidak tergantung bulan atau tanggal 5. Tiap mode punya tangga uji sendiri, terpisah dari tangga asli dan tidak muncul di papan peringkat.</p><div class="seg" id="dvSeg"></div><div id="dvHero"></div><div id="dvMe"></div><div id="dvQ"></div><p class="small err" id="dvMsg"></p>`;
  $('#dvSeg').innerHTML=(ARENA.DEV||ARENA.MODES).map(x=>`<button data-dm="${x.id}" class="${x.id===M.id?'on':''}">${x.k} ${x.n}</button>`).join('');
- $('#dvHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">Uji developer · ${M.tag}</span><h3>${M.n} Mode</h3><p class="hook">${M.short}</p><ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+ $('#dvHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span>${arVis(M)}<span class="tg">Uji developer · ${M.tag}</span><h3>${M.n} Mode</h3><p class="hook">${M.short}</p><ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
  $('#dvQ').innerHTML='';const me=$('#dvMe');me.innerHTML='<p class="small">Memuat…</p>';
  b.onclick=async e=>{const t=e.target.closest('[data-dm]');if(t){dvMode=t.dataset.dm;ls.set('hpo-dvmode',dvMode);$('#dvMsg').textContent='';renderDev();return}
   if(dvBusy)return;
@@ -1585,8 +1590,12 @@ function arPath(m){const cur=m?m.tier:0;
 function arReward(got){const A=ARENA.now();if(!A.open||!TH)return'';const r=TH.REWARD_SETS.find(x=>x.mode===A.mode.id);if(!r)return'';const aid=`art:${r.id}-40`,own=TH.ownsArt(aid);
  return `<div class="arrw"><img src="${TH.artPreview(aid)}" alt=""><div><b>🎁 Hadiah Hikari: skin ${esc(r.n)}</b><span class="small">${own?'Sudah jadi milikmu. Pakai di Koleksi › Tema &amp; skin.':got?'Sedang dikirim ke akunmu.':'Capai Hikari bulan ini, skin jadi milikmu selamanya.'}</span></div></div>`}
 async function arLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null;try{const sb=await HPO_ON.client();const{data}=await sb.from('arena_players').select('*').eq('user_id',u.id).eq('mkey',ARENA.now().mkey).maybeSingle();ARME=data;return data||{tier:0,streak:0,tier_wins:0,wins:0,losses:0,draws:0,games:0}}catch(e){return null}}
+/* Arena hero picture: the mode's fighter and its Hikari reward skin */
+const AR_CHAR={ninja:'ninja',samurai:'samurai',emperor2:'shogun'};
+function arVis(M){const c=AR_CHAR[M.id];if(!c)return'';const r=TH&&TH.REWARD_SETS.find(x=>x.mode===M.id);
+ return `<div class="arvis"><img class="archar" src="arena/${c}.webp" alt="${M.n}" draggable="false">${r?`<div class="arrwd"><img src="${TH.artPreview(`art:${r.id}-40`)}" alt="" draggable="false"><b>Skin Reward</b><small>${esc(r.n)}<br>Capai Hikari</small></div>`:''}</div>`}
 async function renderArena(){const A=ARENA.now(),M=A.mode,u=window.HPO_ON&&HPO_ON.user(),me=$('#arMe');
- $('#arHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">${A.label} · ${M.tag}</span><h3>${M.n} Mode</h3>${A.soon?'<p><b>Mode baru sedang disiapkan.</b> Nantikan kabarnya.</p>':`<p class="hook">${M.short}</p>${A.open?'':`<p><b>Segera hadir 5 ${A.monthName}.</b> Arena dibuka tiap tanggal 5 sampai akhir bulan.</p>`}<ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small">⏳ ${A.open?`Berakhir dalam ${ARENA.left()}`:`Dibuka dalam ${ARENA.left()}`}</p>`}</div>`;
+ $('#arHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span>${A.soon?'':arVis(M)}<span class="tg">${A.label} · ${M.tag}</span><h3>${M.n} Mode</h3>${A.soon?'<p><b>Mode baru sedang disiapkan.</b> Nantikan kabarnya.</p>':`<p class="hook">${M.short}</p>${A.open?'':`<p><b>Segera hadir 5 ${A.monthName}.</b> Arena dibuka tiap tanggal 5 sampai akhir bulan.</p>`}<ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small">⏳ ${A.open?`Berakhir dalam ${ARENA.left()}`:`Dibuka dalam ${ARENA.left()}`}</p>`}</div>`;
  if(!u){me.innerHTML=`<div class="rkcard g"><p>Arena Musim untuk pemain yang masuk dengan Google, supaya tier tersimpan.</p><button class="glogin" data-arl>${GSVG}<span>Masuk dengan Google</span></button></div>`;me.onclick=e=>{if(e.target.closest('[data-arl]'))HPO_ON.loginGoogle('#arena').catch(x=>alert(x.message||x))};$('#arQ').innerHTML='';$('#arLb').innerHTML='';$('#arSeg').innerHTML='';return}
  if(!me.querySelector('.arpath'))me.innerHTML='<p class="small">Memuat…</p>';const m=await arLoadMe();if(!m){me.innerHTML='<p>Gagal memuat data Arena. Coba lagi nanti.</p>';return}
  me.innerHTML=`<h3 class="sub">Tier kamu bulan ini</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>`;
