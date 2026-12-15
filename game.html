@@ -208,6 +208,9 @@ img[src^="arts/"]{aspect-ratio:200/328;object-fit:cover}
 .tcm{text-align:left;background:#f1e6cf;border-radius:12px;padding:10px 12px;margin:0 0 10px;font-size:14px;line-height:1.45}.tcm p{margin:4px 0 0}
 #game .card.ton{z-index:25!important}
 #game .card.ton::after{content:'';position:absolute;inset:-4px;border:3px solid #ffd21f;border-radius:9px;box-shadow:0 0 14px #ffd21f;animation:blink .9s ease-in-out infinite alternate;pointer-events:none}
+#game .card .ttag{position:absolute;left:50%;bottom:calc(100% + 10px);transform:translateX(-50%);white-space:nowrap;background:#ffd21f;color:#2a1a08;font:800 13px/1 "Zen Kaku Gothic New",system-ui,sans-serif;padding:6px 10px;border-radius:999px;box-shadow:0 3px 10px #0008;pointer-events:none;z-index:30;animation:tbob .8s ease-in-out infinite alternate}
+#game .card .ttag::before{content:'👇 '}#game .card .ttag::after{content:'';position:absolute;left:50%;top:100%;margin-left:-6px;border:6px solid transparent;border-top-color:#ffd21f}
+@keyframes tbob{to{transform:translateX(-50%) translateY(-5px)}}
 #game .card.toff{filter:brightness(.5) saturate(.6)}
 #modal button.tgo{box-shadow:0 0 0 3px #ffd21f,0 0 16px #ffd21f}#modal button[disabled]{opacity:.4;cursor:not-allowed}
 .box .row.col{flex-direction:column}.tend{text-align:center}.tend .seal{margin:0 auto}.tbig{text-align:center;font:800 34px "Shippori Mincho B1",serif;color:#b3262b;margin:2px 0}.tlist{text-align:left;padding-left:20px;margin:6px 0}.tlist li{margin:3px 0}
@@ -1027,7 +1030,7 @@ function makeTut(){const T={n:[0,0],step:0,allow:null,cur:null,oi:0};
  const txt=(s,k)=>{const v=TUT_EN()&&s[k+'e']!==undefined?s[k+'e']:s[k];return typeof v==='function'?v():v};
  const rectOf=sel=>{const rs=[];(sel||[]).forEach(q=>document.querySelectorAll(q).forEach(e=>{const r=e.getBoundingClientRect();if(r.width)rs.push(r)}));if(!rs.length)return null;
   return rs.reduce((a,b)=>({left:Math.min(a.left,b.left),top:Math.min(a.top,b.top),right:Math.max(a.right,b.right),bottom:Math.max(a.bottom,b.bottom)}))};
- T.place=()=>{if(co.hidden)return;const s=T.cur;const r=s&&rectOf(s.sel);const p=6,H=innerHeight;
+ T.place=()=>{if(co.hidden)return;const s=T.cur;const r=s&&rectOf(s.tap?[...(s.sel||[]),'#game .ttag']:s.sel);const p=6,H=innerHeight;
   if(r){sp.hidden=false;sp.classList.toggle('soft',!!s.tap);Object.assign(sp.style,{left:r.left-p+'px',top:r.top-p+'px',width:r.right-r.left+2*p+'px',height:r.bottom-r.top+2*p+'px'})}else sp.hidden=true;
   co.style.top='';co.style.bottom='';
   if(!r){co.style.bottom='calc(14px + env(safe-area-inset-bottom))';return}
@@ -1047,7 +1050,8 @@ function makeTut(){const T={n:[0,0],step:0,allow:null,cur:null,oi:0};
  T.nope=c=>{const e=document.querySelector(`#game .card[data-id="${c.id}"]`);if(e&&e.animate)e.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:260});
   const s=T.cur,m=s&&s.no&&s.no[c.id];if(m){const pe=co.querySelector('p');if(pe)pe.innerHTML=TUT_EN()?m[1]:m[0];T.place()}};
  T.paint=()=>{const a=T.allow;if(!a)return;document.querySelectorAll('#hand .card,#field .card').forEach(e=>{const id=+e.dataset.id,z=e.dataset.z;
-  const on=(z==='h'&&a.h===id)||(z==='f'&&a.f===id);e.classList.toggle('ton',on);e.classList.toggle('toff',z==='h'?!on&&a.h!=null:a.f!=null&&!on)})};
+  const on=(z==='h'&&a.h===id)||(z==='f'&&a.f===id);e.classList.toggle('ton',on);e.classList.toggle('toff',z==='h'?!on&&a.h!=null:a.f!=null&&!on);
+  const tg=e.querySelector('.ttag');if(on&&!tg)e.insertAdjacentHTML('beforeend',`<span class="ttag" translate="no">${TUT_EN()?'Tap here':'Ketuk di sini'}</span>`);else if(!on&&tg)tg.remove()})};
  T.aiMove=()=>{const id=TUT_OPP[T.oi++],c=G.hands[1].find(x=>x.id===id)||G.hands[1][0];return [c,null]};
  T.koi=async()=>{const g=G,k=g.koi[0]?'koi2':'koi1',s=TUT_STEPS[k];T.allow=null;T.hide();T.step++;const tot=g.last[0],w=s.want;
   const a=await modal(`<div class="tcm" translate="no"><div class="hd"><i>学</i><h3>${txt(s,'t')}</h3><span>${Math.min(T.step,TUT_TOTAL)}/${TUT_TOTAL}</span></div><p>${txt(s,'b')}</p></div><h2>Stop atau Koi-Koi?</h2>${ycards(g.cap[0])}${sumBox(tot,[],tot)}<div class="row"><button data-act="stop" class="pri${w==='stop'?' tgo':''}"${w==='stop'?'':' disabled'}>Stop &amp; ambil poin</button><button data-act="koi" class="${w==='koi'?'pri tgo':''}"${w==='koi'?'':' disabled'}>Koi-Koi!</button></div>`);
