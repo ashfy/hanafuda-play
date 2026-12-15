@@ -43,7 +43,9 @@ const PACKS: Record<string, { n: string; set: string; cards: number[]; price: nu
   "pack:ka2-tane": { n: "Paket Tane", set: "ka2", cards: [4, 12, 16, 20, 24, 29, 36, 41], price: 99000 },
 };
 const ART_PRICE = 15000;
-const ARTS = Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`));
+// reward skins: never sold, granted by the room function when a player reaches Hikari in Arena Musim (admin grant still works)
+const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40"];
+const ARTS = [...Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`)), ...REWARD_ARTS];
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)
 const unlocks = (p: string): string[] => PACKS[p] ? PACKS[p].cards.map((c) => `art:${PACKS[p].set}-${c}`) : [p];
 const priceOf = (p: string) => p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
@@ -51,7 +53,7 @@ const nameOf = (p: string) => {
   if (p === "*") return `Semua tema kartu (${THEMES.length})`;
   if (PACKS[p]) return `${PACKS[p].n} (${PACKS[p].cards.length} artwork kartu)`;
   const m = p.match(/^art:(\w+)-(\d+)$/);
-  if (m) return `Artwork kartu ${ART_NAMES[+m[2]] || m[2]}`;
+  if (m) return `Artwork kartu ${ART_NAMES[+m[2]] || m[2]}${REWARD_ARTS.includes(p) ? " (" + m[1] + ")" : ""}`;
   return `Tema kartu: ${NAMES[p] || p}`;
 };
 const validProduct = (p: string) => p === "*" || THEMES.includes(p) || ARTS.includes(p) || !!PACKS[p];
@@ -127,7 +129,7 @@ Deno.serve(async (req) => {
       if (b.cur === "usd") return json({ error: "usd_soon" });
       if (!MT_KEY) return json({ error: "soon" });
       const th = String(b.theme || "");
-      if (!validProduct(th) || FREE.includes(th) || th === STORY_THEME) return json({ error: "theme" });
+      if (!validProduct(th) || FREE.includes(th) || th === STORY_THEME || REWARD_ARTS.includes(th)) return json({ error: "theme" });
       const own = (await ownedOf(uid)).map((o) => o.theme);
       if (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t))) return json({ error: "owned" });
       const amount = priceOf(th);

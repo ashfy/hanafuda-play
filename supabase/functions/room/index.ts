@@ -441,6 +441,7 @@ async function rateMatch(roomId: string, s: S) {
 /* ---------------- Arena Musim: ladder ---------------- */
 // 4 tiers (Kasu, Tan, Tane, Hikari). Up one tier after 3 wins in a row or 4 wins in the tier. Never down.
 const A_TOP = 3;
+const A_REWARD: Record<string, string> = { ninja: "art:ameninja-40", samurai: "art:amesamurai-40", emperor2: "art:ameshogun-40" };
 type ArenaRow = { user_id: string; mkey: string; mode: string; name: string; tier: number; streak: number; tier_wins: number; wins: number; losses: number; draws: number; games: number };
 const arenaBlank = (u: string, s: S, name: string): ArenaRow => ({ user_id: u, mkey: s.mkey!, mode: s.mode!, name, tier: 0, streak: 0, tier_wins: 0, wins: 0, losses: 0, draws: 0, games: 0 });
 async function arenaRow(uid: string, mkey: string) {
@@ -467,6 +468,8 @@ async function rateArena(roomId: string, s: S) {
     const { up: _up, ...row } = y;
     await admin.from("arena_players").upsert({ ...row, name: s.names[i] || x.name, updated_at: new Date().toISOString() }, { onConflict: "user_id,mkey" });
     L.old[i] = x.tier; L.tier[i] = y.tier; L.streak[i] = y.streak; L.tw[i] = y.tier_wins; L.up[i] = y.up;
+    // Hikari reward: the mode's own Ame skin, kept forever (not on the developer's test ladder)
+    if (y.up && y.tier >= A_TOP && !s.dev && A_REWARD[s.mode!]) await admin.from("theme_owned").upsert({ user_id: u, theme: A_REWARD[s.mode!], source: "arena", ref: s.mkey }, { onConflict: "user_id,theme", ignoreDuplicates: true });
   }
   s.ladder = L;
 }

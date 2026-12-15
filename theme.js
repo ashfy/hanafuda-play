@@ -28,7 +28,10 @@ const PACKS=[{id:'pack:ka1-goko',n:'Paket Gokō · 5 Cahaya',set:'ka1',cards:[0,
  {id:'pack:ka2-isc',n:'Paket Ino-Shika-Chō',set:'ka2',cards:[20,24,36],idr:39000},
  {id:'pack:ka2-tane',n:'Paket Tane · 8 hewan',set:'ka2',cards:[4,12,16,20,24,29,36,41],idr:99000}];
 const ART_PRICE={idr:15000};
-const ARTS=ART_SETS.flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c})));
+/* reward skins: not sold, earned in Arena Musim by reaching Hikari in that mode (the server grants them) */
+const REWARD_SETS=[{id:'ameninja',mode:'ninja',cards:[40],n:'Ame Ninja',e:'Ame Ninja'},{id:'amesamurai',mode:'samurai',cards:[40],n:'Ame Samurai',e:'Ame Samurai'},{id:'ameshogun',mode:'emperor2',cards:[40],n:'Ame Shogun',e:'Ame Shogun'}];
+const ARTS=[...ART_SETS,...REWARD_SETS].flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c,reward:!!s.mode})));
+const rewardOf=aid=>{const a=ARTS.find(x=>x.id===aid);return a&&a.reward?REWARD_SETS.find(r=>r.id===a.set):null};
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const EMPTY={owned:[],arts:[],keys:{},admin:false};
@@ -92,7 +95,7 @@ function loadArt(aid){
   const [card,pop]=idx.map(([s,l])=>URL.createObjectURL(new Blob([plain.slice(o+s,o+s+l)],{type:'image/webp'})));
   return AURL[aid]={card,pop}})().finally(()=>{delete ALOAD[aid]})}
 const artPreview=aid=>{const a=ARTS.find(x=>x.id===aid);return a?`arts/${a.set}/${a.cid}.webp`:''};
-const artName=(aid,en)=>{const a=ARTS.find(x=>x.id===aid);return a?ART_NAMES[a.cid][en?1:0]:''};
+const artName=(aid,en)=>{const a=ARTS.find(x=>x.id===aid),r=rewardOf(aid);return r?r[en?'e':'n']:a?ART_NAMES[a.cid][en?1:0]:''};
 const artPrice=packId=>{const c='idr';const v=packId?PACKS.find(p=>p.id===packId)[c]:ART_PRICE[c];return money(c,v)};
 let WORN={};
 function readyArts(){const ids=[...new Set(DECKIDS.map(artOf).filter(Boolean))];WORN={};
@@ -130,6 +133,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
-window.HPO_THEME={storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
