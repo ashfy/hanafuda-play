@@ -748,10 +748,10 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
   <section class="band"><div class="wrap">
     <a class="back" href="#menu">← Menu</a>
     <h2>Toko</h2>
-    <p class="lead">Semua mode permainan tetap gratis. Artwork dan tema hanya mengubah tampilan kartu, tanpa keuntungan dalam permainan.</p>
+    <p class="lead">Semua mode permainan tetap gratis. Skin dan tema hanya mengubah tampilan kartu, tanpa keuntungan dalam permainan.</p>
     <div class="tpay" id="tpay" hidden></div>
     <div class="thero" id="thero"></div>
-    <div class="ttabs" id="ttabs" role="tablist"><button data-tab="art">Artwork</button><button data-tab="mine">Milikku</button></div>
+    <div class="ttabs" id="ttabs" role="tablist"><button data-tab="art">Skin</button><button data-tab="mine">Milikku</button></div>
     <div data-tp="art"><div id="artsets"></div></div>
     <div data-tp="tema" hidden>
       <p class="small" id="tcur"></p>
@@ -760,7 +760,7 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     </div>
     <div data-tp="mine" hidden><div id="tmine"></div></div>
     <details class="thow"><summary>Cara membeli &amp; syarat</summary>
-    <ol class="tsteps"><li>Ketuk artwork atau tema untuk melihatnya lebih dekat.</li><li>Ketuk <b>Beli</b>, lalu masuk dengan Google.</li><li>Bayar lewat QRIS, GoPay, atau Virtual Account bank.</li><li>Barang terbuka otomatis di akunmu. Artwork langsung dipakai; tema bisa dipilih kapan saja.</li></ol>
+    <ol class="tsteps"><li>Ketuk skin atau tema untuk melihatnya lebih dekat.</li><li>Ketuk <b>Beli</b>, lalu masuk dengan Google.</li><li>Bayar lewat QRIS, GoPay, atau Virtual Account bank.</li><li>Barang terbuka otomatis di akunmu. Skin langsung dipakai; tema bisa dipilih kapan saja.</li></ol>
     <p class="small">Sekali bayar, bukan langganan. Harga sudah termasuk biaya. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a> · <a href="privacy.html">Kebijakan privasi</a></p></details>
   </div></section>
   <div id="asheet" class="asheet" hidden><div class="asbox"><button class="asx" aria-label="Tutup">×</button><div class="asbody"></div></div></div>
@@ -770,10 +770,10 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#menu">← Menu</a>
     <h2>Dukung Hanafuda Play</h2>
-    <p class="lead">Gratis dan tanpa iklan. Setiap dukungan membiayai server dan artwork baru. <span style="white-space:nowrap">ありがとう</span></p>
+    <p class="lead">Gratis dan tanpa iklan. Setiap dukungan membiayai server dan skin baru. <span style="white-space:nowrap">ありがとう</span></p>
     <div class="dsup" id="dsup"><span class="dseal">援</span><span><b>Lencana Pendukung</b><span id="dsupT">Muncul di kartu profilmu setelah pembelian pertama. Terlihat oleh teman dan lawan.</span></span></div>
-    <h3 class="sub">Artwork terbaru</h3>
-    <a class="dstrip" id="dstrip" href="#toko" aria-label="Lihat artwork di Toko"></a>
+    <h3 class="sub">Skin terbaru</h3>
+    <a class="dstrip" id="dstrip" href="#toko" aria-label="Lihat skin di Toko"></a>
     <a class="btn pri dgo" href="#toko">Buka Toko · mulai <span id="dfrom">Rp15.000</span></a>
     <h3 class="sub">Bantu tanpa bayar</h3>
     <ul class="dfree">
@@ -781,7 +781,7 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
      <li><a href="#teman"><i>友</i><b>Ajak teman main</b><em>Teman ›</em></a></li>
     </ul>
     <div id="donwrap"><h3 class="sub">Donasi sukarela</h3><div class="dons" id="dons"></div></div>
-    <p class="small">Semua mode permainan tetap gratis. Artwork dan tema hanya mengubah tampilan, tanpa keuntungan dalam permainan. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a></p>
+    <p class="small">Semua mode permainan tetap gratis. Skin dan tema hanya mengubah tampilan, tanpa keuntungan dalam permainan. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a></p>
   </div></section>
 </div>
 
@@ -892,7 +892,7 @@ const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(asyn
 const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung'],['toko','店','Toko']];
-const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Artwork kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
+const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
 async function checkResume(){const box=$('#resume');let has=false;try{has=!!(sessionStorage.getItem('hpo-tab')==='1'?sessionStorage:localStorage).getItem('hpo-auth')}catch(e){}
@@ -978,7 +978,7 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
  for(let i=0;i<tries;i++){let r;try{r=await TH.shop(orderId?{action:'confirm',order_id:orderId}:{action:'confirm'})}catch(e){r=null}
   const os=(r&&r.orders)||[],paid=os.find(o=>o.status==='paid'),pend=os.find(o=>o.status==='pending'),bad=os.find(o=>['deny','cancel','expire','failure'].includes(o.status));
   if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme),pk=TH.PACKS.find(x=>x.id===paid.theme);
-  if(pk||/^art:/.test(paid.theme))show('ok',`Pembayaran berhasil! ${pk?'<b>'+esc(pk.n)+'</b>':'Artwork <b>'+esc(TH.artName(paid.theme))+'</b>'} sudah terbuka dan langsung dipakai di kartumu. Atur di Koleksi kapan saja.`);
+  if(pk||/^art:/.test(paid.theme))show('ok',`Pembayaran berhasil! ${pk?'<b>'+esc(pk.n)+'</b>':'Skin <b>'+esc(TH.artName(paid.theme))+'</b>'} sudah terbuka dan langsung dipakai di kartumu. Atur di Koleksi kapan saja.`);
   else show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
   if(bad&&!pend){show('bad','Pembayaran dibatalkan atau kedaluwarsa. Tidak ada tagihan yang masuk.');return}
   if(!os.length){if(box)box.hidden=true;return}
@@ -1084,7 +1084,7 @@ function renderHero(){const N=TH.ART_SETS[TH.ART_SETS.length-1],pg=TH.PACKS.find
  const fanA=(set,cs)=>cs.slice(0,5).map((c,i,arr)=>`<img src="${TH.artPreview(`art:${set}-${c}`)}" alt="" style="--r:${(i-(arr.length-1)/2)*11}deg;--y:${Math.abs(i-(arr.length-1)/2)*9}px">`).join('');
  const fanT=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*11}deg;--y:${Math.abs(i-2)*9}px">`).join('');
  const slides=[
-  `<div class="hs h1"><div class="hf">${fanA(N.id,[20,24,36,29,41])}</div><div class="ht"><em>Baru</em><b>8 artwork hewan</b><span>Uguisu sampai Babi Hutan, digambar ulang dan menembus bingkai. Ada Paket Tane.</span><button data-apk="pack:ka2-tane">Lihat Paket Tane</button></div></div>`,
+  `<div class="hs h1"><div class="hf">${fanA(N.id,[20,24,36,29,41])}</div><div class="ht"><em>Baru</em><b>8 skin hewan</b><span>Uguisu sampai Babi Hutan, digambar ulang dan menembus bingkai. Ada Paket Tane.</span><button data-apk="pack:ka2-tane">Lihat Paket Tane</button></div></div>`,
   `<div class="hs h2"><div class="hf">${fanA(pg.set,pg.cards)}</div><div class="ht"><em>Paket hemat</em><b>${esc(pg.n.split(' · ')[0])}</b><span>5 kartu Cahaya. Hemat ${rb(packSave(pg))} dibanding beli satuan.</span><button data-apk="${pg.id}">${packOwn(pg)?'Sudah milikmu ✓':'Lihat paket · '+rb(pg.idr)}</button></div></div>`];
  const h=$('#thero');h.innerHTML=`<div class="hsl">${slides.join('')}</div><div class="hdots">${slides.map((_,i)=>`<i data-hd="${i}"></i>`).join('')}</div>`;
  const sl=h.querySelector('.hsl'),dots=[...h.querySelectorAll('[data-hd]')];
@@ -1094,8 +1094,8 @@ function renderHero(){const N=TH.ART_SETS[TH.ART_SETS.length-1],pg=TH.PACKS.find
 /* Milikku: everything the player owns, with wear / use buttons */
 function renderMine(){const arts=TH.ARTS.filter(a=>TH.ownsArt(a.id)),ths=TH.LIST.filter(t=>TH.usable(t.id)&&!TH.FREE.includes(t.id)),act=TH.active();
  const u=window.HPO_ON&&HPO_ON.user();
- $('#tmine').innerHTML=(!arts.length&&!ths.length)?`<p class="tempty">${u?'Belum ada yang dibeli. Lihat tab <b>Artwork</b>.':'Masuk dengan Google untuk melihat barang milikmu.'}</p>`:
-  (arts.length?`<h3 class="sub">Artwork (${arts.length})</h3><div class="agrid">${arts.map(a=>artTile(a,false)).join('')}</div>`:'')+
+ $('#tmine').innerHTML=(!arts.length&&!ths.length)?`<p class="tempty">${u?'Belum ada yang dibeli. Lihat tab <b>Skin</b>.':'Masuk dengan Google untuk melihat barang milikmu.'}</p>`:
+  (arts.length?`<h3 class="sub">Skin (${arts.length})</h3><div class="agrid">${arts.map(a=>artTile(a,false)).join('')}</div>`:'')+
   (ths.length?`<h3 class="sub">Tema (${ths.length})</h3><div class="pgrid">${ths.map(t=>`<article class="pc own"><button class="pcv" data-see="${t.id}"><img src="${TH.preview(t.id,0)}" alt="" loading="lazy"><img src="${TH.preview(t.id,44)}" alt="" loading="lazy"><img src="${TH.preview(t.id,8)}" alt="" loading="lazy"></button><b>${esc(TH.name(t))}</b><small>${act===t.id?'Sedang dipakai':'Milikmu'}</small><div class="pcb">${act===t.id?'<button data-use="">Lepas</button>':`<button data-use="${t.id}">Pakai</button>`}</div></article>`).join('')}</div>`:'');
  artClean($('#tmine'))}
 let tokoTab=sessionStorage.getItem('hpo-ttab')||'art';if(tokoTab==='tema')tokoTab='art';
@@ -1112,7 +1112,7 @@ function miniTable(a){const m=Math.floor(a.cid/4),mate=m*4+(a.cid%4===3?2:3),cc=
 function artSheet(id){const rw=TH.rewardOf(id),a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artPick(a.cid)===id,S=TH.ART_SETS.find(x=>x.id===a.set);
  const packs=TH.PACKS.filter(p=>p.cards.includes(a.cid)&&p.set===a.set&&!packOwn(p));
  openSheet(`<div class="asfig"><img class="asbig" data-azoom="${id}" src="${TH.artPreview(id)}" alt=""><figure><img src="cards/${a.cid}.webp" alt=""><figcaption>Klasik</figcaption></figure></div>
-<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Artwork satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema Klasik${rw?` · Hadiah Hikari Arena Musim (${esc(rw.n.replace('Ame ',''))} Mode)`:own?' · Dibeli di Toko':''}</p>
+<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Skin satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema Klasik${rw?` · Hadiah Hikari Arena Musim (${esc(rw.n.replace('Ame ',''))} Mode)`:own?' · Dibeli di Toko':''}</p>
 <div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):rw?'<span class="tnote">🔒 Capai Hikari di Arena Musim untuk mendapatkannya</span>':`<button data-buy="${id}">Beli · ${TH.artPrice()}</button>`}</div>
 ${!own&&packs.length?packs.map(pk=>`<div class="aspk"><span>Kartu ini juga ada di <b>${esc(pk.n.split(' · ')[0])}</b> (${pk.cards.length} kartu) · hemat ${rb(packSave(pk))}</span><button class="alt" data-apk="${pk.id}">Lihat paket</button></div>`).join(''):''}
 <h4 class="mth">Begini tampilannya saat bermain</h4>${miniTable(a)}<p class="tnote">${own?'Kartu ini':rw?'Setelah didapat, kartu ini':'Setelah dibeli, kartu ini'} otomatis tampil di tangan, meja, dan tumpukan tangkapanmu di semua mode.</p>
@@ -1358,7 +1358,7 @@ function actHTML(a){const m=a.m||{},t=ago(a.at);
  if(a.k==='dojo')return `<li><i>${['松','梅','桜','藤','菖','牡','萩','芒','菊','紅','柳','桐'][m.i]||'道'}</i><div><b>Menamatkan ${esc(DOJOS[m.i]||'Dojo')}</b><small>Story · ${t}</small></div></li>`;
  if(a.k==='story')return `<li><i>道</i><div><b>Menamatkan semua 12 dojo Story</b><small>Story · ${t}</small></div></li>`;
  if(a.k==='own'){const id=String(m.t||'');let nm='',im='';
-  if(id==='*')nm='semua tema kartu';else if(/^art:/.test(id)&&TH){nm='artwork '+TH.artName(id);im=TH.artPreview(id)}else if(/^pack:/.test(id))nm='paket artwork';else{const x=TH&&TH.LIST.find(q=>q.id===id);nm='tema '+(x?x.n:id)}
+  if(id==='*')nm='semua tema kartu';else if(/^art:/.test(id)&&TH){nm='skin '+TH.artName(id);im=TH.artPreview(id)}else if(/^pack:/.test(id))nm='paket skin';else{const x=TH&&TH.LIST.find(q=>q.id===id);nm='tema '+(x?x.n:id)}
   return `<li><i>${im?`<img src="${esc(im)}" alt="">`:'札'}</i><div><b>Membuka ${esc(nm)}</b><small>Koleksi · ${t}</small></div></li>`}
  return ''}
 async function renderPemain(){const root=$('#pmRoot');if(!root)return;
