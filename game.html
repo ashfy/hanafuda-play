@@ -974,7 +974,7 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
  const notes=[],OM=(r.mults||[]).map(m=>m==='seven'?'7 poin atau lebih':/^kmul/.test(m)?['Pengali Koi-Koi','×'+m.slice(4)]:/^bushido/.test(m)?['Bushido ronde '+g.round,'×'+m.slice(7)]:TKO(w?'Kamu':g.ai.s));if(r.cut)OM.push(['Potongan Emperor','−'+r.cut]);
  const extra=w===null||r.special?'':arenaSum(r);
  const body=w===null?'':r.special?`<ul class="yl"><li><span>${r.special==='teshi'?'Teshi — 4 kartu sebulan di tangan':'Kuttsuki — 4 pasang di tangan'}</span><b>6 poin</b></li></ul>${cg(ids(r.cards),'big')}`:ycards(g.cap[w])+extra+sumBox(r.base!=null?r.base:score(g.cap[w]),OM,r.pts);
- const skipSum=w===0&&!r.special&&g.sawStop===g.round&&!v.arena;
+ const skipSum=w===0&&!r.special&&g.sawStop===g.round;
  if(v.phase==='over'){const friend=!v.ranked&&!v.bot&&!v.arena;if(!friend)stopOnline();const won=v.coins[0]>v.coins[1],draw=v.coins[0]===v.coins[1];
   if(!skipSum)await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} ${r.pay<0?'−'+(-r.pay):'+'+r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Lihat hasil akhir</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok','Lihat hasil akhir','pri']]);if(g!==G)return;await flyCoins();if(g!==G)return;
   await victory(won?'win':draw?'draw':'lose',won?'Kamu menang!':draw?'Seri':`${g.ai.s} menang`,won?`${g.ai.s} dikalahkan`:draw?'':'Coba lagi di pertandingan berikutnya.',v.coins[0]);if(g!==G)return;
