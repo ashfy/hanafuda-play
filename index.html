@@ -1082,7 +1082,7 @@ function renderHero(){const N=TH.ART_SETS[TH.ART_SETS.length-1],pg=TH.PACKS.find
  sl.onscroll=mark;mark();clearInterval(heroT);
  heroT=setInterval(()=>{if(location.hash!=='#toko'){clearInterval(heroT);return}if(document.hidden||h.matches(':hover'))return;const k=(Math.round(sl.scrollLeft/sl.clientWidth)+1)%slides.length;sl.scrollTo({left:k*sl.clientWidth,behavior:'smooth'})},6000)}
 /* Milikku: everything the player owns, with wear / use buttons */
-function renderMine(){const arts=TH.ARTS.filter(a=>TH.ownsArt(a.id)),ths=TH.LIST.filter(t=>TH.owns(t.id)),act=TH.active();
+function renderMine(){const arts=TH.ARTS.filter(a=>TH.ownsArt(a.id)),ths=TH.LIST.filter(t=>TH.usable(t.id)&&!TH.FREE.includes(t.id)),act=TH.active();
  const u=window.HPO_ON&&HPO_ON.user();
  $('#tmine').innerHTML=(!arts.length&&!ths.length)?`<p class="tempty">${u?'Belum ada yang dibeli. Lihat tab <b>Artwork</b>.':'Masuk dengan Google untuk melihat barang milikmu.'}</p>`:
   (arts.length?`<h3 class="sub">Artwork (${arts.length})</h3><div class="agrid">${arts.map(a=>artTile(a,false)).join('')}</div>`:'')+
