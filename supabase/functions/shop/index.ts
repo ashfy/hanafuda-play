@@ -43,7 +43,7 @@ const PACKS: Record<string, { n: string; set: string; cards: number[]; price: nu
   "pack:ka2-tane": { n: "Paket Tane", set: "ka2", cards: [4, 12, 16, 20, 24, 29, 36, 41], price: 99000 },
 };
 const ART_PRICE = 15000;
-// reward skins: never sold, granted by the room function when a player reaches Hikari in Arena Musim (admin grant still works)
+// reward skins: never sold, granted by the database trigger arena_hikari_reward when a player reaches Hikari in Arena Musim (admin grant still works)
 const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40"];
 const ARTS = [...Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`)), ...REWARD_ARTS];
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)
