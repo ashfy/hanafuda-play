@@ -5,7 +5,7 @@ if(window.HPO_SND)return;
 /* ---------- settings ---------- */
 const DEF={bgmStyle:'random',sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal',vib:true,hint:true};
 const KEY='hpo-set';let S=load(),subs=[];
-function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){o={...DEF}}if(!o.bgmV){o.bgmStyle='random';o.bgmV=2}return o}
+function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){o={...DEF}}if((o.bgmV||0)<3){o.bgmStyle='random';o.bgmV=3}return o}
 addEventListener('storage',e=>{if(e.key===KEY){S=load();apply();subs.forEach(f=>f(S))}});
 const SET={get:()=>S,set(p){S=Object.assign({},S,p);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}apply();subs.forEach(f=>f(S))},on(f){subs.push(f)},
  speed:()=>S.speed==='fast'?.55:1};
@@ -182,23 +182,18 @@ const STYLES={
    const m=this.f[fb][i];if(m!=null){shami(N(sc(IN,m,62)),t,.17,.3);if(i%4===0)flute(N(sc(IN,m,74)),t,E*1.6,.04)}}}
 };
 let style=null;
-/* recorded/rendered BGM files (original compositions rendered with the FluidR3 GM soundfont, MIT) */
-const FILES={matsuri:{name:'Matsuri',src:'bgm/matsuri.mp3',ls:2.0689655172,le:2.0689655172+82.7586206897,gain:3},
- kassen:{name:'Kassen',src:'bgm/kassen.mp3',ls:1.5789473684,le:1.5789473684+63.1578947368,gain:3},
- edo:{name:'Edo no Machi',src:'bgm/edo.mp3',ls:2.4,le:2.4+96,gain:3},
- ninja:{name:'Ninja',src:'bgm/ninja.mp3',ls:1.6901408451,le:1.6901408451+67.6056338028,gain:3},
- kaminari:{name:'Kaminari',src:'bgm/kaminari.mp3',ls:1.6216216216,le:1.6216216216+64.8648648649,gain:3},
- kitsune:{name:'Kitsune',src:'bgm/kitsune.mp3',ls:1.7910447761,le:1.7910447761+71.6417910448,gain:3}};
+/* BGM file: J Edo (from Zaenal). st = play from, ls..le = loop region (40 bars @122.1 BPM) */
+const FILES={jedo:{name:'Edo',src:'bgm/jedo.mp3',st:0,ls:15.745,le:94.369,gain:2.1}};
 /* random playlist: pick a track (not the same as last time), play it twice through, then crossfade to another */
 let lastPick=null,nextTimer=0;
-function pickFile(){const ks=Object.keys(FILES).filter(k=>k!==lastPick);const k=ks[Math.floor(Math.random()*ks.length)];lastPick=k;try{sessionStorage.setItem('hpo-bgm-last',k)}catch(e){}return FILES[k]}
+function pickFile(){const ks=Object.keys(FILES).filter(k=>k!==lastPick);const ks2=ks.length?ks:Object.keys(FILES),k=ks2[Math.floor(Math.random()*ks2.length)];lastPick=k;try{sessionStorage.setItem('hpo-bgm-last',k)}catch(e){}return FILES[k]}
 try{lastPick=sessionStorage.getItem('hpo-bgm-last')}catch(e){}
 let fileSrc=null;const fileBufs={};
 function loadFile(F){if(fileBufs[F.src])return fileBufs[F.src];
  return fileBufs[F.src]=fetch(F.src).then(r=>{if(!r.ok)throw new Error('bgm');return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).catch(e=>{delete fileBufs[F.src];throw e})}
 function startFile(F,xfade){if(fileSrc&&!xfade)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||(fileSrc&&!xfade))return;if(xfade)stopFile(2.5);
  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;src.loopStart=F.ls;src.loopEnd=Math.min(F.le,buf.duration);
- const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,F.ls);fileSrc={src,g,F};clearTimeout(nextTimer);if(S.bgmStyle==='random')nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},((F.le-F.ls)*2+F.ls)*1000)}).catch(()=>{})}
+ const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,F.st!=null?F.st:F.ls);fileSrc={src,g,F};clearTimeout(nextTimer);if(S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},((F.le-F.ls)*2+F.ls)*1000)}).catch(()=>{})}
 function stopFile(fd=.6){clearTimeout(nextTimer);if(!fileSrc)return;const{src,g}=fileSrc;fileSrc=null;try{const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||1,t);g.gain.exponentialRampToValueAtTime(.0001,t+fd);src.stop(t+fd+.1)}catch(e){}}
 function startLoop(){if(!ctx||ctx.state!=='running')return;const rnd=S.bgmStyle==='random'||(!FILES[S.bgmStyle]&&!STYLES[S.bgmStyle]);const F=rnd?null:FILES[S.bgmStyle];if(rnd||F){if(fileSrc&&F&&fileSrc.F!==F)stopFile();if(!fileSrc)startFile(F||pickFile());return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
 function stopLoop(){clearInterval(bgmTimer);bgmTimer=0;stopFile()}
