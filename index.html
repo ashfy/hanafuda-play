@@ -1125,7 +1125,7 @@ async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.
  if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#developer')return;if(TH.isAdmin())renderDev();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
  const M=ARENA.mode(dvMode);dvMode=M.id;
  if(!b.querySelector('#dvSeg'))b.innerHTML=`<h3 class="sub">Arena uji</h3><p class="small">Coba mode musiman lawan bot kapan saja, tidak tergantung bulan atau tanggal 5. Tiap mode punya tangga uji sendiri, terpisah dari tangga asli dan tidak muncul di papan peringkat.</p><div class="seg" id="dvSeg"></div><div id="dvHero"></div><div id="dvMe"></div><div id="dvQ"></div><p class="small err" id="dvMsg"></p>`;
- $('#dvSeg').innerHTML=ARENA.MODES.map(x=>`<button data-dm="${x.id}" class="${x.id===M.id?'on':''}">${x.k} ${x.n}</button>`).join('');
+ $('#dvSeg').innerHTML=(ARENA.DEV||ARENA.MODES).map(x=>`<button data-dm="${x.id}" class="${x.id===M.id?'on':''}">${x.k} ${x.n}</button>`).join('');
  $('#dvHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">Uji developer · ${M.tag}</span><h3>${M.n} Mode</h3><ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
  $('#dvQ').innerHTML='';const me=$('#dvMe');me.innerHTML='<p class="small">Memuat…</p>';
  b.onclick=async e=>{const t=e.target.closest('[data-dm]');if(t){dvMode=t.dataset.dm;ls.set('hpo-dvmode',dvMode);$('#dvMsg').textContent='';renderDev();return}

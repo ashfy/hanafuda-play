@@ -65,8 +65,9 @@ const score = (ids: number[]) => yaku(ids).reduce((a, y) => a + y[1], 0);
 // One mode per month (WIB), three modes in a fixed order: Jan Ninja, Feb Samurai, Mar Emperor, Apr Ninja, ...
 // The arena is open from the 5th to the end of the month; the 1st-4th is a break ("coming soon").
 const BANK_ = 60000, ADD_ = 10000;
-type Mode = "ninja" | "samurai" | "emperor";
-const MODES: Mode[] = ["ninja", "samurai", "emperor"];
+type Mode = "ninja" | "samurai" | "emperor" | "emperor2";
+const MODES: Mode[] = ["ninja", "samurai", "emperor"]; // the monthly rotation
+const DEV_MODES: Mode[] = [...MODES, "emperor2"];       // Developer only: modes still on trial
 function seasonNow(now = Date.now()) {
   const d = new Date(now + 7 * 3600e3); // WIB
   const y = d.getUTCFullYear(), m = d.getUTCMonth();
@@ -77,7 +78,10 @@ const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: n
   ninja: { rounds: 3, coins: 20, bank: 20000, add: 4000 },
   samurai: { rounds: 0, coins: 20, bank: BANK_, add: ADD_ }, // 0 = no round limit: play until someone is bankrupt
   emperor: { rounds: 6, coins: 50, bank: BANK_, add: ADD_ },
+  emperor2: { rounds: 6, coins: 50, bank: BANK_, add: ADD_ },
 };
+// Emperor v2 (Developer trial, Zaenal 15 Dec): the yaku total at stop, times (own Koi-Koi + 1): 1 koi ×2, 2 koi ×3, ...;
+// no "7 points or more ×2", no cuts; the opponent's Koi-Koi still doubles.
 // Emperor: every yaku ever reached in the round keeps counting. Each Koi-Koi closes a stage whose value is
 // the sum of all yaku reached so far; the payout is the sum of all stages, the last one included.
 // e.g. Sankō → koi → Ame-Shikō → koi → Gokō = 5 + (5+7) + (5+7+10) = 39
@@ -202,6 +206,10 @@ function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
       // Emperor: stacked stages, no "7 points or more" doubling; the opponent's Koi-Koi doubles, then the cuts
       const e = emperorPts(s, w); stages = e.stages; cuts = e.cuts; base = e.base; cut = e.cut; pts = e.pts;
       if (e.x2) mults.push("koi");
+    } else if (s.mode === "emperor2") {
+      pts = base = score(s.cap[w]);
+      if (s.koi[w]) { pts *= s.koi[w] + 1; mults.push("kmul" + (s.koi[w] + 1)); }
+      if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
     } else {
       pts = base = score(s.cap[w]);
       if (pts >= 7) { pts *= 2; mults.push("seven"); } if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
@@ -304,6 +312,16 @@ function empKoi(s: S, sharp: boolean): boolean {
   if (n < 2) return now < 12 && Math.random() < 0.8;    // the cut still bites: one more stage is worth a lot
   return now < 20 && hand >= 4 && Math.random() < 0.5;
 }
+// Emperor v2: every Koi-Koi raises the multiplier, so a sharp bot keeps going while it has cards to spare,
+// and takes the points once the opponent has called Koi-Koi (its stop is doubled then).
+function emp2Koi(s: S, sharp: boolean): boolean {
+  const hand = s.hands[1].length, tot = score(s.cap[1]);
+  if (hand < 2) return false;
+  if (!sharp) return hand >= 3 && Math.random() < 0.5;
+  if (s.koi[0]) return false;
+  if (hand < 3) return false;
+  return tot * (s.koi[1] + 1) < 15 && Math.random() < 0.7;
+}
 function botStep(s: S) {
   const sharp = Math.random() < (s.botD ?? 0.6);
   if (s.phase === "play") {
@@ -321,7 +339,7 @@ function botStep(s: S) {
     return act(s, 1, { action: "choose", target: t });
   }
   if (s.phase === "decide") {
-    const tot = score(s.cap[1]), koi = s.mode === "emperor" ? empKoi(s, sharp) : tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
+    const tot = score(s.cap[1]), koi = s.mode === "emperor" ? empKoi(s, sharp) : s.mode === "emperor2" ? emp2Koi(s, sharp) : tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
     return act(s, 1, { action: "decide", stop: !koi });
   }
 }
@@ -528,7 +546,7 @@ Deno.serve(async (req) => {
     if (b.action === "aq_dev" || b.action === "aq_dev_reset") {
       const { data: adm } = await admin.from("shop_admins").select("user_id").eq("user_id", uid).maybeSingle();
       if (!adm) throw new Bad("khusus developer", 403);
-      const mode = MODES.includes(b.mode as Mode) ? (b.mode as Mode) : seasonNow().mode, dk = "dev-" + mode;
+      const mode = DEV_MODES.includes(b.mode as Mode) ? (b.mode as Mode) : seasonNow().mode, dk = "dev-" + mode;
       if (b.action === "aq_dev_reset") { await admin.from("arena_players").delete().eq("user_id", uid).eq("mkey", dk); return json({ ok: true }); }
       const me = await arenaRow(uid, dk), tier = me ? me.tier : 0; // the bot follows the test tier
       const room = await makeRoom(uid, cleanName(b.name), null, "Bot " + BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], 6, 30, false, [0.35, 0.55, 0.75, 0.95][tier], 0, mode, true);
