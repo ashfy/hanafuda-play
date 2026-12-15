@@ -7,7 +7,10 @@ const DEF={bgmStyle:'random',sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal'
 const KEY='hpo-set';let S=load(),subs=[];
 function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){o={...DEF}}if((o.bgmV||0)<3){o.bgmStyle='random';o.bgmV=3}return o}
 addEventListener('storage',e=>{if(e.key===KEY){S=load();apply();subs.forEach(f=>f(S))}});
-const SET={get:()=>S,set(p){S=Object.assign({},S,p);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}apply();subs.forEach(f=>f(S))},on(f){subs.push(f)},
+let saveT=0;const saveNow=()=>{clearTimeout(saveT);saveT=0;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+addEventListener('pagehide',()=>{if(saveT)saveNow()});
+/* lazy=true (slider drag): apply at once, write storage once the drag settles */
+const SET={get:()=>S,set(p,lazy){S=Object.assign({},S,p);if(lazy){clearTimeout(saveT);saveT=setTimeout(saveNow,250)}else saveNow();apply();subs.forEach(f=>f(S))},on(f){subs.push(f)},
  speed:()=>S.speed==='fast'?.55:1};
 
 /* ---------- audio graph ---------- */
@@ -195,7 +198,7 @@ function loadFile(F){if(fileBufs[F.src])return fileBufs[F.src];
  return fileBufs[F.src]=fetch(F.src).then(r=>{if(!r.ok)throw new Error('bgm');return r.arrayBuffer()}).then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).catch(e=>{delete fileBufs[F.src];throw e})}
 function startFile(F,xfade){if(fileSrc&&!xfade)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||(fileSrc&&!xfade))return;if(xfade)stopFile(2.5);
  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;src.loopStart=F.ls;src.loopEnd=Math.min(F.le,buf.duration);
- const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,F.st!=null?F.st:F.ls);fileSrc={src,g,F};clearTimeout(nextTimer);if(S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},((F.le-F.ls)*2+F.ls)*1000)}).catch(()=>{})}
+ const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,F.st!=null?F.st:F.ls);fileSrc={src,g,F};/* a decoded track is ~40MB: keep only the one playing */for(const k in fileBufs)if(k!==F.src)setTimeout(()=>{if(!fileSrc||fileSrc.F.src!==k)delete fileBufs[k]},4000);clearTimeout(nextTimer);if(S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},((F.le-F.ls)*2+F.ls)*1000)}).catch(()=>{})}
 function stopFile(fd=.6){clearTimeout(nextTimer);if(!fileSrc)return;const{src,g}=fileSrc;fileSrc=null;try{const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||1,t);g.gain.exponentialRampToValueAtTime(.0001,t+fd);src.stop(t+fd+.1)}catch(e){}}
 function startLoop(){if(!ctx||ctx.state!=='running')return;const rnd=S.bgmStyle==='random'||(!FILES[S.bgmStyle]&&!STYLES[S.bgmStyle]);const F=rnd?null:FILES[S.bgmStyle];if(rnd||F){if(fileSrc&&F&&fileSrc.F!==F)stopFile();if(!fileSrc)startFile(F||pickFile());return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
 function stopLoop(){clearInterval(bgmTimer);bgmTimer=0;stopFile()}
@@ -225,7 +228,7 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   <div class="sp-row"><span><b>Bantuan pasangan</b><small>Kedipan kuning pada kartu yang punya pasangan</small></span><button class="sp-tg${s.hint?' on':''}" data-t="hint" role="switch" aria-checked="${s.hint}"><i></i></button></div>
   ${lang?`<div class="sp-row"><span><b>Bahasa</b></span><div class="sp-seg"><button data-lg="id" class="${cur==='id'?'on':''}">ID</button><button data-lg="en" class="${cur==='en'?'on':''}">EN</button></div></div>`:''}
   </div>`;
-  root.querySelectorAll('input[type=range]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent=r.value;const k=r.dataset.r,p={[k]:r.value/100};if(r.value>0)p[k+'On']=true;SET.set(p);const m=r.previousElementSibling;m.classList.toggle('off',!S[k+'On']);m.textContent=S[k+'On']?'🔊':'🔇'};r.onchange=()=>{if(r.dataset.r==='sfx')play('place')}})};
+  root.querySelectorAll('input[type=range]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent=r.value;const k=r.dataset.r,p={[k]:r.value/100};if(r.value>0)p[k+'On']=true;SET.set(p,true);const m=r.previousElementSibling;m.classList.toggle('off',!S[k+'On']);m.textContent=S[k+'On']?'🔊':'🔇'};r.onchange=()=>{if(r.dataset.r==='sfx')play('place')}})};
  root.onclick=e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.s){SET.set({[b.dataset.s]:!S[b.dataset.s]});play('tap');draw()}
   else if(b.dataset.sp){SET.set({speed:b.dataset.sp});play('tap');draw()}
