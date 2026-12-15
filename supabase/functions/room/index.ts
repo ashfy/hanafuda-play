@@ -129,7 +129,7 @@ interface S {
   // friend rooms: who has left the result screen, and which match of the room this is (rematches)
   gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean } | null;
   // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
-  arena?: boolean; mode?: Mode; mkey?: string; dev?: boolean; // dev: a developer's trial room, never on the ladder
+  arena?: boolean; mode?: Mode; mkey?: string; dev?: boolean; // dev: a developer's trial room, on its own test ladder (mkey dev-<mode>)
   ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[] } | null;
   // card artworks each player wears (card id -> art id, checked against theme_owned) and the keys of the
   // opponent-view copies (theme_keys 'artc:<set>-<cid>': card picture only, never the pop-out)
@@ -435,7 +435,7 @@ function arenaStep(x: ArenaRow, sc: number): ArenaRow & { up: boolean } {
   return y;
 }
 async function rateArena(roomId: string, s: S) {
-  if (!s.arena || s.ladder || !s.final || s.dev) return;
+  if (!s.arena || s.ladder || !s.final) return; // developer rooms go to their own test ladder (mkey dev-<mode>)
   const { error } = await admin.from("arena_matches").insert({ room_id: roomId, mkey: s.mkey, mode: s.mode, p0: s.players[0], p1: s.bot ? null : s.players[1], bot: !!s.bot, winner: s.final.winner, reason: s.final.reason });
   if (error) return; // already counted (another request got here first)
   const w = s.final.winner, L = { old: [0, 0], tier: [0, 0], streak: [0, 0], tw: [0, 0], up: [false, false] };
@@ -455,7 +455,7 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
   if (mode) { rounds = PRESET[mode].rounds; coins = PRESET[mode].coins; }
   let room: { id: string; code: string } | null = null;
   for (let i = 0; i < 5 && !room; i++) {
-    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot, tl, ...(mode ? { arena: true, mode, mkey: sea!.mkey, ...(dev ? { dev: true } : {}) } : {}) } }).select("id,code").single();
+    const { data, error } = await admin.from("rooms").insert({ code: mkCode(), host, guest, status: guest || bot ? "playing" : "waiting", settings: { rounds, coins, ranked, bot: !!bot, tl, ...(mode ? { arena: true, mode, mkey: dev ? "dev-" + mode : sea!.mkey, ...(dev ? { dev: true } : {}) } : {}) } }).select("id,code").single();
     if (!error) room = data;
   }
   if (!room) throw new Bad("gagal membuat ruangan", 500);
@@ -466,7 +466,7 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
   if (bot) { s.bot = true; s.botD = bot; s.players[1] = "bot"; }
   if (mode) {
     const P = PRESET[mode];
-    s.arena = true; s.mode = mode; s.mkey = sea!.mkey; s.timed = true; if (dev) s.dev = true; s.bank = P.bank; s.add = P.add; s.clock = [P.bank - P.add, P.bank - P.add];
+    s.arena = true; s.mode = mode; s.mkey = dev ? "dev-" + mode : sea!.mkey; s.timed = true; if (dev) s.dev = true; s.bank = P.bank; s.add = P.add; s.clock = [P.bank - P.add, P.bank - P.add];
   }
   const TL: Record<number, number[]> = { 1: [120000, 15000], 2: [60000, 10000], 3: [30000, 5000] };
   if (!ranked && TL[tl]) { s.timed = true; s.bank = TL[tl][0]; s.add = TL[tl][1]; s.clock = [s.bank - s.add, s.bank - s.add]; }
@@ -523,12 +523,14 @@ Deno.serve(async (req) => {
       return json({ room: room.id, code: room.code });
     }
 
-    /* Developer (shop admins only): try any seasonal mode against a bot on any day; never counted on the ladder */
-    if (b.action === "aq_dev") {
+    /* Developer (shop admins only): try any seasonal mode against a bot on any day, on a separate test ladder
+       per mode (arena_players.mkey = "dev-<mode>"), so the real ladder and its leaderboard are never touched */
+    if (b.action === "aq_dev" || b.action === "aq_dev_reset") {
       const { data: adm } = await admin.from("shop_admins").select("user_id").eq("user_id", uid).maybeSingle();
       if (!adm) throw new Bad("khusus developer", 403);
-      const mode = MODES.includes(b.mode as Mode) ? (b.mode as Mode) : seasonNow().mode;
-      const tier = [0, 1, 2, 3].includes(Number(b.tier)) ? Number(b.tier) : 0;
+      const mode = MODES.includes(b.mode as Mode) ? (b.mode as Mode) : seasonNow().mode, dk = "dev-" + mode;
+      if (b.action === "aq_dev_reset") { await admin.from("arena_players").delete().eq("user_id", uid).eq("mkey", dk); return json({ ok: true }); }
+      const me = await arenaRow(uid, dk), tier = me ? me.tier : 0; // the bot follows the test tier
       const room = await makeRoom(uid, cleanName(b.name), null, "Bot " + BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)], 6, 30, false, [0.35, 0.55, 0.75, 0.95][tier], 0, mode, true);
       return json({ status: "matched", room: room.id, code: room.code, bot: true, dev: true });
     }

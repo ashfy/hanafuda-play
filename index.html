@@ -1118,17 +1118,26 @@ function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
  d.hidden=false;log();d.onclick=e=>{if(e.target===d||e.target.closest('[data-a=x]'))d.hidden=true}}
 if(TH&&window.HPO_ON){const chk=()=>{const u=HPO_ON.user(),id=u?u.id:'';if(id!==thUid){thUid=id;thRefresh()}};HPO_ON.on(chk);setTimeout(chk,1500)}
 /* Developer page (shop admins only, checked again on the server): try any seasonal mode vs a bot, and the hidden themes */
-let dvTier=0,dvBusy=false;
-function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
+let dvMode=ls.get('hpo-dvmode','')||ARENA.now().mode.id,dvBusy=false;
+/* each mode has its own test ladder (arena_players.mkey = dev-<mode>), never on the real leaderboard */
+async function dvLoad(mode){const u=HPO_ON.user();try{const sb=await HPO_ON.client();const{data,error}=await sb.from('arena_players').select('*').eq('user_id',u.id).eq('mkey','dev-'+mode).maybeSingle();if(error)throw error;return data||{tier:0,streak:0,tier_wins:0,wins:0,losses:0,draws:0,games:0}}catch(e){return null}}
+async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
  if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#developer')return;if(TH.isAdmin())renderDev();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
- b.innerHTML=`<h3 class="sub">Coba mode musiman</h3><p class="small">Lawan bot kapan saja, tidak tergantung bulan atau tanggal 5. Hasilnya tidak dicatat ke tangga.</p>
-<p class="small"><b>Kekuatan bot</b></p><div class="seg" id="dvTier">${ARENA.TIERS.map((t,i)=>`<button data-t="${i}" class="${dvTier===i?'on':''}">${t.n}</button>`).join('')}</div>
-<div class="menu" id="dvModes">${ARENA.MODES.map(M=>`<button class="tile arn" data-m="${M.id}" data-k="${M.k}" style="text-align:left;font:inherit;cursor:pointer"><i>${M.k}</i><div><b>Coba ${M.n} Mode</b><span>${M.short}</span></div></button>`).join('')}</div><p class="small err" id="dvMsg"></p>`;
- b.onclick=async e=>{const t=e.target.closest('[data-t]');if(t){dvTier=+t.dataset.t;renderDev();return}
-  const m=e.target.closest('[data-m]');if(!m||dvBusy)return;dvBusy=true;$('#dvMsg').textContent='Menyiapkan meja…';
-  try{const r=await HPO_ON.call({action:'aq_dev',mode:m.dataset.m,tier:dvTier,name:arName()});ls.set('kk-online',{room:r.room,code:r.code});location.hash='main-online'}
+ const M=ARENA.mode(dvMode);dvMode=M.id;
+ if(!b.querySelector('#dvSeg'))b.innerHTML=`<h3 class="sub">Arena uji</h3><p class="small">Coba mode musiman lawan bot kapan saja, tidak tergantung bulan atau tanggal 5. Tiap mode punya tangga uji sendiri, terpisah dari tangga asli dan tidak muncul di papan peringkat.</p><div class="seg" id="dvSeg"></div><div id="dvHero"></div><div id="dvMe"></div><div id="dvQ"></div><p class="small err" id="dvMsg"></p>`;
+ $('#dvSeg').innerHTML=ARENA.MODES.map(x=>`<button data-dm="${x.id}" class="${x.id===M.id?'on':''}">${x.k} ${x.n}</button>`).join('');
+ $('#dvHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">Uji developer · ${M.tag}</span><h3>${M.n} Mode</h3><ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+ $('#dvQ').innerHTML='';const me=$('#dvMe');me.innerHTML='<p class="small">Memuat…</p>';
+ b.onclick=async e=>{const t=e.target.closest('[data-dm]');if(t){dvMode=t.dataset.dm;ls.set('hpo-dvmode',dvMode);$('#dvMsg').textContent='';renderDev();return}
+  if(dvBusy)return;
+  if(e.target.closest('[data-dv="reset"]')){if(!confirm(`Reset tangga uji ${M.n} Mode ke Kasu?`))return;dvBusy=true;try{await HPO_ON.call({action:'aq_dev_reset',mode:M.id});$('#dvMsg').textContent='';renderDev()}catch(err){$('#dvMsg').textContent=err.message||String(err)}finally{dvBusy=false}return}
+  if(!e.target.closest('[data-dv="go"]'))return;dvBusy=true;$('#dvMsg').textContent='Menyiapkan meja…';
+  try{const r=await HPO_ON.call({action:'aq_dev',mode:M.id,name:arName()});ls.set('kk-online',{room:r.room,code:r.code});location.hash='main-online'}
   catch(err){$('#dvMsg').textContent=err.message||String(err)}finally{setTimeout(()=>{dvBusy=false},1500)}};
- renderThemes()}
+ renderThemes();const m=await dvLoad(M.id);if(dvMode!==M.id||location.hash!=='#developer')return;
+ if(!m){me.innerHTML='<p>Gagal memuat tangga uji.</p>';}
+ else{const T=ARENA.TIERS[m.tier]||ARENA.TIERS[0];me.innerHTML=`<h3 class="sub">Tier uji ${M.n}</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>`;
+  $('#dvQ').innerHTML=`<button class="btn pri big" data-dv="go">🤖 Main lawan bot (${T.n})</button><p class="small" style="text-align:center">Kekuatan bot ikut tier ujimu.</p><p style="text-align:center"><button class="btn" data-dv="reset">↺ Reset tangga uji</button></p>`}}
 function renderKoleksi(){const Yc=ls.get('kk-yaku',{});renderThemes();renderKArts();thRefresh();
  $('#kyaku').innerHTML=Y.map(y=>{const k=y[0].split(' ').pop(),n=Yc[k]||0;return `<article class="yk${n?'':' lock'}"><header><b>${y[0]}</b><em>${y[1]} poin</em></header><p class="cnt">${n?`Sudah dibuat ${n}×`:'Belum pernah dibuat'}</p><div>${y[3].map(id=>img(id)).join('')}</div></article>`}).join('');
  $('#kseg').innerHTML=[['all','Semua'],['B','Cahaya'],['A','Hewan'],['R','Pita'],['C','Kasu']].map(([v,l])=>`<button data-f="${v}" class="${kf===v?'on':''}">${l}</button>`).join('');
