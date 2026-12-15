@@ -62,16 +62,19 @@ function yaku(ids: number[]): [string, number][] {
 const score = (ids: number[]) => yaku(ids).reduce((a, y) => a + y[1], 0);
 
 /* ---------------- Arena Musim: monthly seasonal modes ---------------- */
-// One mode per month (WIB), three modes in a fixed order: Jan Ninja, Feb Samurai, Mar Emperor, Apr Ninja, ...
-// The arena is open from the 5th to the end of the month; the 1st-4th is a break ("coming soon").
+// One mode per month (WIB). Rotation (Zaenal 15 Dec): Ninja, Samurai, Shogun, Matsuri; Emperor left the rotation.
+// December 2026 is Shogun; from January 2027: Jan Ninja, Feb Samurai, Mar Shogun, Apr Matsuri, May Ninja, ...
+// Matsuri is not built yet: its months stay closed. The arena is open from the 5th to the end of the month.
 const BANK_ = 60000, ADD_ = 10000;
 type Mode = "ninja" | "samurai" | "emperor" | "emperor2";
-const MODES: Mode[] = ["ninja", "samurai", "emperor"]; // the monthly rotation
-const DEV_MODES: Mode[] = [...MODES, "emperor2"];       // Developer only: modes still on trial
+const MODES: Mode[] = ["ninja", "samurai", "emperor2"]; // the modes in the monthly rotation (emperor2 = Shogun)
+const DEV_MODES: Mode[] = MODES;                          // Developer: any rotation mode, any day
+const ROT: (Mode | null)[] = ["ninja", "samurai", "emperor2", null]; // null = Matsuri, not built yet
 function seasonNow(now = Date.now()) {
   const d = new Date(now + 7 * 3600e3); // WIB
   const y = d.getUTCFullYear(), m = d.getUTCMonth();
-  return { mode: MODES[m % 3], mkey: `${y}-${String(m + 1).padStart(2, "0")}`, month: m, open: d.getUTCDate() >= 5 };
+  const mode = y === 2026 && m === 11 ? "emperor2" : ROT[m % 4];
+  return { mode: (mode || "ninja") as Mode, mkey: `${y}-${String(m + 1).padStart(2, "0")}`, month: m, open: !!mode && d.getUTCDate() >= 5 };
 }
 // rounds, starting coins, time bank and the bonus added each turn
 const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: number }> = {
@@ -557,7 +560,7 @@ Deno.serve(async (req) => {
     if (b.action === "aq_bot" || b.action === "aq_join" || b.action === "aq_poll" || b.action === "aq_leave") {
       if (isAnon) throw new Bad("Masuk dengan Google dulu untuk main Arena Musim.", 403);
       const sea = seasonNow(), name = cleanName(b.name);
-      if (!sea.open && b.action !== "aq_leave") throw new Bad("Arena Musim dibuka lagi tanggal 5.", 403);
+      if (!sea.open && b.action !== "aq_leave") throw new Bad(sea.mkey !== "2026-12" && ROT[sea.month % 4] === null ? "Mode baru segera hadir." : "Arena Musim dibuka lagi tanggal 5.", 403);
       if (b.action === "aq_leave") { await admin.from("ranked_queue").delete().eq("user_id", uid).eq("kind", "arena").is("room_id", null); return json({ ok: true }); }
       if (b.action === "aq_bot" || b.action === "aq_join") {
         const ex = await arenaRow(uid, sea.mkey);

@@ -549,7 +549,8 @@ body.playing main,body.playing footer{display:none}
 .arhero{border-radius:18px;padding:18px;background:linear-gradient(120deg,#1f2a5c,#3b2a6b 60%,#6b2a4f);color:#fff;position:relative;overflow:hidden;margin:8px 0 14px}
 .arhero .ak{position:absolute;right:8px;top:-18px;font:800 120px/1 "Shippori Mincho B1",serif;color:#ffffff1c}
 .arhero h3{margin:0 0 2px;font-size:24px}.arhero .tg{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#ffd76a}
-.arhero ul{margin:10px 0 6px;padding-left:20px}.arhero li{margin:3px 0}.arhero .small{opacity:.8}
+.arhero .hook{margin:6px 0 2px;font:700 17px/1.35 "Shippori Mincho B1",serif}
+.arhero ul{margin:8px 0 6px;padding-left:18px;font-size:13.5px;opacity:.92}.arhero li{margin:2px 0}.arhero .small{opacity:.8}
 .arpath{list-style:none;padding:0;margin:6px 0 4px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}
 .arpath li{display:flex;flex-direction:column;align-items:center;gap:3px}
 .arpath img{width:46px;border-radius:5px;box-shadow:0 2px 6px #0004}.arpath li:not(.got) img{filter:grayscale(1) blur(1.5px);opacity:.55}
@@ -705,7 +706,7 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <div class="seg" id="arSeg"></div>
     <ol class="lb" id="arLb"></ol>
     <h3 class="sub">Cara kerja Arena Musim</h3>
-    <p class="small">Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat: Ninja (Jan, Apr, Jul, Okt), Samurai (Feb, Mei, Agu, Nov), Emperor (Mar, Jun, Sep, Des). Ada 4 tier: <b>Kasu → Tan → Tane → Hikari</b>. Naik tier kalau menang <b>3 kali berturut-turut</b> atau sudah menang <b>4 kali</b> di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.</p>
+    <p class="small">Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat: Ninja (Jan, Mei, Sep), Samurai (Feb, Jun, Okt), Shogun (Mar, Jul, Nov), Matsuri (Apr, Agu, Des, segera hadir; Desember 2026 diisi Shogun). Ada 4 tier: <b>Kasu → Tan → Tane → Hikari</b>. Naik tier kalau menang <b>3 kali berturut-turut</b> atau sudah menang <b>4 kali</b> di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.</p>
   </div></section>
 </div>
 <div data-view="pemain" hidden>
@@ -870,7 +871,7 @@ const rkName=r=>{const x=rkTier(r);return x.n+(x.d?' '+x.d:'')};
 let RKME=null;async function rkLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null;try{const sb=await HPO_ON.client();const{data}=await sb.from('ranked_players').select('*').eq('user_id',u.id).maybeSingle();RKME=data||{rating:1000,games:0,wins:0,losses:0,draws:0,placement:5,peak:1000};return RKME}catch(e){return null}}
 const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(async()=>{const m=await rkLoadMe();const el=$('#rkTile');if(m&&el){const t=rkTier(m.rating);el.innerHTML=m.games?`<span class="rkb"><em>${t.k}</em> ${rkName(m.rating)} · ${m.rating}</span>`:`<span class="rkb">Belum ada peringkat · ${m.placement} penempatan</span>`}},0);return `<a class="tile rk on" href="#ranked"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span><br><span id="rkTile"></span></div></a>`}return `<div class="tile soon rk"><i>段</i><div><b>Ranked</b><span>Login untuk main mode Ranked.</span><br><button class="glogin sm" data-rk="in">${GSVG}<span>Masuk dengan Google</span></button></div></div>`};
 /* Arena Musim: the month's mode, as a banner tile in the main menu */
-const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:`Segera hadir 5 ${A.monthName}.`}</span><span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span></div></a>`};
+const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung'],['toko','店','Toko']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','48 kartu dan yaku yang sudah kamu buat.'],['toko','店','Toko','Artwork kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
@@ -1126,7 +1127,7 @@ async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.
  const M=ARENA.mode(dvMode);dvMode=M.id;
  if(!b.querySelector('#dvSeg'))b.innerHTML=`<h3 class="sub">Arena uji</h3><p class="small">Coba mode musiman lawan bot kapan saja, tidak tergantung bulan atau tanggal 5. Tiap mode punya tangga uji sendiri, terpisah dari tangga asli dan tidak muncul di papan peringkat.</p><div class="seg" id="dvSeg"></div><div id="dvHero"></div><div id="dvMe"></div><div id="dvQ"></div><p class="small err" id="dvMsg"></p>`;
  $('#dvSeg').innerHTML=(ARENA.DEV||ARENA.MODES).map(x=>`<button data-dm="${x.id}" class="${x.id===M.id?'on':''}">${x.k} ${x.n}</button>`).join('');
- $('#dvHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">Uji developer · ${M.tag}</span><h3>${M.n} Mode</h3><ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
+ $('#dvHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">Uji developer · ${M.tag}</span><h3>${M.n} Mode</h3><p class="hook">${M.short}</p><ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;
  $('#dvQ').innerHTML='';const me=$('#dvMe');me.innerHTML='<p class="small">Memuat…</p>';
  b.onclick=async e=>{const t=e.target.closest('[data-dm]');if(t){dvMode=t.dataset.dm;ls.set('hpo-dvmode',dvMode);$('#dvMsg').textContent='';renderDev();return}
   if(dvBusy)return;
@@ -1537,13 +1538,13 @@ function arPath(m){const cur=m?m.tier:0;
  ${cur<3?`<div class="arprog"><span>🔥 Beruntun ${m?m.streak:0}/3</span><span>🏆 Menang di tier ini ${m?m.tier_wins:0}/4</span></div><p class="small" style="text-align:center">Naik ke <b>${ARENA.TIERS[cur+1].n}</b> dengan 3 kemenangan beruntun atau 4 kemenangan di tier ini.</p>`:`<p class="small" style="text-align:center">Kamu sudah di puncak: <b>Hikari 光</b>. Setiap kemenangan tetap dihitung di papan peringkat.</p>`}`}
 async function arLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null;try{const sb=await HPO_ON.client();const{data}=await sb.from('arena_players').select('*').eq('user_id',u.id).eq('mkey',ARENA.now().mkey).maybeSingle();ARME=data;return data||{tier:0,streak:0,tier_wins:0,wins:0,losses:0,draws:0,games:0}}catch(e){return null}}
 async function renderArena(){const A=ARENA.now(),M=A.mode,u=window.HPO_ON&&HPO_ON.user(),me=$('#arMe');
- $('#arHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">${A.label} · ${M.tag}</span><h3>${M.n} Mode</h3>${A.open?'':`<p><b>Segera hadir 5 ${A.monthName}.</b> Arena dibuka tiap tanggal 5 sampai akhir bulan.</p>`}<ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small">⏳ ${A.open?`Berakhir dalam ${ARENA.left()} · Berikutnya: ${A.next.n} Mode, mulai 5 ${A.nextLabel}`:`Dibuka dalam ${ARENA.left()}`}</p></div>`;
+ $('#arHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span><span class="tg">${A.label} · ${M.tag}</span><h3>${M.n} Mode</h3>${A.soon?'<p><b>Mode baru sedang disiapkan.</b> Nantikan kabarnya.</p>':`<p class="hook">${M.short}</p>${A.open?'':`<p><b>Segera hadir 5 ${A.monthName}.</b> Arena dibuka tiap tanggal 5 sampai akhir bulan.</p>`}<ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small">⏳ ${A.open?`Berakhir dalam ${ARENA.left()}`:`Dibuka dalam ${ARENA.left()}`}</p>`}</div>`;
  if(!u){me.innerHTML=`<div class="rkcard g"><p>Arena Musim untuk pemain yang masuk dengan Google, supaya tier tersimpan.</p><button class="glogin" data-arl>${GSVG}<span>Masuk dengan Google</span></button></div>`;me.onclick=e=>{if(e.target.closest('[data-arl]'))HPO_ON.loginGoogle('#arena').catch(x=>alert(x.message||x))};$('#arQ').innerHTML='';$('#arLb').innerHTML='';$('#arSeg').innerHTML='';return}
  if(!me.querySelector('.arpath'))me.innerHTML='<p class="small">Memuat…</p>';const m=await arLoadMe();if(!m){me.innerHTML='<p>Gagal memuat data Arena. Coba lagi nanti.</p>';return}
  me.innerHTML=`<h3 class="sub">Tier kamu bulan ini</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>`;
  arQ();arBoard()}
 function arQ(){const q=$('#arQ');
- if(!ARENA.now().open){q.innerHTML=`<button class="btn pri big" disabled>Segera hadir 5 ${ARENA.now().monthName}</button>`;q.onclick=null;return}
+ if(!ARENA.now().open){q.innerHTML=`<button class="btn pri big" disabled>${ARENA.now().soon?'Segera hadir':'Segera hadir 5 '+ARENA.now().monthName}</button>`;q.onclick=null;return}
  if(!AQ.on){q.innerHTML=`<button class="btn pri big" data-aq="go">⚔ Cari lawan</button>`;q.onclick=e=>{if(e.target.closest('[data-aq="go"]'))arStart()};return}
  const s=Math.max(0,Math.round((Date.now()-AQ.st)/1000));
  q.innerHTML=`<div class="rkq"><span class="spin"></span><div><b>Mencari lawan… <span id="arWait">${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}</span></b><span class="small">${AQ.n?AQ.n+' pemain sedang mencari':'Menunggu pemain lain'}</span></div><button class="btn" data-aq="x">Batal</button></div>${s>=20?`<div class="rkbot"><p>Belum ada lawan. Mau lawan bot dulu? Kemenangan lawan bot tetap dihitung untuk tier. Makin tinggi tiermu, makin kuat botnya.</p><button class="btn" data-aq="bot">🤖 Lawan bot</button></div>`:''}`;
