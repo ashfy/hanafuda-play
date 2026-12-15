@@ -183,12 +183,9 @@ const STYLES={
 };
 let style=null;
 /* BGM files from Zaenal (~120 BPM). st = play from, ls..le = bar-aligned loop region; random playlist */
-const FILES={jedo:{name:'Edo',src:'bgm/jedo.mp3',st:0,ls:15.745,le:94.369,gain:2.1},
- jedo2:{name:'Edo 2',src:'bgm/jedo2.mp3',st:0,ls:23.736,le:118.24,gain:2.2},
- shamisen1:{name:'Shamisen',src:'bgm/shamisen1.mp3',st:0,ls:24.42,le:128.42,gain:2.2},
- shamisen2:{name:'Shamisen 2',src:'bgm/shamisen2.mp3',st:0,ls:24.212,le:135.286,gain:2.2},
- kessen1:{name:'Kessen',src:'bgm/kessen1.mp3',st:0,ls:16.467,le:96.4,gain:2.2},
- kessen2:{name:'Kessen 2',src:'bgm/kessen2.mp3',st:0,ls:24.09,le:112.09,gain:2.2}};
+const FILES={jedo:{name:'Edo',src:'bgm/jedo.mp3',st:0,ls:12.608,le:81.4386,gain:2.1},
+ hanafuda1:{name:'Hanafuda',src:'bgm/hanafuda1.mp3',st:0,ls:27.68,le:134.4674,gain:2.15},
+ hanafuda2:{name:'Hanafuda 2',src:'bgm/hanafuda2.mp3',st:0,ls:38.656,le:119.296,gain:2.3}};
 /* random playlist: pick a track (not the same as last time), play it twice through, then crossfade to another */
 let lastPick=null,nextTimer=0;
 function pickFile(){const ks=Object.keys(FILES).filter(k=>k!==lastPick);const ks2=ks.length?ks:Object.keys(FILES),k=ks2[Math.floor(Math.random()*ks2.length)];lastPick=k;try{sessionStorage.setItem('hpo-bgm-last',k)}catch(e){}return FILES[k]}
