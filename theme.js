@@ -42,7 +42,10 @@ const money=(c,v)=>c==='idr'?'Rp'+v.toLocaleString('id-ID'):'$'+v;
 const price=i=>money(cur(),PRICE[cur()][i]);
 const owns=id=>mine.owned.includes(id)&&!!mine.keys[id];
 const sel=()=>J('hpo-theme','')||'';
-const active=()=>{const s=sel();return s&&owns(s)?s:''};
+/* players may use Klasik, the free themes and Ukiyo-e once Story is finished; the developer may use any theme */
+const storyDone=()=>{if(mine.story&&mine.story.done)return true;try{const m=(JSON.parse(localStorage.getItem('kk-story'))||{}).m||{};for(let i=0;i<12;i++)if(!((m[i]||[])[3]>0))return false;return true}catch(e){return false}};
+const usable=id=>owns(id)&&(mine.admin||FREE.includes(id)||id===STORY_THEME&&storyDone());
+const active=()=>{const s=sel();return s&&usable(s)?s:''};
 function set(id){JS('hpo-theme',id||null);if(window.HPO_ON)HPO_ON.push()}
 const user=()=>window.HPO_ON&&HPO_ON.user();
 async function shop(body){if(!window.HPO_ON)throw new Error('offline');return HPO_ON.shop(body)}
@@ -127,6 +130,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
-window.HPO_THEME={artPick,FREE,STORY_THEME,ART_SETS,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();

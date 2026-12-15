@@ -448,6 +448,7 @@ nav .lang{margin-left:4px}
 .ts .tpb{height:6px;border-radius:9px;background:#0001;overflow:hidden}.ts .tpb i{display:block;height:100%;background:#b3262b}
 .ac.lock .acv img{filter:grayscale(1) opacity(.55)}.acv{position:relative}.amek{position:absolute;top:8px;left:8px;background:#1c1410d9;color:#fff;font-weight:700;border-radius:8px;padding:2px 7px;font-size:15px}
 .skempty{grid-column:1/-1;opacity:.75;font-size:14px;margin:4px 0}
+@media (prefers-color-scheme:dark){.ts{background:#2a1d1a;border-color:#ffffff1a}.ts.sel{border-color:#e05a5f;box-shadow:0 0 0 3px #e05a5f33}.ts .tlk{background:#3a2a1c;color:#f3d9a8}.ts .tpb{background:#ffffff1a}.ts button.on{color:#ff9da0;border-color:#ff9da055;background:#ff9da014;opacity:1}}
 .tbox{max-width:560px}
 .tgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px;margin-top:8px}
 .tt{border:2px solid transparent;background:none;border-radius:12px;padding:6px 6px 8px;text-align:center;color:inherit;font:inherit;cursor:pointer;position:relative}
@@ -1118,13 +1119,13 @@ ${own?'':`<div class="asact"><button data-buy="${pk.id}">Beli paket · ${TH.artP
 let kSel=null,kOpenTry=false;
 const AME=[['ninja','Jan, Mei, Sep'],['samurai','Feb, Jun, Okt'],['emperor2','Des 2026, Mar, Jul, Nov']];
 function storyProg(){const SP=storyGet();let d=0;for(let i=0;i<12;i++)if(((SP.m[i]||[])[3]||0)>0)d++;return{d,c:new Set(SP.cards).size,done:d>=12}}
-function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.user(),pr=storyProg(),ST=TH.STORY_THEME;
- const ids=['',...TH.FREE,...TH.LIST.map(t=>t.id).filter(id=>!TH.FREE.includes(id)&&TH.owns(id))];if(!ids.includes(ST))ids.push(ST);
+function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.user(),pr=storyProg(),ST=TH.STORY_THEME,stOwn=()=>{const q=TH.mine().story;return TH.owns(ST)&&(pr.done||!!(q&&q.done))};
+ const ids=['',...TH.FREE,ST];
  if(kSel===null||!ids.includes(kSel))kSel=act||'';
  /* Story finished on this device but the server has not seen it yet: sync the save, then ask again (once per visit) */
- if(!TH.owns(ST)&&pr.done&&u&&!kOpenTry){kOpenTry=true;HPO_ON.push().catch(()=>{}).then(()=>thRefresh())}
+ if(!stOwn()&&pr.done&&u&&!kOpenTry){kOpenTry=true;HPO_ON.push().catch(()=>{}).then(()=>thRefresh())}
  $('#ktsrow').innerHTML=ids.map(id=>{const t=TH.LIST.find(x=>x.id===id),nm=id?TH.name(t):'Klasik',a=id?TH.preview(id,0):'cards/0.webp',b=id?TH.preview(id,44):'cards/44.webp';
-  const free=!id||TH.FREE.includes(id),own=!id||TH.owns(id)||TH.FREE.includes(id),on=act===id||(!id&&!act),lock=id===ST&&!TH.owns(id);
+  const free=!id||TH.FREE.includes(id),own=!id||TH.owns(id)||TH.FREE.includes(id),on=act===id||(!id&&!act),lock=id===ST&&!stOwn();
   const src=lock?`<div class="tlk">🔒 Tamatkan Story untuk mendapatkan tema Ukiyo-e</div><div class="tpb"><i style="width:${pr.c/48*100}%"></i></div><small>Kartu Story ${pr.c}/48 · Sensei ${pr.d}/12${pr.done&&!u?'<br>Masuk dengan Google untuk membuka':''}</small>`:`<small>${free?(id?'Gratis':'Milik semua pemain'):thSource(id)}</small>`;
   return `<article class="ts${kSel===id?' sel':''}${lock?' lock':''}" data-ks="${id}"><span class="tc"><img data-tk="${id}" data-k="0" src="${a}" alt="" loading="lazy"><img data-tk="${id}" data-k="44" src="${b}" alt="" loading="lazy"></span><b>${esc(nm)}</b>${src}<div class="pcb">${lock?'':on?'<button class="on" disabled>✓ Dipakai</button>':`<button data-kuse="${id}"${own?'':' disabled'}>Pakai</button>`}<button class="alt" data-deck="${id}">👁 Lihat kartu</button></div></article>`}).join('');
  $('#ktsrow').querySelectorAll('img[data-tk]').forEach(im=>{const id=im.dataset.tk;if(id&&TH.owns(id))TH.load(id).then(U=>{im.src=U[+im.dataset.k]}).catch(()=>{})});
@@ -1137,10 +1138,11 @@ function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.
  const t=TH.LIST.find(x=>x.id===kSel),tn=kSel?TH.name(t):'Klasik';$('#kskh').textContent='Skin untuk tema '+tn;
  if(kSel){$('#ksknote').textContent='';$('#kskins').innerHTML='<p class="skempty">Belum ada skin untuk tema ini.</p>';$('#kskins').onclick=null;return}
  const own=TH.ARTS.filter(a=>TH.ownsArt(a.id));
- $('#ksknote').innerHTML=(act?`<b>Skin tidak aktif selama memakai tema ${esc(TH.name(TH.LIST.find(x=>x.id===act)))}.</b> Pakai Klasik untuk memakai skin. `:'')+`Skin mengganti satu kartu dan ikut terlihat oleh lawan, apa pun tema lawan. ${own.length?`Milikmu: ${own.length}. Ketuk gambar untuk detail, <b>Lepas</b> untuk kembali ke gambar biasa.`:'Beli skin di <a href="#toko">Toko</a>, atau raih skin Ame dari Arena Musim.'}`;
- $('#kskins').innerHTML=own.map(a=>artTile(a,false)).join('')+AME.map(([m])=>{const A=ARENA.mode(m);return `<article class="ac lock"><button class="acv" data-ame="${m}" aria-label="Ame ${A.n}"><img src="cards/40.webp" alt="" loading="lazy"><span class="amek">${A.k}</span></button><b>Ame · ${A.n}</b><small>🔒 Hadiah Hikari</small><div class="pcb"><button class="alt" data-ame="${m}">Detail</button></div></article>`}).join('');
+ $('#ksknote').innerHTML=(act?`<b>Skin tidak aktif selama memakai tema ${esc(TH.name(TH.LIST.find(x=>x.id===act)))}.</b> Pakai Klasik untuk memakai skin. `:'')+`Skin mengganti satu kartu dan ikut terlihat oleh lawan, apa pun tema lawan. ${own.length?`Milikmu: ${own.length}. Ketuk gambar untuk detail, <b>Lepas</b> untuk kembali ke gambar biasa.`:'Beli skin di <a href="#toko">Toko</a>.'}`;
+ $('#kskins').innerHTML=(own.length?'':'<p class="skempty">Belum punya skin.</p>')+own.map(a=>artTile(a,false)).join('')+AME.filter(([m])=>earnedAme(m)).map(([m])=>{const A=ARENA.mode(m);return `<article class="ac lock"><button class="acv" data-ame="${m}" aria-label="Ame ${A.n}"><img src="cards/40.webp" alt="" loading="lazy"><span class="amek">${A.k}</span></button><b>Ame · ${A.n}</b><small>🔒 Hadiah Hikari</small><div class="pcb"><button class="alt" data-ame="${m}">Detail</button></div></article>`}).join('');
  artClean($('#kskins'));
  $('#kskins').onclick=e=>{const am=e.target.closest('[data-ame]');if(am){ameSheet(am.dataset.ame);return}artClick(e.target,renderTS)}}
+const earnedAme=m=>false; /* Ame skins: shown only once earned (Hikari award not built yet) */
 function ameSheet(m){const A=ARENA.mode(m),mo=(AME.find(x=>x[0]===m)||[])[1]||'';
  openSheet(`<div class="asfig"><img class="asbig" style="filter:grayscale(1) opacity(.6)" src="cards/40.webp" alt=""></div><h3>Ame · gaya ${A.n} ${A.k}</h3>
 <p class="tnote">🔒 Belum didapat · ${M[10][1]} · Cahaya · Skin untuk tema Klasik</p>
