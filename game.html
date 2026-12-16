@@ -417,6 +417,7 @@ const FREE={k:'花',n:'Main bebas',s:'Lawan',r:6,c:30,d:.6,koi:.4};
 const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
 /* ---------- analytics hook (no network yet): later connect window.KK_TRACK to GA4 / Supabase ---------- */
+{let ne=0;const er=(m,src)=>{if(++ne>5)return;track('error',{m:String(m||'?').slice(0,160),src:String(src||'').replace(/^.*\//,'').slice(0,60),fr:1})};addEventListener('error',e=>er(e.message,e.filename+':'+e.lineno));addEventListener('unhandledrejection',e=>er(e.reason&&(e.reason.message||e.reason)))}
 const TQ=[];function track(name,data){const ev={name,t:Date.now(),...data};TQ.push(ev);if(TQ.length>200)TQ.shift();try{if(typeof window.KK_TRACK==='function')window.KK_TRACK(ev);if(window.parent!==window&&typeof window.parent.KK_TRACK==='function')window.parent.KK_TRACK(ev)}catch(e){}}
 window.KK_EVENTS=TQ;
 /* ---------- embedded in Hanafuda Play Online ---------- */
@@ -511,7 +512,7 @@ async function openFree(){let lv=1,r=6,c=30;const L=FL;
  const seg=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v[0]==='l')lv=+v.slice(1);else if(v[0]==='c')c=+v.slice(1);else r=+v.slice(1);m.querySelector('.box').innerHTML=draw()};m.addEventListener('click',seg,true);
  const a=await p;m.removeEventListener('click',seg,true);if(a!=='go'&&EMB&&ENTRY.startsWith('bebas')&&!G)return toMenu();if(a==='go')startMatch({...FREE,d:L[lv][1],koi:L[lv][2],r,c:coinsFor(r),s:'Lawan ('+L[lv][0]+')',n:'Main bebas'},-1)}
 
-function startMatch(d,i,j=0){SND.bgm(true);track('match_start',{mode:i<0?'bebas':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
+function startMatch(d,i,j=0){SND.bgm(true);track('match_start',{mode:i<0?'bebas':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
 /* the sensei says a few words before the match starts */
 async function senseiSay(d,line,btn){await modal(`<div class="intro"><img src="${d.img}" alt=""><div class="bub"><b>${d.s}</b><p>“${line}”</p></div></div><div class="row"><button data-act="go" class="pri">${btn}</button></div>`)}
 function senseiIntro(d){SND.play('koi',.5);return senseiSay(d,d.qs,'Mulai bertanding')}
@@ -663,7 +664,7 @@ async function endRound(w,special){const g=G;if(g.tut)return tutEnd(w);busy=true
  if(w!==null&&pay){await coinFly(1-w,w,pay,!matchWon,g.coins.slice());if(g!==G)return;g.coins=nc;show();await wait(350);if(g!==G)return}
  if(!fin)return nextRound();
  const diff=g.coins[0]-g.coins[1],won=diff>0,i=g.lvl,bk=g.coins[1]<=0,lost=g.coins[0]<=0;
- track('match_end',{mode:i<0?'bebas':'story',dojo:i,result:won?'win':diff<0?'lose':'draw',coinsYou:g.coins[0],coinsAi:g.coins[1],rounds:g.round,bankrupt:bk||lost});
+ track('match_end',{mode:i<0?'bebas':'story',dojo:i,mj:g.mj,dur:Date.now()-(g.t0||Date.now()),result:won?'win':diff<0?'lose':'draw',coinsYou:g.coins[0],coinsAi:g.coins[1],rounds:g.round,bankrupt:bk||lost});
  const why=bk?`${g.ai.s} bangkrut!`:lost?'Koinmu habis.':`Ronde selesai.`;
  if(i<0){stats[won?'w':diff<0?'l':'d']++;save();
   await victory(won?'win':diff<0?'lose':'draw',won?'Kamu menang!':diff<0?'Lawan menang':'Seri',why,g.coins[0]);if(g!==G)return;
@@ -817,7 +818,7 @@ const LANDMS=()=>Math.round(520*SPD());
 async function startOnline(){SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();if(window.HPO_THEME&&HPO_THEME.matsuri)HPO_THEME.matsuri(null);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
- G={online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
+ G={t0:Date.now(),online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
  busy=true;const g=G;show();
  try{const sb=await HPO_ON.client();if(g!==G)return;
   g.chan=sb.channel('room-'+o.room).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
@@ -893,7 +894,7 @@ setInterval(()=>{const now=performance.now(),dt=now-lastT;lastT=now;const g=G;if
  const mine=(g.turn===0&&!busy)||g.wait;if(mine){g.tb.clock-=dt;const s=Math.ceil(g.tb.clock/1000);if(g.tb.clock<10000&&g.tb.clock>0&&s!==lastBeep){lastBeep=s;SND.play('tick',.5);if(s<=5)SND.vib(20)}}
  const el=document.querySelector('.tm[data-tm="0"]');if(el){const c=g.tb.clock;el.firstElementChild.style.width=Math.max(0,Math.min(100,c/g.tb.bank*100))+'%';el.classList.toggle('low',c<10000);el.classList.toggle('act',!!mine);const ts=document.querySelector('[data-tms="0"]');if(ts){ts.textContent=Math.max(0,Math.ceil(c/1000))+'s';ts.classList.toggle('low',c<10000)}}
  if(g.tb.clock<=0)timeLoss(g)},200);
-async function timeLoss(g){g.tb.dead=true;g.ended=true;busy=true;g.choose=null;stats.l++;save();SND.play('lose');track('match_end',{mode:'bebas',result:'lose',reason:'timeout'});
+async function timeLoss(g){g.tb.dead=true;g.ended=true;busy=true;g.choose=null;stats.l++;save();SND.play('lose');track('match_end',{mode:g.lvl<0?'bebas':'story',dojo:g.lvl,mj:g.mj,result:'lose',reason:'timeout',dur:Date.now()-(g.t0||Date.now())});
  const a=await modal(`<h2>Waktumu habis</h2><p>Tabungan waktumu habis, pertandingan dihitung kalah.</p><div class="row"><button data-act="home">Menu</button><button data-act="again" class="pri">Main lagi</button></div>`);if(g!==G)return;
  return a==='again'?startMatch(g.ai,-1):(EMB?toMenu():goHome())}
 setInterval(()=>{const g=G;if(!g||!g.online||!g.view||!g.view.timed)return;const v=g.view;if(v.phase==='over'||v.phase==='left')return;
@@ -988,10 +989,10 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
  if(v.phase==='over'){const friend=!v.ranked&&!v.bot&&!v.arena;if(!friend)stopOnline();const won=v.coins[0]>v.coins[1],draw=v.coins[0]===v.coins[1];
   if(!skipSum)await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} ${r.pay<0?'−'+(-r.pay):'+'+r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Lihat hasil akhir</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok','Lihat hasil akhir','pri']]);if(g!==G)return;await flyCoins();if(g!==G)return;
   await victory(won?'win':draw?'draw':'lose',won?'Kamu menang!':draw?'Seri':`${g.ai.s} menang`,won?`${g.ai.s} dikalahkan`:draw?'':'Coba lagi di pertandingan berikutnya.',v.coins[0]);if(g!==G)return;
-  if(friend){track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:false});return onlineFinal(g,v)}
+  if(friend){track('online_end',{dur:Date.now()-(g.t0||Date.now()),result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:false});return onlineFinal(g,v)}
   await rankShow(v);if(g!==G)return;
   await modalLook(`<h2 style="margin-top:0">${v.ladder?(v.arena&&v.arena.dev?'Hasil tangga uji':'Hasil tangga Arena'):v.rated?'Hasil Ranked':'Hasil pertandingan'}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok',backLbl(v),'pri']]);
-  track('online_end',{result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:!!v.ranked,arena:v.arena?v.arena.mode:null});return toMenu(backTo(v))}
+  track('online_end',{dur:Date.now()-(g.t0||Date.now()),result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:!!v.ranked,arena:v.arena?v.arena.mode:null});return toMenu(backTo(v))}
  if(v.ready[0]){await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);return}
  const a=skipSum?'ok':await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} ${r.pay<0?'−'+(-r.pay):'+'+r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Ronde berikutnya</button></div><!--LOOK-->`,'Lihat meja dulu sebelum lanjut.',[['ok','Ronde berikutnya','pri']]);
  if(g!==G)return;await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);g.readySent=g.round;await sendAct({action:'ready'});

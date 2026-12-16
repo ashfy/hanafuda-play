@@ -304,6 +304,13 @@ a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .dots{display:flex;gap:6px;margin:0 0 14px}.dots span{flex:1;height:6px;border-radius:3px;background:light-dark(#1c141020,#f3e9d820)}.dots span.on{background:var(--seal)}
 .big-num{font:800 56px/1 "Shippori Mincho B1",serif;color:var(--seal)}
 h3.sub{font-size:24px;margin:34px 0 12px}
+.anlink{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding:14px 16px;margin:6px 0 4px;border-radius:14px;background:light-dark(#1c14100d,#f3e9d814);border:2px solid light-dark(#1c14101f,#f3e9d826);color:inherit;text-decoration:none}.anlink b{font-size:17px}.anlink small{flex:1 1 100%;opacity:.75;order:3}.anlink i{margin-left:auto;font-style:normal;font-size:24px;opacity:.6}
+.ants{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0 12px}.ant{padding:12px;border-radius:12px;background:light-dark(#1c14100b,#f3e9d812);display:flex;flex-direction:column;gap:2px}.ant b{font-size:24px;line-height:1.1}.ant span{font-size:13px;font-weight:700}.ant small{font-size:12px;opacity:.7}
+.anl{margin:6px 0 10px}.anl svg{width:100%;height:auto;display:block;overflow:visible}.anax{stroke:currentColor;opacity:.25}.anax.dash{stroke-dasharray:3 4;opacity:.18}.antx{font:600 9px system-ui,sans-serif;fill:currentColor;opacity:.6}.anl figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}.anl figcaption i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.anb,.anf{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}.anbr,.anfr{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:14px}.anfr{grid-template-columns:minmax(90px,30%) 1fr auto 40px}.anbr span,.anfr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.anbr i,.anfr i{height:12px;border-radius:6px;background:light-dark(#1c141012,#f3e9d81a);overflow:hidden}.anbr em,.anfr em{display:block;height:100%;border-radius:6px;background:#b3262b}.anfr em{background:#3f8f7a}.anfr small{opacity:.7;text-align:right}
+.anh{margin:14px 0 4px;font-size:15px}.and summary{cursor:pointer;font-size:14px;opacity:.8;margin:4px 0}.anerr{padding-left:18px;font-size:13px}.anerr li{margin:4px 0;word-break:break-word}
+.ansp{overflow-x:auto}.ansp table{border-collapse:collapse;width:100%;font-size:13px}.ansp th,.ansp td{padding:7px 6px;text-align:left;border-bottom:1px solid light-dark(#1c14101f,#f3e9d826);white-space:nowrap}.ansp td.g{color:light-dark(#1f7a4d,#6fd3a0);font-weight:700}.ansp td.y{color:light-dark(#9a6a00,#f0c35a);font-weight:700}.ansp td.r{color:light-dark(#b3262b,#ff8a8a);font-weight:700}
+
 .seg{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .seg button{min-height:44px;padding:0 16px;border-radius:10px;border:2px solid light-dark(#1c141033,#f3e9d833);background:transparent;color:inherit;font-weight:700}
 .seg button.on{background:var(--seal);border-color:var(--seal);color:#fff}
@@ -608,7 +615,7 @@ body.playing main,body.playing footer{display:none}
  const put=()=>document.body.appendChild(box);if(document.body)put();else addEventListener('DOMContentLoaded',put);
  window.HPO_BOOT=Promise.race([Promise.all([HPO_FONTS(4000),core]),new Promise(r=>setTimeout(r,4000))])})();
 addEventListener('load',()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})});
-HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off');setTimeout(()=>b.remove(),400)})</script>
+HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElementById('boot');b.classList.add('off');setTimeout(()=>b.remove(),400)})</script>
 <nav><div class="wrap">
   <a class="logo" href="#menu"><i>花</i>Hanafuda Play Online</a>
   <a class="btn" id="toMenu" href="#menu">← Menu</a><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div>
@@ -721,11 +728,20 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <a class="back" href="#profil">← Profil</a>
     <h2>Developer</h2>
     <p class="lead">Hanya terlihat di akunmu. Tempat mencoba fitur yang belum rilis.</p>
+    <a class="anlink" href="#analitik"><b>📊 Dashboard analitik</b><small>Pemain, retensi, duel, Arena, Story, pendapatan, pengunjung situs, sumber, perangkat, kecepatan</small><i>›</i></a>
     <div id="dvBody"></div>
     <div id="dvThemes"></div>
   </div></section>
 </div>
 
+<div data-view="analitik" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Analitik</h2>
+    <div class="seg" id="anSeg"></div>
+    <div id="anBody"></div>
+  </div></section>
+</div>
 <div data-view="arena" hidden>
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#menu">← Menu</a>
@@ -876,6 +892,35 @@ const TY={B:'Cahaya',A:'Hewan',R:'Pita',C:'Kasu'};
 const SP=[[['B','Bangau'],['R','Pita puisi']],[['A','Burung'],['R','Pita puisi']],[['B','Tirai'],['R','Pita puisi']],[['A','Kukuk'],['R','Pita merah']],[['A','Jembatan'],['R','Pita merah']],[['A','Kupu-kupu'],['R','Pita biru']],[['A','Babi hutan'],['R','Pita merah']],[['B','Bulan'],['A','Angsa']],[['A','Cawan sake'],['R','Pita biru']],[['A','Rusa'],['R','Pita biru']],[['B','Orang hujan'],['A','Walet'],['R','Pita merah'],['C','Petir']],[['B','Phoenix']]];
 const DECK=[];M.forEach((m,i)=>{for(let j=0;j<4;j++){const s=SP[i][j]||['C',''];DECK.push({id:i*4+j,m:i,t:s[0],nm:s[1]||'Kasu'})}});
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* own analytics → Supabase rpc track_events (no cookies; random visitor id in localStorage; Developer → Analitik) */
+{const SBU='https://kqlqewzwdbbupbewpbye.supabase.co/rest/v1/rpc/track_events',SBK='sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03';
+ const on=!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&!/[?&]notrack/.test(location.search);
+ const rid=()=>(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'');
+ let vid=ls.get('hpo-vid','');if(!/^[a-z0-9]{6,40}$/.test(vid)){vid=rid();ls.set('hpo-vid',vid)}
+ const S=ls.get('hpo-sess',null),now=Date.now(),fresh=!S||now-S.t>30*60000;let sid=fresh?rid():S.id;ls.set('hpo-sess',{id:sid,t:now});
+ const ua=navigator.userAgent,dev=/Mobi|Android|iPhone|iPad|iPod/i.test(ua)||(navigator.maxTouchPoints>1&&/Macintosh/.test(ua))?'hp':'pc';
+ const br=/SamsungBrowser/.test(ua)?'Samsung':/EdgA?\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly/.test(ua)?'In-app':/Firefox|FxiOS/.test(ua)?'Firefox':/CriOS|Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Lain';
+ const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
+ const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
+ const SKIP={round_end:1,koi:1,decision:1};let Q=[],tm=0;
+ const flush=()=>{clearTimeout(tm);tm=0;if(!Q.length||!on)return;const e=Q.splice(0,40),c={v:vid,s:sid,z:(Intl.DateTimeFormat().resolvedOptions().timeZone||'').slice(0,40),l:(navigator.language||'').slice(0,12),d:dev,b:br,p:pwa(),...acct()};
+  const t=Date.now();e.forEach(x=>{x.a=Math.max(0,Math.round((t-x.t)/1000));delete x.t});
+  try{fetch(SBU,{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p:{c,e}})}).catch(()=>{})}catch(err){}
+  if(Q.length)tm=setTimeout(flush,1000)};
+ window.KK_SINK=ev=>{if(!ev||!ev.name||SKIP[ev.name])return;const{name,t,view,...d}=ev;ls.set('hpo-sess',{id:sid,t:Date.now()});
+  Q.push({n:String(name).slice(0,32),t:t||Date.now(),w:name==='view'?ev.view:undefined,d});if(Q.length>=20)flush();else if(!tm)tm=setTimeout(flush,8000)};
+ addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});addEventListener('pagehide',flush);
+ /* a new session after 30 idle minutes, also when the app comes back from the background */
+ addEventListener('visibilitychange',()=>{if(document.visibilityState!=='visible')return;const s=ls.get('hpo-sess',null);if(!s||Date.now()-s.t>30*60000){sid=rid();ls.set('hpo-sess',{id:sid,t:Date.now()});window.KK_TRACK({name:'visit',t:Date.now(),src:'kembali'})}});
+ if(fresh){let host='',src='langsung';try{const q=new URLSearchParams(location.search),u=q.get('utm_source')||q.get('ref');if(document.referrer){const h=new URL(document.referrer).hostname.replace(/^www\.|^m\.|^l\./,'');if(h!==location.hostname)host=h}if(u)host=u.toLowerCase().slice(0,40)}catch(e){}
+  if(host)src=/google|bing|yahoo|duckduckgo|yandex|ecosia|baidu/.test(host)?'pencarian':/facebook|fb\.|instagram|tiktok|twitter|x\.com|t\.co|whatsapp|wa\.me|youtube|youtu\.be|reddit|threads|discord|telegram|t\.me|line\.me|pinterest/.test(host)?'sosmed':'situs lain';
+  KK_TRACK({name:'visit',t:Date.now(),src,host,pwa:pwa()?1:0})}
+ addEventListener('appinstalled',()=>KK_TRACK({name:'app_installed',t:Date.now()}));
+ {let ne=0;const er=(m,src)=>{if(++ne>5)return;KK_TRACK({name:'error',t:Date.now(),m:String(m||'?').slice(0,160),src:String(src||'').replace(/^.*\//,'').slice(0,60)})};addEventListener('error',e=>{if(e.message)er(e.message,e.filename+':'+e.lineno)});addEventListener('unhandledrejection',e=>er(e.reason&&(e.reason.message||e.reason)))}
+ /* load speed: once per page load, after the loading screen is gone */
+ let lcp=0;try{new PerformanceObserver(l=>{const a=l.getEntries();if(a.length)lcp=a[a.length-1].startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch(e){}
+ addEventListener('load',()=>setTimeout(()=>{try{const n=performance.getEntriesByType('navigation')[0]||{},f=performance.getEntriesByName('first-contentful-paint')[0],r=Math.round;
+  KK_TRACK({name:'page_load',t:Date.now(),ttfb:r(n.responseStart||0),fcp:f?r(f.startTime):null,lcp:lcp?r(lcp):null,load:r(n.loadEventEnd||performance.now()),ready:window.HPO_READY?r(window.HPO_READY):null,sw:navigator.serviceWorker&&navigator.serviceWorker.controller?1:0,net:(navigator.connection&&navigator.connection.effectiveType)||null})}catch(e){}},4500))}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const pick=(a,r=Math.random)=>a[Math.floor(r()*a.length)];
 const shuf=(a,r=Math.random)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -1212,6 +1257,65 @@ async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.
  if(!m){me.innerHTML='<p>Gagal memuat tangga uji.</p>';}
  else{const T=ARENA.TIERS[m.tier]||ARENA.TIERS[0];me.innerHTML=`<h3 class="sub">Tier uji ${M.n}</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>${M.theme?matProg(M,m.mprog||0):''}`;
   $('#dvQ').innerHTML=`<button class="btn pri big" data-dv="go">🤖 Main lawan bot (${T.n})</button><p class="small" style="text-align:center">Kekuatan bot ikut tier ujimu.</p><p style="text-align:center"><button class="btn" data-dv="reset">↺ Reset tangga uji</button></p>`}}
+/* ---------- Developer → Analitik (rpc dev_analytics, data dari track_events + tabel game) ---------- */
+let anDays=+ls.get('hpo-andays',30)||30,anBusy=false;
+const AN_C=['#b3262b','#3f8f7a','#c9962c','#6f8796'];
+const anN=v=>v==null||v===''?'—':(+v).toLocaleString('id-ID');
+const anPct=(k,n)=>n?Math.round(k*100/n)+'%':'—';
+const anSec=ms=>ms==null?'—':ms<1000?Math.round(ms)+' ms':(ms/1000).toFixed(1).replace('.',',')+' dtk';
+const anMin=s=>s==null?'—':s<60?s+' dtk':Math.floor(s/60)+'m '+String(s%60).padStart(2,'0')+'d';
+const anTile=(l,v,s='')=>`<div class="ant"><b>${v}</b><span>${l}</span>${s?`<small>${s}</small>`:''}</div>`;
+const anTiles=a=>`<div class="ants">${a.join('')}</div>`;
+const anBars=(rows,lab=k=>k)=>{if(!rows||!rows.length)return '<p class="small">Belum ada data.</p>';const m=Math.max(...rows.map(r=>+r.n||0),1);
+ return `<div class="anb">${rows.map(r=>`<div class="anbr"><span>${esc(lab(r.k))}</span><i><em style="width:${Math.max(2,(+r.n||0)*100/m)}%"></em></i><b>${anN(r.n)}</b></div>`).join('')}</div>`};
+const anObj=(o,lab)=>anBars(Object.entries(o||{}).map(([k,n])=>({k,n})).sort((a,b)=>b.n-a.n),lab);
+/* line chart: series [{l,k}] over r.days */
+function anLine(days,ser,fmt=anN){if(!days||!days.length)return '';const W=320,H=120,P=6,n=days.length,mx=Math.max(1,...ser.flatMap(s=>days.map(d=>+d[s.k]||0)));
+ const x=i=>P+(n<2?W/2:i*(W-2*P)/(n-1)),y=v=>H-18-(v/mx)*(H-30);
+ const lines=ser.map((s,j)=>`<polyline fill="none" stroke="${AN_C[j]}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round" points="${days.map((d,i)=>x(i).toFixed(1)+','+y(+d[s.k]||0).toFixed(1)).join(' ')}"/>`).join('');
+ const dl=d=>{const t=new Date(d+'T00:00:00');return t.getDate()+'/'+(t.getMonth()+1)};
+ return `<figure class="anl"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${ser.map(s=>s.l).join(', ')}"><line x1="${P}" x2="${W-P}" y1="${H-18}" y2="${H-18}" class="anax"/><line x1="${P}" x2="${W-P}" y1="12" y2="12" class="anax dash"/><text x="${P}" y="9" class="antx">${fmt(mx)}</text>${lines}<text x="${P}" y="${H-4}" class="antx">${dl(days[0].d)}</text><text x="${W-P}" y="${H-4}" class="antx" text-anchor="end">${dl(days[n-1].d)}</text></svg>
+ <figcaption>${ser.map((s,j)=>`<span><i style="background:${AN_C[j]}"></i>${s.l} <b>${fmt(days.reduce((a,d)=>a+(+d[s.k]||0),0))}</b></span>`).join('')}</figcaption></figure>`}
+const AN_TZ=z=>!z||z==='?'?'Tidak diketahui':/^Asia\/(Jakarta|Pontianak)$/.test(z)?'Indonesia (WIB)':z==='Asia/Makassar'?'Indonesia (WITA)':z==='Asia/Jayapura'?'Indonesia (WIT)':({'Asia/Kuala_Lumpur':'Malaysia','Asia/Kuching':'Malaysia','Asia/Singapore':'Singapura','Asia/Manila':'Filipina','Asia/Bangkok':'Thailand','Asia/Ho_Chi_Minh':'Vietnam','Asia/Saigon':'Vietnam','Asia/Tokyo':'Jepang','Asia/Seoul':'Korea','Asia/Kolkata':'India','Asia/Calcutta':'India','Asia/Dubai':'UEA','Asia/Riyadh':'Arab Saudi','Asia/Hong_Kong':'Hong Kong','Asia/Taipei':'Taiwan','Asia/Shanghai':'Tiongkok','Asia/Brunei':'Brunei','Asia/Dili':'Timor Leste'})[z]||(/^America\//.test(z)?'Amerika':/^Europe\//.test(z)?'Eropa':/^Australia\//.test(z)?'Australia':/^Africa\//.test(z)?'Afrika':z);
+const AN_SRC={langsung:'Langsung / ketik alamat',pencarian:'Mesin pencari',sosmed:'Sosmed & chat','situs lain':'Situs lain',kembali:'Kembali (app dibuka lagi)'};
+const AN_RS={coins:'Selesai normal',left:'Ditinggal / keluar',timeout:'Waktu habis',resign:'Menyerah','?':'Lainnya'};
+const AN_MD={story:'Story',bebas:'Lawan bot (bebas)',teman:'Online teman',ranked:'Ranked',arena:'Arena Musim',tutorial:'Tutorial selesai'};
+async function renderAna(){const b=$('#anBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
+ if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#analitik')return;if(TH.isAdmin())renderAna();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
+ $('#anSeg').innerHTML=[7,30,90].map(d=>`<button data-and="${d}" class="${d===anDays?'on':''}">${d} hari</button>`).join('')+'<button data-and="r" aria-label="Muat ulang">↻</button>';
+ $('#anSeg').onclick=e=>{const t=e.target.closest('[data-and]');if(!t)return;if(t.dataset.and!=='r'){anDays=+t.dataset.and;ls.set('hpo-andays',anDays)}renderAna()};
+ if(anBusy)return;anBusy=true;b.innerHTML='<p class="small">Memuat data…</p>';const nd=anDays;let r;
+ try{const sb=await HPO_ON.client();const{data,error}=await sb.rpc('dev_analytics',{p_days:nd});if(error)throw new Error(error.message);r=data}
+ catch(x){b.innerHTML=`<p class="small err">Gagal memuat: ${esc(x.message||String(x))}</p>`;return}finally{anBusy=false}
+ if(location.hash!=='#analitik'||nd!==anDays)return;
+ const D=r.days||[],P=r.players||{},W=r.web||{},PL=r.play||{},A=r.arena||{},ST=r.story||{},RV=r.rev||{},HL=r.health||{},RT=r.ret||{},td=D[D.length-1]||{};
+ const first=r.first?new Date(r.first).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'}):null;
+ const T=ARENA.TIERS||[],ret=k=>{const o=RT[k]||{};return anTile(k.toUpperCase(),anPct(o.k,o.n),o.n?`${anN(o.k)} dari ${anN(o.n)} pengunjung`:'belum cukup data')};
+ const F=W.funnel||[0,0,0,0],fl=['Buka situs','Mulai tutorial','Duel pertama','Login Google'];
+ const tzAgg={};(W.tz||[]).forEach(x=>{const c=AN_TZ(x.k);tzAgg[c]=(tzAgg[c]||0)+x.n});
+ const spd=W&&r.speed||[];
+ b.innerHTML=`<p class="small">Rentang: ${nd} hari terakhir (WIB). Akunmu tidak dihitung. ${first?`Pencatat situs aktif sejak ${first}`:'Pencatat situs baru aktif, data muncul setelah ada pengunjung'} · ${anN(r.evtotal)} event.</p>
+ <h3 class="sub">1 · Pemain</h3>${anTiles([anTile('Pemain aktif hari ini',anN(P.dau),'24 jam terakhir'),anTile('Aktif 7 hari',anN(P.wau)),anTile('Aktif 30 hari',anN(P.mau),P.mau?`DAU/MAU ${anPct(P.dau,P.mau)}`:''),anTile('Online sekarang',anN(P.online5),'login, 5 menit terakhir'),anTile('Akun Google',anN(P.google),`dari ${anN(P.users)} akun`),anTile('Akun tamu',anN(P.guest),anPct(P.guest,P.users))])}
+ ${anLine(D,[{l:'Pemain aktif',k:'ply'},{l:'Pengunjung baru',k:'nv'},{l:'Akun baru',k:'nu'},{l:'Google baru',k:'ng'}])}
+ <h3 class="sub">2 · Retensi</h3><p class="small">Persen pengunjung yang kembali tepat 1, 7, dan 30 hari setelah kunjungan pertama.</p>${anTiles([ret('d1'),ret('d7'),ret('d30')])}
+ <h3 class="sub">3 · Main</h3>${anTiles([anTile('Duel hari ini',anN(td.duel)),anTile('Durasi duel AI',anMin(PL.dur&&PL.dur.ai),'rata-rata'),anTile('Durasi duel online',anMin(PL.dur&&PL.dur.on),'rata-rata'),anTile('Menang lawan AI',anPct((PL.res||{}).win,Object.values(PL.res||{}).reduce((a,v)=>a+v,0)))])}
+ ${anLine(D,[{l:'Duel selesai',k:'duel'},{l:'Ranked',k:'rk'},{l:'Arena',k:'ar'}])}<h4 class="anh">Mode terpopuler</h4>${anObj(PL.modes,k=>AN_MD[k]||k)}
+ <h3 class="sub">4 · Arena Musim ${esc(A.mkey||'')}</h3>${anTiles([anTile('Peserta',anN(A.n),A.mode?esc(A.mode):''),anTile('Duel',anN(A.games)),anTile('Lawan bot',anN(A.bot)),anTile('Lawan pemain',anN(A.pvp)),anTile('Capai Hikari',anN((A.tiers||[])[3]),'dapat hadiah')])}
+ ${anBars((A.tiers||[]).map((n,i)=>({k:(T[i]&&T[i].n)||['Kasu','Tan','Tane','Hikari'][i],n})))}
+ <h3 class="sub">5 · Story</h3><p class="small">Pemain unik yang memulai Story di rentang ini: <b>${anN(ST.start)}</b>. Corong tamat dojo (menang laga ke-4), sejak pencatat aktif:</p>
+ ${anBars((ST.dojo||[]).map((n,i)=>({k:`${i+1}. ${DOJOS[i]||'Dojo'}`,n})))}<details class="and"><summary>Dari simpanan akun Google (semua waktu)</summary>${anBars((ST.saves||[]).map((n,i)=>({k:`${i+1}. ${DOJOS[i]||'Dojo'}`,n})))}</details>
+ <h3 class="sub">6 · Pendapatan</h3>${anTiles([anTile('Pendapatan',rb(RV.rp||0),`${anN(RV.paid)} order lunas`),anTile('Total semua waktu',rb(RV.all||0)),anTile('Order menunggu',anN(RV.pending),'belum dibayar'),anTile('Pendukung',anN(RV.sup),'punya barang Toko')])}
+ ${anLine(D,[{l:'Pendapatan',k:'rp'}],v=>rb(v))}<h4 class="anh">Barang terlaris</h4>${anBars(RV.top)}<h4 class="anh">Metode bayar</h4>${anObj(RV.pay,k=>k.toUpperCase())}
+ <h3 class="sub">7 · Kesehatan</h3>${anTiles([anTile('Room sedang main',anN(HL.playing),'10 menit terakhir'),anTile('Room menunggu',anN(HL.waiting)),anTile('Error di browser',anN(HL.errn),'di rentang ini')])}
+ <h4 class="anh">Akhir duel Ranked & Arena</h4>${anObj(HL.reasons,k=>AN_RS[k]||k)}<h4 class="anh">Error terbanyak</h4>${(HL.errors||[]).length?`<ul class="anerr">${HL.errors.map(e=>`<li><b>${anN(e.n)}×</b> ${esc(e.m||'?')}</li>`).join('')}</ul>`:'<p class="small">Tidak ada error tercatat 👍</p>'}
+ <h3 class="sub">8 · Pengunjung situs</h3>${anTiles([anTile('Pengunjung unik',anN(W.vis)),anTile('Kunjungan (sesi)',anN(W.ses)),anTile('Halaman dibuka',anN(W.pv)),anTile('Hari ini',anN(td.vis),`${anN(td.ses)} sesi`)])}
+ ${anLine(D,[{l:'Pengunjung',k:'vis'},{l:'Sesi',k:'ses'},{l:'Halaman',k:'pv'}])}<h4 class="anh">Halaman terpopuler</h4>${anBars(W.views,k=>VNAME[k]||k)}
+ <h3 class="sub">9 · Sumber & negara</h3>${anObj(W.src,k=>AN_SRC[k]||k)}<h4 class="anh">Situs perujuk</h4>${anBars(W.hosts)}<h4 class="anh">Negara (dari zona waktu perangkat)</h4>${anObj(tzAgg)}<h4 class="anh">Bahasa perangkat</h4>${anBars(W.lang,k=>({id:'Indonesia',en:'Inggris',ms:'Melayu',ja:'Jepang'})[k]||k)}
+ <h3 class="sub">10 · Perangkat</h3>${anTiles([anTile('HP',anPct((W.dev||{}).hp,W.vis),anN((W.dev||{}).hp)+' pengunjung'),anTile('PC',anPct((W.dev||{}).pc,W.vis),anN((W.dev||{}).pc)+' pengunjung'),anTile('Main dari app (PWA)',anN(W.pwa),anPct(W.pwa,W.vis)),anTile('Pasang app baru',anN(W.inst),'di rentang ini')])}<h4 class="anh">Browser</h4>${anBars(W.br)}
+ <h3 class="sub">11 · Corong pemain baru</h3><div class="anf">${F.map((n,i)=>`<div class="anfr"><span>${fl[i]}</span><i><em style="width:${F[0]?Math.max(2,n*100/F[0]):0}%"></em></i><b>${anN(n)}</b><small>${i?anPct(n,F[0]):''}</small></div>`).join('')}</div>
+ <h3 class="sub">12 · Kecepatan muat</h3><p class="small">Median per perangkat. "Siap main" = sampai layar loading hilang. Hijau &lt;2,5 dtk, kuning &lt;4 dtk.</p>
+ ${spd.length?`<div class="ansp"><table><tr><th></th><th>Siap main</th><th>p75</th><th>Konten pertama</th><th>Konten terbesar</th><th>Server</th><th>n</th></tr>${spd.map(s=>{const c=v=>v==null?'':v<2500?'g':v<4000?'y':'r';return `<tr><th>${s.dev==='hp'?'📱 HP':s.dev==='pc'?'💻 PC':esc(s.dev)}</th><td class="${c(s.ready)}">${anSec(s.ready)}</td><td class="${c(s.p75)}">${anSec(s.p75)}</td><td>${anSec(s.fcp)}</td><td class="${c(s.lcp)}">${anSec(s.lcp)}</td><td>${anSec(s.ttfb)}</td><td>${anN(s.n)}</td></tr>`}).join('')}</table></div>`:'<p class="small">Belum ada data.</p>'}
+ <p class="small" style="margin-top:28px">Data dicatat sendiri ke Supabase tanpa cookie pihak ketiga. Disimpan 13 bulan. Tambahkan <code>?notrack</code> di alamat untuk tidak tercatat.</p>`}
 function renderKoleksi(){renderThemes();renderTS();thRefresh();
  /* sensei awards: portrait, title, stars and the card back won from each sensei */
  {const SPa=storyGet(),wonA=i=>((SPa.m[i]||[])[3]||0)>0,stA=i=>(SPa.m[i]||[]).reduce((x,y)=>x+(+y||0),0),nW=[...Array(12).keys()].filter(wonA).length;
@@ -1553,7 +1657,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['developer','ranked','arena','menu','tutorial','kuis','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['analitik','developer','ranked','arena','menu','tutorial','kuis','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={analitik:renderAna,developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},tantangan:renderDaily,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -1654,7 +1758,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tantangan:'Tantangan harian',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tantangan:'Tantangan harian',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
