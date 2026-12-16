@@ -568,6 +568,10 @@ body.playing main,body.playing footer{display:none}
 .arvis .archar{height:100%;max-width:100%;object-fit:contain;filter:drop-shadow(0 8px 18px #0008);animation:archin .6s cubic-bezier(.2,1.4,.4,1)}
 @keyframes archin{from{transform:scale(.85) translateY(12px);opacity:0}}
 .arrwd{position:absolute;right:0;bottom:0;width:86px;text-align:center;background:#1c1410cc;border:2px solid #ffd76a;border-radius:12px;padding:6px 6px 5px;box-shadow:0 6px 16px #0007}
+.arfanw .arfan{width:calc(100% - 92px);margin-right:auto}.arfanw .arbadge{left:calc(50% - 46px)}
+.ardeck{font:inherit;color:#fff;cursor:pointer;width:92px;bottom:6px}.ardk{position:relative;display:block;height:96px}.ardk img{position:absolute;left:50%;top:4px;width:58px!important;margin-left:-29px;box-shadow:0 3px 8px #0009;transform:translateX(calc((var(--j) - 1)*9px)) rotate(calc((var(--j) - 1)*9deg))}.ardk img:last-child{z-index:2}
+.ardeck i{display:block;font-style:normal;font-size:10px;font-weight:700;color:#ffd76a;margin-top:3px}.ardeck:active{transform:scale(.96)}
+.matpv{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#fff4d6;border:1px solid #e0a82e;color:#5a3a00;font-size:13.5px}
 .arrwd img{width:100%;display:block;border-radius:4px}.arrwd b{display:block;font-size:9.5px;letter-spacing:.03em;white-space:nowrap;color:#ffd76a;margin-top:4px;text-transform:uppercase}.arrwd small{display:block;font-size:10.5px;line-height:1.2;opacity:.9}
 .arfanw{height:215px;align-items:center}.arfan{position:relative;width:100%;height:190px}
 .arfan img{position:absolute;left:50%;bottom:0;width:96px;margin-left:-48px;border-radius:7px;box-shadow:0 6px 16px #000a;transform-origin:50% 135%;transform:rotate(calc(var(--i)*16deg));animation:arfan .7s cubic-bezier(.2,1.3,.4,1) both;animation-delay:calc((var(--i) + 2)*70ms)}
@@ -1014,16 +1018,19 @@ function cardInfo(cid){const c=DECK[cid];return c?`<b>${c.nm}</b>${M[c.m][1]} ($
 function zoomCard(src,cap,pop){const z=$('#tzoom'),f=z.querySelector('.zcap');z.querySelector('img').src=src;f.innerHTML=cap||'';f.hidden=!cap;z.classList.toggle('pop',!!pop);z.hidden=false}
 const thSource=id=>!id?'Tema dasar, milik semua pemain':TH.FREE.includes(id)?'Gratis untuk semua pemain':id===TH.STORY_THEME?'Hadiah tamat Story':TH.isReward&&TH.isReward(id)?'🎁 Hadiah Hikari Matsuri':TH.mine().admin?'Akses developer':'Dibeli di Toko';
 /* look at a theme's 48 cards, laid out by month (Klasik = id ''); tap a card for the big picture */
-function viewDeck(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>id?TH.preview(id,k):`cards/${k}.webp`;
- $('#tdt').textContent='Susunan kartu · '+(t?TH.name(t):'Klasik');
+/* mat: the Matsuri reward theme, shown from the Arena hero (preview until it is won at Hikari) */
+function viewDeck(id,mat){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>id?TH.preview(id,k):`cards/${k}.webp`;
+ const won=mat&&TH.isReward&&TH.isReward(id);
+ $('#tdt').textContent=mat?'Tema Reward Matsuri · '+(t?TH.name(t):id):'Susunan kartu · '+(t?TH.name(t):'Klasik');
  d.querySelector('.tbody').innerHTML=`<div class="tgal">${Array.from({length:12},(_,m)=>`<span>${MK[m]}</span>`+[0,1,2,3].map(j=>`<img data-k="${m*4+j}" src="${src(m*4+j)}" alt="" loading="lazy">`).join('')).join('')}</div><p class="tnote">Ketuk kartu untuk memperbesar.</p>`;
+ if(mat)d.querySelector('.tbody').insertAdjacentHTML('afterbegin',`<p class="matpv">${won?'✓ <b>Milikmu.</b> Pakai di Koleksi › Tema &amp; skin.':'👁 <b>Preview</b> · Capai Hikari di Matsuri untuk membuka 48 kartu tema ini selamanya.'}</p>`);
  const use=d.querySelector('[data-t=use]');use.hidden=true;
  const UK=id===TH.STORY_THEME?new Set(storyGet().cards):null;
  if(UK){d.querySelectorAll('img[data-k]').forEach(im=>{if(!UK.has(+im.dataset.k))im.classList.add('nown')});d.querySelector('.tnote').textContent=`Kartu Ukiyo-e terkumpul: ${UK.size}/48. Kalahkan boss tiap dojo Story untuk mendapat 4 kartu bulannya. Ketuk kartu untuk memperbesar.`}
- if(id&&TH.owns(id))TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{});
+ if(id&&TH.owns(id)&&(!mat||won||TH.isAdmin()))TH.load(id).then(U=>d.querySelectorAll('img[data-k]').forEach(im=>im.src=U[+im.dataset.k])).catch(()=>{});
  d.hidden=false;d.querySelector('.fbox').scrollTop=0;
  d.onclick=e=>{const x=e.target;if(x===d||x.closest('[data-t=x]')){d.hidden=true;use.hidden=false;return}
-  const im=x.closest('img[data-k]');if(im){const k=+im.dataset.k,no=UK&&!UK.has(k);zoomCard(im.src,cardInfo(k)+`<br><small>Tema ${esc(t?TH.name(t):'Klasik')} · ${no?`🔒 Belum didapat · kalahkan boss ${DOJOS[Math.floor(k/4)]}`:UK?'✓ Sudah didapat':thSource(id)}</small>`)}}}
+  const im=x.closest('img[data-k]');if(im){const k=+im.dataset.k,no=UK&&!UK.has(k);zoomCard(im.src,cardInfo(k)+`<br><small>Tema ${esc(t?TH.name(t):'Klasik')} · ${mat?(won?'🎁 Hadiah Hikari Matsuri':'Preview · hadiah Hikari Matsuri'):no?`🔒 Belum didapat · kalahkan boss ${DOJOS[Math.floor(k/4)]}`:UK?'✓ Sudah didapat':thSource(id)}</small>`)}}}
 function openTheme(id){const t=TH.LIST.find(x=>x.id===id),d=$('#tdlg'),src=k=>TH.preview(id,k),field=[0,8,44,32],hand=[1,13,20,29,36];
  const draw=()=>{const own=TH.owns(id),on=TH.active()===id,c=TH.cur(),u=window.HPO_ON&&HPO_ON.user();
   $('#tdt').textContent=TH.name(t);
@@ -1604,8 +1611,9 @@ async function arLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null
 const AR_CHAR={ninja:'ninja',samurai:'samurai',emperor2:'shogun'};
 /* Matsuri hero: a fan of the festival theme's Hikari cards (the preview until the clean deck is unlocked) */
 const MAT_FAN=[0,8,28,40,44];
-function matFan(M){const t=M.theme;setTimeout(()=>{if(TH&&TH.mine().keys[t])TH.load(t).then(u=>document.querySelectorAll('.arfan img[data-c]').forEach(i=>{i.src=u[+i.dataset.c]})).catch(()=>{})},0);
- return `<div class="arvis arfanw"><div class="arfan">${MAT_FAN.map((c,i)=>`<img data-c="${c}" src="${TH?TH.preview(t,c):`cards/${c}.webp`}" alt="" draggable="false" style="--i:${i-2}">`).join('')}</div><span class="arbadge">🎁 Capai Hikari: tema ini milikmu selamanya</span></div>`}
+function matFan(M){const t=M.theme;setTimeout(()=>{if(TH&&TH.usable(t))TH.load(t).then(u=>document.querySelectorAll('.arfan img[data-c]').forEach(i=>{i.src=u[+i.dataset.c]})).catch(()=>{})},0);
+ return `<div class="arvis arfanw"><div class="arfan">${MAT_FAN.map((c,i)=>`<img data-c="${c}" src="${TH?TH.preview(t,c):`cards/${c}.webp`}" alt="" draggable="false" style="--i:${i-2}">`).join('')}</div><span class="arbadge">祭 Tema eksklusif festival</span><button type="button" class="arrwd ardeck" data-matdeck="${t}"><span class="ardk">${[44,28,0].map((c,i)=>`<img src="${TH?TH.preview(t,c):`cards/${c}.webp`}" alt="" draggable="false" style="--j:${i}">`).join('')}</span><b>Tema Reward</b><small>${esc(M.themeName||t)}<br>48 kartu · Capai Hikari</small><i>👁 Lihat semua</i></button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-matdeck]');if(b&&TH)viewDeck(b.dataset.matdeck,true)});
 /* Matsuri: which months already wear the theme for this player */
 function matProg(M,n){const k=ARENA.matMonths(n),B=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
  return `<h3 class="sub">Tema ${esc(M.themeName)} terbuka: ${k}/12 bulan</h3><div class="matm">${B.map((b,i)=>`<span class="${i<k?'on':''}"><img src="${i<k&&TH?TH.preview(M.theme,i*4):`cards/${i*4}.webp`}" alt="" draggable="false">${b}</span>`).join('')}</div><p class="small" style="text-align:center">${k<12?`Duel berikutnya: kartu Jan–${B[k-1]} bertema${n?` · ${n} duel dihitung`:''}. Selesaikan duel untuk membuka ${B[k]}–${B[k+1]}.`:'Semua 48 kartu sudah bertema. Selamat menikmati festival!'}</p>`}
