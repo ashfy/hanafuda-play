@@ -4,7 +4,7 @@
 // Deployed only while it runs (call it once with the anon key after adding an art set), then replaced by a 410 stub.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
-const SITE = "https://ashfy.github.io/hanafuda-play/";
+const SITE = "https://hanafudaplay.com/";
 const b64 = (s: string) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const tob64 = (u: Uint8Array) => { let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode(...u.subarray(i, i + 0x8000)); return btoa(s); };
 Deno.serve(async () => {

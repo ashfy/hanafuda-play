@@ -31,7 +31,7 @@ const MT_PROD = (Deno.env.get("MIDTRANS_PROD") || "false").toLowerCase() === "tr
 const SNAP = MT_PROD ? "https://app.midtrans.com/snap/v1/transactions" : "https://app.sandbox.midtrans.com/snap/v1/transactions";
 const MT_API = MT_PROD ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
 const MT_AUTH = "Basic " + btoa(MT_KEY + ":");
-const SITE = "https://ashfy.github.io/hanafuda-play/";
+const SITE = "https://hanafudaplay.com/";
 /* prices live on the server so the browser cannot change them: [one theme, all themes] */
 const PRICE_IDR = [49000, 249000];
 /* card artworks, sold one by one or in packs: product ids "art:<set>-<card>" and "pack:<set>-<name>" */

@@ -2,7 +2,7 @@
 
 **Main Hanafuda Online Free di mana saja** · Play Hanafuda online free, anywhere.
 
-▶ Main sekarang: https://ashfy.github.io/hanafuda-play/
+▶ Main sekarang: https://hanafudaplay.com/
 
 Koi-Koi (hanafuda flower cards) gratis di browser, tanpa install — di HP maupun laptop: Story mode with 12 dojos and 12 senseis (stars, 48 cards to collect, card backs, titles), free play against a bot, online play with friends (room code, friend list and chat, Google login with cloud save), tutorial, daily challenge, card collection, ID/EN language toggle.
 

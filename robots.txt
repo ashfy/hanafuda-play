@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /supabase/
 
-Sitemap: https://ashfy.github.io/hanafuda-play/sitemap.xml
+Sitemap: https://hanafudaplay.com/sitemap.xml
