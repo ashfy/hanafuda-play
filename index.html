@@ -395,6 +395,7 @@ nav .lang{margin-left:4px}
 .pkc.own{background:light-dark(#e6ddd0,#3a2f2b);color:inherit;box-shadow:none}.pko{font-style:normal;font-weight:800;color:#2e7d4f;font-size:13px}
 .ahint{display:block;font-size:11px;opacity:.6;margin-top:-2px}
 .agrid.ag3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.ag3 .ac{padding:6px;border-radius:12px;gap:2px}.ag3 .acv{padding:4px}.ag3 .ac b{font-size:12.5px}.ag3 .ac small{font-size:10.5px}.ag3 .ahint{display:none}.ag3 .pcb button,.ag3 .pcb .btn{min-height:32px;font-size:12px;padding:4px}
+@media(min-width:700px){.agrid.ag3{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}.ag3 .ac b{font-size:14px}.ag3 .ac small{font-size:12px}}
 .ac.pkt{background:linear-gradient(160deg,#2a1a5e,#130b2c);color:#fbf5e8;border:0}.ac.pkt .acv{background:none;position:relative;aspect-ratio:460/717;display:block;width:100%}.ac.pkt .pkf{position:absolute;inset:0;width:auto;height:auto}.ac.pkt .pkf img{position:absolute;left:30%;top:12%;width:40%;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 120%;filter:drop-shadow(0 3px 4px #0008)}
 .ac.pkt .pkh{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);white-space:nowrap;font-size:9.5px}.ac.pkt .pkp s{opacity:.6}.ac.pkt .pkp strong{color:#ffd36b}.ac.pkt .pcb button{background:#e9b84a;border-color:#e9b84a;color:#1c1410}.ac.pkt.own{background:light-dark(#e6ddd0,#3a2f2b);color:inherit}
 .play{font-weight:700;color:#2e7d4f;white-space:nowrap}.mth{margin:14px 0 6px;font-size:15px}
@@ -536,6 +537,9 @@ body.playing main,body.playing footer{display:none}
 /* menu grid: 1 column on phones, 2x2 on tablets, one row of four on desktop */
 @media(min-width:620px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.menu .tile.big{grid-column:auto}}
 @media(min-width:1000px){.menu{grid-template-columns:repeat(4,minmax(0,1fr))}.menu .tile{min-height:150px;flex-direction:column}.hero .top{margin-bottom:36px}}
+/* desktop menu: Story 1/3 + Arena 2/3, then 3 modes; tablet: Story|Arena, Ranked full */
+@media(min-width:620px) and (max-width:999px){.menu .tile.arn{grid-column:auto}.menu .tile.rk{grid-column:1/-1}}
+@media(min-width:1000px){.menu{grid-template-columns:repeat(3,minmax(0,1fr))}.menu .tile.arn{grid-column:span 2}}
 
 /* ranked */
 .tile.rk.on i{filter:none;opacity:1}.tile.rk.on b,.tile.rk.on>div>span{opacity:1}
