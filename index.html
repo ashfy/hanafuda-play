@@ -733,7 +733,7 @@ HPO_BOOT.then(()=>{const b=document.getElementById('boot');b.classList.add('off'
     <div class="seg" id="arSeg"></div>
     <ol class="lb" id="arLb"></ol>
     <h3 class="sub">Cara kerja Arena Musim</h3>
-    <p class="small">Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat: Ninja (Jan, Mei, Sep), Samurai (Feb, Jun, Okt), Shogun (Mar, Jul, Nov), Matsuri (Apr, Agu, Des, segera hadir; Desember 2026 diisi Shogun). Ada 4 tier: <b>Kasu → Tan → Tane → Hikari</b>. Naik tier kalau menang <b>3 kali berturut-turut</b> atau sudah menang <b>4 kali</b> di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.</p>
+    <p class="small">Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat: Ninja (Jan, Mei, Sep), Samurai (Feb, Jun, Okt), Shogun (Mar, Jul, Nov), Matsuri (Apr, Agu, Des; mulai April 2027, Desember 2026 diisi Shogun). Ada 4 tier: <b>Kasu → Tan → Tane → Hikari</b>. Naik tier kalau menang <b>3 kali berturut-turut</b> atau sudah menang <b>4 kali</b> di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.</p>
   </div></section>
 </div>
 <div data-view="pemain" hidden>
@@ -1615,8 +1615,8 @@ async function renderArena(){const A=ARENA.now(),M=A.mode,u=window.HPO_ON&&HPO_O
  $('#arHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span>${A.soon?'':arVis(M)}<span class="tg">${A.label} · ${M.tag}</span><h3>${M.n} Mode</h3>${A.soon?'<p><b>Mode baru sedang disiapkan.</b> Nantikan kabarnya.</p>':`<p class="hook">${M.short}</p>${A.open?'':`<p><b>Segera hadir 5 ${A.monthName}.</b> Arena dibuka tiap tanggal 5 sampai akhir bulan.</p>`}<ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small">⏳ ${A.open?`Berakhir dalam ${ARENA.left()}`:`Dibuka dalam ${ARENA.left()}`}</p>`}</div>`;
  if(!u){me.innerHTML=`<div class="rkcard g"><p>Arena Musim untuk pemain yang masuk dengan Google, supaya tier tersimpan.</p><button class="glogin" data-arl>${GSVG}<span>Masuk dengan Google</span></button></div>`;me.onclick=e=>{if(e.target.closest('[data-arl]'))HPO_ON.loginGoogle('#arena').catch(x=>alert(x.message||x))};$('#arQ').innerHTML='';$('#arLb').innerHTML='';$('#arSeg').innerHTML='';return}
  if(!me.querySelector('.arpath'))me.innerHTML='<p class="small">Memuat…</p>';const m=await arLoadMe();if(!m){me.innerHTML='<p>Gagal memuat data Arena. Coba lagi nanti.</p>';return}
- me.innerHTML=`<h3 class="sub">Tier kamu bulan ini</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>`;
- if(m.tier>=3&&TH){const r=TH.REWARD_SETS.find(x=>x.mode===A.mode.id);if(r&&!TH.ownsArt(`art:${r.id}-40`)&&!arRwTry){arRwTry=true;TH.refresh().then(()=>{if(location.hash==='#arena')renderArena()}).catch(()=>{})}}
+ me.innerHTML=`<h3 class="sub">Tier kamu bulan ini</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>${M.theme?matProg(M,m.mprog||0):''}`;
+ if(m.tier>=3&&TH){const r=TH.REWARD_SETS.find(x=>x.mode===A.mode.id);if((r?!TH.ownsArt(`art:${r.id}-40`):M.theme&&!(TH.isReward&&TH.isReward(M.theme)))&&!arRwTry){arRwTry=true;TH.refresh().then(()=>{if(location.hash==='#arena')renderArena()}).catch(()=>{})}}
  arQ();arBoard()}
 function arQ(){const q=$('#arQ');
  if(!ARENA.now().open){q.innerHTML=`<button class="btn pri big" disabled>${ARENA.now().soon?'Segera hadir':'Segera hadir 5 '+ARENA.now().monthName}</button>`;q.onclick=null;return}

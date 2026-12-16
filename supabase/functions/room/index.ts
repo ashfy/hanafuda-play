@@ -64,12 +64,12 @@ const score = (ids: number[]) => yaku(ids).reduce((a, y) => a + y[1], 0);
 /* ---------------- Arena Musim: monthly seasonal modes ---------------- */
 // One mode per month (WIB). Rotation (Zaenal 15 Dec): Ninja, Samurai, Shogun, Matsuri; Emperor left the rotation.
 // December 2026 is Shogun; from January 2027: Jan Ninja, Feb Samurai, Mar Shogun, Apr Matsuri, May Ninja, ...
-// Matsuri is built for the Developer page only (dev-matsuri); its public months stay closed. The arena is open from the 5th to the end of the month.
+// Matsuri joined the public rotation 16 Dec (first month April 2027). The arena is open from the 5th to the end of the month.
 const BANK_ = 60000, ADD_ = 10000;
 type Mode = "ninja" | "samurai" | "emperor" | "emperor2" | "matsuri";
-const MODES: Mode[] = ["ninja", "samurai", "emperor2"]; // the modes in the monthly rotation (emperor2 = Shogun)
-const DEV_MODES: Mode[] = [...MODES, "matsuri"];         // Developer: any rotation mode, any day, plus Matsuri (trial only)
-const ROT: (Mode | null)[] = ["ninja", "samurai", "emperor2", null]; // null = Matsuri, not public yet (Developer only)
+const MODES: Mode[] = ["ninja", "samurai", "emperor2", "matsuri"]; // the modes in the monthly rotation (emperor2 = Shogun)
+const DEV_MODES: Mode[] = MODES;                          // Developer: any rotation mode, any day
+const ROT: (Mode | null)[] = ["ninja", "samurai", "emperor2", "matsuri"];
 function seasonNow(now = Date.now()) {
   const d = new Date(now + 7 * 3600e3); // WIB
   const y = d.getUTCFullYear(), m = d.getUTCMonth();
