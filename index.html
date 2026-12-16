@@ -1163,7 +1163,7 @@ function renderHero(){const N=TH.ART_SETS[TH.ART_SETS.length-1],pg=TH.PACKS.find
 function renderMine(){const arts=TH.ARTS.filter(a=>TH.ownsArt(a.id)),ths=TH.LIST.filter(t=>TH.usable(t.id)&&!TH.FREE.includes(t.id)),act=TH.active();
  const u=window.HPO_ON&&HPO_ON.user();
  $('#tmine').innerHTML=(!arts.length&&!ths.length)?`<p class="tempty">${u?'Belum ada yang dibeli. Lihat tab <b>Skin</b>.':'Masuk dengan Google untuk melihat barang milikmu.'}</p>`:
-  (arts.length?`<h3 class="sub">Skin (${arts.length})</h3><div class="agrid">${arts.map(a=>artTile(a,false)).join('')}</div>`:'')+
+  (arts.length?`<h3 class="sub">Skin (${arts.length})</h3><div class="agrid ag3">${arts.map(a=>artTile(a,false)).join('')}</div>`:'')+
   (ths.length?`<h3 class="sub">Tema (${ths.length})</h3><div class="pgrid">${ths.map(t=>`<article class="pc own"><button class="pcv" data-see="${t.id}"><img src="${TH.preview(t.id,0)}" alt="" loading="lazy"><img src="${TH.preview(t.id,44)}" alt="" loading="lazy"><img src="${TH.preview(t.id,8)}" alt="" loading="lazy"></button><b>${esc(TH.name(t))}</b><small>${act===t.id?'Sedang dipakai':'Milikmu'}</small><div class="pcb">${act===t.id?'<button data-use="">Lepas</button>':`<button data-use="${t.id}">Pakai</button>`}</div></article>`).join('')}</div>`:'');
  artClean($('#tmine'))}
 let tokoTab=sessionStorage.getItem('hpo-ttab')||'art';if(tokoTab==='tema')tokoTab='art';
