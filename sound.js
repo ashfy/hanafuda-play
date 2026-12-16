@@ -186,10 +186,10 @@ const STYLES={
 };
 let style=null;
 /* BGM: PeriTune (peritune.com), CC BY 4.0 / PeriTune terms. Paid-store game => files must not be directly downloadable:
- bgm/*.bin = AES-GCM(iv[12]+data) of a 128k mp3, decrypted in memory only. st = play from, ls..le = loop region (Hanagoyomi has a 0.5s crossfade baked in before le) */
-const FILES={hanagoyomi:{name:'Hanagoyomi',src:'bgm/hanagoyomi.bin',st:0,ls:23.174,le:67.8544,gain:1.45},
- sakuya2:{name:'Sakuya2',src:'bgm/sakuya2.bin',st:0,ls:86.239,le:186.7041,gain:1.45},
- otogi3:{name:'Otogi3',src:'bgm/otogi3.bin',st:0,ls:74.536,le:191.9273,gain:1.1}};
+ bgm/*.bin = AES-GCM(iv[12]+data) of a 128k mp3, decrypted in memory only. Each track plays in full (Zaenal: no cut loops), then the next one */
+const FILES={hanagoyomi:{name:'Hanagoyomi',src:'bgm/hanagoyomi-full.bin',gain:1.45},
+ sakuya2:{name:'Sakuya2',src:'bgm/sakuya2-full.bin',gain:1.45},
+ otogi3:{name:'Otogi3',src:'bgm/otogi3-full.bin',gain:1.1}};
 const BK=['PllQ==','C2uODZ','jHs/KQ','8DrZoY'];let bkey=null;
 function bgmKey(){return bkey||(bkey=crypto.subtle.importKey('raw',Uint8Array.from(atob(BK.slice().reverse().join('')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']))}
 async function unlockBgm(ab){const b=new Uint8Array(ab);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await bgmKey(),b.slice(12))}
@@ -201,8 +201,8 @@ let fileSrc=null;const fileBufs={};
 function loadFile(F){if(fileBufs[F.src])return fileBufs[F.src];
  return fileBufs[F.src]=fetch(F.src).then(r=>{if(!r.ok)throw new Error('bgm');return r.arrayBuffer()}).then(unlockBgm).then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).catch(e=>{delete fileBufs[F.src];throw e})}
 function startFile(F,xfade){if(fileSrc&&!xfade)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||(fileSrc&&!xfade))return;if(xfade)stopFile(2.5);
- const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;src.loopStart=F.ls;src.loopEnd=Math.min(F.le,buf.duration);
- const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,F.st!=null?F.st:F.ls);fileSrc={src,g,F};/* a decoded track is ~40MB: keep only the one playing */for(const k in fileBufs)if(k!==F.src)setTimeout(()=>{if(!fileSrc||fileSrc.F.src!==k)delete fileBufs[k]},4000);clearTimeout(nextTimer);if(S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},((F.le-F.ls)*2+F.ls)*1000)}).catch(()=>{})}
+ const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;/* whole song repeats if only one track / timer is late */
+ const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,0);fileSrc={src,g,F};/* a decoded track is ~40MB: keep only the one playing */for(const k in fileBufs)if(k!==F.src)setTimeout(()=>{if(!fileSrc||fileSrc.F.src!==k)delete fileBufs[k]},4000);clearTimeout(nextTimer);if(S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},Math.max(5,buf.duration-.8)*1000)}).catch(()=>{})}
 function stopFile(fd=.6){clearTimeout(nextTimer);if(!fileSrc)return;const{src,g}=fileSrc;fileSrc=null;try{const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||1,t);g.gain.exponentialRampToValueAtTime(.0001,t+fd);src.stop(t+fd+.1)}catch(e){}}
 function startLoop(){if(!ctx||ctx.state!=='running')return;const rnd=S.bgmStyle==='random'||(!FILES[S.bgmStyle]&&!STYLES[S.bgmStyle]);const F=rnd?null:FILES[S.bgmStyle];if(rnd||F){if(fileSrc&&F&&fileSrc.F!==F)stopFile();if(!fileSrc)startFile(F||pickFile());return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
 function stopLoop(){clearInterval(bgmTimer);bgmTimer=0;stopFile()}
