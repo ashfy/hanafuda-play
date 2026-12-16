@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v145'
+const V='hpo-v146'
 /* Gambar & mp3 TIDAK ikut V: cache-nya tetap antar rilis, jadi pemain tidak unduh ulang ±10MB tiap update.
    WAJIB naikkan IV kalau ada file gambar/mp3 yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu). */
 const IV='img-1';
@@ -38,7 +38,7 @@ self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin===location.origin){
-    if(/\.(webp|png|jpg|svg|mp3)$/.test(u.pathname))return e.respondWith(cacheFirst(r,IMG));
+    if(/\.(webp|png|jpg|svg|mp3)$/.test(u.pathname)||/\/bgm\/[^/]+\.bin$/.test(u.pathname))return e.respondWith(cacheFirst(r,IMG));
     if(u.pathname.includes('/supabase/'))return;
     return e.respondWith(networkFirst(r,APP));
   }
