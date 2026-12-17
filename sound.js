@@ -189,7 +189,7 @@ let style=null;
  bgm/*.bin = AES-GCM(iv[12]+data) of a 128k mp3, decrypted in memory only. Each track plays in full (Zaenal: no cut loops), then the next one */
 const FILES={hanagoyomi:{name:'Hanagoyomi',src:'bgm/hanagoyomi-full.bin',gain:1.45},
  sakuya2:{name:'Sakuya2',src:'bgm/sakuya2-full.bin',gain:1.45},
- otogi3:{name:'Otogi3',src:'bgm/otogi3-full.bin',gain:1.1}};
+ hanabi:{name:'Hanabi',src:'bgm/hanabi-full.bin',gain:1.3}};/* Hanabi = lagu Suno milik Zaenal (bukan PeriTune), -9 LUFS */
 const BK=['PllQ==','C2uODZ','jHs/KQ','8DrZoY'];let bkey=null;
 function bgmKey(){return bkey||(bkey=crypto.subtle.importKey('raw',Uint8Array.from(atob(BK.slice().reverse().join('')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']))}
 async function unlockBgm(ab){const b=new Uint8Array(ab);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await bgmKey(),b.slice(12))}
@@ -230,7 +230,7 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   <div class="sp-row"><span><b>Kecepatan animasi</b></span><div class="sp-seg"><button data-sp="normal" class="${s.speed!=='fast'?'on':''}">Normal</button><button data-sp="fast" class="${s.speed==='fast'?'on':''}">Cepat</button></div></div>
   <div class="sp-row"><span><b>Getar</b><small>Saat yaku & menang (Android)</small></span><button class="sp-tg${s.vib?' on':''}" data-t="vib" role="switch" aria-checked="${s.vib}"><i></i></button></div>
   <div class="sp-row"><span><b>Bantuan pasangan</b><small>Kedipan kuning pada kartu yang punya pasangan</small></span><button class="sp-tg${s.hint?' on':''}" data-t="hint" role="switch" aria-checked="${s.hint}"><i></i></button></div>
-  <div class="sp-row sp-cr"><small>${cur==='en'?'Music':'Musik'}: PeriTune (<a href="https://peritune.com/" target="_blank" rel="noopener">peritune.com</a>): Hanagoyomi, Sakuya2, Otogi3</small></div>
+  <div class="sp-row sp-cr"><small>${cur==='en'?'Music':'Musik'}: PeriTune (<a href="https://peritune.com/" target="_blank" rel="noopener">peritune.com</a>): Hanagoyomi, Sakuya2</small></div>
   ${lang?`<div class="sp-row"><span><b>Bahasa</b></span><div class="sp-seg"><button data-lg="id" class="${cur==='id'?'on':''}">ID</button><button data-lg="en" class="${cur==='en'?'on':''}">EN</button></div></div>`:''}
   </div>`;
   root.querySelectorAll('input[type=range]').forEach(r=>{r.oninput=()=>{r.nextElementSibling.textContent=r.value;const k=r.dataset.r,p={[k]:r.value/100};if(r.value>0)p[k+'On']=true;SET.set(p,true);const m=r.previousElementSibling;m.classList.toggle('off',!S[k+'On']);m.textContent=S[k+'On']?'🔊':'🔇'};r.onchange=()=>{if(r.dataset.r==='sfx')play('place')}})};
