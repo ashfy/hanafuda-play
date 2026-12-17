@@ -81,7 +81,7 @@ const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: n
   ninja: { rounds: 3, coins: 20, bank: 20000, add: 4000 },
   samurai: { rounds: 0, coins: 20, bank: BANK_, add: ADD_ }, // 0 = no round limit: play until someone is bankrupt
   emperor: { rounds: 6, coins: 50, bank: BANK_, add: ADD_ },
-  emperor2: { rounds: 6, coins: 50, bank: BANK_, add: ADD_ },
+  emperor2: { rounds: 6, coins: 40, bank: BANK_, add: ADD_ },
   matsuri: { rounds: 6, coins: 30, bank: BANK_, add: ADD_ }, // standard Koi-Koi (same as Ranked) until Zaenal picks other rules
 };
 // Matsuri (Developer trial, Zaenal 15 Dec): every player duels with one set theme, which opens two months at a time

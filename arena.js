@@ -8,7 +8,7 @@ const NINJA={id:'ninja',k:'忍',n:'Ninja',tag:'Adu cepat',short:'Pikir kilat, ta
  SAMURAI={id:'samurai',k:'侍',n:'Samurai',tag:'Sampai bangkrut',short:'Tak ada ronde terakhir. Bertarung sampai koin lawan habis.',
   rules:['Tanpa batas ronde · modal 20文','Mulai ronde 9 poin ×2, ×3, ×4, dan seterusnya']},
  SHOGUN={id:'emperor2',k:'将',n:'Shogun',tag:'Pengali Koi-Koi',short:'Makin berani Koi-Koi, makin besar poinmu.',
-  rules:['Koi-Koi 1 kali = poin ×2, 2 kali = ×3, dan seterusnya','Lawan sudah Koi-Koi? Poinmu ×2 lagi','6 ronde · modal 50文']},
+  rules:['Koi-Koi 1 kali = poin ×2, 2 kali = ×3, dan seterusnya','Lawan sudah Koi-Koi? Poinmu ×2 lagi','6 ronde · modal 40文']},
  // Emperor left the rotation (Zaenal 15 Dec); kept here only so a match still running shows its name
  EMPEROR={id:'emperor',k:'皇',n:'Emperor',tag:'Koi-Koi menumpuk',short:'Koi-Koi menumpuk semua yakumu.',rules:['6 ronde · modal 50文']};
 
