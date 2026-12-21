@@ -869,14 +869,14 @@ function reveal(e){if(!e||!e.isConnected||RM.matches)return;const r=e.getBoundin
   const a=Math.random()*Math.PI*2,d=W*(.6+Math.random()*.8);
   p.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${Math.cos(a)*d*.6}px,${Math.sin(a)*d*.6}px) scale(1)`,opacity:1,offset:.3},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+W*.5}px) scale(.3)`,opacity:0}],
    {duration:(900+Math.random()*500)*SPD(),delay:T*.3+Math.random()*120,fill:'both',easing:'ease-out'}).finished.then(()=>p.remove()).catch(()=>p.remove())}}
-/* a card turned over from the deck: it leaves the pile back up and flips to its face on the way (same 560 ms as before) */
-function flipDraw(e,dx,dy,s){const D=560*SPD(),end=getComputedStyle(e).transform,E=end&&end!=='none'?end:'',P='perspective(700px) ',n=e.getBoundingClientRect();
+/* a card turned over from the deck: it leaves the pile back up and flips to its face on the way (quicker than the old slide, so the face shows sooner) */
+function flipDraw(e,dx,dy,s){const D=360*SPD(),end=getComputedStyle(e).transform,E=end&&end!=='none'?end:'',P='perspective(700px) ',n=e.getBoundingClientRect();
  dx+=(s-1)*n.width/2;dy+=(s-1)*n.height/2;/* the turn spins round the card's middle */
- e.animate([{transform:`${P}translate(${dx}px,${dy}px) scale(${s}) rotateY(180deg) ${E}`,transformOrigin:'50% 50%',easing:'cubic-bezier(.3,.2,.6,1)'},
-  {transform:`${P}translate(${dx*.45}px,${dy*.45}px) scale(${(s+1)/2*1.1}) rotateY(90deg) ${E}`,transformOrigin:'50% 50%',offset:.45,easing:'cubic-bezier(.2,.7,.3,1)'},
+ e.animate([{transform:`${P}translate(${dx}px,${dy}px) scale(${s}) rotateY(180deg) ${E}`,transformOrigin:'50% 50%',easing:'cubic-bezier(.4,0,1,1)'},
+  {transform:`${P}translate(${dx*.45}px,${dy*.45}px) scale(${(s+1)/2*1.1}) rotateY(90deg) ${E}`,transformOrigin:'50% 50%',offset:.35,easing:'cubic-bezier(.2,.7,.3,1)'},
   {transform:`${P}translate(0px,0px) scale(1) rotateY(0deg) ${E}`,transformOrigin:'50% 50%'}],{duration:D,fill:'backwards'});
  if(getComputedStyle(e).position==='static')e.style.position='relative';const b=document.createElement('div');b.className='fback';b.innerHTML=BACK;e.appendChild(b);
- b.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.45},{opacity:0}],{duration:D,fill:'forwards'}).finished.then(()=>b.remove()).catch(()=>b.remove())}
+ b.animate([{opacity:1},{opacity:1,offset:.35},{opacity:0,offset:.35},{opacity:0}],{duration:D,fill:'forwards'}).finished.then(()=>b.remove()).catch(()=>b.remove())}
 function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[data-k]').forEach(e=>{prev.set(e.dataset.k,e.getBoundingClientRect());pz.set(e.dataset.k,zoneOf(e))});
  const wasDeal=G&&G.dealing,srcNow={...SRC};
  render();
