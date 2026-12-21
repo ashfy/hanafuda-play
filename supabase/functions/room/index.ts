@@ -44,22 +44,39 @@ const SPEC: [T, string][][] = [
 const CARD = SPEC.flatMap((m, mi) => m.map(([t, s], i) => ({ id: mi * 4 + i, m: mi, t, s })));
 const C = (id: number) => CARD[id];
 
-function yaku(ids: number[]): [string, number][] {
+// House rules a friend room's host can pick (Advanced → Rules). Missing = Hanafuda Play's own rules.
+// sake: Hanami/Tsukimi-zake on; rain: the Rain Man voids them; sk: the sake cup also counts as Kasu; nin: Nintendo-style +1 for
+// extra cards on Inoshikachō/Akatan/Aotan; tsuki: Tsukifuda (all 4 cards of the round's month, +4); inst: Teshi/Kuttsuki;
+// draw6: a round nobody wins gives the Oya 6 points; alt: the Oya alternates every round instead of going to the winner.
+type RU = { sake: number; rain: number; sk: number; nin: number; tsuki: number; inst: number; draw6: number; alt: number };
+const RU_DEF: RU = { sake: 1, rain: 0, sk: 1, nin: 0, tsuki: 0, inst: 1, draw6: 0, alt: 0 };
+function cleanRu(x: unknown): RU | null {
+  if (!x || typeof x !== "object") return null;
+  const o = { ...RU_DEF }, src = x as Record<string, unknown>;
+  for (const k of Object.keys(RU_DEF) as (keyof RU)[]) if (k in src) o[k] = src[k] ? 1 : 0;
+  return (Object.keys(RU_DEF) as (keyof RU)[]).every((k) => o[k] === RU_DEF[k]) ? null : o;
+}
+function yaku(ids: number[], ru?: RU | null, mon = -1): [string, number][] {
   const cs = ids.map(C), has = (s: string) => cs.some((c) => c.s === s);
   const B = cs.filter((c) => c.t === "B").length, A = cs.filter((c) => c.t === "A").length, R = cs.filter((c) => c.t === "R");
-  const Cn = cs.filter((c) => c.t === "C").length + (has("sake") ? 1 : 0), rain = has("rain"), o: [string, number][] = [];
+  const Cn = cs.filter((c) => c.t === "C").length + (has("sake") && (!ru || ru.sk) ? 1 : 0), rain = has("rain"), o: [string, number][] = [];
+  const sake = !ru || (ru.sake && !(ru.rain && rain)), ex = (n: number) => (ru && ru.nin ? Math.max(0, n) : 0);
   if (B === 5) o.push(["Gokō", 10]); else if (B === 4) o.push(rain ? ["Ame-Shikō", 7] : ["Shikō", 8]); else if (B === 3 && !rain) o.push(["Sankō", 5]);
-  if (has("curtain") && has("sake")) o.push(["Hanami-zake", 5]);
-  if (has("moon") && has("sake")) o.push(["Tsukimi-zake", 5]);
-  if (has("boar") && has("deer") && has("butterfly")) o.push(["Inoshikachō", 5]);
+  if (sake && has("curtain") && has("sake")) o.push(["Hanami-zake", 5]);
+  if (sake && has("moon") && has("sake")) o.push(["Tsukimi-zake", 5]);
+  if (has("boar") && has("deer") && has("butterfly")) o.push(["Inoshikachō", 5 + ex(A - 3)]);
   if (A >= 5) o.push(["Tane", A - 4]);
   const p = R.filter((c) => c.s === "poem").length, b = R.filter((c) => c.s === "blue").length;
-  if (p === 3 && b === 3) o.push(["Akatan-Aotan", 10]); else { if (p === 3) o.push(["Akatan", 5]); if (b === 3) o.push(["Aotan", 5]); }
+  if (p === 3 && b === 3) o.push(["Akatan-Aotan", 10 + ex(R.length - 6)]); else { if (p === 3) o.push(["Akatan", 5 + ex(R.length - 3)]); if (b === 3) o.push(["Aotan", 5 + ex(R.length - 3)]); }
   if (R.length >= 5) o.push(["Tanzaku", R.length - 4]);
   if (Cn >= 10) o.push(["Kasu", Cn - 9]);
+  if (ru && ru.tsuki && mon >= 0 && cs.filter((c) => c.m === mon).length === 4) o.push(["Tsukifuda", 4]);
   return o;
 }
 const score = (ids: number[]) => yaku(ids).reduce((a, y) => a + y[1], 0);
+// a room's own rules: the yaku and score of a pile, with the round's month for Tsukifuda
+const ys = (s: S, ids: number[]) => yaku(ids, s.ru, s.round ? (s.round - 1) % 12 : -1);
+const scs = (s: S, ids: number[]) => ys(s, ids).reduce((a, y) => a + y[1], 0);
 
 /* ---------------- Arena Musim: monthly seasonal modes ---------------- */
 // One mode per month (WIB). Rotation (Zaenal 15 Dec): Ninja, Samurai, Shogun, Matsuri; Emperor left the rotation.
@@ -144,6 +161,7 @@ interface S {
   // friend rooms: who has left the result screen, and which match of the room this is (rematches)
   gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean } | null;
   // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
+  ru?: RU | null; e2?: boolean; // friend rooms: house rules and Shogun scoring picked by the host
   arena?: boolean; mode?: Mode; mkey?: string; dev?: boolean; // dev: a developer's trial room, on its own test ladder (mkey dev-<mode>)
   ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[]; mp?: number[]; mc?: boolean[] } | null;
   // Matsuri: the theme, each player's progress (counted duels) when the match began, and the theme's key
@@ -205,7 +223,7 @@ function nextRound(s: S) {
   s.field = d.slice(16, 24); s.deck = d.slice(24);
   s.cap = [[], []]; s.koi = [0, 0]; s.klog = [[], []]; s.kat = [[], []]; s.last = [0, 0];
   s.turn = s.dealer; s.phase = "play"; s.pending = null; s.ready = [false, false]; s.log = null; s.result = null; s.reveal = null; s.lift = [];
-  const inst = [instant(s.hands[0]), instant(s.hands[1])];
+  const inst = s.ru && !s.ru.inst ? [null, null] : [instant(s.hands[0]), instant(s.hands[1])];
   if (inst[0] || inst[1]) {
     const w = inst[s.dealer] ? s.dealer : inst[0] ? 0 : 1, it = inst[w]!;
     s.lift = it.cards; s.reveal = w;
@@ -213,6 +231,8 @@ function nextRound(s: S) {
   }
 }
 function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
+  const d0 = s.dealer;
+  if (w === null && s.ru?.draw6) { w = s.dealer; special = "oya6"; cards = []; } // house rule: a drawn round pays the Oya 6
   let pts = 0, pay = 0; const mults: string[] = []; let stages: number[] | null = null, cuts: number[] | null = null, base = 0, cut = 0;
   if (w !== null) {
     if (special) pts = 6;
@@ -220,25 +240,26 @@ function endRound(s: S, w: number | null, special?: string, cards?: number[]) {
       // Emperor: stacked stages, no "7 points or more" doubling; the opponent's Koi-Koi doubles, then the cuts
       const e = emperorPts(s, w); stages = e.stages; cuts = e.cuts; base = e.base; cut = e.cut; pts = e.pts;
       if (e.x2) mults.push("koi");
-    } else if (s.mode === "emperor2") {
-      pts = base = score(s.cap[w]);
+    } else if (s.mode === "emperor2" || s.e2) {
+      pts = base = scs(s, s.cap[w]);
       if (s.koi[w]) { pts *= s.koi[w] + 1; mults.push("kmul" + (s.koi[w] + 1)); }
       if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
     } else {
-      pts = base = score(s.cap[w]);
+      pts = base = scs(s, s.cap[w]);
       if (pts >= 7) { pts *= 2; mults.push("seven"); } if (s.koi[1 - w]) { pts *= 2; mults.push("koi"); }
     }
     // Samurai: from round 9 the payout is multiplied by round − 7 (×2, ×3, ×4, ...)
     if (s.mode === "samurai" && s.round >= 9) { pts *= s.round - 7; mults.push("bushido" + (s.round - 7)); }
     pay = pts >= 0 ? Math.min(pts, s.coins[1 - w]) : -Math.min(-pts, s.coins[w]); s.coins[w] += pay; s.coins[1 - w] -= pay; s.dealer = w;
   }
+  if (s.ru?.alt) s.dealer = 1 - d0; // house rule: the Oya alternates
   const over = s.coins[0] <= 0 || s.coins[1] <= 0 || (s.rounds > 0 && s.round >= s.rounds);
-  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : yaku(s.cap[w]).map((y) => y[0]), over, base, stages, cuts, cut };
+  s.result = { winner: w, pts, pay, special: special || null, cards: cards || null, mults, yaku: w === null || special ? [] : ys(s, s.cap[w]).map((y) => y[0]), over, base, stages, cuts, cut };
   s.phase = over ? "over" : "roundEnd"; s.ready = [false, false]; s.pending = null;
   if (over) s.final = { winner: s.coins[0] === s.coins[1] ? null : s.coins[0] > s.coins[1] ? 0 : 1, reason: "coins" };
 }
 function afterDraw(s: S, p: number) {
-  const tot = score(s.cap[p]);
+  const tot = scs(s, s.cap[p]);
   if (tot > s.last[p]) {
     s.last[p] = tot;
     if (!s.hands[p].length) return endRound(s, p);
@@ -367,6 +388,7 @@ function view(s: S, p: number, status: string) {
     hand: s.hands[p] || [], oppCount: (s.hands[o] || []).length,
     oppHand: s.reveal === o ? s.hands[o] : null, lift: s.lift || [],
     field: s.field || [], deckCount: (s.deck || []).length, cap: [s.cap[p] || [], s.cap[o] || []],
+    ru: s.ru || null, e2: !!s.e2,
     koi: [s.koi[p], s.koi[o]], klog: [s.klog[p] || [], s.klog[o] || []], kat: [s.kat?.[p] || [], s.kat?.[o] || []],
     last: s.log ? { ...s.log, by: rel(s.log.by) } : null,
     pending: s.pending ? { mine: s.pending.p === p, card: s.pending.card, options: s.pending.options } : null,
@@ -490,7 +512,7 @@ async function rateArena(roomId: string, s: S) {
   s.ladder = L;
 }
 
-async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0, tl = 0, mode: Mode | null = null, dev = false) {
+async function makeRoom(host: string, hostName: string, guest: string | null, guestName: string, rounds: number, coins: number, ranked: boolean, bot = 0, tl = 0, mode: Mode | null = null, dev = false, ru: RU | null = null, e2 = false) {
   const sea = mode ? seasonNow() : null;
   if (mode) { rounds = PRESET[mode].rounds; coins = PRESET[mode].coins; }
   if (!guest) {
@@ -508,6 +530,7 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
     deck: [], hands: [[], []], field: [], cap: [[], []], koi: [0, 0], klog: [[], []], last: [0, 0], turn: 0, phase: "waiting", pending: null, decider: 0,
     ready: [false, false], log: null, result: null, reveal: null, lift: [], seq: 1, leftBy: null };
   if (ranked) { s.ranked = true; s.timed = true; s.clock = [BANK - ADD, BANK - ADD]; }
+  if (!ranked && !mode && !bot) { if (ru) s.ru = ru; if (e2) s.e2 = true; }
   if (bot) { s.bot = true; s.botD = bot; s.players[1] = "bot"; }
   if (mode === "matsuri") {
     const mk = dev ? "dev-matsuri" : sea!.mkey, ids = [host, guest].filter((x): x is string => !!x);
@@ -577,7 +600,7 @@ Deno.serve(async (req) => {
       const tl = [1, 2, 3].includes(Number(b.tl)) ? Number(b.tl) : 0; // optional time bank from the Advanced menu
       // a host waits in one friend room at a time: older rooms nobody joined are closed
       await admin.from("rooms").update({ status: "left", updated_at: new Date().toISOString() }).eq("host", uid).eq("status", "waiting").is("guest", null);
-      const room = await makeRoom(uid, name, null, "", rounds, coins, false, 0, tl);
+      const room = await makeRoom(uid, name, null, "", rounds, coins, false, 0, tl, null, false, cleanRu(b.ru), !!b.e2);
       return json({ room: room.id, code: room.code });
     }
 

@@ -1048,7 +1048,18 @@ const HK_T=[['goko','Gokō',10,[0,8,28,40,44],'L'],['shiko','Shikō',8,[0,8,28,4
  HK_RL=[['sake','Hanami & Tsukimi-zake','Tirai Sakura atau Bulan + Sake = 5 poin.'],['rain','Hujan membatalkan sake','Kalau punya Orang Hujan, Hanami/Tsukimi batal.'],['sk','Sake juga Kasu','Cawan sake ikut dihitung sebagai kartu Kasu.'],
   ['nin','Poin gaya Nintendo','Ino, Akatan, Aotan +1 tiap kartu sejenis lebih.'],['tsuki','Tsukifuda','4 kartu bulan ronde itu = +4 poin.'],['inst','Teshi / Kuttsuki','4 kartu sebulan atau 4 pasang di tangan awal = 6 poin.'],
   ['draw6','Seri: Oya +6','Kalau tak ada yang Stop, Oya dapat 6 poin.'],['alt','Oya bergantian','Oya ganti tiap ronde, bukan ke pemenang.']];
-let HKD=null,HKWL=null,HKC=null,HKIV=null,HKTG=false;
+let HKD=null,HKWL=null,HKC=null,HKIV=null;
+/* Aturan (dipakai Hitung skor, Main bebas, Online lawan teman): Shogun Mode + preset Default/Jepang + saklar per aturan.
+   o.md = Shogun Mode, o.ru = aturan. Lipatan dibuka/tutup diingat lewat dialog._o.ruOpen. */
+const ruBlock=o=>{o.ru=Object.assign({},HK_RU.def,o.ru);const pre=hkPre(o.ru);
+ return`<details class="radv"${o.ruOpen?' open':''}><summary>Aturan<span class="rsum">${o.md?'Shogun':'Normal'} · ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</span></summary>
+  <div class="fseg" style="margin-top:6px"><button type="button" data-rp="def" class="${pre==='def'?'on':''}">Default</button><button type="button" data-rp="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button></div>
+  <div class="rlist">${[['md','Shogun Mode','Poin × (jumlah Koi-Koi sendiri + 1), tanpa aturan 7+ ×2.',o.md]].concat(HK_RL.map(([k,l,t])=>[k,l,t,o.ru[k]])).map(([k,l,t,v])=>`<button type="button" class="rrow" role="switch" aria-checked="${v?'true':'false'}" data-rk="${k}"><span><b>${l}</b><small>${t}</small></span><i class="sw${v?' on':''}"></i></button>`).join('')}</div></details>`};
+const ruClick=(e,o,draw)=>{let v;if(v=e.target.closest('[data-rp]')){o.ru=Object.assign({},HK_RU[v.dataset.rp]);draw();return true}
+ if(v=e.target.closest('[data-rk]')){const k=v.dataset.rk;if(k==='md')o.md=o.md?0:1;else o.ru[k]=o.ru[k]?0:1;draw();return true}return false};
+/* aturan yang dikirim ke game/server: null kalau semuanya bawaan */
+const ruOut=ru=>{const r=Object.assign({},HK_RU.def,ru);return hkPre(r)==='def'?null:r};
+document.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.radv')){const d=e.target.closest('[role=dialog]');if(d&&d._o)d._o.ruOpen=e.target.open}},true);
 const hkRu=S=>Object.assign({},HK_RU.def,S&&S.ru),hkPre=ru=>Object.keys(HK_RU).find(k=>HK_RL.every(([q])=>HK_RU[k][q]===ru[q]))||'cus',
  hkK=S=>[0,1].map(i=>+((S.koi||[])[i]||0)),hkFx=r=>r.f||(r.m?2**r.m.length:1);
 const hkNew=w=>({w,light:null,y:{},c:{tane:0,tan:0,kasu:0},x:0,inst:false,ts:false,rain:false});
@@ -1086,15 +1097,12 @@ function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentEle
   <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
   <p class="fq">Oya pertama</p><div class="fseg"><button data-v="oya:0" class="${o.oya===0?'on':''}">Pemain 1</button><button data-v="oya:1" class="${o.oya===1?'on':''}">Pemain 2</button></div>
   ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}
-  <details class="radv"${o.ruOpen?' open':''}><summary>Aturan<span class="rsum">${o.md?'Shogun':'Normal'} · ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</span></summary>
-  <div class="fseg" style="margin-top:6px"><button data-p="def" class="${pre==='def'?'on':''}">Default</button><button data-p="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button></div>
-  <div class="rlist">${[['md','Shogun Mode','Poin × (jumlah Koi-Koi sendiri + 1), tanpa aturan 7+ ×2.',o.md]].concat(HK_RL.map(([k,l,t])=>[k,l,t,o.ru[k]])).map(([k,l,t,v])=>`<button type="button" class="rrow" role="switch" aria-checked="${v?'true':'false'}" data-r="${k}"><span><b>${l}</b><small>${t}</small></span><i class="sw${v?' on':''}"></i></button>`).join('')}</div></details>`};
+  ${ruBlock(o)}`};
  const keep=()=>{const a=$('#hkn0'),b=$('#hkn1');if(a){st.n0=a.value;st.n1=b.value}};
- if(!HKTG){HKTG=true;d.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.radv')&&d._o)d._o.ruOpen=e.target.open},true)}d._o=o;
+ d._o=o;
  draw();advBind(d,o,draw);d.hidden=false;
  d.onclick=e=>{let v;if(v=e.target.closest('[data-v]')){keep();const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
-  if(v=e.target.closest('[data-p]')){keep();o.ru=Object.assign({},HK_RU[v.dataset.p]);draw();return}
-  if(v=e.target.closest('[data-r]')){keep();const k=v.dataset.r;if(k==='md')o.md=o.md?0:1;else o.ru[k]=o.ru[k]?0:1;draw();return}
+  if(e.target.closest('[data-rp],[data-rk]')){keep();ruClick(e,o,draw);return}
   if(e.target.closest('[data-h=res]')){d.hidden=true;hkClockReset(S);return hkBoard()}
   const f=e.target.closest('[data-h]');if(!f&&e.target!==d)return;
   if(!f||f.dataset.h==='x'){d.hidden=true;location.hash='menu';return}
@@ -1567,10 +1575,10 @@ function openFreeDlg(){const o=Object.assign({lv:1,r:6,c:30,cc:0,tl:0},ls.get('k
  const LV=['Mudah','Sedang','Sulit'];
  const draw=()=>{d.querySelector('.fbody').innerHTML=`<p class="fq">Tingkat lawan</p><div class="fseg">${LV.map((x,k)=>`<button data-v="lv:${k}" class="${o.lv===k?'on':''}">${x}</button>`).join('')}</div>
   <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
-  ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}
+  ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}${ruBlock(o)}
   <p class="fnote">Rekor main bebas: ${S.w} menang · ${S.l} kalah · ${S.d} seri</p>`};
- draw();advBind(d,o,draw);d.hidden=false;d.querySelector('[data-f=go]').focus({preventScroll:true});
- d.onclick=e=>{const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
+ d._o=o;draw();advBind(d,o,draw);d.hidden=false;d.querySelector('[data-f=go]').focus({preventScroll:true});
+ d.onclick=e=>{if(ruClick(e,o,draw))return;const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
   const f=e.target.closest('[data-f]');if(f||e.target===d){d.hidden=true;if(f&&f.dataset.f==='go'){if(!CCOK(o.cc))o.cc=0;o.c=CC(o);ls.set('kk-free',o);location.hash='lawan-bot'}}}}
 /* ---------- donate ----------
    Fill these in when the accounts exist. Empty url/addr = shown as "belum dipasang".
@@ -1602,11 +1610,11 @@ function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30,cc:0,t
   el.innerHTML=`<div class="ohd">Teman online <span>● ${L.length}</span></div>${L.length?`<ul class="frl ofl">${L.map(f=>`<li class="fr">${avHTML(f,P(f))}<span class="nm"><b translate="no">${esc(f.name)}</b><small>${esc(stText(f))}</small></span>${P(f)==='playing'?'<button class="tg" disabled>Sibuk</button>':`<button class="tg" data-ch="${f.user_id}">Tantang ⚔</button>`}</li>`).join('')}</ul>`:'<p class="omore" style="margin-top:2px">Belum ada teman online</p>'}<p class="omore">${L.length&&rest?'Teman lain offline · ':''}<a href="#teman" data-close>${A.length?'Lihat semua teman':'Tambah teman'}</a></p>`;el.hidden=false};
  ODLG_FR=()=>{if(!d.hidden)drawFr()};
  const draw=()=>{d.querySelectorAll('[data-ot]').forEach(b=>b.classList.toggle('on',b.dataset.ot===mode));$('#onew').hidden=mode!=='new';$('#ojoin').hidden=mode!=='join';drawFr();
-  $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}`;
+  $('#onew').innerHTML=`<p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}${ruBlock(o)}`;
   d.querySelector('[data-o=go]').textContent=mode==='new'?'Buat ruangan':'Gabung'};
- draw();advBind(d,o,draw);d.querySelector('.oerr').textContent='';d.hidden=false;if(window.HPO_FR&&!HPO_FR.me()&&HPO_ON.user())HPO_FR.start().then(drawFr).catch(()=>{});
- d.onclick=async e=>{const t=e.target.closest('[data-ot]');if(t){mode=t.dataset.ot;draw();return}
-  const ch=e.target.closest('[data-ch]');if(ch){const nm=$('#oname').value.trim();if(nm)ls.set('hpo-name',nm);if(!CCOK(o.cc))o.cc=0;ls.set('kk-online-set',{r:o.r,c:CC(o),cc:o.cc,tl:o.tl||0});d.hidden=true;challenge(ch.dataset.ch,o);return}
+ d._o=o;draw();advBind(d,o,draw);d.querySelector('.oerr').textContent='';d.hidden=false;if(window.HPO_FR&&!HPO_FR.me()&&HPO_ON.user())HPO_FR.start().then(drawFr).catch(()=>{});
+ d.onclick=async e=>{if(ruClick(e,o,draw))return;const t=e.target.closest('[data-ot]');if(t){mode=t.dataset.ot;draw();return}
+  const ch=e.target.closest('[data-ch]');if(ch){const nm=$('#oname').value.trim();if(nm)ls.set('hpo-name',nm);if(!CCOK(o.cc))o.cc=0;ls.set('kk-online-set',{r:o.r,c:CC(o),cc:o.cc,tl:o.tl||0,md:o.md||0,ru:o.ru});d.hidden=true;challenge(ch.dataset.ch,o);return}
   if(e.target.closest('[data-close]')){d.hidden=true;return}
   const v=e.target.closest('[data-v]');if(v){const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
   const b=e.target.closest('[data-o]');if(!b&&e.target!==d)return;
@@ -1615,8 +1623,8 @@ function openOnlineDlg(code){const d=$('#odlg'),o=Object.assign({r:6,c:30,cc:0,t
   if(!name){err.textContent='Tulis namamu dulu.';$('#oname').focus();return}
   const cd=$('#ocode').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
   if(mode==='join'&&cd.length!==6){err.textContent='Kode ruangan harus 6 huruf.';return}
-  ls.set('hpo-name',name);if(!CCOK(o.cc))o.cc=0;ls.set('kk-online-set',{r:o.r,c:CC(o),cc:o.cc,tl:o.tl||0});b.disabled=true;const old=b.textContent;b.textContent='Menghubungkan…';err.textContent='';
-  try{const r=await HPO_ON.call(mode==='new'?{action:'create',name,rounds:o.r,coins:CC(o),tl:o.tl||0}:{action:'join',name,code:cd});
+  ls.set('hpo-name',name);if(!CCOK(o.cc))o.cc=0;ls.set('kk-online-set',{r:o.r,c:CC(o),cc:o.cc,tl:o.tl||0,md:o.md||0,ru:o.ru});b.disabled=true;const old=b.textContent;b.textContent='Menghubungkan…';err.textContent='';
+  try{const r=await HPO_ON.call(mode==='new'?{action:'create',name,rounds:o.r,coins:CC(o),tl:o.tl||0,ru:ruOut(o.ru),e2:!!o.md}:{action:'join',name,code:cd});
    ls.set('kk-online',{room:r.room,code:r.code});track(mode==='new'?'online_create':'online_join',{});d.hidden=true;location.hash='main-online'}
   catch(x){err.textContent=x.message||String(x)}finally{b.disabled=false;b.textContent=old}}}
 /* ---------- friends & chat UI ---------- */
@@ -1807,7 +1815,7 @@ async function challenge(id,o){if(CHAL)return;const nm=frName(id),dl=$('#cdlg');
  const c=CHAL={id,nm,r:o.r,t0:0,ref:null,room:null,code:null,tm:0};
  $('#cdt').innerHTML=`Menantang <span translate="no">${esc(nm)}</span>…`;$('#cmsg').innerHTML=`Membuat meja…<small>${o.r} ronde · ${CC(o)}文</small>`;$('#ctime').textContent='1:00';$('#cring').style.setProperty('--p',100);dl.hidden=false;
  dl.onclick=e=>{if(e.target.closest('[data-cw]'))chalEnd('cancelled',true)};
- try{const r=await HPO_ON.call({action:'create',name:ls.get('hpo-name','')||'Pemain',rounds:o.r,coins:CC(o),tl:o.tl||0});c.room=r.room;c.code=r.code;
+ try{const r=await HPO_ON.call({action:'create',name:ls.get('hpo-name','')||'Pemain',rounds:o.r,coins:CC(o),tl:o.tl||0,ru:ruOut(o.ru),e2:!!o.md});c.room=r.room;c.code=r.code;
   if(CHAL!==c){HPO_ON.call({action:'leave',room:r.room}).catch(()=>{});return}
   const m=await FR.invite(id,{code:r.code,room:r.room,r:o.r,c:CC(o),live:1,ttl:CTTL});c.ref=m.id;
   if(CHAL!==c){FR.endInvite(id,m.id,'cancelled').catch(()=>{});return}
