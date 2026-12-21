@@ -90,22 +90,14 @@ function matsuri(m){if(!m||!m.theme){MAT=null;return Promise.resolve(false)}
  MAT={id:m.theme,n:Math.max(0,Math.min(12,m.months|0)),u:{}};WORN={};const M=MAT;
  return Promise.all((m.ks||[]).map((k,g)=>k?matGroup(m.theme,g,k).then(us=>{us.forEach((u,i)=>{M.u[8*g+i]=u})}).catch(()=>{}):0)).then(()=>Object.keys(M.u).length>0)}
 const matFace=cid=>MAT&&(cid>>2)<MAT.n&&MAT.u[cid]?MAT.u[cid]:`cards/${cid}.webp`;
-/* Story · Istana Kaisar: the duels show off the shop's skins on every card (both players), like Matsuri does with
-   its theme. The shop (action 'kaisar') hands the keys of the opponent-view copies (artc:<set>-<cid>, card picture
-   only) to players who finished the 12 dojos. showcase(list of card ids) wears the ones loaded; showcase(null) ends it. */
-let SHOW=null,SKEYS=null;const SURL={};
-async function showKeys(){if(SKEYS)return SKEYS;const r=await shop({action:'kaisar'});if(!r||!r.keys)throw new Error(r&&r.error||'locked');return SKEYS=r.keys}
-function artcCard(set,cid,k){const id=set+'-'+cid;if(SURL[id])return Promise.resolve(SURL[id]);
- return (async()=>{const res=await fetch(`https://kqlqewzwdbbupbewpbye.supabase.co/storage/v1/object/public/artc/${set}/${cid}.c.bin`);if(!res.ok)throw new Error('download');
-  const buf=new Uint8Array(await res.arrayBuffer());const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
-  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)));
-  const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
-  return SURL[id]=URL.createObjectURL(new Blob([plain.slice(o+idx[0][0],o+idx[0][0]+idx[0][1])],{type:'image/webp'}))})()}
-async function showcase(cids){if(!cids){SHOW=null;return 0}
- const S={};SHOW=S;let ks;try{ks=await showKeys()}catch(e){return 0}
- await Promise.all(cids.map(cid=>{const set=(ART_SETS.find(x=>x.cards.includes(cid))||{}).id,k=set&&ks[set+'-'+cid];
-  return k?artcCard(set,cid,k).then(u=>{S[cid]=u}).catch(()=>{}):0}));
- return Object.keys(S).length}
+/* Story · Istana Kaisar: like Matsuri, the duels open the Ukiyo-e theme two months at a time on every card (both
+   players): duel j wears months 0..2j+1, the Emperor's duel all 48. It uses the Ukiyo-e key the player already
+   has for finishing the 12 dojos. showcase(months) wears it; showcase(null) ends it. */
+let SHOW=null;
+async function showcase(n){if(n==null){SHOW=null;return 0}
+ const S={};SHOW=S;if(!mine.keys[STORY_THEME])await refresh().catch(()=>{});if(SHOW!==S||!mine.keys[STORY_THEME])return 0;
+ let U;try{U=await load(STORY_THEME)}catch(e){return 0}if(SHOW!==S)return 0;
+ for(let c=0;c<Math.min(48,n*4);c++)S[c]=U[c];return Object.keys(S).length}
 const showFace=cid=>SHOW[cid]||`cards/${cid}.webp`;
 /* the card art in use: the chosen theme once it is unlocked, else the classic deck */
 let ON='';
@@ -140,7 +132,7 @@ const DECKIDS=[...Array(48).keys()];
 const face=cid=>MAT?matFace(cid):SHOW?showFace(cid):WORN[cid]||ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
 /* the deck without this player's artworks (theme or classic): used for cards another player owns */
 const baseFace=cid=>MAT?matFace(cid):SHOW?showFace(cid):ON&&URLS[ON]&&URLS[ON][cid]||`cards/${cid}.webp`;
-const wears=cid=>SHOW?!!SHOW[cid]:!MAT&&!!WORN[cid];
+const wears=cid=>!MAT&&!SHOW&&!!WORN[cid];
 /* online: the artworks I wear (card id -> art id), sent to the room so my opponent sees them */
 const wornMap=()=>{const m={};DECKIDS.forEach(c=>{const a=artOf(c);if(a)m[c]=a});return m}; /* not WORN: it may still be loading when the room starts */
 /* online: the opponent's artworks. The room hands out the key of the opponent-view copy only

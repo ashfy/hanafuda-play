@@ -128,16 +128,6 @@ Deno.serve(async (req) => {
       const reward = own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme);
       return json({ owned: list, arts, all, keys, admin, story, reward });
     }
-    // Story · Istana Kaisar (after the 12 dojos): every card in those duels wears the shop's skins, so the browser
-    // gets the keys of the opponent-view copies (artc:<set>-<cid>, card picture only, never the pop-out)
-    if (act === "kaisar") {
-      if (!uid || anon) return json({ error: "login" });
-      if (!(await isAdmin(uid)) && !(await storyOf(uid)).done) return json({ error: "story" });
-      const names = Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `artc:${k}-${c}`));
-      const keys: Record<string, string> = {};
-      for (const r of (await db.from("theme_keys").select("theme,k").in("theme", names)).data || []) keys[String(r.theme).slice(5)] = r.k;
-      return json({ keys });
-    }
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });
       if (b.cur === "usd") return json({ error: "usd_soon" });
