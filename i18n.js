@@ -63,7 +63,7 @@ const P=[
 ['Belajar aturan dan yaku langkah demi langkah.','Learn the rules and yaku step by step.'],
 ['5 soal baru tiap hari. Jaga rentetanmu.','5 new questions every day. Keep your streak.'],
 ['Buat ruangan, bagikan kode, main berdua.','Create a room, share the code, play together.'],
-['Lawan pemain lain dan naik peringkat.','Play other people and climb the ranks.'],
+['Lawan pemain lain dan naik peringkat.','Play other people and climb the ranks.'],['競 Kompetitif','競 Competitive'],['Lawan pemain lain dan naik peringkat · perlu login Google','Play other people and climb the ranks · Google sign-in required'],['Lawan pemain lain, naik tier dan peringkat.','Play other people, climb tiers and ranks.'],
 ['48 kartu dan yaku yang sudah kamu buat.','All 48 cards and the yaku you have made.'],
 ['Menang, kalah, bintang, dan yaku favorit.','Wins, losses, stars and favourite yaku.'],
 ['Nama pemain dan hapus data.','Player name and data reset.'],
