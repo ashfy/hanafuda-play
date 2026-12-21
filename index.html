@@ -620,7 +620,10 @@ body.playing main,body.playing footer{display:none}
 .hkx .b{flex:1;min-height:54px;border-radius:14px;border:2px solid #f8efe0;background:none;color:inherit;font:700 17px Inter,system-ui,sans-serif}
 .hkx .b.koi{flex:0 0 34%}.hkx .b.koi.on{background:#f8efe0;color:#b3262b}.hkx .kkb{font:800 13px/1 "Shippori Mincho B1",serif;background:var(--gold);color:#2a1a08;border-radius:8px;padding:5px 7px;flex:none;animation:hkpop .4s ease-out}
 .hkx .clk.act{border:0;color:#2a1a08;background:var(--gold);font-size:18px;padding:10px 16px}
-.hkx .b.pri{background:var(--gold);border-color:var(--gold);color:#2a1a08}
+.hkx .b.pri{background:var(--gold);border-color:var(--gold);color:#2a1a08;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}.hkx .b.pri small{font-size:12px;font-weight:600;opacity:.8}
+.hks .ask{flex:1;display:flex;flex-direction:column;justify-content:center;gap:12px;max-width:480px;width:100%;margin:0 auto}.hks .ask .sum{margin:0}.hks .ask .sum span:first-child{flex-basis:100%;font-weight:700}
+.hks .ak{min-height:74px;border-radius:16px;border:2px solid #1c1410;background:#fff;color:#1c1410;font:800 22px/1.15 Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 12px}.hks .ak small{font:500 13px/1.3 Inter,system-ui,sans-serif;opacity:.8}
+.hks .ak.koi{background:#1c1410;color:#fbf5e8}.hks .ak.stop{background:#b3262b;border-color:#b3262b;color:#fff}.hks .ak.back{min-height:46px;font-size:15px;border-width:1.5px;background:none}
 .hkx .big{font:800 clamp(34px,6dvh,48px)/1.1 "Shippori Mincho B1",serif;text-align:center}.hkx .why{opacity:.8;text-align:center}
 .hkx .mid{flex:none;display:flex;align-items:center;gap:8px;padding:8px 10px;background:#1c1410}
 .hkx .mid .rd{flex:1;text-align:center;font-weight:700;font-size:15px;line-height:1.2}.hkx .mid .rd small{display:block;opacity:.7;font-weight:400;font-size:13px}
@@ -1117,21 +1120,21 @@ function hkBoard(){const box=$('#hk'),S=hkS();if(!S)return renderHitung();const 
   else{const dl=last&&last.w!=null?(last.w===i?'+'+last.pay:'−'+last.pay):'';
    h+=`<div class="co"><b id="hkco${i}">${S.coins[i]}</b><small>文</small></div><div class="dl${dl[0]==='−'?' neg':''}" id="hkdl${i}">${dl?dl+'文 ronde lalu':''}</div>`;
    if(HKC)h+=HKC.run&&HKC.turn===i?`<button type="button" class="clk act" data-k="turn" data-i="${i}"><span id="hkclk${i}">${hkFmt(HKC.bank[i])}</span> · Giliran selesai ✓</button>`:`<div class="clk"><span id="hkclk${i}">${hkFmt(HKC.bank[i])}</span></div>`;
-   h+=`<div class="row">${K[i]?`<button type="button" class="b kmin" data-k="koim" data-i="${i}" aria-label="Kurangi Koi-Koi">−1</button>`:''}<button type="button" class="b koi${K[i]?' on':''}" data-k="koi" data-i="${i}">Koi-Koi${K[i]?' ×'+K[i]:''}</button><button type="button" class="b pri" data-k="win" data-i="${i}">Saya menang ronde ini</button></div>`}
+   h+=`<div class="row">${K[i]?`<button type="button" class="b kmin" data-k="koim" data-i="${i}" aria-label="Kurangi Koi-Koi">−1</button>`:''}<button type="button" class="b pri" data-k="win" data-i="${i}">Yaku${(S.yk||[])[i]?`<small>tersimpan ${hkCalc(S.yk[i],S).base} poin · ubah</small>`:''}</button></div>`}
   return`<div class="half${i?' top':''}${HKC&&HKC.run&&HKC.turn===i&&!E?' turn':''}">${h}</div>`};
  const mid=E?`<button type="button" data-k="menu" aria-label="Menu">☰</button><div class="rd">Permainan selesai</div><button type="button" class="pri" data-k="again">Main lagi</button>`
   :`<button type="button" data-k="menu" aria-label="Menu">☰</button><div class="rd">Ronde ${S.log.length+1}/${S.rounds}${S.md?' · Shogun':''}<small>Oya: <span translate="no">${N[S.oya]}</span>${ru.tsuki?' · '+HK_MON[S.log.length%12]:''}</small></div>${HKC?`<button type="button" data-k="clk" aria-label="Jam">${HKC.run?'Jeda':'▶ Jam'}</button>`:''}<button type="button" data-k="draw">Seri</button>`;
  box.innerHTML=half(1)+`<div class="mid">${mid}</div>`+half(0);
  box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;
-  if(k==='win'){if(HKC)HKC.run=false;HKD=hkNew(i);return hkSheet()}
-  if(k==='koi'||k==='koim'){S.koi=hkK(S);S.koi[i]=Math.max(0,Math.min(9,S.koi[i]+(k==='koi'?1:-1)));hkSave(S);if(k==='koi'){try{HPO_SND.play('koi')}catch(x){}}return hkBoard()}
+  if(k==='win'){if(HKC)HKC.run=false;const y=(S.yk||[])[i];HKD=y?JSON.parse(JSON.stringify(y)):hkNew(i);return hkSheet()}
+  if(k==='koim'){S.koi=hkK(S);S.koi[i]=Math.max(0,S.koi[i]-1);hkSave(S);return hkBoard()}
   if(k==='turn'){if(HKC&&HKC.run&&HKC.turn===i){hkTick();HKC.bank[i]+=HKC.inc;HKC.turn=1-i}return hkBoard()}
   if(k==='clk'){if(HKC){HKC.run=!HKC.run;HKC.last=performance.now()}return hkBoard()}
   if(k==='draw'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Seri? Tekan lagi';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Seri'}},3000);return}
    if(ru.draw6){const w=S.oya;return hkAdd(S,{w,pts:6,pay:Math.min(6,S.coins[1-w]),f:1,y:['Seri: Oya +6'],m:[],draw:1})}return hkAdd(S,{w:null,pts:0,pay:0,y:[],m:[]})}
-  if(k==='again'){S.koi=[0,0];S.coins=[S.c0,S.c0];S.log=[];S.end=null;S.oya=S.oya0;S.t=Date.now();hkSave(S);hkClockReset(S);return hkBoard()}
+  if(k==='again'){S.koi=[0,0];S.yk=null;S.coins=[S.c0,S.c0];S.log=[];S.end=null;S.oya=S.oya0;S.t=Date.now();hkSave(S);hkClockReset(S);return hkBoard()}
   if(k==='menu')return hkMenu()}}
-function hkAdd(S,r){const old=S.coins.slice();r.o=S.oya;S.koi=[0,0];if(r.w!=null){S.coins[r.w]+=r.pay;S.coins[1-r.w]-=r.pay}
+function hkAdd(S,r){const old=S.coins.slice();r.o=S.oya;S.koi=[0,0];S.yk=null;if(r.w!=null){S.coins[r.w]+=r.pay;S.coins[1-r.w]-=r.pay}
  S.oya=hkRu(S).alt?1-S.oya:r.w!=null?r.w:S.oya;S.log.push(r);
  if(r.w!=null&&S.coins[1-r.w]<=0)S.end={w:r.w,why:'bangkrut'};else if(S.log.length>=S.rounds)S.end={w:S.coins[0]===S.coins[1]?null:S.coins[0]>S.coins[1]?0:1,why:'ronde'};
  hkSave(S);hkClockReset(S);hkBoard();if(r.w!=null&&r.pay>0)hkFly(1-r.w,r.w,r.pay,old)}
@@ -1157,16 +1160,30 @@ function hkSheet(){const s=$('#hks'),S=hkS(),D=HKD;if(!S||!D)return;const ru=hkR
   <div class="sum"><span>Dasar <b>${c.base}</b></span>${c.m.map(m=>`<span>${m[0]} ${m[1]}</span>`).join('')}<span class="tot">${c.pts}文</span>${c.pts>S.coins[1-D.w]?`<span style="flex-basis:100%">Koin lawan tinggal ${S.coins[1-D.w]}文: semuanya diambil, permainan selesai.</span>`:''}</div>
   <div class="frow"><button type="button" data-s="x">Batal</button><button type="button" class="pri" data-s="ok" ${c.base>0?'':'disabled'}>Simpan</button></div>`;
  s.hidden=false;
- s.onclick=e=>{let b;if(b=e.target.closest('[data-s]')){s.hidden=true;if(b.dataset.s==='ok'){const S2=hkS(),cc=hkCalc(D,S2);if(!cc.base)return;const pay=Math.min(cc.pts,S2.coins[1-D.w]);HKD=null;return hkAdd(S2,{w:D.w,pts:cc.pts,pay,f:cc.f,y:cc.y,m:cc.m.map(m=>m[1])})}HKD=null;return hkBoard()}
+ s.onclick=e=>{let b;if(b=e.target.closest('[data-s]')){s.hidden=true;if(b.dataset.s==='ok'){const S2=hkS(),cc=hkCalc(D,S2);if(!cc.base)return;if(D.inst)return hkStop(S2,D);S2.yk=S2.yk||[null,null];S2.yk[D.w]=D;hkSave(S2);return hkAsk()}HKD=null;return hkBoard()}
   if(b=e.target.closest('[data-c]')){if(D.inst)return;const k=b.dataset.c,dd=+b.dataset.d;if(k==='x')D.x=Math.max(0,Math.min(99,D.x+dd));else{const x=HK_C.find(q=>q[0]===k),step=ru.nin&&k!=='kasu';let v=D.c[k]+dd;if(!step){if(dd>0&&v<x[2])v=x[2];if(dd<0&&v<x[2])v=0}D.c[k]=Math.max(0,Math.min(x[3],v))}return hkSheet()}
   if(b=e.target.closest('[data-ct]')){if(D.inst)return;const x=HK_C.find(q=>q[0]===b.dataset.ct);D.c[x[0]]=D.c[x[0]]>=x[2]?0:x[2];return hkSheet()}
   if(b=e.target.closest('[data-t]')){const k=b.dataset.t;if(k==='inst')D.inst=!D.inst;else if(D.inst)return;else if(k==='ts')D.ts=!D.ts;else if(k==='rain')D.rain=!D.rain;else{const t=HK_T.find(q=>q[0]===k);if(t[4])D.light=D.light===k?null:k;else D.y[k]=!D.y[k]}return hkSheet()}}}
+/* setelah Simpan: pilih Koi-Koi (lanjut, koi +1, yaku tersimpan) atau Stop (ambil poin, ronde selesai) */
+function hkStop(S,D){const cc=hkCalc(D,S),pay=Math.min(cc.pts,S.coins[1-D.w]);$('#hks').hidden=true;HKD=null;hkAdd(S,{w:D.w,pts:cc.pts,pay,f:cc.f,y:cc.y,m:cc.m.map(m=>m[1])})}
+function hkAsk(){const s=$('#hks'),S=hkS(),D=HKD;if(!S||!D)return;const c=hkCalc(D,S),K=hkK(S),i=D.w,all=c.pts>=S.coins[1-i];s.classList.toggle('top',i===1);
+ const kn=S.md?`Pengali Koi-Koi jadi ×${K[i]+2}. Kalau lawan menang duluan, poin lawan ×2.`:'Ronde lanjut. Kalau lawan menang duluan, poin lawan ×2.';
+ s.innerHTML=`<h3>Yaku <span translate="no">${esc(S.names[i])}</span>${K[i]?`<em>こいこい ×${K[i]}</em>`:''}</h3><div class="ask">
+  <div class="sum"><span>${esc(c.y.join(', '))}</span><span>Dasar <b>${c.base}</b></span>${c.m.map(m=>`<span>${m[0]} ${m[1]}</span>`).join('')}<span class="tot">${c.pts}文</span></div>
+  <button type="button" class="ak koi" data-a="koi">Koi-Koi<small>${kn}</small></button>
+  <button type="button" class="ak stop" data-a="stop">Stop, ambil ${Math.min(c.pts,S.coins[1-i])}文<small>${all?'Koin lawan habis, permainan selesai.':'Ronde selesai.'}</small></button>
+  <button type="button" class="ak back" data-a="back">← Ubah yaku</button></div>`;
+ s.hidden=false;
+ s.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,S2=hkS();
+  if(a==='back')return hkSheet();
+  if(a==='stop')return hkStop(S2,D);
+  S2.koi=hkK(S2);S2.koi[i]=Math.min(9,S2.koi[i]+1);hkSave(S2);s.hidden=true;HKD=null;try{HPO_SND.play('koi')}catch(x){}hkBoard()}}
 function hkMenu(){const m=$('#hkm'),S=hkS();if(!S)return;if(HKC&&HKC.run){HKC.run=false;hkBoard()}const N=S.names.map(esc),ru=hkRu(S),pre=hkPre(ru);
  m.querySelector('.fbox').innerHTML=`<h2>Skor</h2><p class="fnote" style="margin:0 0 8px">${S.md?'Shogun Mode':'Normal Mode'} · Aturan ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</p>${S.log.length?`<table><tbody>${S.log.map((r,i)=>`<tr><td>${i+1}</td><td>${r.w==null?'Seri':`<span translate="no">${N[r.w]}</span>`}${r.y.length?`<small>${esc(r.y.join(', '))}${hkFx(r)>1?' · ×'+hkFx(r):''}</small>`:''}</td><td class="n">${r.w==null?'–':'+'+r.pay+'文'}</td></tr>`).join('')}</tbody></table>`:'<p class="fnote">Belum ada ronde.</p>'}
   <div class="mb">${S.log.length?'<button type="button" data-m="undo">↶ Batalkan ronde terakhir</button>':''}<button type="button" data-m="new">Pengaturan baru</button><button type="button" data-m="out">Keluar ke menu</button><button type="button" class="pri" data-m="x">Tutup</button></div><p class="fnote" style="margin-bottom:16px">Skor tersimpan di perangkat ini. Bisa dilanjutkan nanti.</p>`;
  m.hidden=false;
  m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==m)return;const k=b?b.dataset.m:'x';m.hidden=true;
-  if(k==='undo'){const r=S.log.pop();if(r){if(r.w!=null){S.coins[r.w]-=r.pay;S.coins[1-r.w]+=r.pay}S.end=null;S.koi=[0,0];S.oya=r.o!=null?r.o:(()=>{for(let i=S.log.length-1;i>=0;i--)if(S.log[i].w!=null)return S.log[i].w;return S.oya0})();hkSave(S);hkClockReset(S)}return hkBoard()}
+  if(k==='undo'){const r=S.log.pop();if(r){if(r.w!=null){S.coins[r.w]-=r.pay;S.coins[1-r.w]+=r.pay}S.end=null;S.koi=[0,0];S.yk=null;S.oya=r.o!=null?r.o:(()=>{for(let i=S.log.length-1;i>=0;i--)if(S.log[i].w!=null)return S.log[i].w;return S.oya0})();hkSave(S);hkClockReset(S)}return hkBoard()}
   if(k==='new')return renderHitung();if(k==='out'){location.hash='menu';return}}}
 
 /* ---------- quiz helpers ---------- */
