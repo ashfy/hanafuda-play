@@ -315,7 +315,7 @@ h3.sub{font-size:24px;margin:34px 0 12px}
 .uprg{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:10px 0}.uprg input{flex:1}
 .uppv{display:flex;gap:8px;align-items:flex-end;margin:10px 0;padding:10px;border-radius:12px;background:repeating-conic-gradient(#ddd 0 25%,#f6f6f6 0 50%) 0 0/14px 14px}.uppv figure{flex:1;margin:0;text-align:center}.uppv img{max-width:100%;max-height:170px}.uppv figcaption{font-size:11px;color:#333}
 .upchk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.upchk label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-align:center}.upchk img{width:100%;border-radius:4px}
-.jlrow .lnk{font-size:12px;white-space:nowrap}
+.jlrow .lnk{font-size:12px;white-space:nowrap}.ac small.ath{font-weight:700;opacity:.8}
 .jltabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:light-dark(#1c14100d,#f3e9d814);margin:4px 0 12px}.jltabs button{flex:1;font-size:13.5px;padding:0 2px;min-height:40px;border:0;border-radius:9px;background:none;color:inherit;font-weight:700;opacity:.7}.jltabs button.on{background:var(--seal);color:#fff;opacity:1}
 .jlwarn{background:light-dark(#fff4d6,#3a2e10);border:2px solid var(--gold);border-radius:12px;padding:8px 12px;font-size:13.5px;margin:0 0 10px}.jlme{display:flex;gap:8px;align-items:center;font-size:13px;opacity:.8;margin:-6px 0 6px}
 .jlchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.jlchips button{min-height:34px;padding:0 12px;border-radius:999px;border:2px solid light-dark(#1c141030,#f3e9d830);background:none;color:inherit;font-size:13px;font-weight:700}.jlchips button.on{background:var(--seal);border-color:var(--seal);color:#fff}
@@ -1373,10 +1373,12 @@ function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.
 $('#tzoom').onclick=()=>{$('#tzoom').hidden=true;$('#tzoom').classList.remove('pop');$('#tzoom .zcap').hidden=true};
 /* ---------- card artworks (sold one by one) ---------- */
 const ART_EN=()=>window.HPO_I18N&&HPO_I18N.get()==='en';
-function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artPick(a.cid)===a.id,nm=TH.artName(a.id,ART_EN());
+/* the theme a skin belongs to ('' = Klasik) */
+const thName=th=>th?TH.name(TH.LIST.find(t=>t.id===th)||{n:th}):'Klasik';
+function artTile(a,shop){const own=TH.ownsArt(a.id),on=own&&TH.artPick(a.cid,TH.thOf(a))===a.id,nm=TH.artName(a.id,ART_EN());
  const P=TH.pr(a.id),st=own?(on?'✓ Dipakai':'✓ Milikmu'):P.sale?`<s>${rb(P.was)}</s> <strong class="apr">${rb(P.now)}</strong>`:'Satuan · '+TH.artPrice(a.id);
- const btn=own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${a.id}" data-cid="${a.cid}">Pakai</button>`):(shop?`<button data-buy="${a.id}">Beli</button>`:`<a class="btn" href="#toko">Lihat di Toko</a>`);
- return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy">${own?'':tagOf(a.id)}</button>${shop?'<span class="ahint">Ketuk untuk lihat ›</span>':''}<b>${esc(nm)}</b><small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
+ const btn=own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}" data-th="${TH.thOf(a)}">Lepas</button>`:`<button data-awear="${a.id}" data-cid="${a.cid}">Pakai</button>`):(shop?`<button data-buy="${a.id}">Beli</button>`:`<a class="btn" href="#toko">Lihat di Toko</a>`);
+ return `<article class="ac${own?' own':''}${on?' on':''}"><button class="acv" data-asee="${a.id}" aria-label="Lihat ${esc(nm)}"><img data-aimg="${a.id}" src="${TH.artPreview(a.id)}" alt="" loading="lazy">${own?'':tagOf(a.id)}</button>${shop?'<span class="ahint">Ketuk untuk lihat ›</span>':''}<b>${esc(nm)}</b>${TH.thOf(a)?`<small class="ath">Tema ${esc(thName(TH.thOf(a)))}</small>`:''}<small>${st}</small><div class="pcb">${btn}</div><p class="tnote tmsg" hidden></p></article>`}
 /* owned artworks show their clean picture instead of the watermarked preview */
 function artClean(root){root.querySelectorAll('img[data-aimg]').forEach(im=>{const id=im.dataset.aimg;if(TH.ownsArt(id))TH.loadArt(id).then(u=>{im.src=u.pop}).catch(()=>{})})}
 const rb=v=>'Rp'+(v/1000).toLocaleString('id-ID')+'rb';
@@ -1428,11 +1430,11 @@ function miniTable(a){const m=Math.floor(a.cid/4),mate=m*4+(a.cid%4===3?2:3),cc=
  const fld=[((m+3)%12)*4+2,((m+6)%12)*4+3,((m+9)%12)*4+1],hand=[((m+1)%12)*4+2,((m+4)%12)*4+3,((m+7)%12)*4+2,((m+10)%12)*4+3];
  return `<div class="mt"><img class="mtc" style="left:8%;top:10%" src="${cc(fld[0])}" alt=""><img class="mtc" style="left:25%;top:10%" src="${cc(fld[1])}" alt=""><img class="mtc mtm" src="${cc(mate)}" alt=""><img class="mtc" style="left:59%;top:10%" src="${cc(fld[2])}" alt="">
 <span class="mtp">Tangkapan</span>${hand.map((c,i)=>`<img class="mtc mth${i}" src="${cc(c)}" alt="">`).join('')}<span class="mta"><img src="${TH.artPreview(a.id)}" alt=""></span></div>`}
-function artSheet(id){const rw=TH.rewardOf(id),a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artPick(a.cid)===id,S=TH.ART_SETS.find(x=>x.id===a.set);
+function artSheet(id){const rw=TH.rewardOf(id),a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artPick(a.cid,TH.thOf(a))===id,S=TH.ART_SETS.find(x=>x.id===a.set);
  const packs=TH.PACKS.filter(p=>p.cards.includes(a.cid)&&p.set===a.set&&!packOwn(p));
- openSheet(`<div class="asfig"><img class="asbig" data-azoom="${id}" src="${TH.artPreview(id)}" alt=""><figure><img src="cards/${a.cid}.webp" alt=""><figcaption>Klasik</figcaption></figure></div>
-<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Skin satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema Klasik${rw?(rw.mode==='kaisar'?' · Hadiah tamat Istana Kaisar (Story)':` · Hadiah Hikari Arena Musim (${esc(rw.n.replace('Ame ',''))} Mode)`):own?' · Dibeli di Toko':''}</p>
-<div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):rw?`<span class="tnote">${rw.mode==='kaisar'?'🔒 Kalahkan Kaisar di Istana Kaisar (Story) untuk mendapatkannya':'🔒 Capai Hikari di Arena Musim untuk mendapatkannya'}</span>`:`${TH.pr(id).sale?`<span class="tnote"><s>${TH.money('idr',TH.pr(id).was)}</s> · promo${TH.pr(id).to?' s/d '+new Date(TH.pr(id).to).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):''}</span>`:''}<button data-buy="${id}">Beli · ${TH.artPrice(id)}</button>`}</div>
+ openSheet(`<div class="asfig"><img class="asbig" data-azoom="${id}" src="${TH.artPreview(id)}" alt=""><figure><img src="${TH.thOf(a)?TH.preview(TH.thOf(a),a.cid):`cards/${a.cid}.webp`}" alt=""><figcaption>${esc(thName(TH.thOf(a)))}</figcaption></figure></div>
+<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Skin satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema ${esc(thName(TH.thOf(a)))}${rw?(rw.mode==='kaisar'?' · Hadiah tamat Istana Kaisar (Story)':` · Hadiah Hikari Arena Musim (${esc(rw.n.replace('Ame ',''))} Mode)`):own?' · Dibeli di Toko':''}</p>
+<div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}" data-th="${TH.thOf(a)}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):rw?`<span class="tnote">${rw.mode==='kaisar'?'🔒 Kalahkan Kaisar di Istana Kaisar (Story) untuk mendapatkannya':'🔒 Capai Hikari di Arena Musim untuk mendapatkannya'}</span>`:`${TH.pr(id).sale?`<span class="tnote"><s>${TH.money('idr',TH.pr(id).was)}</s> · promo${TH.pr(id).to?' s/d '+new Date(TH.pr(id).to).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):''}</span>`:''}<button data-buy="${id}">Beli · ${TH.artPrice(id)}</button>`}</div>
 ${!own&&packs.length?packs.map(pk=>`<div class="aspk"><span>Kartu ini juga ada di <b>${esc(pk.n.split(' · ')[0])}</b> (${pk.cards.length} kartu) · hemat ${rb(packSave(pk))}</span><button class="alt" data-apk="${pk.id}">Lihat paket</button></div>`).join(''):''}
 <h4 class="mth">Begini tampilannya saat bermain</h4>${miniTable(a)}<p class="tnote">${own?'Kartu ini':rw?'Setelah didapat, kartu ini':'Setelah dibeli, kartu ini'} otomatis tampil di tangan, meja, dan tumpukan tangkapanmu di semua mode.</p>
 <p class="tnote tmsg" hidden></p>`,d=>{if(own)TH.loadArt(id).then(u=>{const im=d.querySelector('.asbig');if(im)im.src=u.pop;d.querySelectorAll('.mta img').forEach(m=>m.src=u.card)}).catch(()=>{})})}
@@ -1464,9 +1466,9 @@ function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.
   const c=e.target.closest('[data-ks]');if(c&&c.dataset.ks!==kSel){kSel=c.dataset.ks;renderTS()}};
  /* skins for the picked theme */
  const t=TH.LIST.find(x=>x.id===kSel),tn=kSel?TH.name(t):'Klasik';$('#kskh').textContent='Skin untuk tema '+tn;
- if(kSel){$('#ksknote').textContent='';$('#kskins').innerHTML='<p class="skempty">Belum ada skin untuk tema ini.</p>';$('#kskins').onclick=null;return}
- const own=TH.ARTS.filter(a=>TH.ownsArt(a.id));
- $('#ksknote').innerHTML=(act?`<b>Skin tidak aktif selama memakai tema ${esc(TH.name(TH.LIST.find(x=>x.id===act)))}.</b> Pakai Klasik untuk memakai skin. `:'')+`Skin mengganti satu kartu dan ikut terlihat oleh lawan, apa pun tema lawan. ${own.length?`Milikmu: ${own.length}. Ketuk gambar untuk detail, <b>Lepas</b> untuk kembali ke gambar biasa.`:'Beli skin di <a href="#toko">Toko</a>.'}`;
+ const own=TH.ARTS.filter(a=>TH.ownsArt(a.id)&&TH.thOf(a)===kSel);
+ if(kSel){$('#ksknote').innerHTML=own.length?(act!==kSel?`<b>Skin ini hanya aktif saat memakai tema ${esc(tn)}.</b> `:'')+'Ketuk gambar untuk detail, <b>Lepas</b> untuk kembali ke gambar tema.':'';$('#kskins').innerHTML=own.length?own.map(a=>artTile(a,false)).join(''):'<p class="skempty">Belum ada skin untuk tema ini.</p>';artClean($('#kskins'));$('#kskins').onclick=e=>artClick(e.target,renderTS);return}
+ $('#ksknote').innerHTML=(act?`<b>Skin Klasik tidak aktif selama memakai tema ${esc(TH.name(TH.LIST.find(x=>x.id===act)))}.</b> Pakai Klasik untuk memakai skin. `:'')+`Skin mengganti satu kartu dan ikut terlihat oleh lawan, apa pun tema lawan. ${own.length?`Milikmu: ${own.length}. Ketuk gambar untuk detail, <b>Lepas</b> untuk kembali ke gambar biasa.`:'Beli skin di <a href="#toko">Toko</a>.'}`;
  const KW=(storyGet().k||[])[5]>0,KO=TH.ownsArt('art:ukbangau-0');if(KW&&!KO&&u&&!kOpenTry2){kOpenTry2=true;HPO_ON.push().catch(()=>{}).then(()=>thRefresh())}
  $('#kskins').innerHTML=(own.length?'':'<p class="skempty">Belum punya skin.</p>')+own.map(a=>artTile(a,false)).join('')+(KO?'':`<div class="kaisoon" style="grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:12px;background:#4b2a6e22;border:1px dashed #b98cf0"><img src="arts/ukbangau/0.webp" alt="" style="width:44px;border-radius:4px;flex:none${KW?'':';filter:grayscale(.6)'}"><span><b>Bangau Ukiyo-e</b><br><small>${KW?(u?'✓ Sudah kamu menangkan. Sedang dibuka…':'✓ Sudah kamu menangkan. Masuk dengan Google untuk memakainya.'):'🔒 Hadiah tamat Istana Kaisar (Story, setelah 12 dojo).'}</small></span></div>`);
  artClean($('#kskins'));
@@ -1474,8 +1476,8 @@ function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.
 function artClick(x,redraw){
  const see=x.closest('[data-asee]');if(see){artSheet(see.dataset.asee);return true}
  const pk=x.closest('[data-apk]');if(pk){packSheet(pk.dataset.apk);return true}
- const zm=x.closest('[data-azoom]');if(zm){const a=TH.ARTS.find(q=>q.id===zm.dataset.azoom);zoomCard(zm.src,a?`<b>${esc(TH.artName(a.id,ART_EN()))}</b>${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]}<br><small>Skin tema Klasik · ${TH.rewardOf(a.id)?(TH.rewardOf(a.id).mode==='kaisar'?'Hadiah tamat Istana Kaisar':'Hadiah Hikari Arena Musim'):TH.ownsArt(a.id)?'Dibeli di Toko':'Dijual di Toko'}</small>`:'',true);return true}
- const w=x.closest('[data-awear]');if(w){TH.wearArt(+w.dataset.cid,w.dataset.awear);redraw();const sh=$('#asheet');if(sh&&!sh.hidden&&w.closest('#asheet'))artSheet(w.dataset.awear||TH.ARTS.find(q=>q.cid===+w.dataset.cid&&TH.ownsArt(q.id)).id);return true}
+ const zm=x.closest('[data-azoom]');if(zm){const a=TH.ARTS.find(q=>q.id===zm.dataset.azoom);zoomCard(zm.src,a?`<b>${esc(TH.artName(a.id,ART_EN()))}</b>${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]}<br><small>Skin tema ${esc(thName(TH.thOf(a)))} · ${TH.rewardOf(a.id)?(TH.rewardOf(a.id).mode==='kaisar'?'Hadiah tamat Istana Kaisar':'Hadiah Hikari Arena Musim'):TH.ownsArt(a.id)?'Dibeli di Toko':'Dijual di Toko'}</small>`:'',true);return true}
+ const w=x.closest('[data-awear]');if(w){const wt=w.dataset.th||'';TH.wearArt(+w.dataset.cid,w.dataset.awear,wt);redraw();const sh=$('#asheet');if(sh&&!sh.hidden&&w.closest('#asheet'))artSheet(w.dataset.awear||TH.ARTS.find(q=>q.cid===+w.dataset.cid&&TH.thOf(q)===wt&&TH.ownsArt(q.id)).id);return true}
  return false}
 function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
  body.innerHTML=`<p class="tnote">Buka atau cabut tema untuk pemain lewat Profil ID-nya.</p>
@@ -1635,7 +1637,9 @@ function upForm(r){const items=r.items||[],sets=[...new Map(items.map(i=>[i.set,
  return `<p class="small">Upload satu gambar per skin: gambar pop-out final (kartu + bagian yang menembus bingkai). Latar polos bisa dihapus di sini. Kartu, pop-out, dan preview ber-watermark dibuat otomatis, lalu dienkripsi di server.</p>
 <h3 class="sub">Skin baru</h3>
 <div class="jlf2"><label>Seri<select id="upSet"><option value="new">+ Seri baru</option>${sets.map(([k,n])=>`<option value="${upEsc(k)}"${UP.set===k?' selected':''}>${upEsc(n)}</option>`).join('')}</select></label><label>Nama seri<input id="upSn" maxlength="40" placeholder="Misal: Komik Aksi #3"></label></div>
-<div class="jlf2"><label>Kartu<select id="upCid">${cards}</select></label><span class="upcl"><img id="upCl" src="cards/0.webp" alt=""><small>Klasik</small></span></div>
+<div class="jlf2"><label>Berlaku di tema<select id="upTh"><option value="">Klasik</option>${TH.LIST.map(t=>`<option value="${t.id}">${upEsc(t.n)}</option>`).join('')}</select></label><span></span></div>
+<div class="jlf2"><label>Kartu<select id="upCid">${cards}</select></label><span class="upcl"><img id="upCl" src="cards/0.webp" alt=""><small id="upClT">Klasik</small></span></div>
+<p class="small">Skin hanya dipakai saat pemain memakai tema ini (ganti satu kartu tema itu). Lawan tetap melihat skin-nya.</p>
 <div class="jlf2"><label>Nama (Indonesia)<input id="upN" maxlength="40"></label><label>Nama (Inggris)<input id="upE" maxlength="40"></label></div>
 <label class="upfile">🖼️ Pilih gambar (PNG/JPG/WebP)<input id="upF" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <div id="upEd" hidden><div class="upcv"><canvas id="upCv"></canvas></div>
@@ -1645,7 +1649,7 @@ function upForm(r){const items=r.items||[],sets=[...new Map(items.map(i=>[i.set,
 <label class="jltg">Langsung tampil di Toko (kalau tidak: draf, tersembunyi)<input type="checkbox" id="upLive"></label>
 <p class="small err" id="upMsg"></p><div class="tbuy"><button id="upGo">⬆ Upload skin</button></div></div>
 <h3 class="sub">Hasil upload (${arts.length} skin, ${packs.length} paket)</h3>
-${arts.length?arts.map(i=>`<div class="jlrow" data-upi="${upEsc(i.id)}"><img class="jli" src="${TH.artPreview(i.id)||''}" alt=""><div class="jlnm"><b>${upEsc(i.n)}${cat(i.id).hidden?' <em class="atag">Draf</em>':''}</b><small>${upEsc(i.set_name||i.set)} · kartu ${i.cid} · ${upEsc(i.id)}</small></div><button class="lnk" data-upren="${upEsc(i.id)}">Ganti nama</button><button class="lnk" data-updel="${upEsc(i.id)}">Hapus</button></div>`).join(''):'<p class="small">Belum ada.</p>'}
+${arts.length?arts.map(i=>`<div class="jlrow" data-upi="${upEsc(i.id)}"><img class="jli" src="${TH.artPreview(i.id)||''}" alt=""><div class="jlnm"><b>${upEsc(i.n)}${cat(i.id).hidden?' <em class="atag">Draf</em>':''}</b><small>${upEsc(i.set_name||i.set)} · tema ${upEsc(thName(i.th||''))} · kartu ${i.cid}</small></div><button class="lnk" data-upren="${upEsc(i.id)}">Ganti nama</button><button class="lnk" data-updel="${upEsc(i.id)}">Hapus</button></div>`).join(''):'<p class="small">Belum ada.</p>'}
 ${packs.map(i=>`<div class="jlrow">${jlImg(i.id)}<div class="jlnm"><b>${upEsc(i.n)}${cat(i.id).hidden?' <em class="atag">Draf</em>':''}</b><small>Paket · ${(i.cards||[]).length} kartu · ${jlRp(i.price)}</small></div><button class="lnk" data-upren="${upEsc(i.id)}">Ganti nama</button><button class="lnk" data-updel="${upEsc(i.id)}">Hapus</button></div>`).join('')}
 <p class="small">Tampil/sembunyi, harga, promo, dan label diatur di tab Produk. Skin yang sudah dibeli tidak bisa dihapus (sembunyikan saja).</p>
 ${sets.length?`<h3 class="sub">Paket baru</h3><div class="jlf2"><label>Seri<select id="pkSet">${sets.map(([k,n])=>`<option value="${upEsc(k)}">${upEsc(n)}</option>`).join('')}</select></label><label>Harga (Rp)<input id="pkPr" type="number" min="1000" step="500" value="39000"></label></div>
@@ -1653,8 +1657,8 @@ ${sets.length?`<h3 class="sub">Paket baru</h3><div class="jlf2"><label>Seri<sele
 <div class="jlf2"><label>Nama paket (Indonesia)<input id="pkN" maxlength="40" placeholder="Paket …"></label><label>Nama (Inggris)<input id="pkE" maxlength="40"></label></div>
 <label class="jltg">Langsung tampil di Toko<input type="checkbox" id="pkLive"></label><p class="small err" id="pkMsg"></p><div class="tbuy"><button id="pkGo">Buat paket</button></div>`:''}`}
 function upBind(r){const items=r.items||[];
- const cl=()=>{const c=+$('#upCid').value,d=DECK[c];$('#upCl').src=`cards/${c}.webp`;if(!$('#upN').dataset.t){$('#upN').value=d.nm==='Kasu'?'Kasu '+M[d.m][1]:d.nm}};
- $('#upCid').onchange=cl;$('#upN').oninput=()=>{$('#upN').dataset.t=1};cl();
+ const cl=()=>{const c=+$('#upCid').value,d=DECK[c],th=$('#upTh').value;$('#upCl').src=th?TH.preview(th,c):`cards/${c}.webp`;$('#upClT').textContent=th?thName(th):'Klasik';if(!$('#upN').dataset.t){$('#upN').value=d.nm==='Kasu'?'Kasu '+M[d.m][1]:d.nm}};
+ $('#upCid').onchange=cl;$('#upTh').onchange=cl;$('#upN').oninput=()=>{$('#upN').dataset.t=1};cl();
  const sn=()=>{$('#upSn').closest('label').hidden=$('#upSet').value!=='new'};$('#upSet').onchange=()=>{UP.set=$('#upSet').value;sn()};sn();
  $('#upF').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=upCanvas(Math.round(im.width*s),Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
    UP.src=c;UP.tol=0;$('#upTol').value=0;$('#upTv').textContent='mati';$('#upEd').hidden=false;UP.cut=c;
@@ -1674,7 +1678,7 @@ function upBind(r){const items=r.items||[];
   const [card,pop,prev]=await Promise.all([upB64(m.card),upB64(m.pop),upB64(m.pv)]);
   if(!/webp/.test(card.type)){msg.textContent='Browser ini tidak bisa membuat WebP. Coba dari Chrome/Edge di PC.';btn.disabled=false;return}
   msg.textContent=`Mengunggah (${Math.round((card.size+pop.size+prev.size)/1024)} KB)…`;
-  const y=await jlRun({action:'art_add',set,set_name:$('#upSn').value,cid,n,e:$('#upE').value,card:card.b64,pop:pop.b64,prev:prev.b64,live:$('#upLive').checked});
+  const y=await jlRun({action:'art_add',set,set_name:$('#upSn').value,cid,th:$('#upTh').value,n,e:$('#upE').value,card:card.b64,pop:pop.b64,prev:prev.b64,live:$('#upLive').checked});
   btn.disabled=false;if(y.error){msg.textContent='Gagal: '+({image:'gambar tidak valid / terlalu besar',set:'seri tidak valid',name:'isi nama'}[y.error]||y.error);return}
   UP.set=y.set;UP.src=null;UP.cut=null;UP.r=null;msg.textContent='';thRefresh();await jlLoad()};
  const pc=()=>{const s=$('#pkSet');if(!s)return;$('#pkCards').innerHTML=items.filter(i=>i.kind==='art'&&i.set===s.value).map(i=>`<label><input type="checkbox" value="${i.cid}"><img src="${TH.artPreview(i.id)||''}" alt=""><small>${upEsc(i.n)}</small></label>`).join('')||'<p class="small">Seri ini belum punya skin.</p>'};

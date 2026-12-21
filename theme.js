@@ -44,7 +44,7 @@ function applyDyn(list){list=list||[];const sig=JSON.stringify(list);if(sig===dy
  const at=ARTS.findIndex(a=>a.reward);
  list.filter(x=>x.k==='art').forEach(x=>{DYN[x.id]=x;let S=ART_SETS.find(q=>q.id===x.set);
   if(!S){S={id:x.set,n:x.sn||x.set,e:x.sn||x.set,cards:[],dyn:true};ART_SETS.push(S)}S.cards.push(x.cid);
-  ARTS.splice(at<0?ARTS.length:ARTS.findIndex(a=>a.reward),0,{id:x.id,set:x.set,cid:x.cid,reward:false,dyn:true})});
+  ARTS.splice(at<0?ARTS.length:ARTS.findIndex(a=>a.reward),0,{id:x.id,set:x.set,cid:x.cid,th:x.th||'',reward:false,dyn:true})});
  list.filter(x=>x.k==='pack').forEach(x=>PACKS.push({id:x.id,n:x.n,e:x.e,set:x.set,cards:x.cards||[],idr:x.idr||0,dyn:true}))}
 const dynUrl=(a,ext)=>`${SB_ST}arts/${a.set}/${a.cid}.${ext}?v=${(DYN[a.id]||{}).v||1}`;
 const rewardOf=aid=>{const a=ARTS.find(x=>x.id===aid);return a&&a.reward?REWARD_SETS.find(r=>r.id===a.set):null};
@@ -122,10 +122,11 @@ function ready(ms=6000){const id=active(),arts=Promise.all([readyArts(),readyOpp
  return Promise.race([Promise.all([th,arts]).then(()=>ON),new Promise(r=>setTimeout(r,ms))])}
 /* artworks: owned ones are worn automatically; hpo-art keeps the player's choice per card ('' = classic/theme) */
 const ownsArt=a=>(mine.arts||[]).includes(a)&&!!mine.keys[a];
-/* skins belong to the Klasik theme: with another theme on, none is worn (on my screen nor sent to the opponent) */
-const artPick=cid=>{const ch=J('hpo-art',{});if(cid in ch)return ch[cid]&&ownsArt(ch[cid])?ch[cid]:'';const a=ARTS.find(x=>x.cid===cid&&ownsArt(x.id));return a?a.id:''};
-const artOf=cid=>MAT||SHOW||active()?'':artPick(cid);
-function wearArt(cid,aid){const ch=J('hpo-art',{});ch[cid]=aid||'';JS('hpo-art',ch)}
+/* each skin belongs to one theme (a.th, '' = Klasik) and is worn only while that theme is on; hpo-art keeps the choice per card (key cid, or '<theme>:cid') */
+const thOf=a=>a&&a.th||'';
+const artPick=(cid,th='')=>{const ch=J('hpo-art',{}),k=th?th+':'+cid:cid;if(k in ch)return ch[k]&&ownsArt(ch[k])&&thOf(ARTS.find(x=>x.id===ch[k]))===th?ch[k]:'';const a=ARTS.find(x=>x.cid===cid&&thOf(x)===th&&ownsArt(x.id));return a?a.id:''};
+const artOf=cid=>MAT||SHOW?'':artPick(cid,active());
+function wearArt(cid,aid,th){th=th||thOf(ARTS.find(x=>x.id===aid))||'';const ch=J('hpo-art',{});ch[th?th+':'+cid:cid]=aid||'';JS('hpo-art',ch)}
 const AURL={},ALOAD={};
 function loadArt(aid){
  if(AURL[aid])return Promise.resolve(AURL[aid]);if(ALOAD[aid])return ALOAD[aid];
@@ -181,6 +182,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){MAT=null;SHOW=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn)}
-window.HPO_THEME={isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={thOf,isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();

@@ -49,7 +49,7 @@ const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40",
 const ARTS = [...Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`)), ...REWARD_ARTS];
 /* skins & packs uploaded from Developer → Dashboard Toko (table shop_items, files in storage 'arts'/'artc'): merged in by catLoad */
 const STATIC_ARTS = [...ARTS], STATIC_PACKS = Object.keys(PACKS);
-type Item = { id: string; kind: string; set: string; set_name: string | null; cid: number | null; cards: number[] | null; n: string; e: string | null; price: number | null; ver: number; created_at?: string };
+type Item = { id: string; kind: string; set: string; set_name: string | null; cid: number | null; cards: number[] | null; n: string; e: string | null; price: number | null; ver: number; th?: string; created_at?: string };
 let ITEMS: Item[] = [];
 const DYN_N: Record<string, string> = {};
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)
@@ -79,7 +79,7 @@ const normalPrice = (p: string) => CAT[p]?.price ?? basePrice(p);
 const priceOf = (p: string) => saleOn(CAT[p]) ? CAT[p].sale! : normalPrice(p);
 /* what the shop page needs: only products that differ from the defaults in the code */
 const catPublic = () => Object.fromEntries(Object.values(CAT).map((c) => [c.id, { p: normalPrice(c.id), s: saleOn(c) ? c.sale : null, to: saleOn(c) ? c.sale_to : null, l: c.label || "", h: c.hidden, b: c.banner, pin: c.pin }]));
-const dynPublic = () => ITEMS.map((i) => ({ id: i.id, k: i.kind, set: i.set, sn: i.set_name, cid: i.cid, cards: i.cards, n: i.n, e: i.e, idr: i.price, v: i.ver }));
+const dynPublic = () => ITEMS.map((i) => ({ id: i.id, k: i.kind, set: i.set, sn: i.set_name, cid: i.cid, cards: i.cards, n: i.n, e: i.e, idr: i.price, v: i.ver, th: i.th || "" }));
 const SELL = () => [...Object.keys(PACKS), ...ARTS.filter((a) => !REWARD_ARTS.includes(a)), ...THEMES.filter((t) => !FREE.includes(t) && t !== STORY_THEME), "*"];
 const kindOf = (p: string) => PACKS[p] ? "pack" : p.startsWith("art:") ? "art" : "theme";
 const nameOf = (p: string) => {
@@ -311,6 +311,8 @@ Deno.serve(async (req) => {
       const n = String(b.n || "").trim().slice(0, 40), e = String(b.e || "").trim().slice(0, 40) || n;
       if (!n) return json({ error: "name" });
       const webp = (x: unknown) => { try { const u = Uint8Array.from(atob(String(x || "")), (c) => c.charCodeAt(0)); return u.length > 12 && u.length < 3e6 && String.fromCharCode(...u.slice(0, 4)) === "RIFF" && String.fromCharCode(...u.slice(8, 12)) === "WEBP" ? u : null; } catch { return null; } };
+      const th = String(b.th || "");
+      if (th && !THEMES.includes(th)) return json({ error: "th" });
       const card = webp(b.card), pop = webp(b.pop), prev = webp(b.prev);
       if (!card || !pop || !prev) return json({ error: "image" });
       const keyOf = async (name: string) => {
@@ -335,7 +337,7 @@ Deno.serve(async (req) => {
       await put("arts", `${set}/${cid}.webp`, prev, "image/webp");
       await put("artc", `${set}/${cid}.c.bin`, opp, "application/octet-stream");
       const setName = String(b.set_name || "").trim().slice(0, 40) || ITEMS.find((i) => i.set === set)?.set_name || "Seri " + set;
-      const { error } = await db.from("shop_items").upsert({ id, kind: "art", set, set_name: setName, cid, n, e, ver: (old?.ver || 0) + 1, created_by: uid, ...(old ? {} : { created_at: new Date().toISOString() }) });
+      const { error } = await db.from("shop_items").upsert({ id, kind: "art", set, set_name: setName, cid, n, e, th, ver: (old?.ver || 0) + 1, created_by: uid, ...(old ? {} : { created_at: new Date().toISOString() }) });
       if (error) return json({ error: error.message });
       if (!old) await db.from("shop_catalog").upsert({ id, hidden: !b.live, label: b.live ? "baru" : "", updated_at: new Date().toISOString(), updated_by: uid });
       await db.from("shop_log").insert({ actor: uid, target: null, action: "upload", theme: id, note: `${old ? "Ganti gambar" : "Skin baru"} ${n}${!old && !b.live ? " · draf (disembunyikan)" : ""}` });
