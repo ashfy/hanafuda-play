@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hanafuda Play Online — Main Hanafuda Online Free di Mana Saja</title>
-<meta name="description" content="Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser HP atau laptop, tanpa install: Story 12 dojo dan 12 sensei, main bebas lawan bot, online lawan teman, tutorial, dan meja offline untuk main kartu fisik. Play Hanafuda online free, anywhere.">
+<meta name="description" content="Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser HP atau laptop, tanpa install: Story 12 dojo dan 12 sensei, main bebas lawan bot, online lawan teman, tutorial, dan Hanafuda Score Counter untuk main kartu fisik. Play Hanafuda online free, anywhere.">
 <meta name="keywords" content="hanafuda online, main hanafuda, hanafuda gratis, koi-koi online, koikoi, kartu bunga jepang, hanafuda free, play hanafuda online free, flower cards">
 <link rel="canonical" href="https://hanafudaplay.com/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://hanafudaplay.com/">
@@ -94,7 +94,7 @@ body.inchat{overflow:hidden}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20;max-width:min(92vw,420px);background:#1c1410;color:#fbf5e8;border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px #0006;cursor:pointer;display:flex;gap:10px;align-items:center;animation:frise .25s ease-out}
 #toast[hidden]{display:none}#toast b{display:block}#toast span{opacity:.85;font-size:14px}
 
-.minirow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}@media(max-width:600px){.minirow{grid-template-columns:repeat(2,1fr)}.minirow .mini2:last-child:nth-child(odd){grid-column:span 2}}
+.minirow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0 18px}@media(max-width:600px){.minirow{grid-template-columns:repeat(3,1fr)}}
 .mini2{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-radius:14px;background:#00000033;border:1px solid #ffffff22;color:inherit;text-decoration:none;font-weight:700}
 .mini2 i{font-style:normal;width:32px;height:32px;border-radius:8px;background:var(--cream);color:var(--seal);display:grid;place-items:center;font:800 18px/1 "Shippori Mincho B1",serif}
 @media (hover:hover){.mini2:hover{background:#00000055}}
@@ -563,6 +563,7 @@ body.playing main,body.playing footer{display:none}
 /* desktop menu: Story 1/3 + Arena 2/3, then 3 modes; tablet: Story|Arena, Ranked full */
 @media(min-width:620px) and (max-width:999px){.menu .tile.arn{grid-column:auto}.menu .tile.rk{grid-column:1/-1}}
 @media(min-width:1000px){.menu{grid-template-columns:repeat(3,minmax(0,1fr))}.menu .tile.arn{grid-column:span 2}}
+@media(min-width:620px){.menu .tile.hkt{grid-column:1/-1}}@media(min-width:1000px){.menu .tile.hkt{min-height:0;flex-direction:row;align-items:center}}
 
 /* ranked */
 .tile.rk.on i{filter:none;opacity:1}.tile.rk.on b,.tile.rk.on>div>span{opacity:1}
@@ -930,7 +931,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
 <div id="tzoom" hidden><figure><img alt=""><figcaption class="zcap" hidden></figcaption></figure></div>
 <div id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adt"><div class="fbox"><h2 id="adt">Panel admin tema</h2><div class="abody"></div><div class="frow"><button data-a="x">Tutup</button></div></div></div>
 <div id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fdt"><div class="fbox"><h2 id="fdt">Main bebas</h2><div class="fbody"></div><div class="frow"><button data-f="x">Batal</button><button data-f="go" class="pri">Mulai</button></div></div></div>
-<div id="hdlg" hidden role="dialog" aria-modal="true" aria-labelledby="hdt"><div class="fbox"><h2 id="hdt">Meja Offline</h2><div class="hbody"></div><div class="frow"><button data-h="x">Batal</button><button data-h="go" class="pri">Mulai</button></div></div></div>
+<div id="hdlg" hidden role="dialog" aria-modal="true" aria-labelledby="hdt"><div class="fbox"><h2 id="hdt">Hanafuda Score Counter</h2><div class="hbody"></div><div class="frow"><button data-h="x">Batal</button><button data-h="go" class="pri">Mulai</button></div></div></div>
 <div id="hks" class="hks" hidden role="dialog" aria-modal="true"></div><div id="hkm" class="hkm" hidden role="dialog" aria-modal="true"><div class="fbox"></div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p><div class="lbar"><i id="lbar"></i></div></div></div>
@@ -1032,7 +1033,7 @@ const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(asyn
 /* Arena Musim: the month's mode, as a banner tile in the main menu */
 const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
-const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko'],['hitung','卓','Meja Offline']];
+const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
@@ -1054,7 +1055,7 @@ async function checkResume(){const box=$('#resume');let has=false;try{has=!!(ses
 function renderMenu(){checkResume();if(FR&&FR.me())setTimeout(profSync,1500);const n=ls.get('hpo-name','');
  $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
  $('#menu').onclick=e=>{const rk=e.target.closest('[data-rk]');if(rk){rk.disabled=true;track('google_login',{from:'ranked'});HPO_ON.loginGoogle('#menu').catch(x=>{rk.disabled=false;alertErr(rk,x)});return}const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
- $('#menu').innerHTML=tileHTML(MENU[0])+arenaTile()+MENU.slice(1).map(tileHTML).join('')+rankedHTML();
+ $('#menu').innerHTML=tileHTML(MENU[0])+arenaTile()+MENU.slice(1).map(tileHTML).join('')+rankedHTML()+`<a class="tile hkt" href="#hitung"><i>卓</i><div><b>Hanafuda Score Counter</b><span>Main pakai kartu fisik? Skor, Koi-Koi, dan waktu dihitung di HP.</span></div></a>`;
  $('#minirow').innerHTML=SUB.map(([h,k,t])=>`<a class="mini2" href="#${h}"><i>${k}</i><span>${t}</span></a>`).join('');
  const SP=storyGet(),stars=stStars(SP),sb=$('#resume2'),cu=stCur(SP);
  if(stars>0){const done=cu>=12,u=Math.min(cu,11),nx=[0,1,2,3].find(j=>!((SP.m[u]||[])[j])),KK=Array.isArray(SP.k)?SP.k:[],kai=done&&!(KK[6]>0),kn=KK.filter(x=>x>0).length;sb.innerHTML=kai?`<i style="background:none;padding:0;overflow:hidden"><img src="sensei/kaisar.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.3);transform-origin:50% 20%"></i><div><b>Istana Kaisar terbuka!</b><span>Story baru: 6 pengawal + Kaisar, kartu berganti Ukiyo-e tiap duel · Duel ${kn+1}/7</span></div><div class="rbtn"><a class="pri" href="#story">Ke istana</a></div>`:`<i style="background:none;padding:0;overflow:hidden"><img src="sensei/${u+1}.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.3);transform-origin:50% 20%"></i><div><b>${done?'Story tamat! Kamu Master Hanafuda':'Lanjutkan Story'}</b><span>${done?`${stars+KK.reduce((a,b)=>a+(+b||0),0)} ★ · ${SP.cards.length}/48 kartu`:`${DOJOS[u]} · ${nx===3||nx===undefined?'Sensei '+SENSEI[u]:'Lawan '+(nx+1)+'/4'} · ${stars} ★`}</span></div><div class="rbtn"><a class="pri" href="#${done?'story':'storygo'}">${done?'Pilih dojo':'Lanjut main'}</a></div>`;sb.hidden=false}else if(!ls.get('hpo-tut',0)&&!ls.get('hpo-tut-skip',0)){sb.innerHTML=`<i>学</i><div><b>Tutorial</b><span>Baru pertama main? Coba tutorial 3 menit: satu ronde latihan dipandu Sensei.</span></div><div class="rbtn"><a class="pri" href="#tutorial">Mulai tutorial</a><button class="tskip" data-tskip>Nanti saja</button></div>`;sb.hidden=false;sb.querySelector('[data-tskip]').onclick=()=>{ls.set('hpo-tut-skip',1);sb.hidden=true}}else sb.hidden=true;
@@ -2206,7 +2207,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Meja Offline',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
