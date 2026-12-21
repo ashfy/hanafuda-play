@@ -639,7 +639,7 @@ body.playing main,body.playing footer{display:none}
 .hks .frow{position:static;box-shadow:none;padding:10px 0 0;margin:0;background:none}
 .hkcoin{position:fixed;left:0;top:0;z-index:10;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e9b84c 55%,#b8862a);color:#7e171b;display:grid;place-items:center;font:800 19px/1 "Shippori Mincho B1",serif;box-shadow:0 3px 8px #0006,inset 0 0 0 2px #fff6;pointer-events:none}
 .hkx .co b{font:inherit;display:inline-block}.hkx .dl.pop{animation:hkpop .5s ease-out}@keyframes hkpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
-.radv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.radv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.radv summary::-webkit-details-marker{display:none}.radv summary::before{content:'▸';transition:transform .15s}.radv[open] summary::before{transform:rotate(90deg)}.radv .fq{margin:10px 0 6px}
+.radv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.radv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.radv summary::-webkit-details-marker{display:none}.radv summary::before{content:'▸';transition:transform .15s}.radv .rsum{margin-left:auto;font-weight:400;font-size:14px;opacity:.7}.radv[open] summary::before{transform:rotate(90deg)}.radv .fq{margin:10px 0 6px}
 #hdlg .fseg button:disabled{opacity:1;cursor:default}#hdlg .fseg button:disabled:not(.on){opacity:.45}
 .hkx .b.kmin{flex:0 0 52px}.hks h3 em{font-style:normal;font-size:12px;background:#b3262b;color:#fff;border-radius:6px;padding:3px 6px;margin-left:auto}
 .hks .t small{font-size:11px;font-weight:400;opacity:.8}.hks .t.wet{background:#7a6a60;border-color:#7a6a60}
@@ -1083,10 +1083,11 @@ function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentEle
   <p class="fq">Pemain 2 (atas)</p><input id="hkn1" class="oin" maxlength="16" value="${esc(st.n1||'')}" placeholder="Pemain 2" translate="no">
   <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
   <p class="fq">Oya pertama</p><div class="fseg"><button data-v="oya:0" class="${o.oya===0?'on':''}">Pemain 1</button><button data-v="oya:1" class="${o.oya===1?'on':''}">Pemain 2</button></div>
+  ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}
+  <details class="radv"${o.ruOpen?' open':''}><summary>Aturan<span class="rsum">${o.md?'Shogun':'Normal'} · ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</span></summary>
   <p class="fq">Mode</p><div class="fseg"><button data-v="md:0" class="${o.md?'':'on'}">Normal Mode</button><button data-v="md:1" class="${o.md?'on':''}">Shogun Mode</button></div><p class="fnote">${hkMdNote(o.md)}</p>
-  <p class="fq">Aturan</p><div class="fseg"><button data-p="def" class="${pre==='def'?'on':''}">Default</button><button data-p="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button><button type="button" disabled class="${pre==='cus'?'on':''}">Kustom</button></div>
-  <details class="radv"${o.ruOpen?' open':''}><summary>Ubah satu per satu</summary>${HK_RL.map(([k,l,op])=>`<p class="fq">${l}</p><div class="fseg sm">${op.map(([v,t])=>`<button data-r="${k}:${v}" class="${o.ru[k]===v?'on':''}">${t}</button>`).join('')}</div>`).join('')}</details>
-  ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}`};
+  <p class="fq">Aturan</p><div class="fseg"><button data-p="def" class="${pre==='def'?'on':''}">Default</button><button data-p="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button></div>
+  ${HK_RL.map(([k,l,op])=>`<p class="fq">${l}</p><div class="fseg sm">${op.map(([v,t])=>`<button data-r="${k}:${v}" class="${o.ru[k]===v?'on':''}">${t}</button>`).join('')}</div>`).join('')}</details>`};
  const keep=()=>{const a=$('#hkn0'),b=$('#hkn1');if(a){st.n0=a.value;st.n1=b.value}};
  if(!HKTG){HKTG=true;d.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.radv')&&d._o)d._o.ruOpen=e.target.open},true)}d._o=o;
  draw();advBind(d,o,draw);d.hidden=false;
