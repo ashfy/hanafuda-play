@@ -308,7 +308,15 @@ h3.sub{font-size:24px;margin:34px 0 12px}
 .ants{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0 12px}.ant{padding:12px;border-radius:12px;background:light-dark(#1c14100b,#f3e9d812);display:flex;flex-direction:column;gap:2px}.ant b{font-size:24px;line-height:1.1}.ant span{font-size:13px;font-weight:700}.ant small{font-size:12px;opacity:.7}
 .anl{margin:6px 0 10px}.anl svg{width:100%;height:auto;display:block;overflow:visible}.anax{stroke:currentColor;opacity:.25}.anax.dash{stroke-dasharray:3 4;opacity:.18}.antx{font:600 9px system-ui,sans-serif;fill:currentColor;opacity:.6}.anl figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}.anl figcaption i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .anb,.anf{display:flex;flex-direction:column;gap:6px;margin:6px 0 12px}.anbr,.anfr{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;gap:10px;align-items:center;font-size:14px}.anfr{grid-template-columns:minmax(90px,30%) 1fr auto 40px}.anbr span,.anfr span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.anbr i,.anfr i{height:12px;border-radius:6px;background:light-dark(#1c141012,#f3e9d81a);overflow:hidden}.anbr em,.anfr em{display:block;height:100%;border-radius:6px;background:#b3262b}.anfr em{background:#3f8f7a}.anfr small{opacity:.7;text-align:right}
-.jltabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:light-dark(#1c14100d,#f3e9d814);margin:4px 0 12px}.jltabs button{flex:1;min-height:40px;border:0;border-radius:9px;background:none;color:inherit;font-weight:700;opacity:.7}.jltabs button.on{background:var(--seal);color:#fff;opacity:1}
+.upcl{display:flex;flex-direction:column;align-items:center;gap:2px}.upcl img{height:66px;border-radius:4px;box-shadow:0 1px 3px #0004}.upcl small{font-size:11px;opacity:.6}
+.jlf2 select{width:100%;min-height:42px;border-radius:10px;border:2px solid light-dark(#1c141026,#f3e9d826);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit;padding:0 6px}
+.upfile{display:block;text-align:center;padding:14px;border-radius:12px;border:2px dashed var(--seal);color:var(--seal);font-weight:700;margin:10px 0;cursor:pointer}.upfile input{display:block;margin:8px auto 0;max-width:100%;font-size:13px;color:inherit}
+.upcv{border-radius:12px;overflow:hidden;background:repeating-conic-gradient(#ccc 0 25%,#fff 0 50%) 0 0/18px 18px}.upcv canvas{display:block;width:100%;touch-action:none;cursor:move}
+.uprg{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:10px 0}.uprg input{flex:1}
+.uppv{display:flex;gap:8px;align-items:flex-end;margin:10px 0;padding:10px;border-radius:12px;background:repeating-conic-gradient(#ddd 0 25%,#f6f6f6 0 50%) 0 0/14px 14px}.uppv figure{flex:1;margin:0;text-align:center}.uppv img{max-width:100%;max-height:170px}.uppv figcaption{font-size:11px;color:#333}
+.upchk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.upchk label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-align:center}.upchk img{width:100%;border-radius:4px}
+.jlrow .lnk{font-size:12px;white-space:nowrap}
+.jltabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:light-dark(#1c14100d,#f3e9d814);margin:4px 0 12px}.jltabs button{flex:1;font-size:13.5px;padding:0 2px;min-height:40px;border:0;border-radius:9px;background:none;color:inherit;font-weight:700;opacity:.7}.jltabs button.on{background:var(--seal);color:#fff;opacity:1}
 .jlwarn{background:light-dark(#fff4d6,#3a2e10);border:2px solid var(--gold);border-radius:12px;padding:8px 12px;font-size:13.5px;margin:0 0 10px}.jlme{display:flex;gap:8px;align-items:center;font-size:13px;opacity:.8;margin:-6px 0 6px}
 .jlchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.jlchips button{min-height:34px;padding:0 12px;border-radius:999px;border:2px solid light-dark(#1c141030,#f3e9d830);background:none;color:inherit;font-size:13px;font-weight:700}.jlchips button.on{background:var(--seal);border-color:var(--seal);color:#fff}
 .jlrow{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 7px;border-radius:14px;background:light-dark(#fff,#2a1d1a);border:2px solid light-dark(#1c14101a,#ffffff1a);cursor:pointer}.jlrow.off{opacity:.55}.jlrow>i{font-style:normal;opacity:.5;font-size:20px}
@@ -1389,7 +1397,7 @@ function renderArts(){
  artClean($('#artsets'))}
 /* banner slides at the top of the shop: newest series, a pack, all themes */
 let heroT=0;
-function renderHero(){const N=TH.ART_SETS[TH.ART_SETS.length-1],pg=TH.PACKS.find(p=>p.id==='pack:ka1-goko');
+function renderHero(){const N=TH.ART_SETS.find(s=>s.id==='ka2'),pg=TH.PACKS.find(p=>p.id==='pack:ka1-goko');
  const fanA=(set,cs)=>cs.slice(0,5).map((c,i,arr)=>`<img src="${TH.artPreview(`art:${set}-${c}`)}" alt="" style="--r:${(i-(arr.length-1)/2)*11}deg;--y:${Math.abs(i-(arr.length-1)/2)*9}px">`).join('');
  const fanT=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*11}deg;--y:${Math.abs(i-2)*9}px">`).join('');
  const slides=[
@@ -1431,7 +1439,7 @@ ${!own&&packs.length?packs.map(pk=>`<div class="aspk"><span>Kartu ini juga ada d
 function packSheet(pid){const pk=TH.PACKS.find(p=>p.id===pid),own=packOwn(pk),en=ART_EN(),S=TH.ART_SETS.find(x=>x.id===pk.set);
  const have=pk.cards.filter(c=>TH.ownsArt(`art:${pk.set}-${c}`)).length;
  openSheet(`<h3>${esc(pk.n.split(' · ')[0])}</h3><p class="tnote">Paket · ${pk.cards.length} kartu · <span class="play">🎴 Dipakai langsung saat bermain</span></p>
-<div class="aspg">${pk.cards.map(c=>`<button data-asee="art:${pk.set}-${c}"><img data-aimg="art:${pk.set}-${c}" src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt=""><small>${esc(TH.ART_NAMES[c][en?1:0])}${TH.ownsArt(`art:${pk.set}-${c}`)?' ✓':''}</small></button>`).join('')}</div>
+<div class="aspg">${pk.cards.map(c=>`<button data-asee="art:${pk.set}-${c}"><img data-aimg="art:${pk.set}-${c}" src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt=""><small>${esc(TH.artName(`art:${pk.set}-${c}`,en))}${TH.ownsArt(`art:${pk.set}-${c}`)?' ✓':''}</small></button>`).join('')}</div>
 <p class="asprice">${own?'Paket ini sudah milikmu ✓':`<s>${rb(packFull(pk))}</s> <b>${TH.artPrice(pk.id)}</b> · hemat ${rb(packSave(pk))}`}</p>
 ${own?'':`<div class="asact"><button data-buy="${pk.id}">Beli paket · ${TH.artPrice(pk.id)}</button></div>${have?`<p class="tnote">Kamu sudah punya ${have} kartu dari paket ini.</p>`:''}`}
 <p class="tnote tmsg" hidden></p>`,d=>artClean(d))}
@@ -1505,7 +1513,7 @@ function renderJualan(){const b=$('#jlBody');if(!TH||!window.HPO_ON||!HPO_ON.use
  $('#jlTabs').onclick=e=>{const t=e.target.closest('[data-jt]');if(!t)return;jlTab=t.dataset.jt;ls.set('hpo-jltab',jlTab);jlDraw()};
  jlLoad()}
 function jlDraw(){const r=jlD;if(!r)return;
- $('#jlTabs').innerHTML=[['ring','Ringkasan'],['prod','Produk'],['ord','Order'],['beri','Beri']].map(([k,l])=>`<button data-jt="${k}" class="${jlTab===k?'on':''}">${l}</button>`).join('');
+ $('#jlTabs').innerHTML=[['ring','Ringkasan'],['prod','Produk'],['up','Upload'],['ord','Order'],['beri','Beri']].map(([k,l])=>`<button data-jt="${k}" class="${jlTab===k?'on':''}">${l}</button>`).join('');
  const b=$('#jlBody'),S=r.sum,P=r.products;
  const warn=r.sandbox?'<p class="jlwarn">⚠️ Pembayaran masih <b>Sandbox</b>: order di sini transaksi uji, bukan uang sungguhan.</p>':'';
  if(jlTab==='ring'){const d=v=>{if(!r.days||!S.prp&&!S.rp)return '';const x=S.prp?Math.round((S.rp-S.prp)*100/S.prp):null;return x==null?'baru ada penjualan':`${x>=0?'▲':'▼'} ${Math.abs(x)}% vs ${r.days} hari sebelumnya`};
@@ -1535,6 +1543,7 @@ ${O.length?'<div class="tbuy"><button class="alt" id="jlCsv">⬇ Unduh CSV</butt
   const qi=$('#jlQ');qi.oninput=()=>{jlQ=qi.value;clearTimeout(jlDraw.t);jlDraw.t=setTimeout(()=>{jlDraw();const n=$('#jlQ');n.focus();n.setSelectionRange(n.value.length,n.value.length)},350)};
   const csv=$('#jlCsv');if(csv)csv.onclick=()=>{const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;const t=[['order','waktu','lunas','pemain','profil_id','produk','rupiah','status','metode'].join(','),...O.map(o=>[o.id,o.at,o.paid||'',o.who,o.pid,o.name,o.rp,o.st,o.pay||''].map(c).join(','))].join('\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=`order-hanafuda-${new Date().toISOString().slice(0,10)}.csv`;a.click()}}
+ else if(jlTab==='up'){b.innerHTML=upForm(r);upBind(r)}
  else{const opts=[['*','Semua tema'],...TH.PACKS.map(p=>[p.id,p.n.split(' · ')[0]+' (paket)']),...TH.ARTS.map(a=>[a.id,'Skin '+TH.artName(a.id,false)+(a.reward?' (hadiah)':'')]),...TH.LIST.map(t=>[t.id,'Tema '+t.n])];
   b.innerHTML=`<p class="small">Beri atau cabut skin, paket, atau tema untuk pemain lewat Profil ID-nya (misal donasi manual atau ganti rugi).</p>
 <p class="fq"><b>Profil ID</b></p><div class="ain"><input id="aCode" autocomplete="off" maxlength="12" inputmode="numeric" placeholder="Profil ID"><button id="aFind">Cek</button></div><p class="tnote" id="aWho"></p>
@@ -1544,12 +1553,13 @@ ${O.length?'<div class="tbuy"><button class="alt" id="jlCsv">⬇ Unduh CSV</butt
 <h3 class="sub">Riwayat</h3><div class="alog" id="aLog">Memuat…</div>`;
   const nm=x=>{const o=opts.find(q=>q[0]===x);return esc(o?o[1]:x==='art'?'semua skin':x==='pack'?'semua paket':x==='theme'?'semua tema':x)};
   const who=r=>{$('#aWho').innerHTML=r.error?(r.error==='notfound'?'Profil ID tidak ditemukan.':'Gagal: '+esc(r.error)):`<b>${esc(r.name)}</b> (${esc(pidFmt(r.code))}) · ${r.owned.length?r.owned.map(nm).join(', '):'belum punya barang'}${r.ok?' ✓':''}`};
-  const AC={grant:'Beri',revoke:'Cabut',catalog:'Katalog'};
+  const AC={grant:'Beri',revoke:'Cabut',catalog:'Katalog',upload:'Upload'};
   const log=async()=>{const x=await jlRun({action:'recent'});$('#aLog').innerHTML=x.error?'Gagal memuat.':(x.log.length?x.log.map(l=>`<div>${jlDate(l.at)} · ${AC[l.action]||esc(l.action)} <b>${nm(l.theme)}</b>${l.action==='catalog'?'':` → ${esc(l.name)}${l.code?` (${esc(pidFmt(l.code))})`:''}`}${l.note?` · ${esc(l.note)}`:''}</div>`).join(''):'Belum ada.')};
   $('#aFind').onclick=async()=>who(await jlRun({action:'lookup',code:$('#aCode').value}));
   const act=a=>async e=>{const btn=e.currentTarget;btn.disabled=true;const x=await jlRun({action:a,code:$('#aCode').value,theme:$('#aTh').value,note:$('#aNote').value});btn.disabled=false;who(x);if(!x.error){log();thRefresh()}};
   $('#aGrant').onclick=act('grant');$('#aRev').onclick=act('revoke');log()}
  b.onclick=async e=>{const x=e.target;
+  if(jlTab==='up'&&await upAct(x))return;
   const k=x.closest('[data-jk]');if(k){jlKind=k.dataset.jk;jlDraw();return}
   const s=x.closest('[data-js]');if(s){jlSt=s.dataset.js;jlDraw();return}
   const h=x.closest('[data-jh]');if(h){const p=P.find(q=>q.id===h.dataset.jh),c=p.cat||{};h.disabled=true;
@@ -1579,6 +1589,104 @@ ${p.kind==='theme'?'':`<label class="jltg">Pasang di banner promo atas Toko<inpu
   btn.disabled=false;if(y.error){$('#jeMsg').textContent='Gagal: '+({price:'harga tidak valid (min Rp1.000)',sale:'harga promo tidak valid'}[y.error]||y.error);return}
   d.hidden=true;thRefresh();jlLoad()};
  d.onclick=e=>{if(e.target===d||e.target.closest('[data-jx]'))d.hidden=true}}
+/* Dashboard Toko → Upload: a new skin from one picture (the pop-out art, the card may break out of its frame).
+   In the browser: remove a plain background, mark the card frame, make card (200×328), pop-out and watermarked preview.
+   The shop server encrypts them, stores them in Supabase storage and lists the skin (draft = hidden in the shop). */
+const UP={img:null,src:null,cut:null,tol:0,r:null,set:'',busy:false};
+const upEsc=v=>esc(String(v??''));
+function upDraw(noPrev){const cv=$('#upCv');if(!cv||!UP.cut)return;const c=UP.cut,W=cv.clientWidth||340,s=W/c.width;cv.width=W;cv.height=Math.round(c.height*s);
+ const x=cv.getContext('2d');x.clearRect(0,0,cv.width,cv.height);x.drawImage(c,0,0,cv.width,cv.height);
+ const r=UP.r;if(!r)return;x.save();x.fillStyle='#0006';x.beginPath();x.rect(0,0,cv.width,cv.height);x.rect(r.x*s,r.y*s,r.w*s,r.h*s);x.fill('evenodd');
+ x.strokeStyle='#e9b84a';x.lineWidth=2;x.setLineDash([6,4]);x.strokeRect(r.x*s,r.y*s,r.w*s,r.h*s);x.setLineDash([]);
+ x.fillStyle='#e9b84a';const hs=14;x.fillRect((r.x+r.w)*s-hs,(r.y+r.h)*s-hs,hs,hs);x.restore();if(!noPrev)upPrev()}
+/* flood-fill the background from the picture's edges: colours close to the edge colour become transparent */
+function upCut(){const im=UP.src;if(!im)return;const c=document.createElement('canvas');c.width=im.width;c.height=im.height;const x=c.getContext('2d');x.drawImage(im,0,0);
+ if(UP.tol>0){const d=x.getImageData(0,0,c.width,c.height),p=d.data,W=c.width,H=c.height,T=UP.tol*4.4,seen=new Uint8Array(W*H),q=new Int32Array(W*H);let qh=0,qt=0;
+  const ref=[];for(const [a,b] of [[0,0],[W-1,0],[0,H-1],[W-1,H-1],[W>>1,0],[W>>1,H-1],[0,H>>1],[W-1,H>>1]]){const i=(b*W+a)*4;if(p[i+3]>200)ref.push([p[i],p[i+1],p[i+2]])}
+  const dist=i=>{let m=1e9;for(const r of ref){const v=Math.abs(p[i]-r[0])+Math.abs(p[i+1]-r[1])+Math.abs(p[i+2]-r[2]);if(v<m)m=v}return p[i+3]<20?0:m};
+  const push=k=>{if(!seen[k]){seen[k]=1;q[qt++]=k}};
+  for(let a=0;a<W;a++){push(a);push((H-1)*W+a)}for(let b=0;b<H;b++){push(b*W);push(b*W+W-1)}
+  while(qh<qt){const k=q[qh++],i=k*4,v=dist(i);if(v>T*1.6)continue;
+   if(v<=T)p[i+3]=0;else p[i+3]=Math.min(p[i+3],Math.round(255*(v-T)/(T*.6)));
+   if(v>T)continue;const a=k%W,b=(k/W)|0;if(a>0)push(k-1);if(a<W-1)push(k+1);if(b>0)push(k-W);if(b<H-1)push(k+W)}
+  x.putImageData(d,0,0)}
+ UP.cut=c;upDraw()}
+/* bounding box of the visible pixels */
+function upBox(c){const x=c.getContext('2d'),d=x.getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
+ for(let y=0;y<c.height;y++)for(let i=0;i<c.width;i++)if(d[(y*c.width+i)*4+3]>16){if(i<x0)x0=i;if(i>x1)x1=i;if(y<y0)y0=y;if(y>y1)y1=y}
+ return x1<0?{x:0,y:0,w:c.width,h:c.height}:{x:x0,y:y0,w:x1-x0+1,h:y1-y0+1}}
+const upCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+/* the three pictures: card 200×328 (frame only), pop-out (everything, card ≈ 400 px wide), preview (pop-out ×0.75 + PREVIEW mark) */
+function upMake(){const c=UP.cut,r=UP.r;if(!c||!r)return null;
+ const card=upCanvas(200,328);card.getContext('2d').drawImage(c,r.x,r.y,r.w,r.h,0,0,200,328);
+ const bb=upBox(c),b={x:Math.min(bb.x,r.x),y:Math.min(bb.y,r.y)};b.w=Math.max(bb.x+bb.w,r.x+r.w)-b.x;b.h=Math.max(bb.y+bb.h,r.y+r.h)-b.y;
+ let s=400/r.w;s=Math.min(s,700/b.w,1050/b.h);
+ const pop=upCanvas(Math.round(b.w*s),Math.round(b.h*s));pop.getContext('2d').drawImage(c,b.x,b.y,b.w,b.h,0,0,pop.width,pop.height);
+ const pv=upCanvas(Math.round(pop.width*.75),Math.round(pop.height*.75)),x=pv.getContext('2d');x.drawImage(pop,0,0,pv.width,pv.height);
+ x.save();x.globalCompositeOperation='source-atop';x.translate(pv.width/2,pv.height/2);x.rotate(-Math.PI/3);x.font='900 22px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ for(let i=-2;i<=2;i++){x.lineWidth=3;x.strokeStyle='rgba(0,0,0,.16)';x.strokeText('PREVIEW',i*30,i*72);x.fillStyle='rgba(255,255,255,.5)';x.fillText('PREVIEW',i*30,i*72)}x.restore();
+ return{card,pop,pv}}
+function upPrev(){const m=upMake(),el=$('#upPv');if(!m||!el)return;el.innerHTML='';
+ [['Kartu (di meja)',m.card],['Pop-out (pemilik)',m.pop],['Preview Toko',m.pv]].forEach(([l,c])=>{const f=document.createElement('figure');const i=new Image();i.src=c.toDataURL();f.append(i);const cap=document.createElement('figcaption');cap.textContent=l;f.append(cap);el.append(f)})}
+const upB64=c=>new Promise(res=>c.toBlob(b=>{const fr=new FileReader();fr.onload=()=>res({b64:String(fr.result).split(',')[1],type:b.type,size:b.size});fr.readAsDataURL(b)},'image/webp',.9));
+function upForm(r){const items=r.items||[],sets=[...new Map(items.map(i=>[i.set,i.set_name||i.set])).entries()];
+ const cards=DECK.map(c=>`<option value="${c.id}">${c.id} · ${M[c.m][1]} · ${upEsc(c.nm)} (${TY[c.t]})</option>`).join('');
+ const arts=items.filter(i=>i.kind==='art'),packs=items.filter(i=>i.kind==='pack'),cat=id=>(r.products.find(p=>p.id===id)||{}).cat||{};
+ return `<p class="small">Upload satu gambar per skin: gambar pop-out final (kartu + bagian yang menembus bingkai). Latar polos bisa dihapus di sini. Kartu, pop-out, dan preview ber-watermark dibuat otomatis, lalu dienkripsi di server.</p>
+<h3 class="sub">Skin baru</h3>
+<div class="jlf2"><label>Seri<select id="upSet"><option value="new">+ Seri baru</option>${sets.map(([k,n])=>`<option value="${upEsc(k)}"${UP.set===k?' selected':''}>${upEsc(n)}</option>`).join('')}</select></label><label>Nama seri<input id="upSn" maxlength="40" placeholder="Misal: Komik Aksi #3"></label></div>
+<div class="jlf2"><label>Kartu<select id="upCid">${cards}</select></label><span class="upcl"><img id="upCl" src="cards/0.webp" alt=""><small>Klasik</small></span></div>
+<div class="jlf2"><label>Nama (Indonesia)<input id="upN" maxlength="40"></label><label>Nama (Inggris)<input id="upE" maxlength="40"></label></div>
+<label class="upfile">🖼️ Pilih gambar (PNG/JPG/WebP)<input id="upF" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div id="upEd" hidden><div class="upcv"><canvas id="upCv"></canvas></div>
+<label class="uprg">Hapus latar polos <input id="upTol" type="range" min="0" max="40" value="0"> <b id="upTv">mati</b></label>
+<p class="small">Geser kotak kuning ke bingkai kartu (seret isi kotak untuk memindah, seret pojok kanan bawah untuk ubah ukuran). Bagian di luar kotak hanya tampil di pop-out.</p>
+<div class="uppv" id="upPv"></div>
+<label class="jltg">Langsung tampil di Toko (kalau tidak: draf, tersembunyi)<input type="checkbox" id="upLive"></label>
+<p class="small err" id="upMsg"></p><div class="tbuy"><button id="upGo">⬆ Upload skin</button></div></div>
+<h3 class="sub">Hasil upload (${arts.length} skin, ${packs.length} paket)</h3>
+${arts.length?arts.map(i=>`<div class="jlrow" data-upi="${upEsc(i.id)}"><img class="jli" src="${TH.artPreview(i.id)||''}" alt=""><div class="jlnm"><b>${upEsc(i.n)}${cat(i.id).hidden?' <em class="atag">Draf</em>':''}</b><small>${upEsc(i.set_name||i.set)} · kartu ${i.cid} · ${upEsc(i.id)}</small></div><button class="lnk" data-upren="${upEsc(i.id)}">Ganti nama</button><button class="lnk" data-updel="${upEsc(i.id)}">Hapus</button></div>`).join(''):'<p class="small">Belum ada.</p>'}
+${packs.map(i=>`<div class="jlrow">${jlImg(i.id)}<div class="jlnm"><b>${upEsc(i.n)}${cat(i.id).hidden?' <em class="atag">Draf</em>':''}</b><small>Paket · ${(i.cards||[]).length} kartu · ${jlRp(i.price)}</small></div><button class="lnk" data-upren="${upEsc(i.id)}">Ganti nama</button><button class="lnk" data-updel="${upEsc(i.id)}">Hapus</button></div>`).join('')}
+<p class="small">Tampil/sembunyi, harga, promo, dan label diatur di tab Produk. Skin yang sudah dibeli tidak bisa dihapus (sembunyikan saja).</p>
+${sets.length?`<h3 class="sub">Paket baru</h3><div class="jlf2"><label>Seri<select id="pkSet">${sets.map(([k,n])=>`<option value="${upEsc(k)}">${upEsc(n)}</option>`).join('')}</select></label><label>Harga (Rp)<input id="pkPr" type="number" min="1000" step="500" value="39000"></label></div>
+<div class="upchk" id="pkCards"></div>
+<div class="jlf2"><label>Nama paket (Indonesia)<input id="pkN" maxlength="40" placeholder="Paket …"></label><label>Nama (Inggris)<input id="pkE" maxlength="40"></label></div>
+<label class="jltg">Langsung tampil di Toko<input type="checkbox" id="pkLive"></label><p class="small err" id="pkMsg"></p><div class="tbuy"><button id="pkGo">Buat paket</button></div>`:''}`}
+function upBind(r){const items=r.items||[];
+ const cl=()=>{const c=+$('#upCid').value,d=DECK[c];$('#upCl').src=`cards/${c}.webp`;if(!$('#upN').dataset.t){$('#upN').value=d.nm==='Kasu'?'Kasu '+M[d.m][1]:d.nm}};
+ $('#upCid').onchange=cl;$('#upN').oninput=()=>{$('#upN').dataset.t=1};cl();
+ const sn=()=>{$('#upSn').closest('label').hidden=$('#upSet').value!=='new'};$('#upSet').onchange=()=>{UP.set=$('#upSet').value;sn()};sn();
+ $('#upF').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=upCanvas(Math.round(im.width*s),Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+   UP.src=c;UP.tol=0;$('#upTol').value=0;$('#upTv').textContent='mati';$('#upEd').hidden=false;UP.cut=c;
+   const bb=upBox(c),h=Math.min(bb.h*.86,c.height),w=Math.min(h*200/328,c.width);UP.r={x:bb.x+(bb.w-w)/2,y:bb.y+(bb.h-h)/2,w,h:w*328/200};upDraw();URL.revokeObjectURL(im.src)};im.src=URL.createObjectURL(f)};
+ let tT=0;$('#upTol').oninput=e=>{UP.tol=+e.target.value;$('#upTv').textContent=UP.tol?UP.tol:'mati';clearTimeout(tT);tT=setTimeout(upCut,120)};
+ const cv=$('#upCv');let drag=null;
+ cv.onpointerdown=e=>{if(!UP.r)return;const s=cv.width/UP.cut.width,b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/s,py=(e.clientY-b.top)/s,r=UP.r;
+  const corner=Math.abs(px-(r.x+r.w))<24/s&&Math.abs(py-(r.y+r.h))<24/s;drag={corner,px,py,r:{...r}};cv.setPointerCapture(e.pointerId);e.preventDefault()};
+ cv.onpointermove=e=>{if(!drag)return;const s=cv.width/UP.cut.width,b=cv.getBoundingClientRect(),px=(e.clientX-b.left)/s,py=(e.clientY-b.top)/s,o=drag.r;
+  if(drag.corner){const w=Math.max(40,o.w+(px-drag.px));UP.r={x:o.x,y:o.y,w,h:w*328/200}}else UP.r={...o,x:o.x+px-drag.px,y:o.y+py-drag.py};
+  cancelAnimationFrame(drag.f);drag.f=requestAnimationFrame(()=>upDraw(true))};
+ cv.onpointerup=()=>{drag=null;upPrev()};
+ $('#upGo').onclick=async e=>{const btn=e.currentTarget,m=upMake(),msg=$('#upMsg');if(!m){msg.textContent='Pilih gambar dulu.';return}
+  const cid=+$('#upCid').value,set=$('#upSet').value,n=$('#upN').value.trim();if(!n){msg.textContent='Isi nama skin.';return}
+  if(set!=='new'&&items.some(i=>i.id===`art:${set}-${cid}`)&&!confirm('Skin kartu ini sudah ada di seri tersebut. Ganti gambarnya?'))return;
+  btn.disabled=true;msg.textContent='Menyiapkan gambar…';
+  const [card,pop,prev]=await Promise.all([upB64(m.card),upB64(m.pop),upB64(m.pv)]);
+  if(!/webp/.test(card.type)){msg.textContent='Browser ini tidak bisa membuat WebP. Coba dari Chrome/Edge di PC.';btn.disabled=false;return}
+  msg.textContent=`Mengunggah (${Math.round((card.size+pop.size+prev.size)/1024)} KB)…`;
+  const y=await jlRun({action:'art_add',set,set_name:$('#upSn').value,cid,n,e:$('#upE').value,card:card.b64,pop:pop.b64,prev:prev.b64,live:$('#upLive').checked});
+  btn.disabled=false;if(y.error){msg.textContent='Gagal: '+({image:'gambar tidak valid / terlalu besar',set:'seri tidak valid',name:'isi nama'}[y.error]||y.error);return}
+  UP.set=y.set;UP.src=null;UP.cut=null;UP.r=null;msg.textContent='';thRefresh();await jlLoad()};
+ const pc=()=>{const s=$('#pkSet');if(!s)return;$('#pkCards').innerHTML=items.filter(i=>i.kind==='art'&&i.set===s.value).map(i=>`<label><input type="checkbox" value="${i.cid}"><img src="${TH.artPreview(i.id)||''}" alt=""><small>${upEsc(i.n)}</small></label>`).join('')||'<p class="small">Seri ini belum punya skin.</p>'};
+ if($('#pkSet')){$('#pkSet').onchange=pc;pc();
+  $('#pkGo').onclick=async e=>{const btn=e.currentTarget,cards=[...$('#pkCards').querySelectorAll('input:checked')].map(i=>+i.value);if(cards.length<2){$('#pkMsg').textContent='Pilih minimal 2 skin.';return}
+   btn.disabled=true;const y=await jlRun({action:'pack_add',set:$('#pkSet').value,cards,n:$('#pkN').value,e:$('#pkE').value,price:+$('#pkPr').value,live:$('#pkLive').checked});btn.disabled=false;
+   if(y.error){$('#pkMsg').textContent='Gagal: '+({name:'isi nama paket',cards:'pilih minimal 2 skin',price:'harga tidak valid'}[y.error]||y.error);return}thRefresh();jlLoad()}}}
+async function upAct(x){const ren=x.closest('[data-upren]');if(ren){const it=jlD.items.find(i=>i.id===ren.dataset.upren);const n=prompt('Nama (Indonesia)',it.n);if(n==null)return true;const e=prompt('Nama (Inggris)',it.e||n);if(e==null)return true;
+  const y=await jlRun({action:'item_edit',id:it.id,n,e});if(y.error)alertMsg('Gagal: '+y.error);else{thRefresh();jlLoad()}return true}
+ const del=x.closest('[data-updel]');if(del){const it=jlD.items.find(i=>i.id===del.dataset.updel);if(!confirm(`Hapus ${it.n}? File & kuncinya ikut dihapus.`))return true;
+  const y=await jlRun({action:'item_del',id:it.id});if(y.error)alertMsg('Gagal: '+({used:'sudah dimiliki/dipesan pemain. Sembunyikan saja di tab Produk.',inpack:'masih ada di paket. Hapus paketnya dulu.'}[y.error]||y.error));else{thRefresh();jlLoad()}return true}
+ return false}
 /* Developer page (shop admins only, checked again on the server): try any seasonal mode vs a bot, and the hidden themes */
 let dvMode=ls.get('hpo-dvmode','')||ARENA.now().mode.id,dvBusy=false;
 /* each mode has its own test ladder (arena_players.mkey = dev-<mode>), never on the real leaderboard */

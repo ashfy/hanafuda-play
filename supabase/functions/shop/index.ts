@@ -47,6 +47,11 @@ const ART_PRICE = 15000;
 // art:ukbangau-0 = Story reward for beating the Emperor (Istana Kaisar), granted by "mine" from the synced save
 const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40", "art:ukbangau-0"], KAISAR_ART = "art:ukbangau-0";
 const ARTS = [...Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`)), ...REWARD_ARTS];
+/* skins & packs uploaded from Developer → Dashboard Toko (table shop_items, files in storage 'arts'/'artc'): merged in by catLoad */
+const STATIC_ARTS = [...ARTS], STATIC_PACKS = Object.keys(PACKS);
+type Item = { id: string; kind: string; set: string; set_name: string | null; cid: number | null; cards: number[] | null; n: string; e: string | null; price: number | null; ver: number; created_at?: string };
+let ITEMS: Item[] = [];
+const DYN_N: Record<string, string> = {};
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)
 const unlocks = (p: string): string[] => PACKS[p] ? PACKS[p].cards.map((c) => `art:${PACKS[p].set}-${c}`) : [p];
 const basePrice = (p: string) => p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
@@ -55,8 +60,18 @@ type Cat = { id: string; price: number | null; sale: number | null; sale_from: s
 let CAT: Record<string, Cat> = {}, CAT_AT = 0;
 async function catLoad(force = false) {
   if (!force && Date.now() - CAT_AT < 30000) return CAT;
-  const { data, error } = await db.from("shop_catalog").select("id,price,sale,sale_from,sale_to,label,hidden,banner,pin,updated_at");
+  const [{ data, error }, it] = await Promise.all([db.from("shop_catalog").select("id,price,sale,sale_from,sale_to,label,hidden,banner,pin,updated_at"), db.from("shop_items").select("*").order("created_at")]);
   if (!error) { CAT = Object.fromEntries((data || []).map((r) => [r.id, r as Cat])); CAT_AT = Date.now(); }
+  if (!it.error) {
+    ITEMS = (it.data || []) as Item[];
+    ARTS.length = 0; ARTS.push(...STATIC_ARTS.filter((a) => !REWARD_ARTS.includes(a)), ...ITEMS.filter((i) => i.kind === "art").map((i) => i.id), ...REWARD_ARTS);
+    for (const k of Object.keys(PACKS)) if (!STATIC_PACKS.includes(k)) delete PACKS[k];
+    for (const k of Object.keys(DYN_N)) delete DYN_N[k];
+    for (const i of ITEMS) {
+      if (i.kind === "art") DYN_N[i.id] = i.n;
+      else PACKS[i.id] = { n: i.n, set: i.set, cards: i.cards || [], price: i.price || 0 };
+    }
+  }
   return CAT;
 }
 const saleOn = (c?: Cat) => !!c && c.sale != null && (!c.sale_from || Date.parse(c.sale_from) <= Date.now()) && (!c.sale_to || Date.parse(c.sale_to) > Date.now());
@@ -64,13 +79,14 @@ const normalPrice = (p: string) => CAT[p]?.price ?? basePrice(p);
 const priceOf = (p: string) => saleOn(CAT[p]) ? CAT[p].sale! : normalPrice(p);
 /* what the shop page needs: only products that differ from the defaults in the code */
 const catPublic = () => Object.fromEntries(Object.values(CAT).map((c) => [c.id, { p: normalPrice(c.id), s: saleOn(c) ? c.sale : null, to: saleOn(c) ? c.sale_to : null, l: c.label || "", h: c.hidden, b: c.banner, pin: c.pin }]));
+const dynPublic = () => ITEMS.map((i) => ({ id: i.id, k: i.kind, set: i.set, sn: i.set_name, cid: i.cid, cards: i.cards, n: i.n, e: i.e, idr: i.price, v: i.ver }));
 const SELL = () => [...Object.keys(PACKS), ...ARTS.filter((a) => !REWARD_ARTS.includes(a)), ...THEMES.filter((t) => !FREE.includes(t) && t !== STORY_THEME), "*"];
 const kindOf = (p: string) => PACKS[p] ? "pack" : p.startsWith("art:") ? "art" : "theme";
 const nameOf = (p: string) => {
   if (p === "*") return `Semua tema kartu (${THEMES.length})`;
   if (PACKS[p]) return `${PACKS[p].n} (${PACKS[p].cards.length} skin kartu)`;
   const m = p.match(/^art:(\w+)-(\d+)$/);
-  if (m) return `Skin kartu ${ART_NAMES[+m[2]] || m[2]}${REWARD_ARTS.includes(p) ? " (" + m[1] + ")" : ""}`;
+  if (m) return `Skin kartu ${DYN_N[p] || ART_NAMES[+m[2]] || m[2]}${REWARD_ARTS.includes(p) ? " (" + m[1] + ")" : ""}`;
   return `Tema kartu: ${NAMES[p] || p}`;
 };
 // what an order unlocks: the list saved with the order at checkout (shop_orders.items), so shop-notify never needs its own copy of the packs
@@ -133,9 +149,9 @@ Deno.serve(async (req) => {
     const uid = String(cl.sub || ""), anon = cl.is_anonymous === true || cl.role !== "authenticated";
     const b = await req.json().catch(() => ({}));
     const act = String(b.action || "");
+    await catLoad();
     if (act === "mine") {
-      await catLoad();
-      if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true, cat: catPublic() });
+      if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true, cat: catPublic(), dyn: dynPublic() });
       const own = await ownedOf(uid), all = own.some((o) => o.theme === "*"), admin = await isAdmin(uid);
       const story = await storyOf(uid);
       if (story.kaisar && !own.some((o) => o.theme === KAISAR_ART)) {
@@ -148,7 +164,7 @@ Deno.serve(async (req) => {
       if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
       // themes won in Arena (Hikari in Matsuri): usable even though the other themes are hidden from players
       const reward = own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme);
-      return json({ owned: list, arts, all, keys, admin, story, reward, cat: catPublic() });
+      return json({ owned: list, arts, all, keys, admin, story, reward, cat: catPublic(), dyn: dynPublic() });
     }
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });
@@ -250,6 +266,7 @@ Deno.serve(async (req) => {
         sandbox: !MT_PROD, days,
         sum: { rp: inR.reduce((a, o) => a + o.amount, 0), paid: inR.length, buyers: buyers.size, fresh: [...buyers].filter((u) => firstBuy[u] >= since).length, pending: ords.filter((o) => o.status === "pending" && Date.parse(o.created_at) >= since).length, prp: inP.reduce((a, o) => a + o.amount, 0), ppaid: inP.length, all: paid.reduce((a, o) => a + o.amount, 0) },
         daily: Object.entries(daily).map(([d, rp]) => ({ d, rp })), products,
+        items: ITEMS,
         orders: last.map((o) => ({ id: o.order_id, p: o.theme, name: nameOf(o.theme), rp: o.amount, st: o.status, pay: o.pay_type, at: o.created_at, paid: o.paid_at, who: names[o.user_id] || "Pemain", pid: codes[o.user_id] || "", adm: admins.has(o.user_id) })),
       });
     }
@@ -281,6 +298,98 @@ Deno.serve(async (req) => {
       await db.from("shop_log").insert({ actor: uid, target: null, action: "catalog", theme: kind, note: pct ? `Promo massal −${pct}%` : "Promo massal diakhiri" });
       await catLoad(true);
       return json({ ok: true, n: rows.length });
+    }
+    if (act === "art_add") {
+      /* new skin (or new pictures for an uploaded one): card + pop-out + watermarked preview, all webp, made in the browser.
+         Keys are made here and never leave the server. */
+      const cid = Math.round(Number(b.cid));
+      if (!(cid >= 0 && cid < 48)) return json({ error: "cid" });
+      let set = String(b.set || "");
+      if (set === "new") set = "u" + Date.now().toString(36);
+      if (!/^u[a-z0-9]{2,15}$/.test(set)) return json({ error: "set" });
+      const id = `art:${set}-${cid}`, old = ITEMS.find((i) => i.id === id);
+      const n = String(b.n || "").trim().slice(0, 40), e = String(b.e || "").trim().slice(0, 40) || n;
+      if (!n) return json({ error: "name" });
+      const webp = (x: unknown) => { try { const u = Uint8Array.from(atob(String(x || "")), (c) => c.charCodeAt(0)); return u.length > 12 && u.length < 3e6 && String.fromCharCode(...u.slice(0, 4)) === "RIFF" && String.fromCharCode(...u.slice(8, 12)) === "WEBP" ? u : null; } catch { return null; } };
+      const card = webp(b.card), pop = webp(b.pop), prev = webp(b.prev);
+      if (!card || !pop || !prev) return json({ error: "image" });
+      const keyOf = async (name: string) => {
+        const r = (await db.from("theme_keys").select("k").eq("theme", name).maybeSingle()).data;
+        if (r?.k) return r.k as string;
+        let s2 = ""; for (const x of crypto.getRandomValues(new Uint8Array(32))) s2 += String.fromCharCode(x);
+        const k = btoa(s2), er = (await db.from("theme_keys").insert({ theme: name, k })).error;
+        if (er) throw new Error("key " + er.message);
+        return k;
+      };
+      const seal = async (k64: string, parts: Uint8Array[]) => {
+        let off = 0; const idx = parts.map((p) => { const r = [off, p.length]; off += p.length; return r; });
+        const hj = new TextEncoder().encode(JSON.stringify(idx)), body = new Uint8Array(4 + hj.length + off);
+        new DataView(body.buffer).setUint32(0, hj.length, true); body.set(hj, 4); let o = 4 + hj.length; for (const p of parts) { body.set(p, o); o += p.length; }
+        const key = await crypto.subtle.importKey("raw", Uint8Array.from(atob(k64), (c) => c.charCodeAt(0)), "AES-GCM", false, ["encrypt"]);
+        const iv = crypto.getRandomValues(new Uint8Array(12)), enc = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, body));
+        const f = new Uint8Array(12 + enc.length); f.set(iv); f.set(enc, 12); return f;
+      };
+      const full = await seal(await keyOf(id), [card, pop]), opp = await seal(await keyOf("artc:" + id.slice(4)), [card]);
+      const put = async (bucket: string, path: string, data: Uint8Array, type: string) => { const r = await db.storage.from(bucket).upload(path, data, { upsert: true, contentType: type, cacheControl: "3600" }); if (r.error) throw new Error(`${bucket}/${path}: ${r.error.message}`); };
+      await put("arts", `${set}/${cid}.bin`, full, "application/octet-stream");
+      await put("arts", `${set}/${cid}.webp`, prev, "image/webp");
+      await put("artc", `${set}/${cid}.c.bin`, opp, "application/octet-stream");
+      const setName = String(b.set_name || "").trim().slice(0, 40) || ITEMS.find((i) => i.set === set)?.set_name || "Seri " + set;
+      const { error } = await db.from("shop_items").upsert({ id, kind: "art", set, set_name: setName, cid, n, e, ver: (old?.ver || 0) + 1, created_by: uid, ...(old ? {} : { created_at: new Date().toISOString() }) });
+      if (error) return json({ error: error.message });
+      if (!old) await db.from("shop_catalog").upsert({ id, hidden: !b.live, label: b.live ? "baru" : "", updated_at: new Date().toISOString(), updated_by: uid });
+      await db.from("shop_log").insert({ actor: uid, target: null, action: "upload", theme: id, note: `${old ? "Ganti gambar" : "Skin baru"} ${n}${!old && !b.live ? " · draf (disembunyikan)" : ""}` });
+      await catLoad(true);
+      return json({ ok: true, id, set });
+    }
+    if (act === "item_edit") {
+      /* rename an uploaded skin / pack, or the series */
+      const it = ITEMS.find((i) => i.id === String(b.id || ""));
+      if (!it) return json({ error: "notfound" });
+      const n = String(b.n || "").trim().slice(0, 40);
+      if (!n) return json({ error: "name" });
+      const up: Record<string, unknown> = { n, e: String(b.e || "").trim().slice(0, 40) || n };
+      if (it.kind === "pack" && b.price != null) { const pr = Math.round(Number(b.price)); if (!(pr >= 1000 && pr <= 10000000)) return json({ error: "price" }); up.price = pr; }
+      await db.from("shop_items").update(up).eq("id", it.id);
+      if (b.set_name) await db.from("shop_items").update({ set_name: String(b.set_name).trim().slice(0, 40) }).eq("set", it.set);
+      await catLoad(true);
+      return json({ ok: true });
+    }
+    if (act === "pack_add") {
+      /* a pack from skins of one uploaded series */
+      const set = String(b.set || ""), cards = [...new Set((Array.isArray(b.cards) ? b.cards : []).map((c: unknown) => Math.round(Number(c))))].sort((x, y) => x - y);
+      const n = String(b.n || "").trim().slice(0, 40), price = Math.round(Number(b.price));
+      if (!n) return json({ error: "name" });
+      if (cards.length < 2 || !cards.every((c) => ITEMS.some((i) => i.id === `art:${set}-${c}`))) return json({ error: "cards" });
+      if (!(price >= 1000 && price <= 10000000)) return json({ error: "price" });
+      const slug = (n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 16) || "p") + (PACKS[`pack:${set}-` + n.toLowerCase().normalize("NFD").replace(/[^a-z0-9]/g, "").slice(0, 16)] ? Date.now().toString(36).slice(-4) : "");
+      const id = `pack:${set}-${slug}`;
+      const { error } = await db.from("shop_items").insert({ id, kind: "pack", set, set_name: ITEMS.find((i) => i.set === set)?.set_name || null, cards, n, e: String(b.e || "").trim().slice(0, 40) || n, price, created_by: uid });
+      if (error) return json({ error: error.message });
+      await db.from("shop_catalog").upsert({ id, hidden: !b.live, label: "", updated_at: new Date().toISOString(), updated_by: uid });
+      await db.from("shop_log").insert({ actor: uid, target: null, action: "upload", theme: id, note: `Paket baru ${n} · ${cards.length} kartu · Rp${price.toLocaleString("id-ID")}` });
+      await catLoad(true);
+      return json({ ok: true, id });
+    }
+    if (act === "item_del") {
+      /* remove an uploaded skin or pack that nobody owns or ordered yet (otherwise: hide it in the catalog) */
+      const it = ITEMS.find((i) => i.id === String(b.id || ""));
+      if (!it) return json({ error: "notfound" });
+      const unl = it.kind === "pack" ? (it.cards || []).map((c) => `art:${it.set}-${c}`) : [it.id];
+      const owned = it.kind === "art" ? (await db.from("theme_owned").select("user_id", { count: "exact", head: true }).eq("theme", it.id)).count || 0 : 0;
+      const orders = (await db.from("shop_orders").select("order_id", { count: "exact", head: true }).eq("theme", it.id)).count || 0;
+      if (owned || orders) return json({ error: "used" });
+      if (it.kind === "art" && ITEMS.some((p) => p.kind === "pack" && p.set === it.set && (p.cards || []).includes(it.cid!))) return json({ error: "inpack" });
+      if (it.kind === "art") {
+        await db.storage.from("arts").remove([`${it.set}/${it.cid}.bin`, `${it.set}/${it.cid}.webp`]);
+        await db.storage.from("artc").remove([`${it.set}/${it.cid}.c.bin`]);
+        await db.from("theme_keys").delete().in("theme", [it.id, "artc:" + it.id.slice(4)]);
+      }
+      await db.from("shop_items").delete().eq("id", it.id);
+      await db.from("shop_catalog").delete().eq("id", it.id);
+      await db.from("shop_log").insert({ actor: uid, target: null, action: "upload", theme: it.id, note: `Dihapus: ${it.n}${unl.length > 1 ? "" : ""}` });
+      await catLoad(true);
+      return json({ ok: true });
     }
     if (act === "recheck") {
       /* ask Midtrans again about one order (any buyer) */

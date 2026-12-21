@@ -33,12 +33,26 @@ const REWARD_SETS=[{id:'ameninja',mode:'ninja',cards:[40],n:'Ame Ninja',e:'Ame N
  /* Story · Istana Kaisar: beating the Emperor gives it (the shop grants it from the synced save) */
  {id:'ukbangau',mode:'kaisar',cards:[0],n:'Bangau Ukiyo-e',e:'Ukiyo-e Crane'}];
 const ARTS=[...ART_SETS,...REWARD_SETS].flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c,reward:!!s.mode})));
+/* skins & packs uploaded from Developer → Dashboard Toko: the shop lists them (mine.dyn); files live in Supabase storage */
+const SB_ST='https://kqlqewzwdbbupbewpbye.supabase.co/storage/v1/object/public/';
+const DYN={};let dynSig='';
+function applyDyn(list){list=list||[];const sig=JSON.stringify(list);if(sig===dynSig)return;dynSig=sig;
+ for(const k in DYN)delete DYN[k];
+ for(let i=ART_SETS.length-1;i>=0;i--)if(ART_SETS[i].dyn)ART_SETS.splice(i,1);
+ for(let i=ARTS.length-1;i>=0;i--)if(ARTS[i].dyn)ARTS.splice(i,1);
+ for(let i=PACKS.length-1;i>=0;i--)if(PACKS[i].dyn)PACKS.splice(i,1);
+ const at=ARTS.findIndex(a=>a.reward);
+ list.filter(x=>x.k==='art').forEach(x=>{DYN[x.id]=x;let S=ART_SETS.find(q=>q.id===x.set);
+  if(!S){S={id:x.set,n:x.sn||x.set,e:x.sn||x.set,cards:[],dyn:true};ART_SETS.push(S)}S.cards.push(x.cid);
+  ARTS.splice(at<0?ARTS.length:ARTS.findIndex(a=>a.reward),0,{id:x.id,set:x.set,cid:x.cid,reward:false,dyn:true})});
+ list.filter(x=>x.k==='pack').forEach(x=>PACKS.push({id:x.id,n:x.n,e:x.e,set:x.set,cards:x.cards||[],idr:x.idr||0,dyn:true}))}
+const dynUrl=(a,ext)=>`${SB_ST}arts/${a.set}/${a.cid}.${ext}?v=${(DYN[a.id]||{}).v||1}`;
 const rewardOf=aid=>{const a=ARTS.find(x=>x.id===aid);return a&&a.reward?REWARD_SETS.find(r=>r.id===a.set):null};
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const EMPTY={owned:[],arts:[],keys:{},admin:false};
 const FREE=['flora'],STORY_THEME='ukiyoe';
-let mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];
+let mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn);
 const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}})();
 const local=/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz)||/^id\b/i.test(navigator.language||'');
 const cur=()=>J('hpo-cur',null)||(local?'idr':'usd');
@@ -59,7 +73,7 @@ async function shop(body){if(!window.HPO_ON)throw new Error('offline');return HP
 async function refresh(){
  /* guests get the free themes too (the shop answers a guest sign-in with them) */
  if(!user()&&mine.owned.some(t=>!FREE.includes(t))){mine=EMPTY;JS('hpo-themes',null)}
- const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[],cat:r.cat||{}};JS('hpo-themes',mine);return mine}
+ const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[],cat:r.cat||{},dyn:r.dyn||[]};applyDyn(mine.dyn);JS('hpo-themes',mine);return mine}
 /* decrypt a theme once per page; result: 48 object URLs */
 const URLS={},LOADING={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -117,15 +131,15 @@ function loadArt(aid){
  if(AURL[aid])return Promise.resolve(AURL[aid]);if(ALOAD[aid])return ALOAD[aid];
  const a=ARTS.find(x=>x.id===aid);
  return ALOAD[aid]=(async()=>{const k=mine.keys[aid];if(!a||!k)throw new Error('locked');
-  const res=await fetch(`arts/${a.set}/${a.cid}.bin`);if(!res.ok)throw new Error('download');
+  const res=await fetch(DYN[aid]?dynUrl(a,'bin'):`arts/${a.set}/${a.cid}.bin`);if(!res.ok)throw new Error('download');
   const buf=new Uint8Array(await res.arrayBuffer());
   const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
   const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)));
   const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
   const [card,pop]=idx.map(([s,l])=>URL.createObjectURL(new Blob([plain.slice(o+s,o+s+l)],{type:'image/webp'})));
   return AURL[aid]={card,pop}})().finally(()=>{delete ALOAD[aid]})}
-const artPreview=aid=>{const a=ARTS.find(x=>x.id===aid);return a?`arts/${a.set}/${a.cid}.webp`:''};
-const artName=(aid,en)=>{const a=ARTS.find(x=>x.id===aid),r=rewardOf(aid);return r?r[en?'e':'n']:a?ART_NAMES[a.cid][en?1:0]:''};
+const artPreview=aid=>{const a=ARTS.find(x=>x.id===aid);return a?(DYN[aid]?dynUrl(a,'webp'):`arts/${a.set}/${a.cid}.webp`):''};
+const artName=(aid,en)=>{const a=ARTS.find(x=>x.id===aid),r=rewardOf(aid),d=DYN[aid];return r?r[en?'e':'n']:d?(en&&d.e||d.n):a?ART_NAMES[a.cid][en?1:0]:''};
 /* prices from the shop catalog (Developer → Dashboard Toko): normal price, promo, label, hidden. The server checks them again at checkout. */
 const basePr=id=>id==='*'?PRICE.idr[1]:id&&id.startsWith('pack:')?(PACKS.find(p=>p.id===id)||{}).idr:id&&id.startsWith('art:')?ART_PRICE.idr:PRICE.idr[0];
 function pr(id){const c=(mine.cat||{})[id],was=c&&c.p||basePr(id),on=c&&c.s!=null&&(!c.to||Date.parse(c.to)>Date.now());
@@ -166,7 +180,7 @@ const oppFace=cid=>SHOW?showFace(cid):OPP[cid]||`cards/${cid}.webp`;
 const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
-function reload(){MAT=null;SHOW=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
+function reload(){MAT=null;SHOW=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn)}
 window.HPO_THEME={isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
