@@ -44,7 +44,8 @@ const PACKS: Record<string, { n: string; set: string; cards: number[]; price: nu
 };
 const ART_PRICE = 15000;
 // reward skins: never sold, granted by the database trigger arena_hikari_reward when a player reaches Hikari in Arena Musim (admin grant still works)
-const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40"];
+// art:ukbangau-0 = Story reward for beating the Emperor (Istana Kaisar), granted by "mine" from the synced save
+const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40", "art:ukbangau-0"], KAISAR_ART = "art:ukbangau-0";
 const ARTS = [...Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`)), ...REWARD_ARTS];
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)
 const unlocks = (p: string): string[] => PACKS[p] ? PACKS[p].cards.map((c) => `art:${PACKS[p].set}-${c}`) : [p];
@@ -105,7 +106,7 @@ async function storyOf(uid: string) {
   let dojos = 0;
   for (let i = 0; i < 12; i++) if (Number((m[i] || [])[3]) > 0) dojos++;
   const cards = Array.isArray(st.cards) ? new Set(st.cards).size : 0;
-  return { dojos, cards: Math.min(48, cards), done: dojos >= 12 };
+  return { dojos, cards: Math.min(48, cards), done: dojos >= 12, kaisar: dojos >= 12 && Array.isArray(st.k) && Number(st.k[5]) > 0 };
 }
 const ownedOf = async (uid: string) => ((await db.from("theme_owned").select("theme,source,created_at").eq("user_id", uid)).data || []);
 
@@ -120,6 +121,10 @@ Deno.serve(async (req) => {
       if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true });
       const own = await ownedOf(uid), all = own.some((o) => o.theme === "*"), admin = await isAdmin(uid);
       const story = await storyOf(uid);
+      if (story.kaisar && !own.some((o) => o.theme === KAISAR_ART)) {
+        await db.from("theme_owned").upsert({ user_id: uid, theme: KAISAR_ART, source: "story", ref: "Istana Kaisar" });
+        own.push({ theme: KAISAR_ART, source: "story", created_at: new Date().toISOString() });
+      }
       const list = [...new Set([...FREE, ...(story.done ? [STORY_THEME] : []), ...(all ? THEMES : own.map((o) => o.theme).filter((t) => THEMES.includes(t)))])];
       const arts = admin ? ARTS : own.map((o) => o.theme).filter((t) => ARTS.includes(t));
       const keys: Record<string, string> = {}, want = [...list, ...arts];

@@ -1373,8 +1373,8 @@ function miniTable(a){const m=Math.floor(a.cid/4),mate=m*4+(a.cid%4===3?2:3),cc=
 function artSheet(id){const rw=TH.rewardOf(id),a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artPick(a.cid)===id,S=TH.ART_SETS.find(x=>x.id===a.set);
  const packs=TH.PACKS.filter(p=>p.cards.includes(a.cid)&&p.set===a.set&&!packOwn(p));
  openSheet(`<div class="asfig"><img class="asbig" data-azoom="${id}" src="${TH.artPreview(id)}" alt=""><figure><img src="cards/${a.cid}.webp" alt=""><figcaption>Klasik</figcaption></figure></div>
-<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Skin satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema Klasik${rw?` · Hadiah Hikari Arena Musim (${esc(rw.n.replace('Ame ',''))} Mode)`:own?' · Dibeli di Toko':''}</p>
-<div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):rw?'<span class="tnote">🔒 Capai Hikari di Arena Musim untuk mendapatkannya</span>':`<button data-buy="${id}">Beli · ${TH.artPrice()}</button>`}</div>
+<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Skin satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema Klasik${rw?(rw.mode==='kaisar'?' · Hadiah tamat Istana Kaisar (Story)':` · Hadiah Hikari Arena Musim (${esc(rw.n.replace('Ame ',''))} Mode)`):own?' · Dibeli di Toko':''}</p>
+<div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):rw?`<span class="tnote">${rw.mode==='kaisar'?'🔒 Kalahkan Kaisar di Istana Kaisar (Story) untuk mendapatkannya':'🔒 Capai Hikari di Arena Musim untuk mendapatkannya'}</span>`:`<button data-buy="${id}">Beli · ${TH.artPrice()}</button>`}</div>
 ${!own&&packs.length?packs.map(pk=>`<div class="aspk"><span>Kartu ini juga ada di <b>${esc(pk.n.split(' · ')[0])}</b> (${pk.cards.length} kartu) · hemat ${rb(packSave(pk))}</span><button class="alt" data-apk="${pk.id}">Lihat paket</button></div>`).join(''):''}
 <h4 class="mth">Begini tampilannya saat bermain</h4>${miniTable(a)}<p class="tnote">${own?'Kartu ini':rw?'Setelah didapat, kartu ini':'Setelah dibeli, kartu ini'} otomatis tampil di tangan, meja, dan tumpukan tangkapanmu di semua mode.</p>
 <p class="tnote tmsg" hidden></p>`,d=>{if(own)TH.loadArt(id).then(u=>{const im=d.querySelector('.asbig');if(im)im.src=u.pop;d.querySelectorAll('.mta img').forEach(m=>m.src=u.card)}).catch(()=>{})})}
@@ -1387,7 +1387,7 @@ ${own?'':`<div class="asact"><button data-buy="${pk.id}">Beli paket · ${TH.artP
 <p class="tnote tmsg" hidden></p>`,d=>artClean(d))}
 /* Koleksi: themes (Klasik, the free Bunga Tersembunyi, owned ones, Ukiyo-e locked until Story is finished),
    then the skins usable with the theme picked here. Skins only work on their own theme (artworks = Klasik). */
-let kSel=null,kOpenTry=false;
+let kSel=null,kOpenTry=false,kOpenTry2=false;
 function storyProg(){const SP=storyGet();let d=0;for(let i=0;i<12;i++)if(((SP.m[i]||[])[3]||0)>0)d++;return{d,c:new Set(SP.cards).size,done:d>=12}}
 function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.user(),pr=storyProg(),ST=TH.STORY_THEME,stOwn=()=>{const q=TH.mine().story;return TH.owns(ST)&&(pr.done||!!(q&&q.done))};
  const ids=['',...TH.FREE,ST,...(TH.mine().reward||[]).filter(x=>x!==ST&&!TH.FREE.includes(x))];
@@ -1409,14 +1409,14 @@ function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.
  if(kSel){$('#ksknote').textContent='';$('#kskins').innerHTML='<p class="skempty">Belum ada skin untuk tema ini.</p>';$('#kskins').onclick=null;return}
  const own=TH.ARTS.filter(a=>TH.ownsArt(a.id));
  $('#ksknote').innerHTML=(act?`<b>Skin tidak aktif selama memakai tema ${esc(TH.name(TH.LIST.find(x=>x.id===act)))}.</b> Pakai Klasik untuk memakai skin. `:'')+`Skin mengganti satu kartu dan ikut terlihat oleh lawan, apa pun tema lawan. ${own.length?`Milikmu: ${own.length}. Ketuk gambar untuk detail, <b>Lepas</b> untuk kembali ke gambar biasa.`:'Beli skin di <a href="#toko">Toko</a>.'}`;
- const KW=(storyGet().k||[])[5]>0;
- $('#kskins').innerHTML=(own.length?'':'<p class="skempty">Belum punya skin.</p>')+own.map(a=>artTile(a,false)).join('')+`<div class="kaisoon" style="grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:12px;background:#4b2a6e22;border:1px dashed #b98cf0"><img src="themes/ukiyoe/0.webp" alt="" style="width:44px;border-radius:4px;flex:none${KW?'':';filter:grayscale(.6)'}"><span><b>Bangau Ukiyo-e</b> <em style="font-style:normal;font-size:11px;font-weight:700;background:#4b2a6e;color:#f0c75e;border-radius:6px;padding:1px 6px">Segera hadir</em><br><small>${KW?'✓ Sudah kamu menangkan di Istana Kaisar. Masuk otomatis saat dirilis.':'🔒 Hadiah tamat Istana Kaisar (Story, setelah 12 dojo).'}</small></span></div>`;
+ const KW=(storyGet().k||[])[5]>0,KO=TH.ownsArt('art:ukbangau-0');if(KW&&!KO&&u&&!kOpenTry2){kOpenTry2=true;HPO_ON.push().catch(()=>{}).then(()=>thRefresh())}
+ $('#kskins').innerHTML=(own.length?'':'<p class="skempty">Belum punya skin.</p>')+own.map(a=>artTile(a,false)).join('')+(KO?'':`<div class="kaisoon" style="grid-column:1/-1;display:flex;gap:10px;align-items:center;margin-top:10px;padding:8px 10px;border-radius:12px;background:#4b2a6e22;border:1px dashed #b98cf0"><img src="arts/ukbangau/0.webp" alt="" style="width:44px;border-radius:4px;flex:none${KW?'':';filter:grayscale(.6)'}"><span><b>Bangau Ukiyo-e</b><br><small>${KW?(u?'✓ Sudah kamu menangkan. Sedang dibuka…':'✓ Sudah kamu menangkan. Masuk dengan Google untuk memakainya.'):'🔒 Hadiah tamat Istana Kaisar (Story, setelah 12 dojo).'}</small></span></div>`);
  artClean($('#kskins'));
  $('#kskins').onclick=e=>artClick(e.target,renderTS)}
 function artClick(x,redraw){
  const see=x.closest('[data-asee]');if(see){artSheet(see.dataset.asee);return true}
  const pk=x.closest('[data-apk]');if(pk){packSheet(pk.dataset.apk);return true}
- const zm=x.closest('[data-azoom]');if(zm){const a=TH.ARTS.find(q=>q.id===zm.dataset.azoom);zoomCard(zm.src,a?`<b>${esc(TH.artName(a.id,ART_EN()))}</b>${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]}<br><small>Skin tema Klasik · ${TH.rewardOf(a.id)?'Hadiah Hikari Arena Musim':TH.ownsArt(a.id)?'Dibeli di Toko':'Dijual di Toko'}</small>`:'',true);return true}
+ const zm=x.closest('[data-azoom]');if(zm){const a=TH.ARTS.find(q=>q.id===zm.dataset.azoom);zoomCard(zm.src,a?`<b>${esc(TH.artName(a.id,ART_EN()))}</b>${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]}<br><small>Skin tema Klasik · ${TH.rewardOf(a.id)?(TH.rewardOf(a.id).mode==='kaisar'?'Hadiah tamat Istana Kaisar':'Hadiah Hikari Arena Musim'):TH.ownsArt(a.id)?'Dibeli di Toko':'Dijual di Toko'}</small>`:'',true);return true}
  const w=x.closest('[data-awear]');if(w){TH.wearArt(+w.dataset.cid,w.dataset.awear);redraw();const sh=$('#asheet');if(sh&&!sh.hidden&&w.closest('#asheet'))artSheet(w.dataset.awear||TH.ARTS.find(q=>q.cid===+w.dataset.cid&&TH.ownsArt(q.id)).id);return true}
  return false}
 function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');

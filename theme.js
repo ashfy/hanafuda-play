@@ -28,8 +28,10 @@ const PACKS=[{id:'pack:ka1-goko',n:'Paket Gokō · 5 Cahaya',set:'ka1',cards:[0,
  {id:'pack:ka2-isc',n:'Paket Ino-Shika-Chō',set:'ka2',cards:[20,24,36],idr:39000},
  {id:'pack:ka2-tane',n:'Paket Tane · 8 hewan',set:'ka2',cards:[4,12,16,20,24,29,36,41],idr:99000}];
 const ART_PRICE={idr:15000};
-/* reward skins: not sold, earned in Arena Musim by reaching Hikari in that mode (the server grants them) */
-const REWARD_SETS=[{id:'ameninja',mode:'ninja',cards:[40],n:'Ame Ninja',e:'Ame Ninja'},{id:'amesamurai',mode:'samurai',cards:[40],n:'Ame Samurai',e:'Ame Samurai'},{id:'ameshogun',mode:'emperor2',cards:[40],n:'Ame Shogun',e:'Ame Shogun'}];
+/* reward skins: not sold, earned in Arena Musim by reaching Hikari in that mode, or in Story (mode 'kaisar'); the server grants them */
+const REWARD_SETS=[{id:'ameninja',mode:'ninja',cards:[40],n:'Ame Ninja',e:'Ame Ninja'},{id:'amesamurai',mode:'samurai',cards:[40],n:'Ame Samurai',e:'Ame Samurai'},{id:'ameshogun',mode:'emperor2',cards:[40],n:'Ame Shogun',e:'Ame Shogun'},
+ /* Story · Istana Kaisar: beating the Emperor gives it (the shop grants it from the synced save) */
+ {id:'ukbangau',mode:'kaisar',cards:[0],n:'Bangau Ukiyo-e',e:'Ukiyo-e Crane'}];
 const ARTS=[...ART_SETS,...REWARD_SETS].flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c,reward:!!s.mode})));
 const rewardOf=aid=>{const a=ARTS.find(x=>x.id===aid);return a&&a.reward?REWARD_SETS.find(r=>r.id===a.set):null};
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
