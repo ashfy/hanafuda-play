@@ -357,6 +357,39 @@ function emp2Koi(s: S, sharp: boolean): boolean {
   if (hand < 3) return false;
   return tot * (s.koi[1] + 1) < 15 && Math.random() < 0.7;
 }
+// Standard Koi-Koi choice for the bot (seat 1), same idea as the AI in game.html: last round and a stop still loses
+// the match = always go on; a stop that bankrupts or wins = take it; otherwise weigh its own hand (a yaku within
+// reach), the threat from the opponent, the coin lead and the 7-point double. true = Koi-Koi.
+function stdKoi(s: S, sharp: boolean): boolean {
+  const h = s.hands[1], n = h.length, me = s.cap[1], tot = score(me);
+  if (!n) return false;
+  let stopPts = tot * (s.e2 ? s.koi[1] + 1 : tot >= 7 ? 2 : 1) * (s.koi[0] ? 2 : 1);
+  if (s.mode === "samurai" && s.round >= 9) stopPts *= s.round - 7;
+  const pay = Math.min(stopPts, s.coins[0]), after = s.coins[1] + pay - (s.coins[0] - pay), last = s.rounds > 0 && s.round >= s.rounds;
+  if (last && after < 0) return true;
+  if (pay >= s.coins[0] || last) return false;
+  if (s.koi[0] || n < 2) return false;
+  let best = 0, big = 0;
+  for (const id of h) {
+    const fm = s.field.filter((f) => C(f).m === C(id).m), pair = h.some((x) => x !== id && C(x).m === C(id).m);
+    if (!fm.length && !pair) continue;
+    const take = fm.length ? [id, fm.reduce((a, b) => (val(a) >= val(b) ? a : b))] : [id];
+    const up = score(me.concat(take)) - tot; if (up > best) best = up; if (up >= 3) big++;
+  }
+  const oc = s.cap[0].map(C), cnt = (f: (c: ReturnType<typeof C>) => boolean) => oc.filter(f).length;
+  const threat = score(s.cap[0]) > 0 || cnt((c) => c.t === "B") >= 2 || cnt((c) => ["boar", "deer", "butterfly"].includes(c.s)) >= 2 || cnt((c) => c.s === "poem") >= 2 || cnt((c) => c.s === "blue") >= 2;
+  if (threat && !(best >= 3 && n >= 4)) return false;
+  const lead = (s.coins[1] - s.coins[0]) / s.start, left = s.rounds > 0 ? s.rounds - s.round : 9;
+  let p = sharp ? 0.45 : 0.35;
+  if (lead < -0.3) p += left <= 1 ? 0.3 : 0.15; else if (lead > 0.3) p -= 0.15;
+  if (best >= 3) p += 0.3; else if (best >= 1) p += 0.1; else p -= 0.1;
+  if (big > 1) p += 0.1;
+  if (tot >= 7) p = best >= 3 && n >= 4 && !threat ? p * 0.5 : 0;
+  else if (tot >= 5) p = n >= 4 && best >= 2 ? p + 0.15 : p * 0.4;
+  else if (n < 3) p *= 0.5;
+  if ((tot + best) * (tot + best >= 7 ? 2 : 1) >= s.coins[0] && best >= 2) p += 0.2;
+  return Math.random() < Math.min(0.95, Math.max(0, p));
+}
 function botStep(s: S) {
   const sharp = Math.random() < (s.botD ?? 0.6);
   if (s.phase === "play") {
@@ -374,8 +407,10 @@ function botStep(s: S) {
     return act(s, 1, { action: "choose", target: t });
   }
   if (s.phase === "decide") {
-    const tot = score(s.cap[1]), koi = s.mode === "emperor" ? empKoi(s, sharp) : s.mode === "emperor2" ? emp2Koi(s, sharp) : tot < 4 && s.hands[1].length >= 4 && Math.random() < 0.35;
-    return act(s, 1, { action: "decide", stop: !koi });
+    const tot = score(s.cap[1]), koi = s.mode === "emperor" ? empKoi(s, sharp) : s.mode === "emperor2" ? emp2Koi(s, sharp) : stdKoi(s, sharp);
+    const pay = Math.max(0, Math.min(s.mode === "emperor" ? emperorPts(s, 1).pts : tot * (s.koi[1] + 1) * (s.koi[0] ? 2 : 1), s.coins[0]));
+    const lose = !!s.mode?.startsWith("emperor") && s.rounds > 0 && s.round >= s.rounds && s.coins[1] + pay < s.coins[0] - pay;
+    return act(s, 1, { action: "decide", stop: !(koi || (lose && s.hands[1].length > 0)) });
   }
 }
 

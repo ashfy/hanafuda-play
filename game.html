@@ -635,8 +635,29 @@ function aiMove(){const g=G,D=g.ai.d,h=g.hands[1],me=g.cap[1],op=g.cap[0];
    if(D>.75&&h.some(x=>x!==c&&x.m===c.m))s-=3}
   if(ms.length)s+=favB([c,...(ms.length===2?[t]:ms)])*D;s+=Math.random()*(1.6-D);if(s>bs){bs=s;bm=[c,t]}}
  return bm}
-function aiKoi(){const g=G,D=g.ai.d,threat=score(g.cap[0])>0||pot(g.cap[0])>(D>.6?18:30);
- const koi=g.last[1]<7&&g.hands[1].length>=3&&!threat&&Math.random()<g.ai.koi;return!koi}
+/* Bot Koi-Koi choice (true = stop). Looks at: what a stop pays now, the match score (last round + still losing = always go on),
+   its own hand (a big yaku within reach), the threat from the player, and the sensei's temper (g.ai.koi). */
+function aiGain(me,hand,field){const t0=score(me);let best=0,big=0;
+ hand.forEach(c=>{const fm=field.filter(f=>f.m===c.m),pair=hand.some(x=>x!==c&&x.m===c.m);if(!fm.length&&!pair)return;
+  const take=fm.length?[c,fm.reduce((a,b)=>val(a)>=val(b)?a:b)]:[c];const up=score(me.concat(take))-t0;if(up>best)best=up;if(up>=3)big++});
+ return{best,big}}
+function aiKoi(){const g=G,D=g.ai.d,h=g.hands[1],n=h.length,me=g.cap[1],tot=g.last[1];if(!n)return true;
+ const mul=g.e2?(g.koi[1]+1):(tot>=7?2:1),stopPts=tot*mul*(g.koi[0]?2:1),pay=Math.min(stopPts,g.coins[0]);
+ const after=g.coins[1]+pay-(g.coins[0]-pay),last=g.round>=g.rounds;
+ if(last&&after<0)return false;                       // last round and stopping still loses the match: nothing to lose
+ if(pay>=g.coins[0]||last)return true;                // stop bankrupts the player, or wins/draws the match
+ if(g.koi[0]||n<2)return true;                        // player already called Koi-Koi (our stop is doubled) / no cards left
+ const threat=score(g.cap[0])>0||pot(g.cap[0])>(D>.6?18:30),{best,big}=aiGain(me,h,g.field);
+ if(threat&&!(best>=3&&n>=4))return true;
+ const lead=(g.coins[1]-g.coins[0])/g.start,left=g.rounds-g.round;let p=g.ai.koi;
+ if(lead<-.3)p+=left<=1?.3:.15;else if(lead>.3)p-=.15;  // behind: bolder; ahead: safer
+ if(best>=3)p+=.3;else if(best>=1)p+=.1;else p-=.1;   // own hand: a yaku within reach
+ if(big>1)p+=.1;
+ if(tot>=7)p=best>=3&&n>=4&&!threat?p*.5:0;           // already doubled: only for a big hand
+ else if(tot>=5)p=n>=4&&best>=2?p+.15:p*.4;           // 5–6: chase the 7-point double when the hand allows it
+ else if(n<3)p*=.5;
+ if((tot+best)*(tot+best>=7?2:1)>=g.coins[0]&&best>=2)p+=.2;  // a Koi-Koi could bankrupt the player
+ return Math.random()>=Math.min(.95,Math.max(0,p))}
 
 /* ---------- player choices ---------- */
 function askChoose(d){return new Promise(r=>{G.choose={m:d.m,r};setMsg('Kartu yang dibuka cocok dengan dua kartu — ketuk salah satu yang ber-border kuning.');show()})}
