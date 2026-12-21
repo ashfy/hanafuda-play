@@ -53,7 +53,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes vfall{to{transform:translate(var(--dx),115vh) rotate(var(--rot))}}
 
 .rkres .bkb{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:999px;background:linear-gradient(90deg,#d4a017,#f2c94c);color:#3a2300;font-weight:800;font-size:12.5px;letter-spacing:.02em;box-shadow:0 2px 6px #0003;animation:bkp .45s ease-out both}@keyframes bkp{0%{transform:scale(0);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
-</style><script>if(/^#(bebas|tutor)/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script>/* inside the app, use the app's own online client: one connection, already signed in */try{if(window.parent!==window&&window.parent.HPO_ON)window.HPO_ON=window.parent.HPO_ON}catch(e){}</script><script src="theme.js"></script><script src="sound.js"></script></head><body>
+</style><script>if(/^#(bebas|tutor)/.test(location.hash))document.documentElement.classList.add('freego')</script><style>.freego #home{display:none}</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script>/* inside the app, use the app's own online client: one connection, already signed in */try{if(window.parent!==window&&window.parent.HPO_ON)window.HPO_ON=window.parent.HPO_ON}catch(e){}</script><script src="theme.js"></script><script src="sound.js"></script><script src="reward.js"></script></head><body>
 <style>
 #home{max-width:560px;margin:0 auto;padding:22px 14px calc(24px + env(safe-area-inset-bottom))}
 html:not(.emb) .emb-only{display:none}.emb .emb-only{display:inline-flex;align-items:center;text-decoration:none;color:var(--ink)}.emb #bFree{display:none}
@@ -721,6 +721,13 @@ async function endRound(w,special){const g=G;if(g.tut)return tutEnd(w);busy=true
  await victory(won?'win':diff<0?'lose':'draw',won?(boss?`${D.n} ditaklukkan!`:'Kamu menang!'):diff<0?`${g.ai.short||g.ai.s} menang`:'Seri',won?(boss?'':`${g.ai.short||g.ai.s} dikalahkan`):'Coba lagi, kamu pasti bisa.',g.coins[0]);if(g!==G)return;
  let newBack=0;if(won&&boss&&!wasDone){newBack=i+1;try{localStorage.setItem('hpo-back',JSON.stringify(newBack))}catch(e){}setBack()}
  if(won&&boss){await senseiSay(D,D.qw,'Lanjut');if(g!==G)return}
+ /* reward scene: every new thing this match gave, one by one, before the result dialog */
+ {const RW=[],en=MEN(),MEN_=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  if(cards.length)RW.push({imgs:cards.map(c=>`themes/ukiyoe/${c}.webp`),t:[`${cards.length} kartu Ukiyo-e`,`${cards.length} Ukiyo-e cards`],s:[`Bulan ${MON[i]} masuk koleksimu · ${story.cards.length}/48`,`${MEN_[i]} joins your collection · ${story.cards.length}/48`]});
+  if(cards.length&&story.cards.length>=48)RW.push({imgs:[0,8,28,40,44].map(c=>`themes/ukiyoe/${c}.webp`),big:true,tag:['🎁 TEMA TERBUKA','🎁 THEME UNLOCKED'],t:['Tema Ukiyo-e terbuka!','Ukiyo-e theme unlocked!'],s:['48 kartu lengkap. Pakai di Koleksi › Tema & skin.','All 48 cards. Use it in Collection › Themes & skins.']});
+  if(newBack)RW.push({imgs:[`backs/${newBack}.webp`],t:['Motif belakang kartu baru','New card back'],s:[`${D.n} · langsung dipakai, bisa diganti di Koleksi.`,`${D.n} · in use now, change it in Collection.`]});
+  if(titleNew)RW.push({seal:'称',t:[`Gelar baru: ${titleNew}`,`New title: ${titleNew}`],s:['Tampil di profilmu.','Shown on your profile.']});
+  if(RW.length&&window.HPO_REWARD){await HPO_REWARD.show(RW);if(g!==G)return}}
  const line=boss&&!won?D.ql:'';
  const nextAct=won?(j<3?`<button data-act="nextm" class="pri">Lawan berikutnya</button>`:i<11?`<button data-act="nextd" class="pri">Ke ${DOJO[i+1].n}</button>`:`<button data-act="again" class="pri">Main lagi</button>`):`<button data-act="again" class="pri">Coba lagi</button>`;
  const a=await modalLook(`${boss?(line?`<div class="endp"><img src="${D.img}" alt=""><p>“${line}”</p></div>`:`<div class="endp solo"><img src="${D.img}" alt=""></div>`):`<div class="seal">${D.k}</div>`}<h2>${won?(boss?(i===11?'Kamu Master Hanafuda!':`${D.s} mengakui kekalahan`):`Kamu mengalahkan ${g.ai.short}!`):diff<0?`${g.ai.short} menang kali ini`:'Imbang, belum lulus'}</h2><p>${why} Koin akhir: Kamu <b>${g.coins[0]}文</b> · ${g.ai.short} <b>${g.coins[1]}文</b></p>${won?`<p class="big-stars">${starStr(st)}</p>`:''}${bonus?`<p class="note">Dojo bulan ini: +${bonus} ★ bonus!</p>`:''}${cards.length?`<div class="reward uk"><span class="ukc">${cards.map(c=>`<img src="themes/ukiyoe/${c}.webp" alt="">`).join('')}</span><span>${cards.length} kartu Ukiyo-e bulan ${MON[i]} masuk koleksimu (${story.cards.length}/48).${story.cards.length>=48?' <b>Tema Ukiyo-e terbuka!</b> Pakai di Koleksi.':' Lihat di Koleksi.'}</span></div>`:''}${newBack?`<div class="reward"><img class="rbk" src="backs/${newBack}.webp" alt=""><span>Motif belakang kartu baru: <b>${D.n}</b>. Langsung dipakai, bisa diganti di Koleksi.</span></div>`:''}${titleNew?`<p><b>Gelar baru: ${titleNew}</b></p>`:''}${newDojo?`<p><b>${DOJO[i+1].n}</b> sekarang terbuka.</p>`:''}<div class="row"><button data-act="home">Daftar dojo</button>${nextAct}</div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[]);
@@ -981,6 +988,14 @@ function rankShow(v){const R=v&&v.rated;if(!R)return Promise.resolve();const o=R
  else if(kind==='div')SND.play('yaku',.25);else SND.play('lose',.4*D);
  return new Promise(r=>{let done=false;const end=()=>{if(done)return;done=true;el.hidden=true;el.innerHTML='';el.onclick=null;r()};
   setTimeout(()=>{el.onclick=end},400);setTimeout(end,(kind==='up'?5200:kind==='down'?3400:2600)*D)})}
+/* Arena Musim: reaching Hikari gives the month's reward (Ame skin, or the Matsuri theme): its reward scene.
+   On the Developer test ladder the scene plays too, marked as a test (nothing is given there). */
+function arenaReward(v){const L=v&&v.ladder;if(!L||!L.up||L.tier<3||!v.arena||!window.HPO_REWARD)return Promise.resolve();const TH=window.HPO_THEME,dev=!!v.arena.dev;
+ const tag=dev?['🧪 UJI · HADIAH HIKARI','🧪 TEST · HIKARI REWARD']:null,ds=dev?[' (Tangga uji: hadiah tidak diberikan.)',' (Test ladder: nothing is given.)']:['',''];
+ if(v.mat){const M=ARENA.mode('matsuri'),t=M&&M.theme;if(!t||!TH)return Promise.resolve();
+  return HPO_REWARD.show([{imgs:[0,8,28,40,44].map(c=>TH.preview(t,c)),big:true,tag,t:[`Tema ${MTN(M)} jadi milikmu!`,`The ${MTN(M)} theme is yours!`],s:['Pakai di Koleksi › Tema & skin.'+ds[0],'Use it in Collection › Themes & skins.'+ds[1]]}])}
+ const r=TH&&TH.REWARD_SETS&&TH.REWARD_SETS.find(x=>x.mode===v.arena.mode);if(!r)return Promise.resolve();
+ return HPO_REWARD.show([{imgs:[TH.artPreview(`art:${r.id}-40`)],tag,t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Arena Musim. Lihat di Koleksi › Tema & skin.'+ds[0],'Seasonal Arena Hikari reward. See it in Collection › Themes & skins.'+ds[1]]}])}
 /* .bkb: bankruptcy bonus badge */
 const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'developer':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Developer':'Ke Arena Musim'):'Menu';
 /* Arena Musim: the ladder result after a match */
@@ -1006,9 +1021,9 @@ async function applyView(g,v){if(g!==G)return;
  if(v.mat&&window.HPO_THEME&&HPO_THEME.matsuri&&g.matOn!==v.mat.months){g.matOn=v.mat.months;await Promise.race([HPO_THEME.matsuri(v.mat),wait(6000)]);if(g!==G)return}
  if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
  if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
- if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;await rankShow(v);if(g!==G)return;
+ if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;await rankShow(v);if(g!==G)return;await arenaReward(v);if(g!==G)return;
   const pm=modal(`<h2>${me?'Kamu menyerah':`${g.ai.s} menyerah`}</h2><p>${me?(v.ranked?'Pertandingan dihitung kalah.':'Lawan dihitung menang.'):'Kemenangan untukmu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div>`);countRated();await pm;return toMenu(backTo(v))}
- if(v.phase==='over'&&v.final&&v.final.reason==='timeout'){busy=true;stopOnline();setFromView(g,v);show();const lost=v.final.winner===1;SND.play(lost?'lose':'win');await rankShow(v);if(g!==G)return;
+ if(v.phase==='over'&&v.final&&v.final.reason==='timeout'){busy=true;stopOnline();setFromView(g,v);show();const lost=v.final.winner===1;SND.play(lost?'lose':'win');await rankShow(v);if(g!==G)return;await arenaReward(v);if(g!==G)return;
   const pm=modal(`<h2>${lost?"Waktumu habis":`Waktu habis: ${g.ai.s}`}</h2><p>${lost?'Tabungan waktumu habis, pertandingan dihitung kalah.':'Kamu menang karena lawan kehabisan waktu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div>`);countRated();await pm;return toMenu(backTo(v))}
  const newRound=!prev||prev.round!==v.round||prev.phase==='waiting'||prev.phase==='over';
  if(newRound){g.last=[0,0];g.endDone=null;$('#modal').hidden=true;
@@ -1045,7 +1060,7 @@ async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':
   if(!skipSum)await modalLook(`<h2>${g.round}月: ${w===null?'Seri, tidak ada yaku':`${who} ${r.pay<0?'−'+(-r.pay):'+'+r.pay}文`}</h2>${body}${notes.map(n=>`<p class="note">${n}</p>`).join('')}<p>Koin: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><div class="row"><button data-act="ok" class="pri">Lihat hasil akhir</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok','Lihat hasil akhir','pri']]);if(g!==G)return;await flyCoins();if(g!==G)return;
   await victory(won?'win':draw?'draw':'lose',won?'Kamu menang!':draw?'Seri':`${g.ai.s} menang`,won?`${g.ai.s} dikalahkan`:draw?'':'Coba lagi di pertandingan berikutnya.',v.coins[0]);if(g!==G)return;
   if(friend){track('online_end',{dur:Date.now()-(g.t0||Date.now()),result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:false});return onlineFinal(g,v)}
-  await rankShow(v);if(g!==G)return;
+  await rankShow(v);if(g!==G)return;await arenaReward(v);if(g!==G)return;
   await modalLook(`<h2 style="margin-top:0">${v.ladder?(v.arena&&v.arena.dev?'Hasil tangga uji':'Hasil tangga Arena'):v.rated?'Hasil Ranked':'Hasil pertandingan'}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div><!--LOOK-->`,'Meja terakhir pertandingan ini.',[['ok',backLbl(v),'pri']]);
   track('online_end',{dur:Date.now()-(g.t0||Date.now()),result:won?'win':draw?'draw':'lose',rounds:g.round,ranked:!!v.ranked,arena:v.arena?v.arena.mode:null});return toMenu(backTo(v))}
  if(v.ready[0]){await flyCoins();if(g!==G)return;modal(`<h2>Menunggu ${g.ai.s}…</h2><p class="note">Ronde berikutnya dimulai begitu lawan juga siap.</p>`);return}
@@ -1142,15 +1157,15 @@ async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow
  const to=a==='story'?'storygo':a==='kuis'?'kuis':'menu';if(EMB)toMenu(to);else if(to==='storygo'){goHome();openDojo(curDojo())}else goHome()}
 
 /* the app reuses this page for the next match: clear the old one, re-read saved progress and theme, then go */
-window.__kkStop=()=>{tutOff();IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
-window.__kkGo=async h=>{tutOff();newGate();window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
+window.__kkStop=()=>{tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide()}catch(e){}IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
+window.__kkGo=async h=>{tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide()}catch(e){}newGate();window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
  ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
  document.body.classList.remove('kb');$('#game').hidden=true;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
  if(window.HPO_THEME){HPO_THEME.reload();await HPO_THEME.ready();await Promise.race([warm(),new Promise(r=>setTimeout(r,8000))])}
  if(location.hash==='#'+h)hh();else location.hash=h};
 Promise.all([CARDS,window.HPO_FONTS?HPO_FONTS():0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
-window.__kk={rankShow,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
+window.__kk={rankShow,arenaReward,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
 }
 </script>
 <script>if('serviceWorker'in navigator&&window.parent===window)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>

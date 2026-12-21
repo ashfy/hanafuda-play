@@ -628,7 +628,7 @@ body.playing main,body.playing footer{display:none}
 .hk table{width:100%;border-collapse:collapse;font-size:15px}.hk th,.hk td{padding:8px 6px;border-bottom:1px solid light-dark(#1c141018,#ffffff1a);text-align:left;vertical-align:top}.hk td.n{text-align:right;font-weight:700;white-space:nowrap}.hk td small{display:block;opacity:.7}
 .hk .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .hk .win{text-align:center}.hk .win .cup{font-size:48px}.hk .win h3{font-size:24px}
-</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
  in an off-screen box so the browser does not drop them before they are needed */
  const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
  for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
@@ -767,6 +767,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <h2>Developer</h2>
     <p class="lead">Hanya terlihat di akunmu. Tempat mencoba fitur yang belum rilis.</p>
     <a class="anlink" href="#analitik"><b>📊 Dashboard analitik</b><small>Pemain, retensi, duel, Arena, Story, pendapatan, pengunjung situs, sumber, perangkat, kecepatan</small><i>›</i></a>
+    <a class="anlink" href="#developer" data-rwdemo><b>🎁 Coba animasi hadiah</b><small>Contoh semua jenis hadiah: kartu Ukiyo-e, tema, motif belakang, gelar, skin Arena</small><i>›</i></a>
     <div id="dvBody"></div>
     <div id="dvThemes"></div>
   </div></section>
@@ -1139,11 +1140,21 @@ let kf='all';
 const PAYRET=(()=>{try{let q=new URLSearchParams(location.search);const h=location.hash,i=h.indexOf('?');if(!q.get('order_id')&&i>0){q=new URLSearchParams(h.slice(i+1));history.replaceState(null,'',location.pathname+location.search+h.slice(0,i))}
  const o=q.get('order_id');if(!o||!/^HPO-/.test(o))return null;if(location.search.includes('order_id'))history.replaceState(null,'',location.pathname+(location.hash.split('?')[0]||'#toko'));return{o,ts:q.get('transaction_status')||''}}catch(e){return null}})();
 let payChecked=false;
+/* reward scene after a paid order, once per order (the shop answers with the latest paid order on later visits too) */
+function payReward(o,t,pk){if(!window.HPO_REWARD||!o)return;const seen=ls.get('hpo-rwo')||[];if(seen.includes(o.order_id))return;ls.set('hpo-rwo',[o.order_id,...seen].slice(0,30));
+ const it={tag:['🎁 PEMBELIAN BERHASIL','🎁 PURCHASE COMPLETE']};
+ if(pk)Object.assign(it,{imgs:pk.cards.map(c=>TH.artPreview(`art:${pk.set}-${c}`)).filter(Boolean),t:[pk.n,pk.n],s:['Langsung dipakai di kartumu. Atur di Koleksi.','In use on your cards now. Manage it in Collection.']});
+ else if(/^art:/.test(o.theme))Object.assign(it,{imgs:[TH.artPreview(o.theme)],t:['Skin '+TH.artName(o.theme),TH.artName(o.theme,true)+' skin'],s:['Langsung dipakai di kartumu. Atur di Koleksi.','In use on your cards now. Manage it in Collection.']});
+ else if(o.theme==='*')Object.assign(it,{imgs:TH.LIST.slice(0,5).map(x=>TH.preview(x.id,0)),big:true,t:['Semua tema terbuka!','All themes unlocked!'],s:['Pilih di Koleksi › Tema & skin.','Pick one in Collection › Themes & skins.']});
+ else if(t)Object.assign(it,{imgs:[0,8,28,40,44].map(c=>TH.preview(t.id,c)),big:true,t:['Tema '+TH.name(t),TH.name(t)+' theme'],s:['Pilih di Koleksi › Tema & skin.','Pick one in Collection › Themes & skins.']});
+ else return;
+ HPO_REWARD.show([it])}
 async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,html)=>{if(!box)return;box.hidden=false;box.className='tpay'+(cls?' '+cls:'');box.innerHTML=html};
  show('','Memeriksa pembayaranmu…');
  for(let i=0;i<tries;i++){let r;try{r=await TH.shop(orderId?{action:'confirm',order_id:orderId}:{action:'confirm'})}catch(e){r=null}
   const os=(r&&r.orders)||[],paid=os.find(o=>o.status==='paid'),pend=os.find(o=>o.status==='pending'),bad=os.find(o=>['deny','cancel','expire','failure'].includes(o.status));
   if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme),pk=TH.PACKS.find(x=>x.id===paid.theme);
+  payReward(paid,t,pk);
   if(pk||/^art:/.test(paid.theme))show('ok',`Pembayaran berhasil! ${pk?'<b>'+esc(pk.n)+'</b>':'Skin <b>'+esc(TH.artName(paid.theme))+'</b>'} sudah terbuka dan langsung dipakai di kartumu. Atur di Koleksi kapan saja.`);
   else show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
   if(bad&&!pend){show('bad','Pembayaran dibatalkan atau kedaluwarsa. Tidak ada tagihan yang masuk.');return}
@@ -1348,6 +1359,15 @@ if(TH&&window.HPO_ON){const chk=()=>{const u=HPO_ON.user(),id=u?u.id:'';if(id!==
 let dvMode=ls.get('hpo-dvmode','')||ARENA.now().mode.id,dvBusy=false;
 /* each mode has its own test ladder (arena_players.mkey = dev-<mode>), never on the real leaderboard */
 async function dvLoad(mode){const u=HPO_ON.user();try{const sb=await HPO_ON.client();const{data,error}=await sb.from('arena_players').select('*').eq('user_id',u.id).eq('mkey','dev-'+mode).maybeSingle();if(error)throw error;return data||{tier:0,streak:0,tier_wins:0,wins:0,losses:0,draws:0,games:0}}catch(e){return null}}
+/* Developer: play every kind of reward scene with sample items */
+document.addEventListener('click',e=>{if(!e.target.closest('[data-rwdemo]')||!window.HPO_REWARD)return;e.preventDefault();
+ const r=TH&&TH.REWARD_SETS[2],mt=ARENA.mode('matsuri');
+ HPO_REWARD.show([{imgs:[8,9,10,11].map(c=>`themes/ukiyoe/${c}.webp`),t:['4 kartu Ukiyo-e','4 Ukiyo-e cards'],s:['Bulan Maret masuk koleksimu · 12/48','March joins your collection · 12/48']},
+  {imgs:[0,8,28,40,44].map(c=>`themes/ukiyoe/${c}.webp`),big:true,tag:['🎁 TEMA TERBUKA','🎁 THEME UNLOCKED'],t:['Tema Ukiyo-e terbuka!','Ukiyo-e theme unlocked!'],s:['48 kartu lengkap. Pakai di Koleksi › Tema & skin.','All 48 cards. Use it in Collection › Themes & skins.']},
+  {imgs:['backs/3.webp'],t:['Motif belakang kartu baru','New card back'],s:['Dojo Sakura · langsung dipakai, bisa diganti di Koleksi.','Sakura Dojo · in use now, change it in Collection.']},
+  {seal:'称',t:['Gelar baru: Pendekar Sakura','New title: Pendekar Sakura'],s:['Tampil di profilmu.','Shown on your profile.']},
+  r&&{imgs:[TH.artPreview(`art:${r.id}-40`)],t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Arena Musim. Lihat di Koleksi › Tema & skin.','Seasonal Arena Hikari reward. See it in Collection › Themes & skins.']},
+  mt&&mt.theme&&{imgs:[0,8,28,40,44].map(c=>TH.preview(mt.theme,c)),big:true,t:[`Tema ${mt.themeName} jadi milikmu!`,`The ${mt.themeEn||mt.themeName} theme is yours!`],s:['Pakai di Koleksi › Tema & skin.','Use it in Collection › Themes & skins.']}])});
 async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
  if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#developer')return;if(TH.isAdmin())renderDev();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
  const M=ARENA.mode(dvMode);dvMode=M.id;
