@@ -44,9 +44,10 @@ const PACKS: Record<string, { n: string; set: string; cards: number[]; price: nu
 };
 const ART_PRICE = 15000;
 // reward skins: never sold, granted by the database trigger arena_hikari_reward when a player reaches Hikari in Arena Musim (admin grant still works)
-// Story reward for beating the Emperor (Istana Kaisar), granted by "mine" from the synced save: the washi Ukiyo-e theme
-// (never sold, kept out of THEMES) and its special crane skin art:kaibangau-0. The palace duels open the washi theme two
-// months at a time: action "kaisar" hands out the keys of themes/washi/g<g>.bin (kai:washi-<g>) for the duels reached.
+// Story: the washi Ukiyo-e theme (STORY_THEME, never sold, kept out of THEMES) is the reward for the 12 dojos; beating the
+// Emperor (Istana Kaisar, duel 7: story.k[6]) gives its special crane skin art:kaibangau-0, granted by "mine" from the synced
+// save. The 6 palace guards open the washi theme two months at a time: action "kaisar" hands out the keys of
+// themes/washi/g<g>.bin (kai:washi-<g>) for the duels reached (also for players whose theme key is not synced yet).
 const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40", "art:kaibangau-0"], KAISAR_ART = "art:kaibangau-0", KAISAR_THEME = "washi";
 const ARTS = [...Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`)), ...REWARD_ARTS];
 /* skins & packs uploaded from Developer → Dashboard Toko (table shop_items, files in storage 'arts'/'artc'): merged in by catLoad */
@@ -128,21 +129,22 @@ async function applyStatus(orderId: string, st: Record<string, unknown>) {
 }
 
 /* free for every player (guests too), and the theme won by finishing Story Mode (all 12 dojos, from the synced save) */
-const FREE = ["flora"], STORY_THEME = "ukiyoe";
+// "ukiyoe" (Ukiyo-e Gading) was the Story theme until 21 Dec 2026; now an ordinary theme
+const FREE = ["flora"], STORY_THEME = "washi";
 const keysOf = async (ids: string[]) => {
   const k: Record<string, string> = {};
   for (const r of (await db.from("theme_keys").select("theme,k").in("theme", ids)).data || []) k[r.theme] = r.k;
   return k;
 };
-// palace duels won in a row from the first (0..6)
-const kwins = (k: unknown) => { let n = 0; if (Array.isArray(k)) while (n < 6 && Number(k[n]) > 0) n++; return n; };
+// palace duels won in a row from the first (0..7)
+const kwins = (k: unknown) => { let n = 0; if (Array.isArray(k)) while (n < 7 && Number(k[n]) > 0) n++; return n; };
 async function storyOf(uid: string) {
   const { data } = await db.from("saves").select("data").eq("user_id", uid).maybeSingle();
   const st = ((data?.data || {}) as Record<string, any>)["kk-story"] || {}, m = st.m || {};
   let dojos = 0;
   for (let i = 0; i < 12; i++) if (Number((m[i] || [])[3]) > 0) dojos++;
   const cards = Array.isArray(st.cards) ? new Set(st.cards).size : 0;
-  return { dojos, cards: Math.min(48, cards), done: dojos >= 12, kaisar: dojos >= 12 && Array.isArray(st.k) && Number(st.k[5]) > 0, kw: dojos >= 12 ? kwins(st.k) : -1 };
+  return { dojos, cards: Math.min(48, cards), done: dojos >= 12, kaisar: dojos >= 12 && Array.isArray(st.k) && Number(st.k[6]) > 0, kw: dojos >= 12 ? kwins(st.k) : -1 };
 }
 const ownedOf = async (uid: string) => ((await db.from("theme_owned").select("theme,source,created_at").eq("user_id", uid)).data || []);
 
@@ -158,17 +160,16 @@ Deno.serve(async (req) => {
       if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true, cat: catPublic(), dyn: dynPublic() });
       const own = await ownedOf(uid), all = own.some((o) => o.theme === "*"), admin = await isAdmin(uid);
       const story = await storyOf(uid);
-      if (story.kaisar) for (const t of [KAISAR_THEME, KAISAR_ART]) if (!own.some((o) => o.theme === t)) {
-        await db.from("theme_owned").upsert({ user_id: uid, theme: t, source: "story", ref: "Istana Kaisar" });
-        own.push({ theme: t, source: "story", created_at: new Date().toISOString() });
+      if (story.kaisar && !own.some((o) => o.theme === KAISAR_ART)) {
+        await db.from("theme_owned").upsert({ user_id: uid, theme: KAISAR_ART, source: "story", ref: "Istana Kaisar" });
+        own.push({ theme: KAISAR_ART, source: "story", created_at: new Date().toISOString() });
       }
-      const kai = admin || own.some((o) => o.theme === KAISAR_THEME);
-      const list = [...new Set([...FREE, ...(story.done ? [STORY_THEME] : []), ...(all ? THEMES : own.map((o) => o.theme).filter((t) => THEMES.includes(t))), ...(kai ? [KAISAR_THEME] : [])])];
+      const list = [...new Set([...FREE, ...(story.done || admin ? [STORY_THEME] : []), ...(all ? THEMES : own.map((o) => o.theme).filter((t) => THEMES.includes(t)))])];
       const arts = admin ? ARTS : own.map((o) => o.theme).filter((t) => ARTS.includes(t));
       const keys: Record<string, string> = {}, want = [...list, ...arts];
       if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
       // themes won in Arena (Hikari in Matsuri): usable even though the other themes are hidden from players
-      const reward = [...own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme), ...(kai ? [KAISAR_THEME] : [])];
+      const reward = own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme);
       return json({ owned: list, arts, all, keys, admin, story, reward, cat: catPublic(), dyn: dynPublic() });
     }
     if (act === "kaisar") {

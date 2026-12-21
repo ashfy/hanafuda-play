@@ -31,7 +31,7 @@ const PACKS=[{id:'pack:ka1-goko',n:'Paket Gokō · 5 Cahaya',set:'ka1',cards:[0,
 const ART_PRICE={idr:15000};
 /* reward skins: not sold, earned in Arena Musim by reaching Hikari in that mode, or in Story (mode 'kaisar'); the server grants them */
 const REWARD_SETS=[{id:'ameninja',mode:'ninja',cards:[40],n:'Ame Ninja',e:'Ame Ninja'},{id:'amesamurai',mode:'samurai',cards:[40],n:'Ame Samurai',e:'Ame Samurai'},{id:'ameshogun',mode:'emperor2',cards:[40],n:'Ame Shogun',e:'Ame Shogun'},
- /* Story · Istana Kaisar: beating the Emperor gives it with the washi Ukiyo-e theme (the shop grants both from the synced save); worn with that theme */
+ /* Story · Istana Kaisar: beating the Emperor gives it (the shop grants it from the synced save); worn with the washi Ukiyo-e theme */
  {id:'kaibangau',mode:'kaisar',th:'washi',cards:[0],n:'Bangau Kaisar',e:"Emperor's Crane"}];
 const ARTS=[...ART_SETS,...REWARD_SETS].flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c,th:s.th||'',reward:!!s.mode})));
 /* skins & packs uploaded from Developer → Dashboard Toko: the shop lists them (mine.dyn); files live in Supabase storage */
@@ -52,7 +52,9 @@ const rewardOf=aid=>{const a=ARTS.find(x=>x.id===aid);return a&&a.reward?REWARD_
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const EMPTY={owned:[],arts:[],keys:{},admin:false};
-const FREE=['flora'],STORY_THEME='ukiyoe',KAISAR_THEME='washi';
+/* STORY_THEME: the washi Ukiyo-e theme, won by finishing the 12 dojos (the old 'ukiyoe' = Ukiyo-e Gading is now an ordinary developer-only theme);
+   the palace duels show it month by month (KAISAR_THEME is the same theme) */
+const FREE=['flora'],STORY_THEME='washi',KAISAR_THEME='washi';
 let mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn);
 const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}})();
 const local=/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz)||/^id\b/i.test(navigator.language||'');
