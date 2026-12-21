@@ -1,10 +1,10 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v178'
+const V='hpo-v179'
 /* Gambar & mp3 TIDAK ikut V: cache-nya tetap antar rilis, jadi pemain tidak unduh ulang ±10MB tiap update.
    WAJIB naikkan IV kalau ada file gambar/mp3 yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu). */
-const IV='img-1';
+const IV='img-2';
 const IMG='hpo-'+IV, APP=V+'-app', EXT='hpo-ext-1'; /* EXT: font & library CDN, URL-nya sudah berversi */
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const BACKS=[...Array(12).keys()].map(i=>'backs/'+(i+1)+'.webp');

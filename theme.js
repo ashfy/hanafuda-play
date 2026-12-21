@@ -8,6 +8,7 @@ const LIST=[
  {id:'minimal',n:'Minimalis',e:'Minimalist'},
  {id:'ukiyoe',n:'Ukiyo-e Gading',e:'Ukiyo-e Ivory'},
  {id:'washi',n:'Ukiyo-e',e:'Ukiyo-e'},
+ {id:'ukiyoewashi',n:'Ukiyo-e Washi',e:'Ukiyo-e Washi'},
  {id:'pop',n:'Pop Ceria',e:'Bright Pop'},
  {id:'kertas',n:'Potongan Kertas',e:'Paper Cut'},
  {id:'imut',n:'Imut',e:'Cute'},

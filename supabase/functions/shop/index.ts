@@ -9,7 +9,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...CORS, "Content-Type": "application/json" } });
-const THEMES = ["malam", "minimal", "ukiyoe", "pop", "kertas", "imut", "komik", "komikklasik", "lofi", "kontemporer", "flora"];
+const THEMES = ["malam", "minimal", "ukiyoe", "pop", "kertas", "imut", "komik", "komikklasik", "lofi", "kontemporer", "flora", "ukiyoewashi"];
 function claims(auth: string): Record<string, unknown> {
   try {
     const p = auth.replace(/^Bearer\s+/i, "").split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
@@ -95,7 +95,7 @@ const nameOf = (p: string) => {
 // what an order unlocks: the list saved with the order at checkout (shop_orders.items), so shop-notify never needs its own copy of the packs
 const itemsOf = (o: { theme: string; items?: string[] | null }) => (o.items && o.items.length ? o.items : unlocks(o.theme));
 const validProduct = (p: string) => p === "*" || THEMES.includes(p) || ARTS.includes(p) || !!PACKS[p];
-const NAMES: Record<string, string> = { malam: "Malam Minimalis", minimal: "Minimalis", ukiyoe: "Ukiyo-e Gading", washi: "Ukiyo-e", pop: "Pop Ceria", kertas: "Potongan Kertas", imut: "Imut", komik: "Komik Aksi", komikklasik: "Komik Klasik", lofi: "Lo-Fi Santai", kontemporer: "Kontemporer", flora: "Bunga Tersembunyi" };
+const NAMES: Record<string, string> = { malam: "Malam Minimalis", minimal: "Minimalis", ukiyoe: "Ukiyo-e Gading", washi: "Ukiyo-e", ukiyoewashi: "Ukiyo-e Washi", pop: "Pop Ceria", kertas: "Potongan Kertas", imut: "Imut", komik: "Komik Aksi", komikklasik: "Komik Klasik", lofi: "Lo-Fi Santai", kontemporer: "Kontemporer", flora: "Bunga Tersembunyi" };
 const PAID = (st: Record<string, unknown>) => st.transaction_status === "settlement" || (st.transaction_status === "capture" && (st.fraud_status ?? "accept") === "accept");
 const FAILED = ["deny", "cancel", "expire", "failure"];
 async function mtStatus(orderId: string) {
