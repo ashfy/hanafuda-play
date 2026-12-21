@@ -436,6 +436,8 @@ DOJO.forEach((d,i)=>{d.img=`sensei/${i+1}.webp`;
    wears all 48. Reward for beating the Emperor: the special crane skin art:kaibangau-0, worn with the Ukiyo-e theme (the
    shop grants it from the synced save: story.k[6]>0; story.kr = time of the first win). Progress: story.k = stars per duel. */
 const KAI=12,KE=6,kaiMonths=j=>Math.min(12,2*(j+1)),MON3=m=>MON[m].slice(0,3),kaiSpan=j=>`${MON3(2*j)}–${MON3(2*j+1)}`;
+/* palace guards start as strong as Grandmaster Kiri and think ahead more and more often; the Emperor always does */
+const PALACE=[.15,.3,.45,.6,.75,.9];
 const KAISAR={k:'皇',img:'sensei/kaisar.webp',n:'Istana Kaisar',s:'Kaisar Hanafuda',t:'Penguasa istana 48 kartu',
  q:'Di istanaku, setiap kartu dilukis dalam gaya Ukiyo-e.',
  qs:'Jadi kau yang menaklukkan dua belas dojo. Di istanaku, keempat puluh delapan kartu dilukis dalam gaya Ukiyo-e. Phoenix paulownia dan bangau istana sudah menunggumu.',
@@ -447,8 +449,8 @@ KAISAR.matches=[
  ['Tsukimi','Pengawal bulan','sake','Babi hutan hagi dan bulan susuki bersinar dalam Ukiyo-e. Cahayanya akan menyilaukanmu.'],
  ['Momiji','Panglima musim gugur','ino','Sake krisan dan rusa maple berlukis Ukiyo-e. Daun merah ini akan menutupi jalanmu!'],
  ['Kiri','Panglima hujan & paulownia','B','Walet di bawah hujan dan phoenix paulownia kini berlukis Ukiyo-e. Aku panglima terakhir sebelum singgasana!']]
- .map(([nm,t,fav,qs],j)=>({k:'兵',n:'Istana Kaisar',s:'Pengawal '+nm,short:nm,t,guard:1,d:Math.min(.98,.86+j*.025),koi:.4,r:6,c:coinsFor(6),fav,qs}))
- .concat({k:'皇',img:KAISAR.img,n:'Istana Kaisar',s:KAISAR.s,short:'Kaisar',t:KAISAR.t,emp:1,d:1,koi:.45,r:12,c:coinsFor(12),fav:'all',qs:KAISAR.qs,q:KAISAR.q,qw:KAISAR.qw,ql:KAISAR.ql,qk:KAISAR.qk});
+ .map(([nm,t,fav,qs],j)=>({k:'兵',n:'Istana Kaisar',s:'Pengawal '+nm,short:nm,t,guard:1,d:1,deep:PALACE[j],koi:.45,r:6,c:coinsFor(6),fav,qs}))
+ .concat({k:'皇',img:KAISAR.img,n:'Istana Kaisar',s:KAISAR.s,short:'Kaisar',t:KAISAR.t,emp:1,d:1,deep:1,koi:.45,r:12,c:coinsFor(12),fav:'all',qs:KAISAR.qs,q:KAISAR.q,qw:KAISAR.qw,ql:KAISAR.ql,qk:KAISAR.qk});
 const FREE={k:'花',n:'Main bebas',s:'Lawan',r:6,c:30,d:.6,koi:.4};
 const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
 
@@ -618,7 +620,7 @@ async function doTurn(p,card,target){const g=G,who=p?g.ai.s:'Kamu';busy=true;g.s
  if(tot>g.last[p]){g.last[p]=tot;g.lastY[p]=ys.map(y=>y[0]);
   /* every yaku held, one by one, then the total */
   for(const y of ys){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(g.cap[p],y[0]));if(g!==G)return}
-  if(p===0)g.wait=1;const asked=p===0&&g.hands[p].length>0,stop=!g.hands[p].length||(p===0?await askKoi():aiKoi());g.wait=0;if(g!==G)return;if(asked&&stop)g.sawStop=true;
+  if(p===0)g.wait=1;const asked=p===0&&g.hands[p].length>0,stop=!g.hands[p].length||(p===0?await askKoi():await aiStop());g.wait=0;if(g!==G)return;if(asked&&stop)g.sawStop=true;
   if(stop)return endRound(p);
   g.koi[p]++;g.klog[p].push(g.cap[p].slice());track('koi',{by:p?'ai':'you',round:g.round,pts:g.last[p]});show();await banner('こいこい',p?(g.ai.qk?`${g.ai.s}: “${g.ai.qk}”`:g.ai.s+' melanjutkan!'):'Kamu melanjutkan!',1200);if(g!==G)return}
  g.turn=1-p;loop()}
@@ -627,13 +629,15 @@ async function doTurn(p,card,target){const g=G,who=p?g.ai.s:'Kamu';busy=true;g.s
 function unseenMonths(){const g=G,seen=new Set([...g.hands[1],...g.field,...g.cap[0],...g.cap[1]].map(c=>c.id)),n=Array(12).fill(0);DECK.forEach(c=>{if(!seen.has(c.id))n[c.m]++});return n}
 function bestFor(p,ms){const g=G,o=g.cap[1-p];return ms.reduce((a,x)=>{const s=x=>worth(g.cap[p],[x])+(g.ai.d>.5?worth(o,[x])*.6:0);return s(x)>s(a)?x:a})}
 const FAV={B:c=>c.t==='B',kasu:c=>c.t==='C',tan:c=>c.t==='R',tane:c=>c.t==='A',ino:c=>['boar','deer','butterfly'].includes(c.s),sake:c=>['sake','moon','curtain'].includes(c.s),all:c=>c.t!=='C'};
+const BLOCK=1.6;
 function favB(cs){const f=FAV[G.ai.fav];return f?cs.filter(f).length*2.5:0}
-function aiMove(){const g=G,D=g.ai.d,h=g.hands[1],me=g.cap[1],op=g.cap[0];
+/* fav 'block' (Sensei Shōbu and his students): takes the cards the player's yaku still needs, and never feeds them */
+function aiMove(){const g=G,D=g.ai.d,bl=g.ai.fav==='block'?D*BLOCK:0,h=g.hands[1],me=g.cap[1],op=g.cap[0];
  if(Math.random()>D&&Math.random()<.55){const c=h[Math.random()*h.length|0];return[c,null]}
  const un=unseenMonths(),tot=un.reduce((a,b)=>a+b,0)||1,oh=g.hands[0].length;let bm=null,bs=-1e9;
  for(const c of h){const ms=g.field.filter(x=>x.m===c.m);let s,t=null;
-  if(ms.length){const take=ms.length===2?[t=bestFor(1,ms)]:ms,gain=[c,...take];s=worth(me,gain)+val(c)*.2;if(D>.5)s+=worth(op,gain)*.55*D}
-  else{s=-val(c)*.4;if(D>.4){const pr=Math.min(1,un[c.m]*oh/tot);s-=(worth(op,[c])+(D>.75?worth(op,[c])*.5:0))*pr*1.4}
+  if(ms.length){const take=ms.length===2?[t=bestFor(1,ms)]:ms,gain=[c,...take];s=worth(me,gain)+val(c)*.2;if(D>.5||bl)s+=worth(op,gain)*Math.max(.55*D,bl)}
+  else{s=-val(c)*.4;if(D>.4||bl){const pr=Math.min(1,un[c.m]*oh/tot);s-=(worth(op,[c])+(D>.75||bl?worth(op,[c])*.5:0))*pr*1.4}
    if(D>.75&&h.some(x=>x!==c&&x.m===c.m))s-=3}
   if(ms.length)s+=favB([c,...(ms.length===2?[t]:ms)])*D;s+=Math.random()*(1.6-D);if(s>bs){bs=s;bm=[c,t]}}
  return bm}
@@ -660,6 +664,49 @@ function aiKoi(){const g=G,D=g.ai.d,h=g.hands[1],n=h.length,me=g.cap[1],tot=g.la
  else if(n<3)p*=.5;
  if((tot+best)*(tot+best>=7?2:1)>=g.coins[0]&&best>=2)p+=.2;  // a Koi-Koi could bankrupt the player
  return Math.random()>=Math.min(.95,Math.max(0,p))}
+
+/* ---------- AI: thinking ahead (palace) ---------- */
+/* g.ai.deep = how often (0..1) the bot thinks its Stop / Koi-Koi choice through instead of using aiKoi: it deals the cards it can
+   NOT see at random between the player's hand and the deck (it never looks at the real ones), plays the rest of the round out
+   many times, and goes on only when that wins the match more often than stopping now. Card play stays aiMove: choosing cards
+   this way was simulated too and came out weaker. */
+const THINK={n:90,ms:700};
+/* chance to win the match (−1..1) with this coin lead and this many rounds left */
+function matchVal(a,b,left){if(b<=0)return 1;if(a<=0)return -1;const d=a-b;return left<=0?Math.sign(d):Math.tanh(d/(13*Math.sqrt(left)))}
+const quickVal=(cap,add)=>{let s=0;const n=cap.length;for(const c of add){s+=val(c)*.35;
+  for(let i=0;i<n;i++){const o=cap[i];if(c.t==='B'&&o.t==='B')s+=5;else if(c.s&&c.s===o.s)s+=5;else if(c.t!=='C'&&c.t===o.t)s+=1.2;
+   if(c.s==='sake'&&(o.s==='moon'||o.s==='curtain')||o.s==='sake'&&(c.s==='moon'||c.s==='curtain'))s+=16;
+   if(INO[c.s]&&INO[o.s])s+=5}}return s};
+const INO={boar:1,deer:1,butterfly:1};
+/* one imagined round: H hands, C piles, F table, K deck; turn t; returns [winner, points] */
+function playOut(H,C,F,K,koi,last,t){
+ const put=(c,tg)=>{const ms=F.filter(x=>x.m===c.m);if(!ms.length){F.push(c);return}
+  const k=ms.length===2?[tg||(quickVal(C[t],[ms[0]])+quickVal(C[1-t],[ms[0]])*.5>=quickVal(C[t],[ms[1]])+quickVal(C[1-t],[ms[1]])*.5?ms[0]:ms[1])]:ms;
+  F=F.filter(x=>!k.includes(x));C[t].push(c,...k)};
+ while(H[t].length){let c,tg=null,bs=-1e9;
+  for(const x of H[t]){const ms=F.filter(y=>y.m===x.m);let s,b=null;
+    if(ms.length){const v=ms.map(y=>quickVal(C[t],[y])+quickVal(C[1-t],[y])*.5),j=v.indexOf(Math.max(...v));if(ms.length===2)b=ms[j];
+     s=4+quickVal(C[t],[x])+(ms.length===2?v[j]:v.reduce((a,z)=>a+z,0))}
+    else s=-quickVal(C[1-t],[x])*.6-val(x)*.2;
+    s+=Math.random()*3;if(s>bs){bs=s;c=x;tg=b}}
+  H[t]=H[t].filter(x=>x!==c);put(c,tg);put(K.pop(),null);
+  if(C[t].length>4){const tot=score(C[t]);if(tot>last[t]){last[t]=tot;const n=H[t].length;
+    if(!n||koi[1-t]||tot>=5||n<4||Math.random()<.45)return[t,tot*(tot>=7?2:1)*(koi[1-t]?2:1)];koi[t]=1}}
+  t=1-t}
+ return[null,0]}
+/* cards the bot has not seen, dealt at random: the player's hand and the deck */
+function imagine(){const g=G,seen=new Set([...g.hands[1],...g.field,...g.cap[0],...g.cap[1]].map(c=>c.id)),u=shuffle(DECK.filter(c=>!seen.has(c.id))),k=g.hands[0].length;return[u.slice(0,k),u.slice(k)]}
+function outcome([w,pts]){const g=G,a=g.coins[1],b=g.coins[0],left=g.rounds-g.round;if(w===null)return matchVal(a,b,left);
+ const p=Math.min(pts,g.coins[1-w]);return w===1?matchVal(a+p,b-p,left):matchVal(a-p,b+p,left)}
+function thinkStop(){const g=G,tot=g.last[1],stop=outcome([1,tot*(tot>=7?2:1)*(g.koi[0]?2:1)]);let sum=0,n=0;
+ return{step(){for(let i=0;i<6;i++){const[ph,dk]=imagine();sum+=outcome(playOut([ph,g.hands[1].slice()],[g.cap[0].slice(),g.cap[1].slice()],g.field.slice(),dk,[g.koi[0],1],g.last.slice(),0));n++}},
+  pick:()=>stop>=sum/n}}
+/* thinks in short slices so animations stay smooth */
+async function think(T){const g=G,t0=performance.now();let n=0;
+ while(n<THINK.n&&performance.now()-t0<THINK.ms){const s=performance.now();do{T.step();n++}while(n<THINK.n&&performance.now()-s<10);await wait(0);if(g!==G)return null}
+ return T.pick()}
+const isDeep=()=>!!G.ai.deep&&Math.random()<G.ai.deep;
+const aiStop=async()=>G.hands[1].length&&isDeep()?await think(thinkStop()):aiKoi();
 
 /* ---------- player choices ---------- */
 function askChoose(d){return new Promise(r=>{G.choose={m:d.m,r};setMsg('Kartu yang dibuka cocok dengan dua kartu — ketuk salah satu yang ber-border kuning.');show()})}
