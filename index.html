@@ -629,7 +629,7 @@ body.playing main,body.playing footer{display:none}
 .hks{position:fixed;inset:0;z-index:9;background:#fbf5e8;color:#1c1410;display:flex;flex-direction:column;padding:12px 12px calc(10px + env(safe-area-inset-bottom));height:100dvh;box-sizing:border-box}
 .hks.top{transform:rotate(180deg)}.hks[hidden]{display:none}
 .hks h3{margin:0 0 8px;font-size:18px;display:flex;align-items:center;gap:6px}.hks h3 span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.hks .g{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px;max-height:560px}
+.hks .g{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:1fr;gap:6px;max-height:600px}
 .hks .t{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:12px;border:2px solid #1c141022;background:#fff;color:inherit;font:700 14px/1.15 Inter,system-ui,sans-serif;padding:4px;min-width:0;text-align:center}
 .hks .t.on{border-color:#b3262b;background:#b3262b;color:#fff}.hks .t b{font-size:13px;opacity:.85}
 .hks .t .cs{display:flex;gap:1px}.hks .t .cs img{width:15px;height:auto;border-radius:2px;box-shadow:0 1px 2px #0004}
@@ -639,6 +639,11 @@ body.playing main,body.playing footer{display:none}
 .hks .frow{position:static;box-shadow:none;padding:10px 0 0;margin:0;background:none}
 .hkcoin{position:fixed;left:0;top:0;z-index:10;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e9b84c 55%,#b8862a);color:#7e171b;display:grid;place-items:center;font:800 19px/1 "Shippori Mincho B1",serif;box-shadow:0 3px 8px #0006,inset 0 0 0 2px #fff6;pointer-events:none}
 .hkx .co b{font:inherit;display:inline-block}.hkx .dl.pop{animation:hkpop .5s ease-out}@keyframes hkpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
+.radv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.radv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.radv summary::-webkit-details-marker{display:none}.radv summary::before{content:'▸';transition:transform .15s}.radv[open] summary::before{transform:rotate(90deg)}.radv .fq{margin:10px 0 6px}
+#hdlg .fseg button:disabled{opacity:1;cursor:default}#hdlg .fseg button:disabled:not(.on){opacity:.45}
+.hkx .b.kmin{flex:0 0 52px}.hks h3 em{font-style:normal;font-size:12px;background:#b3262b;color:#fff;border-radius:6px;padding:3px 6px;margin-left:auto}
+.hks .t small{font-size:11px;font-weight:400;opacity:.8}.hks .t.wet{background:#7a6a60;border-color:#7a6a60}
+.hks .g.dense .t{gap:2px;font-size:13px}.hks .g.dense .t .cs img{width:13px}.hks .g.dense .t .cn button{width:30px;height:30px}
 .hkm{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}.hkm[hidden]{display:none}
 .hkm table{width:100%;border-collapse:collapse;font-size:14px}.hkm td{padding:7px 4px;border-bottom:1px solid #1c141018;vertical-align:top}.hkm td.n{text-align:right;font-weight:700;white-space:nowrap}.hkm td small{display:block;opacity:.7}
 .hkm .mb{display:grid;gap:8px;margin-top:12px}.hkm .mb button{min-height:48px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font-weight:700}.hkm .mb button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
@@ -1034,13 +1039,30 @@ function renderMenu(){checkResume();if(FR&&FR.me())setTimeout(profSync,1500);con
    Tersimpan di localStorage hpo-hitung; pilihan terakhir di hpo-hitung-set. ---------- */
 const HK_T=[['goko','Gokō',10,[0,8,28,40,44],'L'],['shiko','Shikō',8,[0,8,28,44],'L'],['ameshiko','Ame-Shikō',7,[0,8,28,40],'L'],['sanko','Sankō',5,[0,8,28],'L'],
  ['hanami','Hanami-zake',5,[8,32]],['tsukimi','Tsukimi-zake',5,[28,32]],['ino','Inoshikachō',5,[24,36,20]],['akatan','Akatan',5,[1,5,9]],['aotan','Aotan',5,[21,33,37]]],
- HK_C=[['tane','Tane',5,9],['tan','Tanzaku',5,10],['kasu','Kasu',10,24]],HK_TL=[null,[120,15],[60,10],[30,5]];
-let HKD=null,HKWL=null,HKC=null,HKIV=null;
-const hkNew=w=>({w,light:null,y:{},c:{tane:0,tan:0,kasu:0},x:0,inst:false,koi:false});
-function hkCalc(d){if(d.inst)return{base:6,pts:6,y:['Teshi/Kuttsuki'],m:[]};let base=0;const y=[];
- HK_T.forEach(t=>{if(t[4]?d.light===t[0]:d.y[t[0]]){base+=t[2];y.push(t[1])}});
- HK_C.forEach(x=>{const n=d.c[x[0]];if(n>=x[2]){base+=n-x[2]+1;y.push(x[1]+' '+n)}});if(d.x){base+=d.x;y.push('+'+d.x)}
- let pts=base;const m=[];if(base>=7){pts*=2;m.push('7 poin ke atas')}if(d.koi&&base>0){pts*=2;m.push('lawan Koi-Koi')}return{base,pts,y,m}}
+ HK_C=[['tane','Tane',5,9],['tan','Tanzaku',5,10],['kasu','Kasu',10,24]],HK_TL=[null,[120,15],[60,10],[30,5]],
+ HK_MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
+ /* preset aturan: Default = aturan Hanafuda Play; Jepang = aturan rumah yang umum di Jepang */
+ HK_RU={def:{sake:1,rain:0,sk:1,nin:0,tsuki:0,inst:1,draw6:0,alt:0},jp:{sake:1,rain:1,sk:1,nin:1,tsuki:1,inst:1,draw6:1,alt:0}},
+ HK_RL=[['sake','Hanami-zake & Tsukimi-zake',[[1,'Aktif'],[0,'Mati']]],['rain','Orang Hujan membatalkan sake',[[1,'Ya'],[0,'Tidak']]],['sk','Cawan sake juga dihitung Kasu',[[1,'Ya'],[0,'Tidak']]],
+  ['nin','Gaya poin',[[0,'Klasik'],[1,'Nintendo']]],['tsuki','Tsukifuda (4 kartu bulan ronde = +4)',[[1,'Ya'],[0,'Tidak']]],['inst','Teshi / Kuttsuki (6 poin)',[[1,'Aktif'],[0,'Mati']]],
+  ['draw6','Seri (tidak ada yang Stop)',[[0,'0 poin'],[1,'Oya +6']]],['alt','Oya berikutnya',[[0,'Pemenang'],[1,'Bergantian']]]];
+let HKD=null,HKWL=null,HKC=null,HKIV=null,HKTG=false;
+const hkRu=S=>Object.assign({},HK_RU.def,S&&S.ru),hkPre=ru=>Object.keys(HK_RU).find(k=>HK_RL.every(([q])=>HK_RU[k][q]===ru[q]))||'cus',
+ hkK=S=>[0,1].map(i=>+((S.koi||[])[i]||0)),hkFx=r=>r.f||(r.m?2**r.m.length:1);
+const hkNew=w=>({w,light:null,y:{},c:{tane:0,tan:0,kasu:0},x:0,inst:false,ts:false,rain:false});
+function hkCalc(d,S){const ru=hkRu(S),K=hkK(S),md=S.md||0;if(d.inst)return{base:6,pts:6,f:1,y:['Teshi/Kuttsuki'],m:[]};
+ let base=0;const y=[],has=k=>!!d.y[k],add=(n,t)=>{base+=n;y.push(t)},ex=(n,lo)=>ru.nin?Math.max(0,n-lo):0;
+ const L=HK_T.find(t=>t[4]&&d.light===t[0]);if(L)add(L[2],L[1]);
+ const wet=ru.rain&&(d.rain||d.light==='goko'||d.light==='ameshiko');
+ if(ru.sake&&!wet){if(has('hanami'))add(5,'Hanami-zake');if(has('tsukimi'))add(5,'Tsukimi-zake')}
+ if(has('ino')){const e=ex(d.c.tane,3);add(5+e,'Inoshikachō'+(e?' +'+e:''))}
+ if(has('akatan')&&has('aotan')){const e=ex(d.c.tan,6);add(10+e,'Akatan-Aotan'+(e?' +'+e:''))}
+ else['akatan','aotan'].forEach(k=>{if(has(k)){const e=ex(d.c.tan,3);add(5+e,(k==='akatan'?'Akatan':'Aotan')+(e?' +'+e:''))}});
+ HK_C.forEach(x=>{const n=d.c[x[0]];if(n>=x[2])add(n-x[2]+1,x[1]+' '+n)});
+ if(ru.tsuki&&d.ts)add(4,'Tsukifuda');if(d.x)add(d.x,'+'+d.x);
+ let f=1;const m=[];if(base>0){if(md){const q=K[d.w]+1;if(q>1){f*=q;m.push(['×'+q,'Koi-Koi '+K[d.w]+'×'])}}else if(base>=7){f*=2;m.push(['×2','7 poin ke atas'])}
+  if(K[1-d.w]>0){f*=2;m.push(['×2','lawan Koi-Koi'])}}
+ return{base,pts:base*f,f,y,m}}
 const hkCards=ids=>`<span class="cs" aria-hidden="true">${ids.map(i=>`<img src="cards/${i}.webp" alt="" loading="lazy">`).join('')}</span>`;
 const hkS=()=>{const S=ls.get('hpo-hitung',null);return S&&Array.isArray(S.coins)?S:null},hkSave=S=>ls.set('hpo-hitung',S);
 const hkFmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -1052,46 +1074,55 @@ function hkClockReset(S){const T=HK_TL[S.tl||0];HKC=T?{bank:[T[0],T[0]],inc:T[1]
 function hkTick(){if(!HKC||!HKC.run)return;const now=performance.now();HKC.bank[HKC.turn]-=(now-HKC.last)/1000;HKC.last=now;
  if(HKC.bank[HKC.turn]<=0){const S=hkS();HKC.run=false;if(S&&!S.end){S.end={w:1-HKC.turn,why:'waktu'};hkSave(S)}return hkBoard()}
  [0,1].forEach(i=>{const e=$('#hkclk'+i);if(e){e.textContent=hkFmt(HKC.bank[i]);const c=e.closest('.clk');if(c&&!c.classList.contains('act'))c.classList.toggle('low',HKC.bank[i]<10)}})}
+const hkMdNote=md=>md?'Poin × (jumlah Koi-Koi sendiri + 1). ×2 lagi kalau lawan sudah Koi-Koi. Tanpa aturan 7 poin ke atas ×2.':'7 poin ke atas ×2. ×2 lagi kalau lawan sudah Koi-Koi.';
 /* masuk dari menu: selalu pop-up pengaturan (seperti Online lawan teman) */
 function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentElement.style.overflow='hidden';HKD=null;
- const S=hkS(),st=ls.get('hpo-hitung-set',{}),o={r:st.r||6,cc:st.cc||0,tl:st.tl||0,oya:0},d=$('#hdlg');
- const draw=()=>{d.querySelector('.hbody').innerHTML=`${S&&!S.end?`<button type="button" class="hres" data-h="res">▶ Lanjutkan skor sebelumnya<small translate="no">${esc(S.names[0])} ${S.coins[0]}文 · ${esc(S.names[1])} ${S.coins[1]}文 · ronde ${S.log.length+1}/${S.rounds}</small></button>`:''}
-  <p class="fq">Pemain 1 (bawah)</p><input id="hkn0" class="oin" maxlength="16" value="${esc(st.n0||ls.get('hpo-name','')||'')}" placeholder="Pemain 1" translate="no">
+ const S=hkS(),st=ls.get('hpo-hitung-set',{}),o={r:st.r||6,cc:st.cc||0,tl:st.tl||0,oya:0,md:st.md||0,ru:Object.assign({},HK_RU.def,st.ru)},d=$('#hdlg');
+ const draw=()=>{const pre=hkPre(o.ru);d.querySelector('.hbody').innerHTML=`${S&&!S.end?`<button type="button" class="hres" data-h="res">▶ Lanjutkan skor sebelumnya<small translate="no">${esc(S.names[0])} ${S.coins[0]}文 · ${esc(S.names[1])} ${S.coins[1]}文 · ronde ${S.log.length+1}/${S.rounds}</small></button>`:''}
+  <p class="fq">Pemain 1 (bawah)</p><input id="hkn0" class="oin" maxlength="16" value="${esc(st.n0!=null?st.n0:ls.get('hpo-name','')||'')}" placeholder="Pemain 1" translate="no">
   <p class="fq">Pemain 2 (atas)</p><input id="hkn1" class="oin" maxlength="16" value="${esc(st.n1||'')}" placeholder="Pemain 2" translate="no">
   <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
   <p class="fq">Oya pertama</p><div class="fseg"><button data-v="oya:0" class="${o.oya===0?'on':''}">Pemain 1</button><button data-v="oya:1" class="${o.oya===1?'on':''}">Pemain 2</button></div>
+  <p class="fq">Mode</p><div class="fseg"><button data-v="md:0" class="${o.md?'':'on'}">Normal Mode</button><button data-v="md:1" class="${o.md?'on':''}">Shogun Mode</button></div><p class="fnote">${hkMdNote(o.md)}</p>
+  <p class="fq">Aturan</p><div class="fseg"><button data-p="def" class="${pre==='def'?'on':''}">Default</button><button data-p="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button><button type="button" disabled class="${pre==='cus'?'on':''}">Kustom</button></div>
+  <details class="radv"${o.ruOpen?' open':''}><summary>Ubah satu per satu</summary>${HK_RL.map(([k,l,op])=>`<p class="fq">${l}</p><div class="fseg sm">${op.map(([v,t])=>`<button data-r="${k}:${v}" class="${o.ru[k]===v?'on':''}">${t}</button>`).join('')}</div>`).join('')}</details>
   ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}`};
  const keep=()=>{const a=$('#hkn0'),b=$('#hkn1');if(a){st.n0=a.value;st.n1=b.value}};
+ if(!HKTG){HKTG=true;d.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.radv')&&d._o)d._o.ruOpen=e.target.open},true)}d._o=o;
  draw();advBind(d,o,draw);d.hidden=false;
- d.onclick=e=>{const v=e.target.closest('[data-v]');if(v){keep();const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
+ d.onclick=e=>{let v;if(v=e.target.closest('[data-v]')){keep();const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
+  if(v=e.target.closest('[data-p]')){keep();o.ru=Object.assign({},HK_RU[v.dataset.p]);draw();return}
+  if(v=e.target.closest('[data-r]')){keep();const[k,x]=v.dataset.r.split(':');o.ru[k]=+x;draw();return}
   if(e.target.closest('[data-h=res]')){d.hidden=true;hkClockReset(S);return hkBoard()}
   const f=e.target.closest('[data-h]');if(!f&&e.target!==d)return;
   if(!f||f.dataset.h==='x'){d.hidden=true;location.hash='menu';return}
   keep();if(!CCOK(o.cc))o.cc=0;const c=CC(o),n0=(st.n0||'').trim().slice(0,16)||'Pemain 1',n1=(st.n1||'').trim().slice(0,16)||'Pemain 2';
-  ls.set('hpo-hitung-set',{n0:(st.n0||'').trim(),n1:(st.n1||'').trim(),r:o.r,cc:o.cc,tl:o.tl||0});
-  const N={names:[n0,n1],rounds:o.r,c0:c,coins:[c,c],tl:o.tl||0,oya:o.oya,oya0:o.oya,log:[],end:null,t:Date.now()};hkSave(N);track('score_counter',{rounds:o.r,coins:c,tl:o.tl||0});
-  d.hidden=true;hkClockReset(N);hkBoard()}}
-function hkBoard(){const box=$('#hk'),S=hkS();if(!S)return renderHitung();const N=S.names.map(esc),E=S.end,last=S.log[S.log.length-1];hkWake(!E);
+  ls.set('hpo-hitung-set',{n0:(st.n0||'').trim(),n1:(st.n1||'').trim(),r:o.r,cc:o.cc,tl:o.tl||0,md:o.md,ru:o.ru});
+  const N={names:[n0,n1],rounds:o.r,c0:c,coins:[c,c],tl:o.tl||0,md:o.md,ru:o.ru,koi:[0,0],oya:o.oya,oya0:o.oya,log:[],end:null,t:Date.now()};hkSave(N);
+  track('score_counter',{rounds:o.r,coins:c,tl:o.tl||0,md:o.md,ru:hkPre(o.ru)});d.hidden=true;hkClockReset(N);hkBoard()}}
+function hkBoard(){const box=$('#hk'),S=hkS();if(!S)return renderHitung();const N=S.names.map(esc),E=S.end,last=S.log[S.log.length-1],K=hkK(S),ru=hkRu(S);hkWake(!E);
  if(!HKIV)HKIV=setInterval(hkTick,200);
- const half=i=>{let h=`<div class="nm">${S.oya===i&&!E?'<i class="oya" title="Oya">親</i>':''}<span translate="no">${N[i]}</span>${!E&&(S.koi||[])[i]?'<i class="kkb">こいこい!</i>':''}</div>`;
+ const half=i=>{let h=`<div class="nm">${S.oya===i&&!E?'<i class="oya" title="Oya">親</i>':''}<span translate="no">${N[i]}</span>${!E&&K[i]?`<i class="kkb">こいこい ×${K[i]}</i>`:''}</div>`;
   if(E){const win=E.w===i;h+=`<div class="big">${E.w==null?'Seri':win?'Menang!':'Kalah'}</div><div class="co"><b id="hkco${i}">${S.coins[i]}</b><small>文</small></div><div class="why">${E.why==='bangkrut'?(win?'Koin lawan habis':'Koinmu habis'):E.why==='waktu'?(win?'Waktu lawan habis':'Waktumu habis'):'Setelah '+S.rounds+' ronde'}</div>`}
   else{const dl=last&&last.w!=null?(last.w===i?'+'+last.pay:'−'+last.pay):'';
    h+=`<div class="co"><b id="hkco${i}">${S.coins[i]}</b><small>文</small></div><div class="dl${dl[0]==='−'?' neg':''}" id="hkdl${i}">${dl?dl+'文 ronde lalu':''}</div>`;
    if(HKC)h+=HKC.run&&HKC.turn===i?`<button type="button" class="clk act" data-k="turn" data-i="${i}"><span id="hkclk${i}">${hkFmt(HKC.bank[i])}</span> · Giliran selesai ✓</button>`:`<div class="clk"><span id="hkclk${i}">${hkFmt(HKC.bank[i])}</span></div>`;
-   const kk=(S.koi||[])[i];h+=`<div class="row"><button type="button" class="b koi${kk?' on':''}" data-k="koi" data-i="${i}">${kk?'✓ Koi-Koi':'Koi-Koi'}</button><button type="button" class="b pri" data-k="win" data-i="${i}">Saya menang ronde ini</button></div>`}
+   h+=`<div class="row">${K[i]?`<button type="button" class="b kmin" data-k="koim" data-i="${i}" aria-label="Kurangi Koi-Koi">−1</button>`:''}<button type="button" class="b koi${K[i]?' on':''}" data-k="koi" data-i="${i}">Koi-Koi${K[i]?' ×'+K[i]:''}</button><button type="button" class="b pri" data-k="win" data-i="${i}">Saya menang ronde ini</button></div>`}
   return`<div class="half${i?' top':''}${HKC&&HKC.run&&HKC.turn===i&&!E?' turn':''}">${h}</div>`};
  const mid=E?`<button type="button" data-k="menu" aria-label="Menu">☰</button><div class="rd">Permainan selesai</div><button type="button" class="pri" data-k="again">Main lagi</button>`
-  :`<button type="button" data-k="menu" aria-label="Menu">☰</button><div class="rd">Ronde ${S.log.length+1}/${S.rounds}<small>Oya: <span translate="no">${N[S.oya]}</span></small></div>${HKC?`<button type="button" data-k="clk" aria-label="Jam">${HKC.run?'Jeda':'▶ Jam'}</button>`:''}<button type="button" data-k="draw">Seri</button>`;
+  :`<button type="button" data-k="menu" aria-label="Menu">☰</button><div class="rd">Ronde ${S.log.length+1}/${S.rounds}${S.md?' · Shogun':''}<small>Oya: <span translate="no">${N[S.oya]}</span>${ru.tsuki?' · '+HK_MON[S.log.length%12]:''}</small></div>${HKC?`<button type="button" data-k="clk" aria-label="Jam">${HKC.run?'Jeda':'▶ Jam'}</button>`:''}<button type="button" data-k="draw">Seri</button>`;
  box.innerHTML=half(1)+`<div class="mid">${mid}</div>`+half(0);
  box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;
-  if(k==='win'){if(HKC)HKC.run=false;HKD=hkNew(i);HKD.koi=!!(S.koi||[])[1-i];return hkSheet()}
-  if(k==='koi'){S.koi=S.koi||[false,false];S.koi[i]=!S.koi[i];hkSave(S);if(S.koi[i]){try{HPO_SND.play('koi')}catch(x){}}return hkBoard()}
+  if(k==='win'){if(HKC)HKC.run=false;HKD=hkNew(i);return hkSheet()}
+  if(k==='koi'||k==='koim'){S.koi=hkK(S);S.koi[i]=Math.max(0,Math.min(9,S.koi[i]+(k==='koi'?1:-1)));hkSave(S);if(k==='koi'){try{HPO_SND.play('koi')}catch(x){}}return hkBoard()}
   if(k==='turn'){if(HKC&&HKC.run&&HKC.turn===i){hkTick();HKC.bank[i]+=HKC.inc;HKC.turn=1-i}return hkBoard()}
   if(k==='clk'){if(HKC){HKC.run=!HKC.run;HKC.last=performance.now()}return hkBoard()}
-  if(k==='draw'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Seri? Tekan lagi';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Seri'}},3000);return}return hkAdd(S,{w:null,pts:0,pay:0,y:[],m:[]})}
-  if(k==='again'){S.koi=[false,false];S.coins=[S.c0,S.c0];S.log=[];S.end=null;S.oya=S.oya0;S.t=Date.now();hkSave(S);hkClockReset(S);return hkBoard()}
+  if(k==='draw'){if(b.dataset.arm!=='1'){b.dataset.arm='1';b.textContent='Seri? Tekan lagi';setTimeout(()=>{if(b.isConnected){b.dataset.arm='';b.textContent='Seri'}},3000);return}
+   if(ru.draw6){const w=S.oya;return hkAdd(S,{w,pts:6,pay:Math.min(6,S.coins[1-w]),f:1,y:['Seri: Oya +6'],m:[],draw:1})}return hkAdd(S,{w:null,pts:0,pay:0,y:[],m:[]})}
+  if(k==='again'){S.koi=[0,0];S.coins=[S.c0,S.c0];S.log=[];S.end=null;S.oya=S.oya0;S.t=Date.now();hkSave(S);hkClockReset(S);return hkBoard()}
   if(k==='menu')return hkMenu()}}
-function hkAdd(S,r){const old=S.coins.slice();S.koi=[false,false];if(r.w!=null){S.coins[r.w]+=r.pay;S.coins[1-r.w]-=r.pay;S.oya=r.w}S.log.push(r);
+function hkAdd(S,r){const old=S.coins.slice();r.o=S.oya;S.koi=[0,0];if(r.w!=null){S.coins[r.w]+=r.pay;S.coins[1-r.w]-=r.pay}
+ S.oya=hkRu(S).alt?1-S.oya:r.w!=null?r.w:S.oya;S.log.push(r);
  if(r.w!=null&&S.coins[1-r.w]<=0)S.end={w:r.w,why:'bangkrut'};else if(S.log.length>=S.rounds)S.end={w:S.coins[0]===S.coins[1]?null:S.coins[0]>S.coins[1]?0:1,why:'ronde'};
  hkSave(S);hkClockReset(S);hkBoard();if(r.w!=null&&r.pay>0)hkFly(1-r.w,r.w,r.pay,old)}
 /* animasi: koin 文 terbang dari sisi yang kalah ke sisi yang menang, angka berjalan, bunyi koin seperti di game */
@@ -1104,24 +1135,28 @@ function hkFly(from,to,n,v0){const A=$('#hkco'+from),B=$('#hkco'+to);if(!A||!B)r
  for(let i=0;i<k;i++){const e=document.createElement('div');e.className='hkcoin';e.textContent='文';document.body.appendChild(e);const amt=Math.round(n*(i+1)/k);
   setTimeout(()=>set(from,v0[from]-amt),D+i*GAP);
   e.animate([{transform:`translate(${x0}px,${y0}px) scale(.5) rotate(0deg)`,opacity:0},{transform:`translate(${(x0+x1)/2+side}px,${(y0+y1)/2}px) scale(1.25) rotate(${from?180:-180}deg)`,opacity:1,offset:.5},{transform:`translate(${x1}px,${y1}px) scale(.8) rotate(${from?360:-360}deg)`,opacity:1}],{duration:T,delay:D+i*GAP,easing:'ease-in-out',fill:'both'}).finished.then(()=>{e.remove();set(to,v0[to]+amt);const t=$('#hkco'+to);if(t)t.animate([{transform:'scale(1)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:180,easing:'ease-out'});if(i===k-1)showDl()})}}
-function hkSheet(){const s=$('#hks'),S=hkS(),D=HKD;if(!S||!D)return;const c=hkCalc(D),dis=D.inst?' dis':'';s.classList.toggle('top',D.w===1);
- s.innerHTML=`<h3>Yaku <span translate="no">${esc(S.names[D.w])}</span></h3><div class="g">${HK_T.map(t=>`<button type="button" class="t${(t[4]?D.light===t[0]:D.y[t[0]])?' on':''}${dis}" data-t="${t[0]}">${t[1]}${hkCards(t[3])}<b>${t[2]}</b></button>`).join('')}
-  ${HK_C.map(x=>{const n=D.c[x[0]],p=n>=x[2]?n-x[2]+1:0;return`<div class="t${p?' on':''}${dis}" data-ct="${x[0]}" role="button">${x[1]}<span class="cn"><button type="button" data-c="${x[0]}" data-d="-1" aria-label="Kurangi">−</button><span>${n}</span><button type="button" data-c="${x[0]}" data-d="1" aria-label="Tambah">+</button></span><b>${p?n+' kartu = '+p+' poin':'ketuk = '+x[2]+' kartu'}</b></div>`}).join('')}
-  <button type="button" class="t${D.inst?' on':''}" data-t="inst">Teshi / Kuttsuki<b>6</b></button><button type="button" class="t${D.koi?' on':''}${dis}" data-t="koi">Lawan sudah Koi-Koi<b>×2</b></button>
-  <div class="t${D.x?' on':''}${dis}">Poin lain<span class="cn"><button type="button" data-c="x" data-d="-1" aria-label="Kurangi">−</button><span>${D.x}</span><button type="button" data-c="x" data-d="1" aria-label="Tambah">+</button></span></div></div>
-  <div class="sum"><span>Dasar <b>${c.base}</b></span>${c.m.map(m=>`<span>×2 ${m}</span>`).join('')}<span class="tot">${c.pts}文</span>${c.pts>S.coins[1-D.w]?`<span style="flex-basis:100%">Koin lawan tinggal ${S.coins[1-D.w]}文: semuanya diambil, permainan selesai.</span>`:''}</div>
+function hkSheet(){const s=$('#hks'),S=hkS(),D=HKD;if(!S||!D)return;const ru=hkRu(S),c=hkCalc(D,S),dis=D.inst?' dis':'',wet=ru.rain&&(D.rain||D.light==='goko'||D.light==='ameshiko');s.classList.toggle('top',D.w===1);
+ const T=HK_T.filter(t=>ru.sake||!['hanami','tsukimi'].includes(t[0])).map(t=>{const on=t[4]?D.light===t[0]:D.y[t[0]],void_=wet&&['hanami','tsukimi'].includes(t[0]);return`<button type="button" class="t${on?' on':''}${dis}${void_&&on?' wet':''}" data-t="${t[0]}">${t[1]}${hkCards(t[3])}<b>${void_&&on?'batal (hujan)':t[2]+(ru.nin&&on?(e=>e?' +'+e:'')(t[0]==='ino'?Math.max(0,D.c.tane-3):t[0]==='akatan'||t[0]==='aotan'?Math.max(0,D.c.tan-(D.y.akatan&&D.y.aotan?6:3)):0):'')}</b></button>`});
+ const C=HK_C.map(x=>{const n=D.c[x[0]],p=n>=x[2]?n-x[2]+1:0;return`<div class="t${p?' on':''}${dis}" data-ct="${x[0]}" role="button">${x[1]}${x[0]==='kasu'&&ru.sk?' (+sake)':''}<span class="cn"><button type="button" data-c="${x[0]}" data-d="-1" aria-label="Kurangi">−</button><span>${n}</span><button type="button" data-c="${x[0]}" data-d="1" aria-label="Tambah">+</button></span><b>${p?n+' kartu = '+p+' poin':n?n+' kartu':'ketuk = '+x[2]+' kartu'}</b></div>`});
+ const X=[];if(ru.inst)X.push(`<button type="button" class="t${D.inst?' on':''}" data-t="inst">Teshi / Kuttsuki<b>6</b></button>`);
+ if(ru.tsuki)X.push(`<button type="button" class="t${D.ts?' on':''}${dis}" data-t="ts">Tsukifuda<small>4 kartu ${HK_MON[S.log.length%12]}</small><b>+4</b></button>`);
+ if(ru.rain)X.push(`<button type="button" class="t${D.rain||D.light==='goko'||D.light==='ameshiko'?' on':''}${dis}" data-t="rain">Punya Orang Hujan${hkCards([40])}<b>sake batal</b></button>`);
+ X.push(`<div class="t${D.x?' on':''}${dis}">Poin lain<span class="cn"><button type="button" data-c="x" data-d="-1" aria-label="Kurangi">−</button><span>${D.x}</span><button type="button" data-c="x" data-d="1" aria-label="Tambah">+</button></span></div>`);
+ const n=T.length+C.length+X.length;
+ s.innerHTML=`<h3>Yaku <span translate="no">${esc(S.names[D.w])}</span>${S.md?'<em>Shogun</em>':''}</h3><div class="g${n>15?' dense':''}">${T.join('')}${C.join('')}${X.join('')}</div>
+  <div class="sum"><span>Dasar <b>${c.base}</b></span>${c.m.map(m=>`<span>${m[0]} ${m[1]}</span>`).join('')}<span class="tot">${c.pts}文</span>${c.pts>S.coins[1-D.w]?`<span style="flex-basis:100%">Koin lawan tinggal ${S.coins[1-D.w]}文: semuanya diambil, permainan selesai.</span>`:''}</div>
   <div class="frow"><button type="button" data-s="x">Batal</button><button type="button" class="pri" data-s="ok" ${c.base>0?'':'disabled'}>Simpan</button></div>`;
  s.hidden=false;
- s.onclick=e=>{let b;if(b=e.target.closest('[data-s]')){s.hidden=true;if(b.dataset.s==='ok'){const S2=hkS(),cc=hkCalc(D);if(!cc.base)return;const pay=Math.min(cc.pts,S2.coins[1-D.w]);HKD=null;return hkAdd(S2,{w:D.w,pts:cc.pts,pay,y:cc.y,m:cc.m})}HKD=null;return hkBoard()}
-  if(b=e.target.closest('[data-c]')){if(D.inst)return;const k=b.dataset.c,dd=+b.dataset.d;if(k==='x')D.x=Math.max(0,Math.min(99,D.x+dd));else{const x=HK_C.find(q=>q[0]===k);let n=D.c[k]+dd;if(dd>0&&n<x[2])n=x[2];if(dd<0&&n<x[2])n=0;D.c[k]=Math.max(0,Math.min(x[3],n))}return hkSheet()}
+ s.onclick=e=>{let b;if(b=e.target.closest('[data-s]')){s.hidden=true;if(b.dataset.s==='ok'){const S2=hkS(),cc=hkCalc(D,S2);if(!cc.base)return;const pay=Math.min(cc.pts,S2.coins[1-D.w]);HKD=null;return hkAdd(S2,{w:D.w,pts:cc.pts,pay,f:cc.f,y:cc.y,m:cc.m.map(m=>m[1])})}HKD=null;return hkBoard()}
+  if(b=e.target.closest('[data-c]')){if(D.inst)return;const k=b.dataset.c,dd=+b.dataset.d;if(k==='x')D.x=Math.max(0,Math.min(99,D.x+dd));else{const x=HK_C.find(q=>q[0]===k),step=ru.nin&&k!=='kasu';let v=D.c[k]+dd;if(!step){if(dd>0&&v<x[2])v=x[2];if(dd<0&&v<x[2])v=0}D.c[k]=Math.max(0,Math.min(x[3],v))}return hkSheet()}
   if(b=e.target.closest('[data-ct]')){if(D.inst)return;const x=HK_C.find(q=>q[0]===b.dataset.ct);D.c[x[0]]=D.c[x[0]]>=x[2]?0:x[2];return hkSheet()}
-  if(b=e.target.closest('[data-t]')){const k=b.dataset.t;if(k==='inst')D.inst=!D.inst;else if(D.inst)return;else if(k==='koi')D.koi=!D.koi;else{const t=HK_T.find(q=>q[0]===k);if(t[4])D.light=D.light===k?null:k;else D.y[k]=!D.y[k]}return hkSheet()}}}
-function hkMenu(){const m=$('#hkm'),S=hkS();if(!S)return;if(HKC&&HKC.run){HKC.run=false;hkBoard()}const N=S.names.map(esc);
- m.querySelector('.fbox').innerHTML=`<h2>Skor</h2>${S.log.length?`<table><tbody>${S.log.map((r,i)=>`<tr><td>${i+1}</td><td>${r.w==null?'Seri':`<span translate="no">${N[r.w]}</span>`}${r.y.length?`<small>${esc(r.y.join(', '))}${r.m.length?' · ×'+2**r.m.length:''}</small>`:''}</td><td class="n">${r.w==null?'–':'+'+r.pay+'文'}</td></tr>`).join('')}</tbody></table>`:'<p class="fnote">Belum ada ronde.</p>'}
+  if(b=e.target.closest('[data-t]')){const k=b.dataset.t;if(k==='inst')D.inst=!D.inst;else if(D.inst)return;else if(k==='ts')D.ts=!D.ts;else if(k==='rain')D.rain=!D.rain;else{const t=HK_T.find(q=>q[0]===k);if(t[4])D.light=D.light===k?null:k;else D.y[k]=!D.y[k]}return hkSheet()}}}
+function hkMenu(){const m=$('#hkm'),S=hkS();if(!S)return;if(HKC&&HKC.run){HKC.run=false;hkBoard()}const N=S.names.map(esc),ru=hkRu(S),pre=hkPre(ru);
+ m.querySelector('.fbox').innerHTML=`<h2>Skor</h2><p class="fnote" style="margin:0 0 8px">${S.md?'Shogun Mode':'Normal Mode'} · Aturan ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</p>${S.log.length?`<table><tbody>${S.log.map((r,i)=>`<tr><td>${i+1}</td><td>${r.w==null?'Seri':`<span translate="no">${N[r.w]}</span>`}${r.y.length?`<small>${esc(r.y.join(', '))}${hkFx(r)>1?' · ×'+hkFx(r):''}</small>`:''}</td><td class="n">${r.w==null?'–':'+'+r.pay+'文'}</td></tr>`).join('')}</tbody></table>`:'<p class="fnote">Belum ada ronde.</p>'}
   <div class="mb">${S.log.length?'<button type="button" data-m="undo">↶ Batalkan ronde terakhir</button>':''}<button type="button" data-m="new">Pengaturan baru</button><button type="button" data-m="out">Keluar ke menu</button><button type="button" class="pri" data-m="x">Tutup</button></div><p class="fnote" style="margin-bottom:16px">Skor tersimpan di perangkat ini. Bisa dilanjutkan nanti.</p>`;
  m.hidden=false;
  m.onclick=e=>{const b=e.target.closest('[data-m]');if(!b&&e.target!==m)return;const k=b?b.dataset.m:'x';m.hidden=true;
-  if(k==='undo'){const r=S.log.pop();if(r){if(r.w!=null){S.coins[r.w]-=r.pay;S.coins[1-r.w]+=r.pay}S.end=null;S.koi=[false,false];S.oya=(()=>{for(let i=S.log.length-1;i>=0;i--)if(S.log[i].w!=null)return S.log[i].w;return S.oya0})();hkSave(S);hkClockReset(S)}return hkBoard()}
+  if(k==='undo'){const r=S.log.pop();if(r){if(r.w!=null){S.coins[r.w]-=r.pay;S.coins[1-r.w]+=r.pay}S.end=null;S.koi=[0,0];S.oya=r.o!=null?r.o:(()=>{for(let i=S.log.length-1;i>=0;i--)if(S.log[i].w!=null)return S.log[i].w;return S.oya0})();hkSave(S);hkClockReset(S)}return hkBoard()}
   if(k==='new')return renderHitung();if(k==='out'){location.hash='menu';return}}}
 
 /* ---------- quiz helpers ---------- */
