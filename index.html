@@ -592,9 +592,9 @@ body.playing main,body.playing footer{display:none}
 /* phones: logo on its own row, Menu button and language switch always below it on the left */
 @media(max-width:600px){nav .logo{flex-basis:100%;margin-right:0}nav .wrap{row-gap:10px;padding-top:10px;padding-bottom:10px}}
 
-/* Arena Musim */
+/* Seasonal Arena */
 .tile.arn{grid-column:1/-1;background:linear-gradient(120deg,#1f2a5c,#3b2a6b 60%,#6b2a4f);color:#fff;border-color:#ffffff30;position:relative;overflow:hidden}
-/* Kompetitif: Ranked + Arena Musim di panel sendiri di bawah menu (21 Des) */
+/* Kompetitif: Ranked + Seasonal Arena di panel sendiri di bawah menu (21 Des) */
 .kp{margin:18px 0 14px;border-radius:20px;padding:16px;background:#1a10284d;border:1px solid #ffffff1f}
 .kph{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
 .kph div{flex:1;min-width:180px}.kph h3{margin:0;font:800 19px "Shippori Mincho B1",serif}.kph small{font-size:13px;opacity:.75}
@@ -842,14 +842,14 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
 <div data-view="arena" hidden>
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#menu">← Menu</a>
-    <h2>Arena Musim</h2>
+    <h2>Seasonal Arena</h2>
     <div id="arHero"></div>
     <div id="arMe"></div>
     <div id="arQ"></div>
     <h3 class="sub">Papan peringkat bulan ini</h3>
     <div class="seg" id="arSeg"></div>
     <ol class="lb" id="arLb"></ol>
-    <h3 class="sub">Cara kerja Arena Musim</h3>
+    <h3 class="sub">Cara kerja Seasonal Arena</h3>
     <p class="small">Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat. Ada 4 tier: <b>Kasu → Tan → Tane → Hikari</b>. Naik tier kalau menang <b>3 kali berturut-turut</b> atau sudah menang <b>4 kali</b> di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.</p>
   </div></section>
 </div>
@@ -1046,8 +1046,8 @@ const rkTier=r=>{let t=0;RKT.forEach((x,k)=>{if(r>=x[2])t=k});const T=RKT[t];if(
 const rkName=r=>{const x=rkTier(r);return x.n+(x.d?' '+x.d:'')};
 let RKME=null;async function rkLoadMe(){const u=window.HPO_ON&&HPO_ON.user();if(!u)return null;try{const sb=await HPO_ON.client();const{data}=await sb.from('ranked_players').select('*').eq('user_id',u.id).maybeSingle();RKME=data||{rating:1000,games:0,wins:0,losses:0,draws:0,placement:5,peak:1000};return RKME}catch(e){return null}}
 const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(async()=>{const m=await rkLoadMe();const el=$('#rkTile');if(m&&el){const t=rkTier(m.rating);el.innerHTML=m.games?`<span class="rkb"><em>${t.k}</em> ${rkName(m.rating)} · ${m.rating}</span>`:`<span class="rkb">Belum ada peringkat · ${m.placement} penempatan</span>`}},0);return `<a class="tile rk on" href="#ranked"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span><br><span id="rkTile"></span></div></a>`}return `<a class="tile rk lk" href="#ranked"><i>段</i><div><b>Ranked</b><span>Lawan pemain lain dan naik peringkat.</span></div></a>`};
-/* Arena Musim: the month's mode, as a banner tile in the main menu */
-const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
+/* Seasonal Arena: the month's mode, as a banner tile in the main menu */
+const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Seasonal Arena<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
@@ -1426,8 +1426,8 @@ function miniTable(a){const m=Math.floor(a.cid/4),mate=m*4+(a.cid%4===3?2:3),cc=
 function artSheet(id){const rw=TH.rewardOf(id),a=TH.ARTS.find(x=>x.id===id),en=ART_EN(),own=TH.ownsArt(id),on=own&&TH.artPick(a.cid,TH.thOf(a))===id,S=TH.ART_SETS.find(x=>x.id===a.set);
  const packs=TH.PACKS.filter(p=>p.cards.includes(a.cid)&&p.set===a.set&&!packOwn(p));
  openSheet(`<div class="asfig"><img class="asbig" data-azoom="${id}" src="${TH.artPreview(id)}" alt=""><figure><img src="${TH.thOf(a)?TH.preview(TH.thOf(a),a.cid):`cards/${a.cid}.webp`}" alt=""><figcaption>${esc(thName(TH.thOf(a)))}</figcaption></figure></div>
-<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Skin satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema ${esc(thName(TH.thOf(a)))}${rw?(rw.mode==='kaisar'?' · Hadiah tamat Istana Kaisar (Story)':` · Hadiah Hikari Arena Musim (${esc(rw.n.replace('Ame ',''))} Mode)`):own?' · Dibeli di Toko':''}</p>
-<div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}" data-th="${TH.thOf(a)}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):rw?`<span class="tnote">${rw.mode==='kaisar'?'🔒 Kalahkan Kaisar di Istana Kaisar (Story) untuk mendapatkannya':'🔒 Capai Hikari di Arena Musim untuk mendapatkannya'}</span>`:`${TH.pr(id).sale?`<span class="tnote"><s>${TH.money('idr',TH.pr(id).was)}</s> · promo${TH.pr(id).to?' s/d '+new Date(TH.pr(id).to).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):''}</span>`:''}<button data-buy="${id}">Beli · ${TH.artPrice(id)}</button>`}</div>
+<h3>${esc(TH.artName(id,en))}</h3><p class="tnote">${own?(on?'Sedang dipakai':'Milikmu'):'Skin satuan'} · <span class="play">🎴 Dipakai langsung saat bermain</span></p><p class="tnote">${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]} · Skin untuk tema ${esc(thName(TH.thOf(a)))}${rw?(rw.mode==='kaisar'?' · Hadiah tamat Istana Kaisar (Story)':` · Hadiah Hikari Seasonal Arena (${esc(rw.n.replace('Ame ',''))} Mode)`):own?' · Dibeli di Toko':''}</p>
+<div class="asact">${own?(on?`<button class="alt" data-awear="" data-cid="${a.cid}" data-th="${TH.thOf(a)}">Lepas</button>`:`<button data-awear="${id}" data-cid="${a.cid}">Pakai</button>`):rw?`<span class="tnote">${rw.mode==='kaisar'?'🔒 Kalahkan Kaisar di Istana Kaisar (Story) untuk mendapatkannya':'🔒 Capai Hikari di Seasonal Arena untuk mendapatkannya'}</span>`:`${TH.pr(id).sale?`<span class="tnote"><s>${TH.money('idr',TH.pr(id).was)}</s> · promo${TH.pr(id).to?' s/d '+new Date(TH.pr(id).to).toLocaleDateString('id-ID',{day:'numeric',month:'short'}):''}</span>`:''}<button data-buy="${id}">Beli · ${TH.artPrice(id)}</button>`}</div>
 ${!own&&packs.length?packs.map(pk=>`<div class="aspk"><span>Kartu ini juga ada di <b>${esc(pk.n.split(' · ')[0])}</b> (${pk.cards.length} kartu) · hemat ${rb(packSave(pk))}</span><button class="alt" data-apk="${pk.id}">Lihat paket</button></div>`).join(''):''}
 <h4 class="mth">Begini tampilannya saat bermain</h4>${miniTable(a)}<p class="tnote">${own?'Kartu ini':rw?'Setelah didapat, kartu ini':'Setelah dibeli, kartu ini'} otomatis tampil di tangan, meja, dan tumpukan tangkapanmu di semua mode.</p>
 <p class="tnote tmsg" hidden></p>`,d=>{if(own)TH.loadArt(id).then(u=>{const im=d.querySelector('.asbig');if(im)im.src=u.pop;d.querySelectorAll('.mta img').forEach(m=>m.src=u.card)}).catch(()=>{})})}
@@ -1470,7 +1470,7 @@ function renderTS(){if(!TH)return;const act=TH.active(),u=window.HPO_ON&&HPO_ON.
 function artClick(x,redraw){
  const see=x.closest('[data-asee]');if(see){artSheet(see.dataset.asee);return true}
  const pk=x.closest('[data-apk]');if(pk){packSheet(pk.dataset.apk);return true}
- const zm=x.closest('[data-azoom]');if(zm){const a=TH.ARTS.find(q=>q.id===zm.dataset.azoom);zoomCard(zm.src,a?`<b>${esc(TH.artName(a.id,ART_EN()))}</b>${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]}<br><small>Skin tema ${esc(thName(TH.thOf(a)))} · ${TH.rewardOf(a.id)?(TH.rewardOf(a.id).mode==='kaisar'?'Hadiah tamat Istana Kaisar':'Hadiah Hikari Arena Musim'):TH.ownsArt(a.id)?'Dibeli di Toko':'Dijual di Toko'}</small>`:'',true);return true}
+ const zm=x.closest('[data-azoom]');if(zm){const a=TH.ARTS.find(q=>q.id===zm.dataset.azoom);zoomCard(zm.src,a?`<b>${esc(TH.artName(a.id,ART_EN()))}</b>${M[DECK[a.cid].m][1]} · ${TY[DECK[a.cid].t]}<br><small>Skin tema ${esc(thName(TH.thOf(a)))} · ${TH.rewardOf(a.id)?(TH.rewardOf(a.id).mode==='kaisar'?'Hadiah tamat Istana Kaisar':'Hadiah Hikari Seasonal Arena'):TH.ownsArt(a.id)?'Dibeli di Toko':'Dijual di Toko'}</small>`:'',true);return true}
  const w=x.closest('[data-awear]');if(w){const wt=w.dataset.th||'';TH.wearArt(+w.dataset.cid,w.dataset.awear,wt);redraw();const sh=$('#asheet');if(sh&&!sh.hidden&&w.closest('#asheet'))artSheet(w.dataset.awear||TH.ARTS.find(q=>q.cid===+w.dataset.cid&&TH.thOf(q)===wt&&TH.ownsArt(q.id)).id);return true}
  return false}
 function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
@@ -1696,7 +1696,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-rwdemo]')||!wi
   {imgs:[0,8,28,40,44].map(c=>`themes/washi/${c}.webp`),big:true,tag:['🎁 TEMA TERBUKA','🎁 THEME UNLOCKED'],t:['Tema Ukiyo-e terbuka!','Ukiyo-e theme unlocked!'],s:['48 kartu lengkap. Pakai di Koleksi › Tema & skin.','All 48 cards. Use it in Collection › Themes & skins.']},
   {imgs:['backs/3.webp'],t:['Motif belakang kartu baru','New card back'],s:['Dojo Sakura · langsung dipakai, bisa diganti di Koleksi.','Sakura Dojo · in use now, change it in Collection.']},
   {seal:'称',t:['Gelar baru: Pendekar Sakura','New title: Pendekar Sakura'],s:['Tampil di profilmu.','Shown on your profile.']},
-  r&&{imgs:[TH.artPreview(`art:${r.id}-40`)],t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Arena Musim. Lihat di Koleksi › Tema & skin.','Seasonal Arena Hikari reward. See it in Collection › Themes & skins.']},
+  r&&{imgs:[TH.artPreview(`art:${r.id}-40`)],t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Seasonal Arena. Lihat di Koleksi › Tema & skin.','Seasonal Arena Hikari reward. See it in Collection › Themes & skins.']},
   mt&&mt.theme&&{imgs:[0,8,28,40,44].map(c=>TH.preview(mt.theme,c)),big:true,t:[`Tema ${mt.themeName} jadi milikmu!`,`The ${mt.themeEn||mt.themeName} theme is yours!`],s:['Pakai di Koleksi › Tema & skin.','Use it in Collection › Themes & skins.']}])});
 async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
  if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#developer')return;if(TH.isAdmin())renderDev();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
@@ -1737,7 +1737,7 @@ function anLine(days,ser,fmt=anN){if(!days||!days.length)return '';const W=320,H
 const AN_TZ=z=>!z||z==='?'?'Tidak diketahui':/^Asia\/(Jakarta|Pontianak)$/.test(z)?'Indonesia (WIB)':z==='Asia/Makassar'?'Indonesia (WITA)':z==='Asia/Jayapura'?'Indonesia (WIT)':({'Asia/Kuala_Lumpur':'Malaysia','Asia/Kuching':'Malaysia','Asia/Singapore':'Singapura','Asia/Manila':'Filipina','Asia/Bangkok':'Thailand','Asia/Ho_Chi_Minh':'Vietnam','Asia/Saigon':'Vietnam','Asia/Tokyo':'Jepang','Asia/Seoul':'Korea','Asia/Kolkata':'India','Asia/Calcutta':'India','Asia/Dubai':'UEA','Asia/Riyadh':'Arab Saudi','Asia/Hong_Kong':'Hong Kong','Asia/Taipei':'Taiwan','Asia/Shanghai':'Tiongkok','Asia/Brunei':'Brunei','Asia/Dili':'Timor Leste'})[z]||(/^America\//.test(z)?'Amerika':/^Europe\//.test(z)?'Eropa':/^Australia\//.test(z)?'Australia':/^Africa\//.test(z)?'Afrika':z);
 const AN_SRC={langsung:'Langsung / ketik alamat',pencarian:'Mesin pencari',sosmed:'Sosmed & chat','situs lain':'Situs lain',kembali:'Kembali (app dibuka lagi)'};
 const AN_RS={coins:'Selesai normal',left:'Ditinggal / keluar',timeout:'Waktu habis',resign:'Menyerah','?':'Lainnya'};
-const AN_MD={story:'Story',bebas:'Lawan bot (bebas)',teman:'Online teman',ranked:'Ranked',arena:'Arena Musim',tutorial:'Tutorial selesai'};
+const AN_MD={story:'Story',bebas:'Lawan bot (bebas)',teman:'Online teman',ranked:'Ranked',arena:'Seasonal Arena',tutorial:'Tutorial selesai'};
 async function renderAna(){const b=$('#anBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
  if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#analitik')return;if(TH.isAdmin())renderAna();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
  $('#anSeg').innerHTML=[7,30,90].map(d=>`<button data-and="${d}" class="${d===anDays?'on':''}">${d} hari</button>`).join('')+'<button data-and="r" aria-label="Muat ulang">↻</button>';
@@ -1758,7 +1758,7 @@ async function renderAna(){const b=$('#anBody');if(!TH||!window.HPO_ON||!HPO_ON.
  <h3 class="sub">2 · Retensi</h3><p class="small">Persen pengunjung yang kembali tepat 1, 7, dan 30 hari setelah kunjungan pertama.</p>${anTiles([ret('d1'),ret('d7'),ret('d30')])}
  <h3 class="sub">3 · Main</h3>${anTiles([anTile('Duel hari ini',anN(td.duel)),anTile('Durasi duel AI',anMin(PL.dur&&PL.dur.ai),'rata-rata'),anTile('Durasi duel online',anMin(PL.dur&&PL.dur.on),'rata-rata'),anTile('Menang lawan AI',anPct((PL.res||{}).win,Object.values(PL.res||{}).reduce((a,v)=>a+v,0)))])}
  ${anLine(D,[{l:'Duel selesai',k:'duel'},{l:'Ranked',k:'rk'},{l:'Arena',k:'ar'}])}<h4 class="anh">Mode terpopuler</h4>${anObj(PL.modes,k=>AN_MD[k]||k)}
- <h3 class="sub">4 · Arena Musim ${esc(A.mkey||'')}</h3>${anTiles([anTile('Peserta',anN(A.n),A.mode?esc(A.mode):''),anTile('Duel',anN(A.games)),anTile('Lawan bot',anN(A.bot)),anTile('Lawan pemain',anN(A.pvp)),anTile('Capai Hikari',anN((A.tiers||[])[3]),'dapat hadiah')])}
+ <h3 class="sub">4 · Seasonal Arena ${esc(A.mkey||'')}</h3>${anTiles([anTile('Peserta',anN(A.n),A.mode?esc(A.mode):''),anTile('Duel',anN(A.games)),anTile('Lawan bot',anN(A.bot)),anTile('Lawan pemain',anN(A.pvp)),anTile('Capai Hikari',anN((A.tiers||[])[3]),'dapat hadiah')])}
  ${anBars((A.tiers||[]).map((n,i)=>({k:(T[i]&&T[i].n)||['Kasu','Tan','Tane','Hikari'][i],n})))}
  <h3 class="sub">5 · Story</h3><p class="small">Pemain unik yang memulai Story di rentang ini: <b>${anN(ST.start)}</b>. Corong tamat dojo (menang laga ke-4), sejak pencatat aktif:</p>
  ${anBars((ST.dojo||[]).map((n,i)=>({k:`${i+1}. ${DOJOS[i]||'Dojo'}`,n})))}<details class="and"><summary>Dari simpanan akun Google (semua waktu)</summary>${anBars((ST.saves||[]).map((n,i)=>({k:`${i+1}. ${DOJOS[i]||'Dojo'}`,n})))}</details>
@@ -2157,7 +2157,7 @@ async function rkBoard(){const u=HPO_ON.user();if(!u)return;
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const t=rkTier(p.rating);return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><em class="tk ti t${t.t}"><img src="ranks/${t.t}.webp" alt="${t.n}" draggable="false"></em><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${p.rating}</span></li>`}).join(''):`<li class="small">${rkTab==='fr'?'Belum ada teman yang main Ranked.':'Belum ada pemain berperingkat. Jadilah yang pertama!'}</li>`;
   if(RKME&&RKME.games){const{count}=await sb.from('ranked_players').select('user_id',{count:'exact',head:true}).gt('games',0).gt('rating',RKME.rating);$('#rkPos').textContent=`Posisimu: #${(count||0)+1}`}else $('#rkPos').textContent=''}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-/* ---------- Arena Musim page ---------- */
+/* ---------- Seasonal Arena page ---------- */
 let AQ={on:false,t:null,st:0,n:0},arTab='top',ARME=null,arRwTry=false;
 setInterval(()=>{if(AQ.on&&location.hash==='#arena'){const w=$('#arWait');if(w){const s=Math.round((Date.now()-AQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===20)arQ()}}},1000);
 function arStop(silent){if(!AQ.on)return;AQ.on=false;clearTimeout(AQ.t);if(!silent)HPO_ON.call({action:'aq_leave'}).catch(()=>{})}
@@ -2191,7 +2191,7 @@ function viewSkin(rid){const r=TH.REWARD_SETS.find(x=>x.id===rid);if(!r)return;c
 document.addEventListener('click',e=>{const b=e.target.closest('[data-skinrw]');if(b&&TH)viewSkin(b.dataset.skinrw)});
 async function renderArena(){const A=ARENA.now(),M=A.mode,u=window.HPO_ON&&HPO_ON.user(),me=$('#arMe');
  $('#arHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span>${A.soon?'':arVis(M)}<span class="tg">${A.label} · ${M.tag}</span><h3>${M.n} Mode</h3>${A.soon?'<p><b>Mode baru sedang disiapkan.</b> Nantikan kabarnya.</p>':`<p class="hook">${M.short}</p>${A.open?'':`<p><b>Segera hadir 5 ${A.monthName}.</b> Arena dibuka tiap tanggal 5 sampai akhir bulan.</p>`}<ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul><p class="small">⏳ ${A.open?`Berakhir dalam ${ARENA.left()}`:`Dibuka dalam ${ARENA.left()}`}</p>`}</div>`;
- if(!u){me.innerHTML=`<div class="rkcard g"><p>Arena Musim untuk pemain yang masuk dengan Google, supaya tier tersimpan.</p><button class="glogin" data-arl>${GSVG}<span>Masuk dengan Google</span></button></div>`;me.onclick=e=>{if(e.target.closest('[data-arl]'))HPO_ON.loginGoogle('#arena').catch(x=>alert(x.message||x))};$('#arQ').innerHTML='';$('#arLb').innerHTML='';$('#arSeg').innerHTML='';return}
+ if(!u){me.innerHTML=`<div class="rkcard g"><p>Seasonal Arena untuk pemain yang masuk dengan Google, supaya tier tersimpan.</p><button class="glogin" data-arl>${GSVG}<span>Masuk dengan Google</span></button></div>`;me.onclick=e=>{if(e.target.closest('[data-arl]'))HPO_ON.loginGoogle('#arena').catch(x=>alert(x.message||x))};$('#arQ').innerHTML='';$('#arLb').innerHTML='';$('#arSeg').innerHTML='';return}
  if(!me.querySelector('.arpath'))me.innerHTML='<p class="small">Memuat…</p>';const m=await arLoadMe();if(!m){me.innerHTML='<p>Gagal memuat data Arena. Coba lagi nanti.</p>';return}
  me.innerHTML=`<h3 class="sub">Tier kamu bulan ini</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>${M.theme?matProg(M,m.mprog||0):''}`;
  if(m.tier>=3&&TH){const r=TH.REWARD_SETS.find(x=>x.mode===A.mode.id);if((r?!TH.ownsArt(`art:${r.id}-40`):M.theme&&!(TH.isReward&&TH.isReward(M.theme)))&&!arRwTry){arRwTry=true;TH.refresh().then(()=>{if(location.hash==='#arena')renderArena()}).catch(()=>{})}}
@@ -2224,7 +2224,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];

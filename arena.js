@@ -1,4 +1,4 @@
-/* Hanafuda Play Online — Arena Musim (monthly seasonal modes).
+/* Hanafuda Play Online — Seasonal Arena (monthly seasonal modes).
    Each month's mode is open from the 5th (00.00 WIB) to the end of the month; the 1st-4th is a break
    ("coming soon"). The server decides the same way (room edge function). */
 (function(){

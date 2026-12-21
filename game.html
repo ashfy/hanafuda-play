@@ -670,7 +670,7 @@ function formers(cs,name){const f=t=>cs.filter(t),S=(...a)=>f(c=>a.includes(c.s)
 const cg=(cs,cls='')=>`<div class="cg ${cls}">${cs.map(c=>`<img src="${faceOf(c)}" alt="${label(c)}">`).join('')}</div>`;
 /* points breakdown laid out like a sum: yaku subtotal, multipliers, then the grand total */
 const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
-/* Arena Musim: Emperor stages on the round summary */
+/* Seasonal Arena: Emperor stages on the round summary */
 const arenaSum=r=>{let h='';if(r.stages&&r.stages.length)h+=`<div class="sum"><div class="sr"><span><b>皇 Emperor:</b> tumpukan tiap Koi-Koi</span><b></b></div>${r.stages.map((x,i)=>`<div class="sr"><span>${i===r.stages.length-1?'Tahap akhir':'Tahap '+(i+1)+' (Koi-Koi)'}</span><b>${x} poin${r.cuts&&r.cuts[i]?` · potongan −${r.cuts[i]}`:''}</b></div>`).join('')}${r.pts<0?'<div class="sr"><span>Poin minus: pemenang ronde membayar lawan</span><b></b></div>':''}</div>`;return h};
 const sumBox=(base,mul,fin)=>`<div class="sum">${mul.length?`<div class="sr"><span>Jumlah yaku</span><b>${base} poin</b></div>${mul.map(m=>Array.isArray(m)?`<div class="sr mul"><span>${m[0]}</span><b>${m[1]}</b></div>`:`<div class="sr mul"><span>${m}</span><b>×2</b></div>`).join('')}`:''}<div class="sr tot"><span>Total poin</span><b>${fin} poin</b></div></div>`;
 const ycards=cs=>{const y=yaku(cs);return y.length?y.map(x=>`<div class="yc"><div><span><strong>${x[3]} ${x[0]}</strong> · ${x[1]}</span><b>${x[2]} poin</b></div>${cg(formers(cs,x[0]))}</div>`).join(''):'<p class="note">Belum ada yaku.</p>'};
@@ -1041,17 +1041,17 @@ function rankShow(v){const R=v&&v.rated;if(!R)return Promise.resolve();const o=R
  else if(kind==='div')SND.play('yaku',.25);else SND.play('lose',.4*D);
  return new Promise(r=>{let done=false;const end=()=>{if(done)return;done=true;el.hidden=true;el.innerHTML='';el.onclick=null;r()};
   setTimeout(()=>{el.onclick=end},400);setTimeout(end,(kind==='up'?5200:kind==='down'?3400:2600)*D)})}
-/* Arena Musim: reaching Hikari gives the month's reward (Ame skin, or the Matsuri theme): its reward scene.
+/* Seasonal Arena: reaching Hikari gives the month's reward (Ame skin, or the Matsuri theme): its reward scene.
    On the Developer test ladder the scene plays too, marked as a test (nothing is given there). */
 function arenaReward(v){const L=v&&v.ladder;if(!L||!L.up||L.tier<3||!v.arena||!window.HPO_REWARD)return Promise.resolve();const TH=window.HPO_THEME,dev=!!v.arena.dev;
  const tag=dev?['🧪 UJI · HADIAH HIKARI','🧪 TEST · HIKARI REWARD']:null,ds=dev?[' (Tangga uji: hadiah tidak diberikan.)',' (Test ladder: nothing is given.)']:['',''];
  if(v.mat){const M=ARENA.mode('matsuri'),t=M&&M.theme;if(!t||!TH)return Promise.resolve();
   return HPO_REWARD.show([{imgs:[0,8,28,40,44].map(c=>TH.preview(t,c)),big:true,tag,t:[`Tema ${MTN(M)} jadi milikmu!`,`The ${MTN(M)} theme is yours!`],s:['Pakai di Koleksi › Tema & skin.'+ds[0],'Use it in Collection › Themes & skins.'+ds[1]]}])}
  const r=TH&&TH.REWARD_SETS&&TH.REWARD_SETS.find(x=>x.mode===v.arena.mode);if(!r)return Promise.resolve();
- return HPO_REWARD.show([{imgs:[TH.artPreview(`art:${r.id}-40`)],tag,t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Arena Musim. Lihat di Koleksi › Tema & skin.'+ds[0],'Seasonal Arena Hikari reward. See it in Collection › Themes & skins.'+ds[1]]}])}
+ return HPO_REWARD.show([{imgs:[TH.artPreview(`art:${r.id}-40`)],tag,t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Seasonal Arena. Lihat di Koleksi › Tema & skin.'+ds[0],'Seasonal Arena Hikari reward. See it in Collection › Themes & skins.'+ds[1]]}])}
 /* .bkb: bankruptcy bonus badge */
-const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'developer':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Developer':'Ke Arena Musim'):'Menu';
-/* Arena Musim: the ladder result after a match */
+const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'developer':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Developer':'Ke Seasonal Arena'):'Menu';
+/* Seasonal Arena: the ladder result after a match */
 /* Matsuri: theme months opened after this duel */
 /* Matsuri text is built per language (the phrase table would mix the two) */
 const MEN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en');
