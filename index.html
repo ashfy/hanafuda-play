@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hanafuda Play Online — Main Hanafuda Online Free di Mana Saja</title>
-<meta name="description" content="Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser HP atau laptop, tanpa install: Story 12 dojo dan 12 sensei, main bebas lawan bot, online lawan teman, tutorial, dan tantangan harian. Play Hanafuda online free, anywhere.">
+<meta name="description" content="Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser HP atau laptop, tanpa install: Story 12 dojo dan 12 sensei, main bebas lawan bot, online lawan teman, tutorial, dan hitung skor. Play Hanafuda online free, anywhere.">
 <meta name="keywords" content="hanafuda online, main hanafuda, hanafuda gratis, koi-koi online, koikoi, kartu bunga jepang, hanafuda free, play hanafuda online free, flower cards">
 <link rel="canonical" href="https://hanafudaplay.com/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://hanafudaplay.com/">
@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#8f1d21">
 <meta name="google-site-verification" content="dTBSoyVWqegVAN9-Ijs_ia9lFnuJJpA2Ck0labuCj7Q" />
 <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "VideoGame", "name": "Hanafuda Play Online", "alternateName": ["Main Hanafuda Online", "Koi-Koi Online", "Hanafuda Online Free"], "url": "https://hanafudaplay.com/", "image": "https://hanafudaplay.com/og.png", "description": "Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser, tanpa install.", "genre": ["Card game", "Hanafuda", "Koi-Koi"], "gamePlatform": ["Web browser", "Android", "iOS"], "applicationCategory": "Game", "operatingSystem": "Any", "inLanguage": ["id", "en"], "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "IDR"}, "playMode": ["SinglePlayer", "MultiPlayer"]}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Apa itu Hanafuda?", "acceptedAnswer": {"@type": "Answer", "text": "Hanafuda (花札, “kartu bunga”) adalah kartu tradisional Jepang berisi 48 kartu bergambar bunga, 4 kartu untuk tiap bulan. Permainan paling populernya adalah Koi-Koi."}}, {"@type": "Question", "name": "Apakah Hanafuda Play Online gratis?", "acceptedAnswer": {"@type": "Answer", "text": "Ya. Main Hanafuda Online Free di mana saja, tanpa iklan dan tanpa install. Cukup buka di browser HP atau laptop."}}, {"@type": "Question", "name": "Bisa main Hanafuda online dengan teman?", "acceptedAnswer": {"@type": "Answer", "text": "Bisa. Pilih Online lawan teman, buat ruangan, lalu bagikan kode 6 huruf atau link undangan ke temanmu."}}, {"@type": "Question", "name": "Bagaimana cara main Koi-Koi?", "acceptedAnswer": {"@type": "Answer", "text": "Mainkan satu kartu dan ambil kartu meja dengan bulan yang sama. Kumpulkan kombinasi (yaku) seperti Sankō atau Inoshikachō, lalu pilih Stop untuk mengambil poin atau Koi-Koi untuk melanjutkan demi poin lebih besar."}}, {"@type": "Question", "name": "Bisa main Hanafuda di HP?", "acceptedAnswer": {"@type": "Answer", "text": "Bisa, di Android maupun iPhone, langsung lewat browser. Di iPhone kamu juga bisa menambahkannya ke Layar Utama."}}]}]</script>
-<meta name="claude:search" content="Satu halaman untuk bermain Koi-Koi, permainan kartu bunga hanafuda dari Jepang, di browser. Judul dan kipas kartu hanafuda tradisional di atas meja pernis merah, langsung diikuti menu mode: Story melawan sensei, Main bebas, Tutorial, Tantangan harian, Koleksi kartu, Profil, dan Pengaturan. Also known as hanafuda, flower cards, Koi-Koi online.">
+<meta name="claude:search" content="Satu halaman untuk bermain Koi-Koi, permainan kartu bunga hanafuda dari Jepang, di browser. Judul dan kipas kartu hanafuda tradisional di atas meja pernis merah, langsung diikuti menu mode: Story melawan sensei, Main bebas, Tutorial, Koleksi kartu, Profil, dan Pengaturan. Also known as hanafuda, flower cards, Koi-Koi online.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><noscript><link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@700;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap" rel="stylesheet"></noscript>
 <style>
@@ -94,10 +94,9 @@ body.inchat{overflow:hidden}
 #toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:20;max-width:min(92vw,420px);background:#1c1410;color:#fbf5e8;border-radius:14px;padding:12px 16px;box-shadow:0 10px 30px #0006;cursor:pointer;display:flex;gap:10px;align-items:center;animation:frise .25s ease-out}
 #toast[hidden]{display:none}#toast b{display:block}#toast span{opacity:.85;font-size:14px}
 
-.minirow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:14px 0 18px}@media(max-width:600px){.minirow{grid-template-columns:repeat(2,1fr)}.minirow .mini2:last-child:nth-child(odd){grid-column:span 2}}
+.minirow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0 18px}@media(max-width:600px){.minirow{grid-template-columns:repeat(2,1fr)}.minirow .mini2:last-child:nth-child(odd){grid-column:span 2}}
 .mini2{position:relative;display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 14px;border-radius:14px;background:#00000033;border:1px solid #ffffff22;color:inherit;text-decoration:none;font-weight:700}
 .mini2 i{font-style:normal;width:32px;height:32px;border-radius:8px;background:var(--cream);color:var(--seal);display:grid;place-items:center;font:800 18px/1 "Shippori Mincho B1",serif}
-.mini2 .ddot{position:absolute;top:8px;right:10px;width:10px;height:10px;border-radius:50%;background:#e5312f;box-shadow:0 0 0 2px var(--red)}
 @media (hover:hover){.mini2:hover{background:#00000055}}
 @media(max-width:600px){.mini2{flex-direction:column;justify-content:center;gap:6px;padding:10px 6px;text-align:center;font-size:14px;line-height:1.2}}
 .fron{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;background:#ffffff1f;border-radius:99px;padding:2px 10px}
@@ -738,15 +737,6 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
 
 <div data-view="hitung" hidden><div class="hkx" id="hk"></div></div>
 
-<div data-view="tantangan" hidden>
-  <section class="band"><div class="wrap narrow">
-    <a class="back" href="#menu">← Menu</a>
-    <h2>Tantangan harian</h2>
-    <p class="lead">5 soal baru setiap hari. Jawab semuanya benar untuk menjaga rentetanmu.</p>
-    <div class="panel" id="daily"></div>
-  </div></section>
-</div>
-
 <div data-view="koleksi" hidden>
   <section class="band"><div class="wrap">
     <a class="back" href="#profil">← Profil</a>
@@ -1042,7 +1032,7 @@ const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(asyn
 /* Arena Musim: the month's mode, as a banner tile in the main menu */
 const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
-const SUB=[['tutorial','学','Tutorial'],['tantangan','日','Tantangan harian'],['dukung','援','Dukung'],['toko','店','Toko'],['hitung','計','Hitung skor']];
+const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko'],['hitung','計','Hitung skor']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
@@ -1064,9 +1054,8 @@ async function checkResume(){const box=$('#resume');let has=false;try{has=!!(ses
 function renderMenu(){checkResume();if(FR&&FR.me())setTimeout(profSync,1500);const n=ls.get('hpo-name','');
  $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
  $('#menu').onclick=e=>{const rk=e.target.closest('[data-rk]');if(rk){rk.disabled=true;track('google_login',{from:'ranked'});HPO_ON.loginGoogle('#menu').catch(x=>{rk.disabled=false;alertErr(rk,x)});return}const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
- const Dy=ls.get('hpo-daily',{}),dueD=Dy.last!==today();
  $('#menu').innerHTML=tileHTML(MENU[0])+arenaTile()+MENU.slice(1).map(tileHTML).join('')+rankedHTML();
- $('#minirow').innerHTML=SUB.map(([h,k,t])=>`<a class="mini2" href="#${h}"><i>${k}</i><span>${t}</span>${h==='tantangan'&&dueD?'<em class="ddot" title="Belum dikerjakan hari ini"></em>':''}</a>`).join('');
+ $('#minirow').innerHTML=SUB.map(([h,k,t])=>`<a class="mini2" href="#${h}"><i>${k}</i><span>${t}</span></a>`).join('');
  const SP=storyGet(),stars=stStars(SP),sb=$('#resume2'),cu=stCur(SP);
  if(stars>0){const done=cu>=12,u=Math.min(cu,11),nx=[0,1,2,3].find(j=>!((SP.m[u]||[])[j])),KK=Array.isArray(SP.k)?SP.k:[],kai=done&&!(KK[5]>0),kn=KK.filter(x=>x>0).length;sb.innerHTML=kai?`<i style="background:none;padding:0;overflow:hidden"><img src="sensei/kaisar.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.3);transform-origin:50% 20%"></i><div><b>Istana Kaisar terbuka!</b><span>Story baru: 5 pengawal + Kaisar, kartu berganti Ukiyo-e tiap duel · Duel ${kn+1}/6</span></div><div class="rbtn"><a class="pri" href="#story">Ke istana</a></div>`:`<i style="background:none;padding:0;overflow:hidden"><img src="sensei/${u+1}.webp" alt="" style="width:100%;height:100%;object-fit:cover;object-position:50% 15%;transform:scale(1.3);transform-origin:50% 20%"></i><div><b>${done?'Story tamat! Kamu Master Hanafuda':'Lanjutkan Story'}</b><span>${done?`${stars+KK.reduce((a,b)=>a+(+b||0),0)} ★ · ${SP.cards.length}/48 kartu`:`${DOJOS[u]} · ${nx===3||nx===undefined?'Sensei '+SENSEI[u]:'Lawan '+(nx+1)+'/4'} · ${stars} ★`}</span></div><div class="rbtn"><a class="pri" href="#${done?'story':'storygo'}">${done?'Pilih dojo':'Lanjut main'}</a></div>`;sb.hidden=false}else if(!ls.get('hpo-tut',0)&&!ls.get('hpo-tut-skip',0)){sb.innerHTML=`<i>学</i><div><b>Tutorial</b><span>Baru pertama main? Coba tutorial 3 menit: satu ronde latihan dipandu Sensei.</span></div><div class="rbtn"><a class="pri" href="#tutorial">Mulai tutorial</a><button class="tskip" data-tskip>Nanti saja</button></div>`;sb.hidden=false;sb.querySelector('[data-tskip]').onclick=()=>{ls.set('hpo-tut-skip',1);sb.hidden=true}}else sb.hidden=true;
  {const sn=$('#saveNote'),uu=window.HPO_ON&&HPO_ON.user();if(sn)sn.textContent=uu?'Progresmu tersimpan otomatis di akun Google.':'Progres dan pengaturan tersimpan di browser perangkat ini saja. Masuk dengan Google di Profil agar bisa dilanjutkan di perangkat lain.'}
@@ -1249,20 +1238,6 @@ function renderTut(){const s=TUT[ti],root=$('#tut');
  if(Q)bindQuiz(root,Q);
  $('#tprev').onclick=()=>{ti--;renderTut()};
  if(s.end){if(!ls.get('hpo-tut',0))track('tutorial_done',{});ls.set('hpo-tut',1);$('#tre').onclick=()=>{ti=0;renderTut()}}else $('#tnext').onclick=()=>{ti++;renderTut()}}
-
-/* ---------- daily ---------- */
-const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
-const seedR=str=>{let s=0;for(const ch of str)s=(s*31+ch.charCodeAt(0))%2147483647;s=s||1;return()=>(s=s*16807%2147483647)/2147483647};
-function renderDaily(){const D=ls.get('hpo-daily',{}),t=today(),root=$('#daily');
- const yest=(()=>{const d=new Date();d.setDate(d.getDate()-1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`})();
- const streak=D.last===t||D.last===yest?(D.streak||0):0;
- if(D.last===t){root.innerHTML=`<p>Tantangan hari ini sudah selesai.</p><p class="big-num">${D.score}/5</p><p>Rentetan: <b>${streak} hari</b> · Rekor: <b>${D.best||0} hari</b></p><p class="small">Soal baru muncul besok.</p>`;return}
- const r=seedR('hpo'+t),gens=[qWhich,qMonth,qType,qMonth,qWhich],Qs=gens.map(g=>g(r));let i=0,score=0;
- const step=()=>{if(i>=Qs.length){const perfect=score===5,ns=perfect?streak+1:0,best=Math.max(D.best||0,ns);ls.set('hpo-daily',{last:t,score,streak:ns,best});track('daily_done',{score,streak:ns});
-   root.innerHTML=`<p>${perfect?'Sempurna!':'Selesai!'} Skor hari ini:</p><p class="big-num">${score}/5</p><p>${perfect?`Rentetan sekarang <b>${ns} hari</b>.`:'Rentetan kembali ke 0. Coba lagi besok.'} Rekor: <b>${best} hari</b></p>`;return}
-  root.innerHTML=`<div class="dots">${Qs.map((x,k)=>`<span class="${k<=i?'on':''}"></span>`).join('')}</div><p class="small" style="margin:0">Soal ${i+1} dari 5 · Rentetan ${streak} hari</p>${quizHTML(Qs[i])}<div class="nav2"><span></span><button class="pri" id="dnext" disabled>${i<4?'Soal berikutnya':'Lihat hasil'}</button></div>`;
-  bindQuiz(root,Qs[i],ok=>{if(ok)score++;$('#dnext').disabled=false});$('#dnext').onclick=()=>{i++;step()}};
- step()}
 
 /* ---------- collection ---------- */
 let kf='all';
@@ -1794,10 +1769,10 @@ function renderKoleksi(){renderThemes();renderTS();thRefresh();
 
 /* ---------- profile ---------- */
 const pTiles=()=>{$('#ptiles').innerHTML=PTILES.concat(TH&&TH.isAdmin()?[['developer','開','Developer','Coba mode musiman & tema yang belum rilis.']]:[]).map(tileHTML).join('');if(typeof frBadge==='function')frBadge()};
-function renderProfil(){renderAcct();pTiles();if(TH&&!TH.isAdmin()&&window.HPO_ON&&HPO_ON.user())TH.refresh().then(()=>{if(TH.isAdmin()&&location.hash==='#profil')pTiles()}).catch(()=>{});renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{});
+function renderProfil(){renderAcct();pTiles();if(TH&&!TH.isAdmin()&&window.HPO_ON&&HPO_ON.user())TH.refresh().then(()=>{if(TH.isAdmin()&&location.hash==='#profil')pTiles()}).catch(()=>{});renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{});
  const stars=stStars(SP),ytot=Object.values(Yc).reduce((a,b)=>a+b,0),cu=stCur(SP);
  $('#pname').textContent=n?`Profil ${n}`:'Profil';
- const T=[[GELAR[Math.min(cu,12)],'Gelar'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${D.best||0}`,'Rekor rentetan harian']];
+ const T=[[GELAR[Math.min(cu,12)],'Gelar'],[`${S.w}–${S.l}–${S.d}`,'Main bebas: menang, kalah, seri'],[ytot,'Total yaku dibuat'],[`${SP.cards.length}/48`,'Kartu terkumpul']];
  $('#pstats').innerHTML=T.map(t=>`<div><b>${esc(t[0])}</b><span>${t[1]}</span></div>`).join('');
  $('#pbar i').style.width=Math.min(cu,12)/12*100+'%';$('#pstory').textContent=`${Math.min(cu,12)}/12 dojo ditamatkan · ${stars} ★ · ${SP.cards.length}/48 kartu`;
  $('#pdojo').innerHTML=DOJOS.map((d,i)=>{const s=(SP.m[i]||[]).reduce((a,b)=>a+b,0);return `<div class="dbar"><span>${i+1}. ${d}</span><div><i style="width:${s/12*100}%"></i></div><em>${s?s+'/12 ★':(i>cu?'Terkunci':'–')}</em></div>`}).join('');
@@ -1819,7 +1794,7 @@ function renderAcct(){const O=window.HPO_ON;if(!O)return;const u=O.user(),S=O.sy
   catch(err){b.disabled=false;const sm=el.querySelector('.who div');if(sm)sm.insertAdjacentHTML('beforeend',`<small class="err">${esc(err.message||String(err))}</small>`)}}})}
 renderAcct();if(window.HPO_ON)HPO_ON.on(()=>{renderAcct();const v=location.hash.slice(1)||'menu';if(v==='profil')renderProfil();if(v==='menu')renderMenu();if(v==='pengaturan')renderSet();if(!GAME[v]&&frame.src){frame.removeAttribute('src');lastGame='';frameReady=false}});
 /* ---------- settings ---------- */
-const RS=[['Progres story',['kk-prog','kk-story']],['Statistik & yaku',['kk-stats','kk-yaku']],['Tantangan harian',['hpo-daily']],['Status tutorial',['hpo-tut']]];
+const RS=[['Progres story',['kk-prog','kk-story']],['Statistik & yaku',['kk-stats','kk-yaku']],['Status tutorial',['hpo-tut']]];
 function renderSet(){renderAcct();$('#updBtn').onclick=async()=>{const b=$('#updBtn');b.disabled=true;b.textContent='Memeriksa…';await hardReload()};if(window.HPO_SND)HPO_SND.panel($('#setPanel'),{lang:false});const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};inp.onchange=()=>{const v=inp.value.trim();if(v&&window.HPO_FR)HPO_FR.saveName(v)};
  $('#resets').innerHTML=RS.map((r,i)=>`<button class="btn" data-r="${i}">Hapus ${r[0].toLowerCase()}</button>`).join('');
  $('#resets').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=RS[+b.dataset.r];
@@ -1926,8 +1901,8 @@ const PSHARE=p=>location.origin+location.pathname+'#p='+p;
 let PM=null;try{PM=JSON.parse(sessionStorage.getItem('hpo-pm')||'null')}catch(e){}
 function openProfile(o){PM=o;try{sessionStorage.setItem('hpo-pm',JSON.stringify(o))}catch(e){}if(location.hash==='#pemain')renderPemain();else location.hash='pemain'}
 /* the stats card other players see: a small snapshot of this browser's progress */
-function profStats(){const SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Y=ls.get('kk-yaku',{}),D=ls.get('hpo-daily',{}),cu=stCur(SP);
- return{t:Math.min(cu,12),dj:Math.min(cu,12),st:stStars(SP),c:SP.cards.length,yt:Object.values(Y).reduce((a,b)=>a+(+b||0),0),fw:S.w||0,fl:S.l||0,fd:S.d||0,y:Object.entries(Y).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>String(x[0]).slice(0,40)),db:D.best||0}}
+function profStats(){const SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Y=ls.get('kk-yaku',{}),cu=stCur(SP);
+ return{t:Math.min(cu,12),dj:Math.min(cu,12),st:stStars(SP),c:SP.cards.length,yt:Object.values(Y).reduce((a,b)=>a+(+b||0),0),fw:S.w||0,fl:S.l||0,fd:S.d||0,y:Object.entries(Y).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>String(x[0]).slice(0,40))}}
 let profBusy=false;
 async function profSync(){const me=FR&&FR.me();if(!me||profBusy)return;profBusy=true;
  try{const st=profStats(),js=JSON.stringify(st);if(ls.get('hpo-pst','')!==me.id+js){await FR.saveProfile({stats:st});ls.set('hpo-pst',me.id+js)}
@@ -1964,7 +1939,7 @@ async function renderPemain(){const root=$('#pmRoot');if(!root)return;
  <h2 translate="no">${esc(p.name||'Pemain')}</h2>
  <span class="ln">${g?`${esc(rkName(g.rating))} · ${g.rating}`:'Belum ada peringkat'}${p.full&&S.t!=null?` · ${esc(GELAR[S.t]||'')}`:''}</span>
  <div class="pmchips">${p.sup?'<span class="pmsup"><i>援</i>Pendukung</span>':''}<span>${p.friends} teman</span>${p.mutual?`<span>${p.mutual} teman bersama</span>`:''}${p.rel==='friend'?`<span>${pres==='playing'?'Sedang bermain':pres==='online'?'Online':p.seen?'Aktif '+ago(p.seen):'Offline'}</span>`:''}</div>
- ${p.full?`<div class="ps"><div><b>${wr==null?'–':wr+'%'}</b><span>${g?'Winrate ranked':'Winrate'}</span></div><div><b>${S.yt??0}</b><span>Yaku dibuat</span></div><div><b>${S.db??0}</b><span>Rekor harian</span></div></div>
+ ${p.full?`<div class="ps"><div><b>${wr==null?'–':wr+'%'}</b><span>${g?'Winrate ranked':'Winrate'}</span></div><div><b>${S.yt??0}</b><span>Yaku dibuat</span></div><div><b>${S.c??0}/48</b><span>Kartu</span></div></div>
  <div class="sbar">Story · ${S.dj??0}/12 dojo<div class="pbar"><i style="width:${(S.dj||0)/12*100}%"></i></div></div>
  ${(S.y||[]).length?`<p class="pyk"><b>Yaku andalan:</b> ${S.y.map(esc).join(' · ')}</p>`:''}
  ${fan?`<div class="pmfan">${fan}</div>`:''}
@@ -2122,7 +2097,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','tantangan','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={jualan:renderJualan,analitik:renderAna,developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},tantangan:renderDaily,hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={jualan:renderJualan,analitik:renderAna,developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -2231,7 +2206,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tantangan:'Tantangan harian',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hitung skor',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hitung skor',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
