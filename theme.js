@@ -6,7 +6,8 @@
 const LIST=[
  {id:'malam',n:'Malam Minimalis',e:'Minimalist Night'},
  {id:'minimal',n:'Minimalis',e:'Minimalist'},
- {id:'ukiyoe',n:'Ukiyo-e',e:'Ukiyo-e'},
+ {id:'ukiyoe',n:'Ukiyo-e Gading',e:'Ukiyo-e Ivory'},
+ {id:'washi',n:'Ukiyo-e',e:'Ukiyo-e'},
  {id:'pop',n:'Pop Ceria',e:'Bright Pop'},
  {id:'kertas',n:'Potongan Kertas',e:'Paper Cut'},
  {id:'imut',n:'Imut',e:'Cute'},
@@ -30,9 +31,9 @@ const PACKS=[{id:'pack:ka1-goko',n:'Paket Gokō · 5 Cahaya',set:'ka1',cards:[0,
 const ART_PRICE={idr:15000};
 /* reward skins: not sold, earned in Arena Musim by reaching Hikari in that mode, or in Story (mode 'kaisar'); the server grants them */
 const REWARD_SETS=[{id:'ameninja',mode:'ninja',cards:[40],n:'Ame Ninja',e:'Ame Ninja'},{id:'amesamurai',mode:'samurai',cards:[40],n:'Ame Samurai',e:'Ame Samurai'},{id:'ameshogun',mode:'emperor2',cards:[40],n:'Ame Shogun',e:'Ame Shogun'},
- /* Story · Istana Kaisar: beating the Emperor gives it (the shop grants it from the synced save) */
- {id:'ukbangau',mode:'kaisar',cards:[0],n:'Bangau Ukiyo-e',e:'Ukiyo-e Crane'}];
-const ARTS=[...ART_SETS,...REWARD_SETS].flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c,reward:!!s.mode})));
+ /* Story · Istana Kaisar: beating the Emperor gives it with the washi Ukiyo-e theme (the shop grants both from the synced save); worn with that theme */
+ {id:'kaibangau',mode:'kaisar',th:'washi',cards:[0],n:'Bangau Kaisar',e:"Emperor's Crane"}];
+const ARTS=[...ART_SETS,...REWARD_SETS].flatMap(s=>s.cards.map(c=>({id:`art:${s.id}-${c}`,set:s.id,cid:c,th:s.th||'',reward:!!s.mode})));
 /* skins & packs uploaded from Developer → Dashboard Toko: the shop lists them (mine.dyn); files live in Supabase storage */
 const SB_ST='https://kqlqewzwdbbupbewpbye.supabase.co/storage/v1/object/public/';
 const DYN={};let dynSig='';
@@ -51,7 +52,7 @@ const rewardOf=aid=>{const a=ARTS.find(x=>x.id===aid);return a&&a.reward?REWARD_
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const EMPTY={owned:[],arts:[],keys:{},admin:false};
-const FREE=['flora'],STORY_THEME='ukiyoe';
+const FREE=['flora'],STORY_THEME='ukiyoe',KAISAR_THEME='washi';
 let mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn);
 const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}})();
 const local=/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz)||/^id\b/i.test(navigator.language||'');
@@ -66,6 +67,7 @@ const storyDone=()=>{if(mine.story&&mine.story.done)return true;try{const m=(JSO
 /* reward themes: won by reaching Hikari in Matsuri (the shop lists them in mine.reward) */
 const isReward=id=>(mine.reward||[]).includes(id);
 const usable=id=>owns(id)&&(mine.admin||FREE.includes(id)||isReward(id)||id===STORY_THEME&&storyDone());
+const kaisarOwned=()=>owns(KAISAR_THEME);
 const active=()=>{const s=sel();return s&&usable(s)?s:''};
 function set(id){JS('hpo-theme',id||null);if(window.HPO_ON)HPO_ON.push()}
 const user=()=>window.HPO_ON&&HPO_ON.user();
@@ -106,14 +108,28 @@ function matsuri(m){if(!m||!m.theme){MAT=null;return Promise.resolve(false)}
  MAT={id:m.theme,n:Math.max(0,Math.min(12,m.months|0)),u:{}};WORN={};const M=MAT;
  return Promise.all((m.ks||[]).map((k,g)=>k?matGroup(m.theme,g,k).then(us=>{us.forEach((u,i)=>{M.u[8*g+i]=u})}).catch(()=>{}):0)).then(()=>Object.keys(M.u).length>0)}
 const matFace=cid=>MAT&&(cid>>2)<MAT.n&&MAT.u[cid]?MAT.u[cid]:`cards/${cid}.webp`;
-/* Story · Istana Kaisar: like Matsuri, the duels open the Ukiyo-e theme two months at a time on every card (both
-   players): duel j wears months 0..2j+1, the Emperor's duel all 48. It uses the Ukiyo-e key the player already
-   has for finishing the 12 dojos. showcase(months) wears it; showcase(null) ends it. */
-let SHOW=null;
+/* Story · Istana Kaisar: the duels open the washi Ukiyo-e theme (the Emperor's reward) two months at a time on every
+   card (both players): duel j wears months 0..2j+1, the Emperor's duel all 48. The shop (action 'kaisar') hands out
+   the keys of themes/washi/g<g>.bin (cards 8g..8g+7) for the duels the synced save has reached; once the theme is
+   owned its own key is used. showcase(months) wears it; showcase(null) ends it. */
+let SHOW=null;const GURL={};
+function kaiGroup(g,k){if(GURL[g])return Promise.resolve(GURL[g]);
+ return (async()=>{const res=await fetch(`themes/${KAISAR_THEME}/g${g}.bin`);if(!res.ok)throw new Error('download');
+  const buf=new Uint8Array(await res.arrayBuffer());
+  const key=await crypto.subtle.importKey('raw',b64(k),'AES-GCM',false,['decrypt']);
+  const plain=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:buf.slice(0,12)},key,buf.slice(12)));
+  const n=new DataView(plain.buffer).getUint32(0,true),idx=JSON.parse(new TextDecoder().decode(plain.slice(4,4+n))),o=4+n;
+  return GURL[g]=idx.map(([s,l])=>URL.createObjectURL(new Blob([plain.slice(o+s,o+s+l)],{type:'image/webp'})))})()}
 async function showcase(n){if(n==null){SHOW=null;return 0}
- const S={};SHOW=S;if(!mine.keys[STORY_THEME])await refresh().catch(()=>{});if(SHOW!==S||!mine.keys[STORY_THEME])return 0;
- let U;try{U=await load(STORY_THEME)}catch(e){return 0}if(SHOW!==S)return 0;
- for(let c=0;c<Math.min(48,n*4);c++)S[c]=U[c];return Object.keys(S).length}
+ const S={};SHOW=S;const m=Math.min(48,n*4);
+ if(mine.keys[KAISAR_THEME]){let U;try{U=await load(KAISAR_THEME)}catch(e){U=null}if(SHOW!==S)return 0;
+  if(U){for(let c=0;c<m;c++)S[c]=U[c];return m}}
+ if(!user())return 0;
+ if(window.HPO_ON)await HPO_ON.push().catch(()=>{});
+ let r;try{r=await shop({action:'kaisar'})}catch(e){return 0}if(SHOW!==S)return 0;
+ const ks=(r&&r.ks)||[],need=Math.ceil(m/8);
+ await Promise.all(ks.slice(0,need).map((k,g)=>k?kaiGroup(g,k).then(us=>{us.forEach((u,i)=>{if(8*g+i<m)S[8*g+i]=u})}).catch(()=>{}):0));
+ return SHOW===S?Object.keys(S).length:0}
 const showFace=cid=>SHOW[cid]||`cards/${cid}.webp`;
 /* the card art in use: the chosen theme once it is unlocked, else the classic deck */
 let ON='';
@@ -182,6 +198,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){MAT=null;SHOW=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn)}
-window.HPO_THEME={thOf,isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={KAISAR_THEME,kaisarOwned,thOf,isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
