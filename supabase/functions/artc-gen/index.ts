@@ -14,7 +14,7 @@ Deno.serve(async () => {
   await db.storage.createBucket("artc", { public: true }).catch(() => {});
   for (const id of Object.keys(keys).filter((t) => t.startsWith("art:"))) {
     const [set, cid] = id.slice(4).split("-");
-    const res = await fetch(`${SITE}arts/${set}/${cid}.bin`); if (!res.ok) continue;
+    const res = await fetch(`${SITE}arts/${set}/${cid}.bin?v=${Date.now()}`); if (!res.ok) continue;
     const buf = new Uint8Array(await res.arrayBuffer());
     const key = await crypto.subtle.importKey("raw", b64(keys[id]), "AES-GCM", false, ["decrypt"]);
     const plain = new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: buf.slice(0, 12) }, key, buf.slice(12)));
