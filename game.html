@@ -173,7 +173,7 @@ img[src^="arts/"]{aspect-ratio:200/328;object-fit:cover}
 .card.hint::after{content:'';position:absolute;inset:-3px;border:3px solid #ffd21f;border-radius:8px;box-shadow:0 0 12px #ffd21fb0;animation:blink 1.5s ease-in-out infinite alternate;pointer-events:none;will-change:opacity}
 @keyframes blink{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.card.hint::after{opacity:1}}
-.card img{image-rendering:auto}
+.card img{image-rendering:auto}.card .fback{position:absolute;inset:0;transform:scaleX(-1);pointer-events:none}.card .fback img{width:100%;height:100%;object-fit:cover;border-radius:5px}
 .card.match{box-shadow:0 0 0 3px #ffd21f,0 0 10px #ffd21f80}
 .card.land{position:absolute;left:24%;top:18%;z-index:2;box-shadow:0 0 0 2px var(--hi),0 8px 16px #0007}
 @keyframes pulse{to{box-shadow:0 0 0 3px var(--hi),0 0 6px var(--hi)}}
@@ -848,6 +848,14 @@ function reveal(e){if(!e||!e.isConnected||RM.matches)return;const r=e.getBoundin
   const a=Math.random()*Math.PI*2,d=W*(.6+Math.random()*.8);
   p.animate([{transform:'translate(0,0) scale(.4)',opacity:0},{transform:`translate(${Math.cos(a)*d*.6}px,${Math.sin(a)*d*.6}px) scale(1)`,opacity:1,offset:.3},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d+W*.5}px) scale(.3)`,opacity:0}],
    {duration:(900+Math.random()*500)*SPD(),delay:T*.3+Math.random()*120,fill:'both',easing:'ease-out'}).finished.then(()=>p.remove()).catch(()=>p.remove())}}
+/* a card turned over from the deck: it leaves the pile back up and flips to its face on the way (same 560 ms as before) */
+function flipDraw(e,dx,dy,s){const D=560*SPD(),end=getComputedStyle(e).transform,E=end&&end!=='none'?end:'',P='perspective(700px) ',n=e.getBoundingClientRect();
+ dx+=(s-1)*n.width/2;dy+=(s-1)*n.height/2;/* the turn spins round the card's middle */
+ e.animate([{transform:`${P}translate(${dx}px,${dy}px) scale(${s}) rotateY(180deg) ${E}`,transformOrigin:'50% 50%',easing:'cubic-bezier(.3,.2,.6,1)'},
+  {transform:`${P}translate(${dx*.45}px,${dy*.45}px) scale(${(s+1)/2*1.1}) rotateY(90deg) ${E}`,transformOrigin:'50% 50%',offset:.45,easing:'cubic-bezier(.2,.7,.3,1)'},
+  {transform:`${P}translate(0px,0px) scale(1) rotateY(0deg) ${E}`,transformOrigin:'50% 50%'}],{duration:D,fill:'backwards'});
+ if(getComputedStyle(e).position==='static')e.style.position='relative';const b=document.createElement('div');b.className='fback';b.innerHTML=BACK;e.appendChild(b);
+ b.animate([{opacity:1},{opacity:1,offset:.45},{opacity:0,offset:.45},{opacity:0}],{duration:D,fill:'forwards'}).finished.then(()=>b.remove()).catch(()=>b.remove())}
 function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[data-k]').forEach(e=>{prev.set(e.dataset.k,e.getBoundingClientRect());pz.set(e.dataset.k,zoneOf(e))});
  const wasDeal=G&&G.dealing,srcNow={...SRC};
  render();
@@ -865,6 +873,7 @@ function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[da
   const dx=r.left-n.left,dy=r.top-n.top,s=r.width/n.width;if(Math.abs(dx)<1&&Math.abs(dy)<1&&Math.abs(s-1)<.02)return;
   if(e.dataset.z==='l'&&slam(e,dx,dy,s,flip))return;
   if(zoneOf(e)==='c'&&prev.get(k)&&pz.get(k)!=='c'&&isArt(DECK[+k]))setTimeout(()=>reveal(document.querySelector(`#game .mini[data-k="${k}"]`)||e),440*SPD()+(rv++)*260*SPD());
+  if(flip&&!G.dealing&&e.dataset.z==='d'){flipDraw(e,dx,dy,s);return}
   const base=e.style.transform||'';e.animate([{transform:`translate(${dx}px,${dy}px) scale(${s})${flip?' rotateY(90deg)':''} ${base}`},{transform:base||'none'}],{duration:(flip?560:440)*SPD(),easing:'cubic-bezier(.2,.8,.2,1)',delay:G.dealing?(i++)*40*SPD():0,fill:'backwards'})});
  for(const k in SRC)delete SRC[k];G.dealing=false}
 
