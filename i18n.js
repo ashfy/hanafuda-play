@@ -437,7 +437,7 @@ const P=[
 ["Simpan ronde seri","Save drawn round"],["Simpan ronde","Save round"],["Riwayat ronde","Round history"],["↶ Batalkan ronde terakhir","↶ Undo last round"],["Akhiri & hapus skor","End & clear score"],
 ["Batal, ganti pengaturan","Cancel, change setup"],["Permainan selesai","Game over"],["Ganti pemain","New players"],
 ["7 poin ke atas","7+ points"],["lawan sudah Koi-Koi","opponent called Koi-Koi"],["Tangan instan","Instant hand"],["Poin manual","Manual points"],["Pilih yaku","Pick yaku"],["Ketik poin","Type points"],
-["Oya: jalan duluan","Oya: goes first"],["Cara pakai","How to use"],["Hitung skor","Score counter"],["Pemain 1","Player 1"],["Pemain 2","Player 2"],
+["Oya: jalan duluan","Oya: goes first"],["Cara pakai","How to use"],["Meja Offline","Offline Table"],["Hitung skor","Score counter"],["Pemain 1","Player 1"],["Pemain 2","Player 2"],
 ["kartu Hewan","Animal cards"],["kartu Pita","Ribbon cards"],["kartu Kasu","Kasu cards"],["Ronde ","Round "],["setelah ","after "],
 ["Dasar","Base"],["Seri!","Draw!"],["menang!","wins!"],["Kurangi","Less"],
 /* small words */

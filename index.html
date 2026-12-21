@@ -2,7 +2,7 @@
 <html lang="id"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hanafuda Play Online — Main Hanafuda Online Free di Mana Saja</title>
-<meta name="description" content="Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser HP atau laptop, tanpa install: Story 12 dojo dan 12 sensei, main bebas lawan bot, online lawan teman, tutorial, dan hitung skor. Play Hanafuda online free, anywhere.">
+<meta name="description" content="Main Hanafuda Online Free di mana saja. Koi-Koi gratis di browser HP atau laptop, tanpa install: Story 12 dojo dan 12 sensei, main bebas lawan bot, online lawan teman, tutorial, dan meja offline untuk main kartu fisik. Play Hanafuda online free, anywhere.">
 <meta name="keywords" content="hanafuda online, main hanafuda, hanafuda gratis, koi-koi online, koikoi, kartu bunga jepang, hanafuda free, play hanafuda online free, flower cards">
 <link rel="canonical" href="https://hanafudaplay.com/">
 <meta property="og:type" content="website"><meta property="og:url" content="https://hanafudaplay.com/">
@@ -930,7 +930,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
 <div id="tzoom" hidden><figure><img alt=""><figcaption class="zcap" hidden></figcaption></figure></div>
 <div id="adlg" hidden role="dialog" aria-modal="true" aria-labelledby="adt"><div class="fbox"><h2 id="adt">Panel admin tema</h2><div class="abody"></div><div class="frow"><button data-a="x">Tutup</button></div></div></div>
 <div id="fdlg" hidden role="dialog" aria-modal="true" aria-labelledby="fdt"><div class="fbox"><h2 id="fdt">Main bebas</h2><div class="fbody"></div><div class="frow"><button data-f="x">Batal</button><button data-f="go" class="pri">Mulai</button></div></div></div>
-<div id="hdlg" hidden role="dialog" aria-modal="true" aria-labelledby="hdt"><div class="fbox"><h2 id="hdt">Hitung skor</h2><div class="hbody"></div><div class="frow"><button data-h="x">Batal</button><button data-h="go" class="pri">Mulai</button></div></div></div>
+<div id="hdlg" hidden role="dialog" aria-modal="true" aria-labelledby="hdt"><div class="fbox"><h2 id="hdt">Meja Offline</h2><div class="hbody"></div><div class="frow"><button data-h="x">Batal</button><button data-h="go" class="pri">Mulai</button></div></div></div>
 <div id="hks" class="hks" hidden role="dialog" aria-modal="true"></div><div id="hkm" class="hkm" hidden role="dialog" aria-modal="true"><div class="fbox"></div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
 <div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p><div class="lbar"><i id="lbar"></i></div></div></div>
@@ -1032,7 +1032,7 @@ const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(asyn
 /* Arena Musim: the month's mode, as a banner tile in the main menu */
 const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Arena Musim<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
-const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko'],['hitung','計','Hitung skor']];
+const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko'],['hitung','卓','Meja Offline']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
@@ -2206,7 +2206,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hitung skor',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Arena Musim',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Meja Offline',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
