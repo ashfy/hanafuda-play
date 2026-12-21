@@ -49,7 +49,23 @@ const REWARD_ARTS = ["art:ameninja-40", "art:amesamurai-40", "art:ameshogun-40",
 const ARTS = [...Object.entries(ART_SETS).flatMap(([k, v]) => v.cards.map((c) => `art:${k}-${c}`)), ...REWARD_ARTS];
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)
 const unlocks = (p: string): string[] => PACKS[p] ? PACKS[p].cards.map((c) => `art:${PACKS[p].set}-${c}`) : [p];
-const priceOf = (p: string) => p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
+const basePrice = (p: string) => p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
+/* ---------- catalog (Developer → Dashboard Toko): price, promo, label, shown/hidden per product ---------- */
+type Cat = { id: string; price: number | null; sale: number | null; sale_from: string | null; sale_to: string | null; label: string | null; hidden: boolean; banner: boolean; pin: boolean; updated_at?: string };
+let CAT: Record<string, Cat> = {}, CAT_AT = 0;
+async function catLoad(force = false) {
+  if (!force && Date.now() - CAT_AT < 30000) return CAT;
+  const { data, error } = await db.from("shop_catalog").select("id,price,sale,sale_from,sale_to,label,hidden,banner,pin,updated_at");
+  if (!error) { CAT = Object.fromEntries((data || []).map((r) => [r.id, r as Cat])); CAT_AT = Date.now(); }
+  return CAT;
+}
+const saleOn = (c?: Cat) => !!c && c.sale != null && (!c.sale_from || Date.parse(c.sale_from) <= Date.now()) && (!c.sale_to || Date.parse(c.sale_to) > Date.now());
+const normalPrice = (p: string) => CAT[p]?.price ?? basePrice(p);
+const priceOf = (p: string) => saleOn(CAT[p]) ? CAT[p].sale! : normalPrice(p);
+/* what the shop page needs: only products that differ from the defaults in the code */
+const catPublic = () => Object.fromEntries(Object.values(CAT).map((c) => [c.id, { p: normalPrice(c.id), s: saleOn(c) ? c.sale : null, to: saleOn(c) ? c.sale_to : null, l: c.label || "", h: c.hidden, b: c.banner, pin: c.pin }]));
+const SELL = () => [...Object.keys(PACKS), ...ARTS.filter((a) => !REWARD_ARTS.includes(a)), ...THEMES.filter((t) => !FREE.includes(t) && t !== STORY_THEME), "*"];
+const kindOf = (p: string) => PACKS[p] ? "pack" : p.startsWith("art:") ? "art" : "theme";
 const nameOf = (p: string) => {
   if (p === "*") return `Semua tema kartu (${THEMES.length})`;
   if (PACKS[p]) return `${PACKS[p].n} (${PACKS[p].cards.length} skin kartu)`;
@@ -118,7 +134,8 @@ Deno.serve(async (req) => {
     const b = await req.json().catch(() => ({}));
     const act = String(b.action || "");
     if (act === "mine") {
-      if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true });
+      await catLoad();
+      if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true, cat: catPublic() });
       const own = await ownedOf(uid), all = own.some((o) => o.theme === "*"), admin = await isAdmin(uid);
       const story = await storyOf(uid);
       if (story.kaisar && !own.some((o) => o.theme === KAISAR_ART)) {
@@ -131,7 +148,7 @@ Deno.serve(async (req) => {
       if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
       // themes won in Arena (Hikari in Matsuri): usable even though the other themes are hidden from players
       const reward = own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme);
-      return json({ owned: list, arts, all, keys, admin, story, reward });
+      return json({ owned: list, arts, all, keys, admin, story, reward, cat: catPublic() });
     }
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });
@@ -141,6 +158,8 @@ Deno.serve(async (req) => {
       if (!validProduct(th) || FREE.includes(th) || th === STORY_THEME || REWARD_ARTS.includes(th)) return json({ error: "theme" });
       const own = (await ownedOf(uid)).map((o) => o.theme);
       if (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t))) return json({ error: "owned" });
+      await catLoad(true);
+      if (CAT[th]?.hidden) return json({ error: "hidden" });
       const amount = priceOf(th);
       const orderId = `HPO-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
       const name = nameOf(th);
@@ -194,6 +213,82 @@ Deno.serve(async (req) => {
       }
       await db.from("shop_log").insert({ actor: uid, target: t.uid, action: act, theme: th, note: String(b.note || "").slice(0, 200) || null });
       return json({ ok: true, name: t.name, code: t.code, owned: (await ownedOf(t.uid)).map((o) => o.theme) });
+    }
+    if (act === "dash") {
+      /* Dashboard Toko: sales summary, per product, latest orders, catalog */
+      await catLoad(true);
+      const days = Math.max(0, Math.min(3650, Number(b.days) || 0)), now = Date.now();
+      const since = days ? now - days * 864e5 : 0, prev = days ? now - 2 * days * 864e5 : 0;
+      const admins = new Set(((await db.from("shop_admins").select("user_id")).data || []).map((r) => r.user_id as string));
+      const all: Record<string, any>[] = [];
+      for (let from = 0; ; from += 1000) {
+        const { data } = await db.from("shop_orders").select("order_id,user_id,theme,amount,status,pay_type,created_at,paid_at,items").order("created_at", { ascending: false }).range(from, from + 999);
+        all.push(...(data || []));
+        if (!data || data.length < 1000) break;
+      }
+      const ords = b.me ? all : all.filter((o) => !admins.has(o.user_id));
+      const at = (o: Record<string, any>) => Date.parse(o.paid_at || o.created_at);
+      const paid = ords.filter((o) => o.status === "paid"), inR = paid.filter((o) => at(o) >= since), inP = days ? paid.filter((o) => at(o) >= prev && at(o) < since) : [];
+      const firstBuy: Record<string, number> = {};
+      for (const o of paid) firstBuy[o.user_id] = Math.min(firstBuy[o.user_id] ?? Infinity, at(o));
+      const buyers = new Set(inR.map((o) => o.user_id));
+      const wib = (t: number) => new Date(t + 7 * 36e5).toISOString().slice(0, 10);
+      const nd = Math.min(days || 90, 90), daily: Record<string, number> = {};
+      for (let i = nd - 1; i >= 0; i--) daily[wib(now - i * 864e5)] = 0;
+      for (const o of paid) { const k = wib(at(o)); if (k in daily) daily[k] += o.amount; }
+      const sold: Record<string, { n: number; rp: number; nr: number; rr: number }> = {};
+      for (const o of paid) { const s = sold[o.theme] ||= { n: 0, rp: 0, nr: 0, rr: 0 }; s.n++; s.rp += o.amount; if (at(o) >= since) { s.nr++; s.rr += o.amount; } }
+      const products = SELL().map((id) => ({ id, kind: kindOf(id), name: nameOf(id), base: basePrice(id), price: normalPrice(id), now: priceOf(id), cat: CAT[id] || null, ...(sold[id] || { n: 0, rp: 0, nr: 0, rr: 0 }) }));
+      const last = ords.slice(0, 300), ids = [...new Set(last.map((o) => o.user_id))];
+      const names: Record<string, string> = {}, codes: Record<string, string> = {};
+      for (let i = 0; i < ids.length; i += 150) {
+        const part = ids.slice(i, i + 150);
+        for (const p of (await db.from("profiles").select("id,name").in("id", part)).data || []) names[p.id] = p.name;
+        for (const p of (await db.from("players").select("user_id,pid").in("user_id", part)).data || []) codes[p.user_id] = p.pid;
+      }
+      return json({
+        sandbox: !MT_PROD, days,
+        sum: { rp: inR.reduce((a, o) => a + o.amount, 0), paid: inR.length, buyers: buyers.size, fresh: [...buyers].filter((u) => firstBuy[u] >= since).length, pending: ords.filter((o) => o.status === "pending" && Date.parse(o.created_at) >= since).length, prp: inP.reduce((a, o) => a + o.amount, 0), ppaid: inP.length, all: paid.reduce((a, o) => a + o.amount, 0) },
+        daily: Object.entries(daily).map(([d, rp]) => ({ d, rp })), products,
+        orders: last.map((o) => ({ id: o.order_id, p: o.theme, name: nameOf(o.theme), rp: o.amount, st: o.status, pay: o.pay_type, at: o.created_at, paid: o.paid_at, who: names[o.user_id] || "Pemain", pid: codes[o.user_id] || "", adm: admins.has(o.user_id) })),
+      });
+    }
+    if (act === "cat_set") {
+      /* one product: price, promo, label, shown in the shop, banner, first in the list */
+      const id = String(b.id || "");
+      if (!SELL().includes(id)) return json({ error: "theme" });
+      const int = (v: unknown) => v === null || v === "" || v === undefined ? null : Math.round(Number(v));
+      const price = int(b.price), sale = int(b.sale);
+      if (price != null && !(price >= 1000 && price <= 10000000)) return json({ error: "price" });
+      if (sale != null && !(sale >= 1000 && sale < (price ?? basePrice(id)))) return json({ error: "sale" });
+      const date = (v: unknown) => v ? new Date(String(v)).toISOString() : null;
+      const row = { id, price, sale, sale_from: sale == null ? null : date(b.sale_from), sale_to: sale == null ? null : date(b.sale_to), label: ["baru", "terlaris", "terbatas"].includes(String(b.label)) ? String(b.label) : "", hidden: !!b.hidden, banner: !!b.banner, pin: !!b.pin, updated_at: new Date().toISOString(), updated_by: uid };
+      const { error } = await db.from("shop_catalog").upsert(row);
+      if (error) return json({ error: error.message });
+      await db.from("shop_log").insert({ actor: uid, target: null, action: "catalog", theme: id, note: `Rp${(price ?? basePrice(id)).toLocaleString("id-ID")}${sale != null ? ` → promo Rp${sale.toLocaleString("id-ID")}` : ""}${row.hidden ? " · disembunyikan" : ""}` });
+      await catLoad(true);
+      return json({ ok: true });
+    }
+    if (act === "cat_bulk") {
+      /* promo for a whole group: pct 0 ends the promo */
+      const kind = String(b.kind || ""), pct = Math.round(Number(b.pct) || 0);
+      if (!["art", "pack", "theme"].includes(kind) || pct < 0 || pct > 90) return json({ error: "input" });
+      await catLoad(true);
+      const to = b.sale_to ? new Date(String(b.sale_to)).toISOString() : null, ids = SELL().filter((id) => kindOf(id) === kind);
+      const rows = ids.map((id) => { const c = CAT[id], p = normalPrice(id); return { id, price: c?.price ?? null, sale: pct ? Math.max(1000, Math.round(p * (100 - pct) / 100 / 500) * 500) : null, sale_from: pct ? new Date().toISOString() : null, sale_to: pct ? to : null, label: c?.label || "", hidden: c?.hidden || false, banner: c?.banner || false, pin: c?.pin || false, updated_at: new Date().toISOString(), updated_by: uid }; });
+      const { error } = await db.from("shop_catalog").upsert(rows);
+      if (error) return json({ error: error.message });
+      await db.from("shop_log").insert({ actor: uid, target: null, action: "catalog", theme: kind, note: pct ? `Promo massal −${pct}%` : "Promo massal diakhiri" });
+      await catLoad(true);
+      return json({ ok: true, n: rows.length });
+    }
+    if (act === "recheck") {
+      /* ask Midtrans again about one order (any buyer) */
+      if (!MT_KEY) return json({ error: "soon" });
+      const id = String(b.order_id || "");
+      const st = await mtStatus(id);
+      if (String(st.status_code) === "404") return json({ status: "pending", note: "Belum ada transaksi di Midtrans" });
+      return json(await applyStatus(id, st));
     }
     if (act === "recent") {
       const { data } = await db.from("shop_log").select("at,target,action,theme,note").order("id", { ascending: false }).limit(30);

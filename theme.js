@@ -44,7 +44,7 @@ const local=/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz)||/^id\b/i.t
 const cur=()=>J('hpo-cur',null)||(local?'idr':'usd');
 const setCur=c=>JS('hpo-cur',c);
 const money=(c,v)=>c==='idr'?'Rp'+v.toLocaleString('id-ID'):'$'+v;
-const price=i=>money(cur(),PRICE[cur()][i]);
+const price=(i,id)=>cur()==='idr'?money('idr',pr(id||(i?'*':'')).now):money(cur(),PRICE[cur()][i]);
 const owns=id=>mine.owned.includes(id)&&!!mine.keys[id];
 const sel=()=>J('hpo-theme','')||'';
 /* players may use Klasik, the free themes and Ukiyo-e once Story is finished; the developer may use any theme */
@@ -59,7 +59,7 @@ async function shop(body){if(!window.HPO_ON)throw new Error('offline');return HP
 async function refresh(){
  /* guests get the free themes too (the shop answers a guest sign-in with them) */
  if(!user()&&mine.owned.some(t=>!FREE.includes(t))){mine=EMPTY;JS('hpo-themes',null)}
- const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[]};JS('hpo-themes',mine);return mine}
+ const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[],cat:r.cat||{}};JS('hpo-themes',mine);return mine}
 /* decrypt a theme once per page; result: 48 object URLs */
 const URLS={},LOADING={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -126,7 +126,11 @@ function loadArt(aid){
   return AURL[aid]={card,pop}})().finally(()=>{delete ALOAD[aid]})}
 const artPreview=aid=>{const a=ARTS.find(x=>x.id===aid);return a?`arts/${a.set}/${a.cid}.webp`:''};
 const artName=(aid,en)=>{const a=ARTS.find(x=>x.id===aid),r=rewardOf(aid);return r?r[en?'e':'n']:a?ART_NAMES[a.cid][en?1:0]:''};
-const artPrice=packId=>{const c='idr';const v=packId?PACKS.find(p=>p.id===packId)[c]:ART_PRICE[c];return money(c,v)};
+/* prices from the shop catalog (Developer → Dashboard Toko): normal price, promo, label, hidden. The server checks them again at checkout. */
+const basePr=id=>id==='*'?PRICE.idr[1]:id&&id.startsWith('pack:')?(PACKS.find(p=>p.id===id)||{}).idr:id&&id.startsWith('art:')?ART_PRICE.idr:PRICE.idr[0];
+function pr(id){const c=(mine.cat||{})[id],was=c&&c.p||basePr(id),on=c&&c.s!=null&&(!c.to||Date.parse(c.to)>Date.now());
+ return{now:on?c.s:was,was,sale:on,to:on?c.to:null,off:on?Math.round((1-c.s/was)*100):0,label:c&&c.l||'',hidden:!!(c&&c.h),banner:!!(c&&c.b),pin:!!(c&&c.pin)}}
+const artPrice=id=>money('idr',id?pr(id).now:Math.min(...ARTS.filter(a=>!a.reward).map(a=>pr(a.id).now)));
 let WORN={};
 function readyArts(){const ids=[...new Set(DECKIDS.map(artOf).filter(Boolean))];WORN={};
  return Promise.all(ids.map(aid=>loadArt(aid).then(u=>{const a=ARTS.find(x=>x.id===aid);WORN[a.cid]=u.card}).catch(()=>{})))}
@@ -163,6 +167,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){MAT=null;SHOW=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[]}
-window.HPO_THEME={isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
