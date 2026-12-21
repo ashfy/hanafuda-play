@@ -55,7 +55,7 @@ const maxMap=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(+o
 function merge(L,C){const o={...C,...L};
  if(L['kk-prog']||C['kk-prog']){const a=L['kk-prog']||{},b=C['kk-prog']||{};o['kk-prog']={...b,...a,u:Math.max(a.u||0,b.u||0),st:maxMap(b.st,a.st)}}
  if(L['kk-story']||C['kk-story']){const a=L['kk-story']||{},b=C['kk-story']||{},mm=(x,y)=>{const r={};for(const k of new Set([...Object.keys(x||{}),...Object.keys(y||{})]))r[k]=[0,1,2,3].map(j=>Math.max(((x||{})[k]||[])[j]||0,((y||{})[k]||[])[j]||0));return r};
-  o['kk-story']={v:2,m:mm(a.m,b.m),b:mm(a.b,b.b),cards:[...new Set([...(a.cards||[]),...(b.cards||[])])]}}
+  o['kk-story']={v:2,m:mm(a.m,b.m),b:mm(a.b,b.b),cards:[...new Set([...(a.cards||[]),...(b.cards||[])])],k:[0,1,2,3,4,5].map(j=>Math.max((a.k||[])[j]||0,(b.k||[])[j]||0)),...(a.kr||b.kr?{kr:Math.min(a.kr||b.kr,b.kr||a.kr)}:{})}}
  if(L['kk-stats']||C['kk-stats'])o['kk-stats']=maxMap(C['kk-stats'],L['kk-stats']);
  if(L['kk-yaku']||C['kk-yaku'])o['kk-yaku']=maxMap(C['kk-yaku'],L['kk-yaku']);
  if(L['hpo-daily']||C['hpo-daily']){const a=L['hpo-daily']||{},b=C['hpo-daily']||{};const pick=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.score||0)>=(b.score||0))?a:b;o['hpo-daily']={...pick,best:Math.max(a.best||0,b.best||0)}}
