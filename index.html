@@ -639,7 +639,9 @@ body.playing main,body.playing footer{display:none}
 .hks .frow{position:static;box-shadow:none;padding:10px 0 0;margin:0;background:none}
 .hkcoin{position:fixed;left:0;top:0;z-index:10;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e9b84c 55%,#b8862a);color:#7e171b;display:grid;place-items:center;font:800 19px/1 "Shippori Mincho B1",serif;box-shadow:0 3px 8px #0006,inset 0 0 0 2px #fff6;pointer-events:none}
 .hkx .co b{font:inherit;display:inline-block}.hkx .dl.pop{animation:hkpop .5s ease-out}@keyframes hkpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
-.radv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.radv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.radv summary::-webkit-details-marker{display:none}.radv summary::before{content:'▸';transition:transform .15s}.radv .rsum{margin-left:auto;font-weight:400;font-size:14px;opacity:.7}.radv[open] summary::before{transform:rotate(90deg)}.radv .fq{margin:10px 0 6px}
+.radv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.radv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.radv summary::-webkit-details-marker{display:none}.radv summary::before{content:'▸';transition:transform .15s}.rlist{margin-top:8px}.rrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1c141018;padding:10px 0;color:#1c1410;font:inherit;cursor:pointer}.rrow span{flex:1;min-width:0;display:grid;gap:2px}.rrow b{font-size:15px}.rrow small{font-size:13px;opacity:.7;line-height:1.3}
+.rrow .sw{flex:none;width:48px;height:28px;border-radius:999px;background:#1c141030;position:relative;transition:background .15s}.rrow .sw::after{content:'';position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .15s}.rrow .sw.on{background:#b3262b}.rrow .sw.on::after{transform:translateX(20px)}.rrow:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.radv .rsum{margin-left:auto;font-weight:400;font-size:14px;opacity:.7}.radv[open] summary::before{transform:rotate(90deg)}.radv .fq{margin:10px 0 6px}
 #hdlg .fseg button:disabled{opacity:1;cursor:default}#hdlg .fseg button:disabled:not(.on){opacity:.45}
 .hkx .b.kmin{flex:0 0 52px}.hks h3 em{font-style:normal;font-size:12px;background:#b3262b;color:#fff;border-radius:6px;padding:3px 6px;margin-left:auto}
 .hks .t small{font-size:11px;font-weight:400;opacity:.8}.hks .t.wet{background:#7a6a60;border-color:#7a6a60}
@@ -1043,9 +1045,9 @@ const HK_T=[['goko','Gokō',10,[0,8,28,40,44],'L'],['shiko','Shikō',8,[0,8,28,4
  HK_MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
  /* preset aturan: Default = aturan Hanafuda Play; Jepang = aturan rumah yang umum di Jepang */
  HK_RU={def:{sake:1,rain:0,sk:1,nin:0,tsuki:0,inst:1,draw6:0,alt:0},jp:{sake:1,rain:1,sk:1,nin:1,tsuki:1,inst:1,draw6:1,alt:0}},
- HK_RL=[['sake','Hanami-zake & Tsukimi-zake',[[1,'Aktif'],[0,'Mati']]],['rain','Orang Hujan membatalkan sake',[[1,'Ya'],[0,'Tidak']]],['sk','Cawan sake juga dihitung Kasu',[[1,'Ya'],[0,'Tidak']]],
-  ['nin','Gaya poin',[[0,'Klasik'],[1,'Nintendo']]],['tsuki','Tsukifuda (4 kartu bulan ronde = +4)',[[1,'Ya'],[0,'Tidak']]],['inst','Teshi / Kuttsuki (6 poin)',[[1,'Aktif'],[0,'Mati']]],
-  ['draw6','Seri (tidak ada yang Stop)',[[0,'0 poin'],[1,'Oya +6']]],['alt','Oya berikutnya',[[0,'Pemenang'],[1,'Bergantian']]]];
+ HK_RL=[['sake','Hanami & Tsukimi-zake','Tirai Sakura atau Bulan + Sake = 5 poin.'],['rain','Hujan membatalkan sake','Kalau punya Orang Hujan, Hanami/Tsukimi batal.'],['sk','Sake juga Kasu','Cawan sake ikut dihitung sebagai kartu Kasu.'],
+  ['nin','Poin gaya Nintendo','Ino, Akatan, Aotan +1 tiap kartu sejenis lebih.'],['tsuki','Tsukifuda','4 kartu bulan ronde itu = +4 poin.'],['inst','Teshi / Kuttsuki','4 kartu sebulan atau 4 pasang di tangan awal = 6 poin.'],
+  ['draw6','Seri: Oya +6','Kalau tak ada yang Stop, Oya dapat 6 poin.'],['alt','Oya bergantian','Oya ganti tiap ronde, bukan ke pemenang.']];
 let HKD=null,HKWL=null,HKC=null,HKIV=null,HKTG=false;
 const hkRu=S=>Object.assign({},HK_RU.def,S&&S.ru),hkPre=ru=>Object.keys(HK_RU).find(k=>HK_RL.every(([q])=>HK_RU[k][q]===ru[q]))||'cus',
  hkK=S=>[0,1].map(i=>+((S.koi||[])[i]||0)),hkFx=r=>r.f||(r.m?2**r.m.length:1);
@@ -1085,15 +1087,14 @@ function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentEle
   <p class="fq">Oya pertama</p><div class="fseg"><button data-v="oya:0" class="${o.oya===0?'on':''}">Pemain 1</button><button data-v="oya:1" class="${o.oya===1?'on':''}">Pemain 2</button></div>
   ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}
   <details class="radv"${o.ruOpen?' open':''}><summary>Aturan<span class="rsum">${o.md?'Shogun':'Normal'} · ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</span></summary>
-  <p class="fq">Mode</p><div class="fseg"><button data-v="md:0" class="${o.md?'':'on'}">Normal Mode</button><button data-v="md:1" class="${o.md?'on':''}">Shogun Mode</button></div><p class="fnote">${hkMdNote(o.md)}</p>
-  <p class="fq">Aturan</p><div class="fseg"><button data-p="def" class="${pre==='def'?'on':''}">Default</button><button data-p="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button></div>
-  ${HK_RL.map(([k,l,op])=>`<p class="fq">${l}</p><div class="fseg sm">${op.map(([v,t])=>`<button data-r="${k}:${v}" class="${o.ru[k]===v?'on':''}">${t}</button>`).join('')}</div>`).join('')}</details>`};
+  <div class="fseg" style="margin-top:6px"><button data-p="def" class="${pre==='def'?'on':''}">Default</button><button data-p="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button></div>
+  <div class="rlist">${[['md','Shogun Mode','Poin × (jumlah Koi-Koi sendiri + 1), tanpa aturan 7+ ×2.',o.md]].concat(HK_RL.map(([k,l,t])=>[k,l,t,o.ru[k]])).map(([k,l,t,v])=>`<button type="button" class="rrow" role="switch" aria-checked="${v?'true':'false'}" data-r="${k}"><span><b>${l}</b><small>${t}</small></span><i class="sw${v?' on':''}"></i></button>`).join('')}</div></details>`};
  const keep=()=>{const a=$('#hkn0'),b=$('#hkn1');if(a){st.n0=a.value;st.n1=b.value}};
  if(!HKTG){HKTG=true;d.addEventListener('toggle',e=>{if(e.target.matches&&e.target.matches('details.radv')&&d._o)d._o.ruOpen=e.target.open},true)}d._o=o;
  draw();advBind(d,o,draw);d.hidden=false;
  d.onclick=e=>{let v;if(v=e.target.closest('[data-v]')){keep();const[k,x]=v.dataset.v.split(':');o[k]=+x;draw();return}
   if(v=e.target.closest('[data-p]')){keep();o.ru=Object.assign({},HK_RU[v.dataset.p]);draw();return}
-  if(v=e.target.closest('[data-r]')){keep();const[k,x]=v.dataset.r.split(':');o.ru[k]=+x;draw();return}
+  if(v=e.target.closest('[data-r]')){keep();const k=v.dataset.r;if(k==='md')o.md=o.md?0:1;else o.ru[k]=o.ru[k]?0:1;draw();return}
   if(e.target.closest('[data-h=res]')){d.hidden=true;hkClockReset(S);return hkBoard()}
   const f=e.target.closest('[data-h]');if(!f&&e.target!==d)return;
   if(!f||f.dataset.h==='x'){d.hidden=true;location.hash='menu';return}
