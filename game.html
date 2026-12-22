@@ -1101,7 +1101,7 @@ function chPlace(){const L=$('#chatL');if(!CHB()){L.querySelectorAll('.cb').forE
  const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth;
  /* both sides sit above the opponent's name bar, over their face-down hand: opponent left (up to 2, newest at the bottom, the older one faded), me right (one bubble that floats up and fades) */
  const mw=Math.min(280,r.width*.62)+'px',mw2=Math.min(240,r.width*.56)+'px';
- let y=r.top+r.height*.45,oTop=y,oR=0;const oL=Math.max(6,r.left+8),ops=[...L.querySelectorAll('.cb.op')].reverse();
+ let y=r.top-4,oTop=y,oR=0;const oL=Math.max(6,r.left+8),ops=[...L.querySelectorAll('.cb.op')].reverse();
  ops.forEach((d,k)=>{d.style.maxWidth=mw;d.style.left=oL+'px';d.style.right='auto';d.classList.toggle('old',k>0&&!d.classList.contains('out'));y-=d.offsetHeight;oTop=Math.max(50,y);d.style.top=oTop+'px';oR=Math.max(oR,oL+d.offsetWidth);y-=6});
  const m=L.querySelector('.cb.me');if(m){const rt=Math.max(6,vw-r.right+8);m.style.maxWidth=mw2;m.style.right=rt+'px';m.style.left='auto';
   let t=r.top-4-m.offsetHeight;/* stay clear of the coin count on the right of the bar */if(ops.length&&vw-rt-m.offsetWidth<oR+6)t=Math.min(t,oTop-8-m.offsetHeight);m.style.top=Math.max(50,t)+'px'}}
