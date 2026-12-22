@@ -61,7 +61,7 @@ html:not(.emb) .emb-only{display:none}.emb .emb-only{display:inline-flex;align-i
 #home h1 span{color:var(--gold)}
 #home .sub{margin:8px 0 18px;opacity:.85;max-width:34em}
 .ladder{display:flex;flex-direction:column;gap:10px;position:relative}
-.ladder::before{content:"";position:absolute;left:35px;top:20px;bottom:20px;width:3px;background:#0003;border-radius:2px}
+.ladder::before{content:"";position:absolute;left:39px;top:20px;bottom:20px;width:3px;background:#0003;border-radius:2px}
 .dj{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--panel);border:1px solid #fff2;border-radius:16px;padding:10px 14px 10px 10px;min-height:72px;position:relative}
 .dj:disabled{opacity:.45;cursor:default}
 .dj.cur{background:#0004;border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
@@ -73,7 +73,25 @@ html:not(.emb) .emb-only{display:none}.emb .emb-only{display:inline-flex;align-i
 .dj .pt{flex:none;position:relative;width:64px;height:64px;border-radius:12px;overflow:hidden;background:var(--washi);box-shadow:0 3px 0 #0005}
 .dj .pt img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;transform:scale(1.3);transform-origin:50% 22%}
 .dj .pt em{position:absolute;left:3px;bottom:3px;font:800 13px/1 "Shippori Mincho B1",serif;font-style:normal;background:#b3262b;color:#fff;border-radius:5px;padding:2px 4px}
-.dj.lock .pt img{filter:brightness(0) opacity(.5)}
+.dj .pt{z-index:2}.dj .pt img{transition:filter .6s}
+/* next sensei: a blurred shadow; the ones after: hidden */
+.dj.sil .pt img{filter:grayscale(1) brightness(.72) blur(2px)}
+.dj.hid .pt{background:#c9b99c}.dj.hid .pt img{opacity:0}.dj.hid .pt::after{content:"？";position:absolute;inset:0;display:grid;place-items:center;font:800 26px/1 "Shippori Mincho B1",serif;color:#8f1d2199}
+/* gold path from each beaten dojo to the next one (ladder gap = 10px, portrait = 64px) */
+.dj.done::after{content:"";position:absolute;z-index:1;left:37px;top:50%;width:5px;height:calc(100% - 22px);border-radius:3px;background:var(--gold);box-shadow:0 0 8px #ffd66b99;transform-origin:50% 0;pointer-events:none}
+.dj.done.fx::after{transform:scaleY(0)}.dj.done.fxgo::after{transition:transform .9s ease-in-out}
+.dj .stp{position:absolute;z-index:3;right:12px;top:50%;width:56px;height:56px;margin-top:-28px;border:3px solid #ff9a8a;border-radius:50%;color:#ff9a8a;background:#6d1418e6;display:grid;place-items:center;font:800 28px/1 "Shippori Mincho B1",serif;transform:rotate(-14deg);pointer-events:none}
+.lsp{position:fixed;z-index:5;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff6c8;box-shadow:0 0 8px 2px #ffe58a;pointer-events:none}
+/* result dialog: "Nyaris!" after a loss, "one step left" after a win */
+.near{background:#f3e3c2;border-radius:14px;padding:12px;margin-top:12px;text-align:center}.box .near h3{font:800 25px/1.1 "Shippori Mincho B1",serif;color:#b3262b;margin:0}.near p{margin:4px 0 0}.near small{display:block;font-size:14px;opacity:.8}
+.near .ncs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:12px 0 10px}.near .ncs span{position:relative;width:44px;animation:nin .28s ease-out both}.near .ncs img{width:100%;display:block;border-radius:5px;box-shadow:0 2px 5px #0005}
+.near .ncs .ms{animation:nin .28s ease-out both,nsh .45s ease-in-out .3s}.near .ncs .ms{animation-delay:var(--d),calc(var(--d) + .35s)}.near .ncs .ms img{filter:grayscale(1) opacity(.38);box-shadow:none}.near .ncs .ms::after{content:"";position:absolute;inset:-4px;border:2px dashed #b3262b;border-radius:8px}
+.near .tug{height:14px;border-radius:7px;background:#1c141022;overflow:hidden;margin:12px 0 8px}.near .tug i{display:block;height:100%;background:#b3262b;transform-origin:0 50%;animation:ngr .7s ease-out .3s both}
+.near.goal{text-align:left}.near .sgs{display:flex;gap:3px;margin:12px 0 8px}.near .sgs i{flex:1;height:14px;border-radius:3px;background:#b3262b;animation:nin .2s ease-out both}.near .sgs .nx{background:#e9b84c;box-shadow:0 0 0 2px #d99a1c;animation:gbl .65s ease-in-out infinite alternate}
+.near .gpv{display:flex;justify-content:center;gap:6px;margin-top:10px;overflow:hidden;padding:3px}.near .gpv img{width:44px;border-radius:4px;filter:grayscale(1) brightness(.8) blur(2.5px) opacity(.6)}
+@keyframes nin{from{opacity:0;transform:translateY(-16px)}}@keyframes nsh{25%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}75%{transform:rotate(-3deg)}}@keyframes ngr{from{transform:scaleX(0)}}@keyframes gbl{from{opacity:.35}}
+.box .row button.puls{animation:npl 1.1s ease-out .9s 3}@keyframes npl{from{box-shadow:0 0 0 0 #b3262b99}to{box-shadow:0 0 0 12px #b3262b00}}
+.tgot{display:flex;gap:12px;align-items:center;background:#f3e3c2;border-radius:14px;padding:10px;text-align:left;margin-top:10px}.tgot img{width:54px;flex:none;border-radius:5px;box-shadow:0 2px 6px #0004}.tgot b{display:block}
 .dj.lock{opacity:.6}
 .dots{display:flex;align-items:center;gap:4px;margin-top:5px}.dots i{width:9px;height:9px;border-radius:50%;background:#fff3}.dots i.on{background:var(--gold)}.dots i.boss{width:10px;height:10px;border-radius:2px;transform:rotate(45deg);margin-left:2px}.dots small{margin-left:6px;font-size:12px;opacity:.8}
 .mo{display:inline-block;font:700 11px/1 system-ui,sans-serif;background:var(--gold);color:#2a1a08;border-radius:99px;padding:3px 7px;vertical-align:2px;margin-left:4px}
@@ -592,20 +610,42 @@ function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD
  b.innerHTML=`<div><b>${big}</b>${row}<span>${small}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');return wait(ms).then(()=>b.classList.remove('on'))}
 
 function renderHome(){const mo=monthNow(),cur=curDojo();
- $('#htitle').innerHTML=`<b>${titleNow()}</b> · ${totalStars()} ★ · ${story.cards.length}/48 kartu Ukiyo-e`;
+ $('#htitle').innerHTML=`<b>${titleNow()}</b> · ${totalStars()} ★ · <span id="lcn">${story.cards.length}</span>/48 kartu Ukiyo-e`;
  $('#ladder').innerHTML=DOJO.map((d,i)=>{const open=dojoOpen(i),done=dojoDone(i),st=[0,1,2,3].reduce((a,j)=>a+mStars(i,j),0),nx=nextMatch(i);
   const dots=[0,1,2,3].map(j=>`<i class="${mStars(i,j)?'on':''}${j===3?' boss':''}"></i>`).join('');
-  return `<button class="dj${i===cur?' cur':''}${open?'':' lock'}" data-l="${i}" ${open?'':'disabled'}><span class="pt"><img src="${d.img}" alt="" loading="lazy"><em>${d.k}</em></span><span class="dt"><b>${i+1}. ${d.n}${i===mo?' <span class="mo">Bulan ini</span>':''}</b><small>${open?`${d.s} · ${d.t}`:'Terkunci, kalahkan sensei sebelumnya'}</small>${open?`<span class="dots">${dots}<small>${done?'Tamat':`Lawan ${nx+1}/4`}</small></span>`:''}</span><span class="stars">${open?`${st}<small>/12★</small>`:''}</span></button>`}).join('')+kaiTile()}
+  return `<button class="dj${i===cur?' cur':''}${done?' done':''}${open?'':' lock'+(i===cur+1?' sil':' hid')}" data-l="${i}" ${open?'':'disabled'}><span class="pt"><img src="${d.img}" alt="" loading="lazy"><em>${d.k}</em></span><span class="dt"><b>${i+1}. ${d.n}${i===mo?' <span class="mo">Bulan ini</span>':''}</b><small>${open?`${d.s} · ${d.t}`:i===cur+1?chL('Siapa berikutnya? Kalahkan sensei sebelumnya','Who is next? Beat the previous sensei'):'Terkunci, kalahkan sensei sebelumnya'}</small>${open?`<span class="dots">${dots}<small>${done?'Tamat':`Lawan ${nx+1}/4`}</small></span>`:''}</span><span class="stars">${open?`${st}<small>/12★</small>`:''}</span></button>`}).join('')+kaiTile()}
 function kaiTile(){const open=kaiOpen(),done=kaiDone(),nx=kaiNext(),st=[0,1,2,3,4,5,6].reduce((a,j)=>a+kStars(j),0);
  const dots=[0,1,2,3,4,5,6].map(j=>`<i class="${kStars(j)?'on':''}${j===KE?' boss':''}"></i>`).join('');
- return `<button class="dj kai${open&&!done?' cur':''}${open?'':' lock'}" data-kai ${open?'':'disabled'}><span class="pt"><img src="${KAISAR.img}" alt="" loading="lazy"><em>皇</em></span><span class="dt"><b>${KAISAR.n} <span class="mo">Baru</span></b><small>${open?`${KAISAR.s} · 6 pengawal + Kaisar · tema Ukiyo-e bertahap`:'Terkunci, tamatkan 12 dojo dulu'}</small>${open?`<span class="dots">${dots}<small>${done?'Tamat':`Duel ${nx+1}/7`}</small></span>`:''}</span><span class="stars">${open?`${st}<small>/21★</small>`:''}</span></button>`}
+ return `<button class="dj kai${open&&!done?' cur':''}${open?'':' lock'+(curDojo()===11?' sil':' hid')}" data-kai ${open?'':'disabled'}><span class="pt"><img src="${KAISAR.img}" alt="" loading="lazy"><em>皇</em></span><span class="dt"><b>${KAISAR.n} <span class="mo">Baru</span></b><small>${open?`${KAISAR.s} · 6 pengawal + Kaisar · tema Ukiyo-e bertahap`:'Terkunci, tamatkan 12 dojo dulu'}</small>${open?`<span class="dots">${dots}<small>${done?'Tamat':`Duel ${nx+1}/7`}</small></span>`:''}</span><span class="stars">${open?`${st}<small>/21★</small>`:''}</span></button>`}
+
+/* right after a dojo is beaten: last dot, 済 stamp, cards counted in, the gold path runs to the next dojo, which lights up,
+   and the sensei after that shows as a shadow. n = cards just won. The page is already in its final state; this replays the change. Tap = skip. */
+async function ladderFx(i,n){const L=$('#ladder'),[a,b,c]=[L.children[i],L.children[i+1],L.children[i+2]];
+ if(!a||!b||RM.matches||$('#home').hidden)return;const g0=GEN;let off=false,wake=()=>{};
+ const w=ms=>off?Promise.resolve():new Promise(r=>{const t=setTimeout(r,ms);wake=()=>{clearTimeout(t);r()}});
+ const skip=()=>{off=true;wake()},stop=e=>{e.preventDefault();e.stopPropagation();skip()};L.addEventListener('click',stop,true);addEventListener('pointerdown',skip,true);
+ const bc=b.className,cc=c&&c.className,dot=a.querySelector('.dots i:nth-child(4)'),ds=b.querySelector('.dots'),st=b.querySelector('.stars'),cn=$('#lcn'),tot=story.cards.length,sm=b.querySelector('.dt small'),hide=v=>[sm,ds,st].forEach(e=>{if(e)e.style.visibility=v});
+ const sparks=(e,k)=>{const q=e.getBoundingClientRect();for(let j=0;j<k;j++){const s=document.createElement('i'),t=Math.random()*6.28,d=30+Math.random()*70;s.className='lsp';s.style.left=q.left+q.width/2+'px';s.style.top=q.top+q.height/2+'px';document.body.appendChild(s);
+  s.animate([{transform:'none',opacity:1},{transform:`translate(${Math.cos(t)*d}px,${Math.sin(t)*d}px) scale(.2)`,opacity:0}],{duration:500+Math.random()*400,easing:'ease-out',fill:'forwards'}).onfinish=()=>s.remove()}};
+ a.classList.add('fx');if(dot)dot.classList.remove('on');b.className='dj lock sil'+(b.classList.contains('kai')?' kai':'');hide('hidden');if(c)c.className='dj lock hid'+(c.classList.contains('kai')?' kai':'');if(cn)cn.textContent=tot-n;
+ a.scrollIntoView({block:'center'});let sp=null;
+ try{await w(550);if(dot){dot.classList.add('on');if(!off)SND.play('tick')}await w(320);
+  if(!off){sp=document.createElement('span');sp.className='stp';sp.textContent='済';sp.setAttribute('aria-hidden','true');a.appendChild(sp);sp.animate([{transform:'rotate(-14deg) scale(3)',opacity:0},{transform:'rotate(-14deg)',opacity:1}],{duration:200,easing:'ease-in'});await w(190);if(!off){SND.play('pachi');SND.vib(50)}}
+  for(let k=n-1;k>=0&&!off;k--){await w(110);if(cn)cn.textContent=tot-k;if(!off)SND.play('tick')}await w(220);
+  if(!off){SND.play('open');a.classList.add('fxgo');a.classList.remove('fx');await w(900)}
+  b.className=bc;hide('');if(!off){SND.play('pachiChime');SND.vib(40);sparks(b.querySelector('.pt'),20);await w(650)}
+  if(c)c.className=cc;await w(700)}
+ finally{removeEventListener('pointerdown',skip,true);a.classList.remove('fx','fxgo');if(dot)dot.classList.add('on');b.className=bc;hide('');if(c)c.className=cc;if(cn)cn.textContent=tot;
+  if(sp)sp.animate([{opacity:1},{opacity:0}],{duration:400,fill:'forwards'}).onfinish=()=>sp.remove()}
+ /* the tap that skipped must not also press what appears under the finger */
+ if(off)await new Promise(r=>setTimeout(r,400));L.removeEventListener('click',stop,true);return g0===GEN}
 
 function goHome(){if(window.HPO_OYA)HPO_OYA.hide();tutOff();chatShow(false);if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);SND.bgm(false);G=null;busy=false;$('#kbar').hidden=true;document.body.classList.remove('kb');$('#game').hidden=true;$('#home').hidden=EMB&&ENTRY.startsWith('bebas');$('#modal').hidden=true;renderHome();scrollTo(0,0)}
 
 async function openDojo(i){const d=DOJO[i];if(!dojoOpen(i))return;const nx=nextMatch(i),mo=monthNow()===i;
  const rows=d.matches.map((m,j)=>{const ok=j===0||mStars(i,j-1)>0,st=mStars(i,j);
   return `<button class="mrow${j===nx&&!dojoDone(i)?' next':''}" data-act="m${j}" ${ok?'':'disabled'}>${m.img?`<img class="av" src="${m.img}" alt="">`:`<span class="avm">${d.k}</span>`}<b>${m.murid?`Murid ${j+1}: ${m.short}`:m.s}<br><small>${m.r} ronde · ${m.c}文${ok?'':' · terkunci'}</small></b><span class="st">${st?'★'.repeat(st):ok?'':'🔒'}</span></button>`}).join('');
- const a=await modal(`<div class="dojo-hd"><img src="${d.img}" alt=""><div><h2>${d.n}</h2><p><b>${d.s}</b><br>${d.t}</p></div></div><p class="quote">“${d.q}”</p>${mo?'<p class="note"><b>Dojo bulan ini!</b> Bintang dari kemenangan di dojo ini dihitung dua kali selama bulan ini.</p>':''}<div class="mlist">${rows}</div><p class="note">Bintang: menang = ★ · koin akhir minimal 1,5× modal = ★★ · lawan bangkrut atau kamu tidak kalah satu ronde pun = ★★★. Kemenangan pertama atas tiap lawan memberi 1 kartu ${MON[i]} untuk koleksimu.</p><div class="row"><button data-act="x">Tutup</button></div>`,true);
+ const a=await modal(`<div class="dojo-hd"><img src="${d.img}" alt=""><div><h2>${d.n}</h2><p><b>${d.s}</b><br>${d.t}</p></div></div><p class="quote">“${d.q}”</p>${mo?'<p class="note"><b>Dojo bulan ini!</b> Bintang dari kemenangan di dojo ini dihitung dua kali selama bulan ini.</p>':''}<div class="mlist">${rows}</div><p class="note">Bintang: menang = ★ · koin akhir minimal 1,5× modal = ★★ · lawan bangkrut atau kamu tidak kalah satu ronde pun = ★★★. ${chL(`Kalahkan senseinya untuk mendapat kartu Ukiyo-e bulan ${MON[i]}.`,`Beat the sensei to win the ${MON[i]} Ukiyo-e cards.`)}</p><div class="row"><button data-act="x">Tutup</button></div>`,true);
  if(a&&a[0]==='m')startMatch(d.matches[+a.slice(1)],i,+a.slice(1))}
 
 const kaiSkin='arts/kaibangau/0.webp',kaiTh=c=>`themes/washi/${c}.webp`;
@@ -843,7 +883,7 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return tutE
  if(RU&&RU.alt)g.dealer=1-d0;
  const who=w===0?'Kamu':g.ai.s;
  if(w===0&&!oya6){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
- const nc=g.coins.slice();if(w!==null&&pay){nc[w]+=pay;nc[1-w]-=pay}
+ g.c0=g.coins.slice();const nc=g.coins.slice();if(w!==null&&pay){nc[w]+=pay;nc[1-w]-=pay}
  const fin0=nc[0]<=0||nc[1]<=0||g.round>=g.rounds,matchWon=fin0&&nc[0]>nc[1];
  // the round banner is skipped on a final round you win: the match-end banner follows right after
  if(w!==null){if(special)await banner(oya6?'親':'手役',`${special}`,1600,g.instCards||[]);else if(!(matchWon&&w===0))await banner(w===0?'勝':'負',`${who} menang ronde ini · ${pay}文`,1100);if(g!==G)return}
@@ -881,12 +921,34 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return tutE
   if(newBack)RW.push({imgs:[`backs/${newBack}.webp`],t:['Motif belakang kartu baru','New card back'],s:[`${D.n} · langsung dipakai, bisa diganti di Koleksi.`,`${D.n} · in use now, change it in Collection.`]});
   if(titleNew)RW.push({seal:'称',t:[`Gelar baru: ${titleNew}`,`New title: ${titleNew}`],s:['Tampil di profilmu.','Shown on your profile.']});
   if(RW.length&&window.HPO_REWARD){await HPO_REWARD.show(RW);if(g!==G)return}}
- const line=boss&&!won?D.ql:'';
+ const line=boss&&!won?D.ql:'',near=diff<0?nearMiss(g):'';
  const nextAct=won&&j===3&&i<11?`<button data-act="nextd" class="pri">Ke ${DOJO[i+1].n}</button>`:`<button data-act="list" class="pri">Kembali ke dojo</button>`;
- const a=await modalLook(`${boss?(line?`<div class="endp"><img src="${D.img}" alt=""><p>“${line}”</p></div>`:`<div class="endp solo"><img src="${D.img}" alt=""></div>`):`<div class="seal">${D.k}</div>`}<h2>${won?(boss?(i===11?'Kamu Master Hanafuda!':`${D.s} mengakui kekalahan`):`Kamu mengalahkan ${g.ai.short}!`):diff<0?`${g.ai.short} menang kali ini`:'Imbang, belum lulus'}</h2><p>${why} Koin akhir: Kamu <b>${g.coins[0]}文</b> · ${g.ai.short} <b>${g.coins[1]}文</b></p>${won?`<p class="big-stars">${starStr(st)}</p>`:''}${bonus?`<p class="note">Dojo bulan ini: +${bonus} ★ bonus!</p>`:''}${cards.length?`<div class="reward uk"><span class="ukc">${cards.map(c=>`<img src="themes/washi/${c}.webp" alt="">`).join('')}</span><span>${cards.length} kartu Ukiyo-e bulan ${MON[i]} masuk koleksimu (${story.cards.length}/48).${story.cards.length>=48?' <b>Tema Ukiyo-e terbuka!</b> Pakai di Koleksi.':' Lihat di Koleksi.'}</span></div>`:''}${newBack?`<div class="reward"><img class="rbk" src="backs/${newBack}.webp" alt=""><span>Motif belakang kartu baru: <b>${D.n}</b>. Langsung dipakai, bisa diganti di Koleksi.</span></div>`:''}${titleNew?`<p><b>Gelar baru: ${titleNew}</b></p>`:''}${newDojo?`<p><b>${DOJO[i+1].n}</b> sekarang terbuka.</p>`:''}${won?`<div class="row"><button data-act="home">Daftar dojo</button>${nextAct}</div>`:`<div class="row"><button data-act="list">Kembali ke dojo</button><button data-act="retry" class="pri">Coba lagi</button></div>`}<!--SHARE--><!--LOOK-->`,'Meja terakhir pertandingan ini.',[]);
+ const a=await modalLook(`${boss?(line?`<div class="endp"><img src="${D.img}" alt=""><p>“${line}”</p></div>`:`<div class="endp solo"><img src="${D.img}" alt=""></div>`):`<div class="seal">${D.k}</div>`}<h2>${won?(boss?(i===11?'Kamu Master Hanafuda!':`${D.s} mengakui kekalahan`):`Kamu mengalahkan ${g.ai.short}!`):diff<0?`${g.ai.short} menang kali ini`:'Imbang, belum lulus'}</h2><p>${why} Koin akhir: Kamu <b>${g.coins[0]}文</b> · ${g.ai.short} <b>${g.coins[1]}文</b></p>${won?`<p class="big-stars">${starStr(st)}</p>`:''}${bonus?`<p class="note">Dojo bulan ini: +${bonus} ★ bonus!</p>`:''}${won?goalLeft(i,j):''}${cards.length?`<div class="reward uk"><span class="ukc">${cards.map(c=>`<img src="themes/washi/${c}.webp" alt="">`).join('')}</span><span>${cards.length} kartu Ukiyo-e bulan ${MON[i]} masuk koleksimu (${story.cards.length}/48).${story.cards.length>=48?' <b>Tema Ukiyo-e terbuka!</b> Pakai di Koleksi.':' Lihat di Koleksi.'}</span></div>`:''}${newBack?`<div class="reward"><img class="rbk" src="backs/${newBack}.webp" alt=""><span>Motif belakang kartu baru: <b>${D.n}</b>. Langsung dipakai, bisa diganti di Koleksi.</span></div>`:''}${titleNew?`<p><b>Gelar baru: ${titleNew}</b></p>`:''}${newDojo?`<p><b>${DOJO[i+1].n}</b> sekarang terbuka.</p>`:''}${near}${won?`<div class="row"><button data-act="home">Daftar dojo</button>${nextAct}</div>`:`<div class="row"><button data-act="list">Kembali ke dojo</button><button data-act="retry" class="pri${near?' puls':''}">Coba lagi</button></div>`}<!--SHARE--><!--LOOK-->`,'Meja terakhir pertandingan ini.',[]);
  /* back to the opponents list (Zaenal: feel like walking into the next room), not straight into the next duel */
  /* only after a loss or draw: straight into the same duel again */
- if(a==='retry')startMatch(g.ai,i,j);else if(a==='nextd'){goHome();openDojo(i+1)}else if(a==='list'){goHome();openDojo(i)}else goHome()}
+ if(a==='retry')return startMatch(g.ai,i,j);goHome();
+ /* a dojo beaten for the first time: show the journey moving on before the next room opens */
+ if(won&&boss&&!wasDone&&await ladderFx(i,cards.length)===false)return;if(G||$('#home').hidden)return;
+ if(a==='nextd')openDojo(i+1);else if(a==='list')openDojo(i)}
+
+/* "Nyaris!": only when it is true. One card still in the deck or on the table (never one the opponent took or holds)
+   would have made a yaku of 3+ cards in the last round, and that round's coins would then have won the match;
+   otherwise when the match was lost by at most 3文 of payout. c0 = coins before the last round. */
+const NEAR=['Gokō','Akatan-Aotan','Shikō','Ame-Shikō','Inoshikachō','Akatan','Aotan','Sankō'];
+function nearMiss(g){const c0=g.c0||g.coins,cp=g.cap[0],had=new Set(yaku(cp).map(y=>y[0]));let best=null;
+ for(const [z,cs] of [['f',g.field],['d',g.deck]])for(const c of cs){if(!c||c.id==null)continue;const all=cp.concat(c),ys=yaku(all),y=ys.filter(y=>!had.has(y[0])&&NEAR.includes(y[0])).sort((a,b)=>b[2]-a[2])[0];if(!y)continue;
+  let p=score(all);if(p>=7)p*=2;if(g.koi[1])p*=2;p=Math.min(p,c0[1]);if(c0[0]+p>c0[1]-p&&(!best||y[2]>best.y[2]))best={y,c,z,all}}
+ if(best){const {y,c,z,all}=best,fc=formers(all,y[0]).filter(x=>x!==c),nm=`${c.nm||TN[c.t]} (${DEF[c.m][1]})`;
+  return `<div class="near"><h3>${chL('Nyaris!','So close!')}</h3><p>${chL('Kurang 1 kartu lagi jadi','1 card short of')} <b>${y[0]}</b></p><div class="ncs">${fc.concat(c).map((x,k)=>`<span class="${x===c?'ms':''}" style="--d:${.25+k*.12}s;animation-delay:${x===c?'':'var(--d)'}"><img src="${faceOf(x)}" alt="${label(x)}"></span>`).join('')}</div><small>${z==='f'?chL(`${nm} masih ada di meja.`,`${nm}: still on the table.`):chL(`${nm} masih di tumpukan.`,`${nm}: still in the deck.`)}</small></div>`}
+ const n=Math.floor((g.coins[1]-g.coins[0])/2)+1;if(g.coins[0]<=0||n>3)return '';
+ return `<div class="near"><h3>${chL('Nyaris!','So close!')}</h3><p>${chL(`Kurang <b>${n}文</b> lagi untuk menang`,`Just <b>${n}文</b> short of winning`)}</p><div class="tug"><i style="width:${g.coins[0]/(g.coins[0]+g.coins[1])*100}%"></i></div></div>`}
+/* "one step left" after a Story win: one opponent left in this dojo, or one dojo left in the whole journey */
+function goalLeft(i,j){const pv=m=>[0,1,2,3].map(k=>m*4+k).filter(c=>!story.cards.includes(c)),bar=(n,t)=>`<div class="sgs">${Array.from({length:t},(_,k)=>`<i class="${k<n?'':'nx'}" style="${k<n?`animation-delay:${300+k*60}ms`:''}"></i>`).join('')}</div>`,
+  box=(h,b,t,m)=>`<div class="near goal"><h3>${h}</h3>${b}<p>${t}</p><div class="gpv">${pv(m).map(c=>`<img src="themes/washi/${c}.webp" alt="">`).join('')}</div></div>`;
+ const D=DOJO[i],n=pv(i).length,last=i===11?chL(' Tema Ukiyo-e langsung terbuka.',' That unlocks the Ukiyo-e theme.'):'';
+ if(j<3)return !dojoDone(i)&&[0,1,2].every(k=>mStars(i,k))?box(chL('1 lawan lagi, dojo tamat','1 opponent left in this dojo'),bar(3,4),chL(`Kalahkan ${D.s} untuk ${n} kartu Ukiyo-e bulan ${MON[i]}.`,`Beat ${D.s} for ${n} ${MON[i]} Ukiyo-e cards.`)+last,i):'';
+ if(dojoDone(11)||!dojoDone(10))return '';const k=pv(11).length;
+ return box(chL(`${story.cards.length}/48 kartu, 1 dojo lagi`,`${story.cards.length}/48 cards, 1 dojo left`),bar(11,12),chL(`Kalahkan ${DOJO[11].s} untuk ${k} kartu terakhir. Tema Ukiyo-e langsung terbuka.`,`Beat ${DOJO[11].s} for the last ${k} cards and unlock the Ukiyo-e theme.`),11)}
 
 async function kaiEnd(g,won,diff,bk,why){const j=g.mj||0,K=KAISAR,emp=j===KE,wasDone=kaiDone();
  const st=won?(bk||!g.lostRound?3:g.coins[0]>=g.start*1.5?2:1):0;
@@ -897,9 +959,9 @@ async function kaiEnd(g,won,diff,bk,why){const j=g.mj||0,K=KAISAR,emp=j===KE,was
  await victory(won?'win':diff<0?'lose':'draw',won?(emp?'Istana Kaisar ditaklukkan!':'Kamu menang!'):diff<0?`${g.ai.short} menang`:'Seri',won?(emp?'':`${g.ai.s} dikalahkan`):'Coba lagi, kamu pasti bisa.',g.coins[0]);if(g!==G)return;
  if(emp){await modal(`<div class="intro"><img src="${K.img}" alt=""><div class="bub"><b>${K.s}</b><p>“${won?K.qw:K.ql}”</p></div></div><div class="row"><button data-act="go" class="pri">Lanjut</button></div>`,true);if(g!==G)return}
  if(first&&window.HPO_REWARD){await HPO_REWARD.show([{imgs:[kaiSkin],big:true,tag:['🎁 SKIN SPESIAL','🎁 SPECIAL SKIN'],t:['Skin Bangau Kaisar!',"Emperor's Crane skin!"],s:['Hanya untuk penakluk Istana Kaisar. Dipakai bersama tema Ukiyo-e.','Only for those who conquer the palace. Worn with the Ukiyo-e theme.']}]);if(g!==G)return}
- const nextAct=`<button data-act="list" class="pri">Kembali ke Istana</button>`;
+ const nextAct=`<button data-act="list" class="pri">Kembali ke Istana</button>`,near=diff<0?nearMiss(g):'';
  const rw=won&&emp?`<div class="reward kair"><img src="${kaiSkin}" alt=""><span><b>${first?'Hadiah: ':''}Skin Bangau Kaisar</b><br>${first?'Skin ini jadi milikmu dan dipakai saat tema Ukiyo-e aktif. Lihat di Koleksi › Tema & skin.':'Sudah milikmu. Lihat di Koleksi › Tema & skin.'}</span></div>`:'';
- const a=await modalLook(`${emp?`<div class="endp solo"><img src="${K.img}" alt=""></div>`:`<div class="seal">${g.ai.k}</div>`}<h2>${won?(emp?'Kaisar mengakui kekalahan':`Kamu mengalahkan ${g.ai.short}!`):diff<0?`${g.ai.short} menang kali ini`:'Imbang, belum lulus'}</h2><p>${why} Koin akhir: Kamu <b>${g.coins[0]}文</b> · ${g.ai.short} <b>${g.coins[1]}文</b></p>${won?`<p class="big-stars">${starStr(st)}</p>`:''}${rw}${won&&!emp?`<p class="note">Duel berikutnya: <b>${K.matches[j+1].s}</b> ${j+1===KE?'dengan semua 48 kartu Ukiyo-e.':`membuka Ukiyo-e ${MON[2*j+2]} & ${MON[2*j+3]}.`}</p>`:''}${won?`<div class="row"><button data-act="home">Daftar dojo</button>${nextAct}</div>`:`<div class="row"><button data-act="list">Kembali ke Istana</button><button data-act="retry" class="pri">Coba lagi</button></div>`}<!--SHARE--><!--LOOK-->`,'Meja terakhir pertandingan ini.',[]);
+ const a=await modalLook(`${emp?`<div class="endp solo"><img src="${K.img}" alt=""></div>`:`<div class="seal">${g.ai.k}</div>`}<h2>${won?(emp?'Kaisar mengakui kekalahan':`Kamu mengalahkan ${g.ai.short}!`):diff<0?`${g.ai.short} menang kali ini`:'Imbang, belum lulus'}</h2><p>${why} Koin akhir: Kamu <b>${g.coins[0]}文</b> · ${g.ai.short} <b>${g.coins[1]}文</b></p>${won?`<p class="big-stars">${starStr(st)}</p>`:''}${rw}${won&&!emp?`<p class="note">Duel berikutnya: <b>${K.matches[j+1].s}</b> ${j+1===KE?'dengan semua 48 kartu Ukiyo-e.':`membuka Ukiyo-e ${MON[2*j+2]} & ${MON[2*j+3]}.`}</p>`:''}${near}${won?`<div class="row"><button data-act="home">Daftar dojo</button>${nextAct}</div>`:`<div class="row"><button data-act="list">Kembali ke Istana</button><button data-act="retry" class="pri${near?' puls':''}">Coba lagi</button></div>`}<!--SHARE--><!--LOOK-->`,'Meja terakhir pertandingan ini.',[]);
  if(a==='retry')startMatch(g.ai,KAI,j);else if(a==='list'){goHome();openKaisar()}else goHome()}
 
 async function yakuSeq(w,pay,mults){const g=G,cs=g.cap[w],ys=yaku(cs),o=$('#yseq'),sl=w?.6:1;g.fast=false;SND.play('yaku');if(!w)SND.vib(30);
@@ -1497,7 +1559,10 @@ async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow
  await coinFly(1,0,pay,false,g.coins.slice());if(g!==G)return;g.coins=[g.coins[0]+pay,g.coins[1]-pay];show();await wait(300);if(g!==G)return;
  let first=true;try{first=!JSON.parse(localStorage.getItem('hpo-tut'));localStorage.setItem('hpo-tut','1')}catch(e){}
  if(first)track('tutorial_done',{mode:'live'});SND.play('win');
- const a=await modal(`<div class="tend"><div class="seal">学</div><h2>Kamu menang ronde latihan!</h2><p class="tbig">+${pay}文</p></div><p><b>Yang sudah kamu pelajari:</b></p><ul class="tlist"><li>Tangan, meja, tumpukan, dan kartu tangkapan</li><li>Menangkap = kartu bulan yang sama</li><li>Memilih saat ada dua kartu cocok, dan kartu tanpa pasangan ditaruh di meja</li><li>Yaku: Inoshikachō dan Tane</li><li>Stop atau Koi-Koi</li></ul><p class="note">Tips: skor 7 poin ke atas dikali 2. Kalau lawan sudah Koi-Koi lalu kamu Stop, poinmu juga dikali 2. Daftar semua yaku ada di tombol Yaku di atas meja.</p><div class="row col"><button data-act="story" class="pri">Mulai Story</button><button data-act="again">Ulangi tutorial</button><button data-act="kuis">Kuis kartu &amp; yaku</button><button data-act="menu">Menu</button></div>`);
+ /* first time only: the crane of Dojo Pinus, so Sensei Matsuo later gives the other 3 (the 48 stay the same; skipping the tutorial = 4 there) */
+ const gift=first&&!story.cards.includes(0)&&!dojoDone(0);
+ if(gift){story.cards.push(0);save();const N=story.cards.length;if(window.HPO_REWARD){await wait(500);if(g!==G)return;await HPO_REWARD.show([{imgs:['themes/washi/0.webp'],tag:['🎁 HADIAH PERTAMA','🎁 FIRST REWARD'],t:['Kartu Ukiyo-e pertamamu','Your first Ukiyo-e card'],s:[`Bangau Pinus · ${N}/48`,`Pine Crane · ${N}/48`]}]);if(g!==G)return}}
+ const a=await modal(`<div class="tend"><div class="seal">学</div><h2>Kamu menang ronde latihan!</h2><p class="tbig">+${pay}文</p></div>${gift?`<div class="tgot"><img src="themes/washi/0.webp" alt=""><div><b>${chL('Bangau Pinus masuk koleksimu','The Pine Crane joins your collection')}</b>${chL(`${story.cards.length}/48 kartu Ukiyo-e. Kalahkan Sensei Matsuo untuk 3 kartu Januari sisanya.`,`${story.cards.length}/48 Ukiyo-e cards. Beat Sensei Matsuo for the other 3 January cards.`)}</div></div>`:`<p><b>Yang sudah kamu pelajari:</b></p><ul class="tlist"><li>Tangan, meja, tumpukan, dan kartu tangkapan</li><li>Menangkap = kartu bulan yang sama</li><li>Memilih saat ada dua kartu cocok, dan kartu tanpa pasangan ditaruh di meja</li><li>Yaku: Inoshikachō dan Tane</li><li>Stop atau Koi-Koi</li></ul>`}<p class="note">Tips: skor 7 poin ke atas dikali 2. Kalau lawan sudah Koi-Koi lalu kamu Stop, poinmu juga dikali 2. Daftar semua yaku ada di tombol Yaku di atas meja.</p><div class="row col"><button data-act="story" class="pri${gift?' puls':''}">${gift?chL('Lawan Dojo 1','Take on Dojo 1'):'Mulai Story'}</button><button data-act="again">Ulangi tutorial</button><button data-act="kuis">Kuis kartu &amp; yaku</button><button data-act="menu">Menu</button></div>`);
  if(g!==G)return;if(a==='again')return startTutor();
  const to=a==='story'?'storygo':a==='kuis'?'kuis':'menu';if(EMB)toMenu(to);else if(to==='storygo'){goHome();openDojo(curDojo())}else goHome()}
 
@@ -1510,7 +1575,7 @@ window.__kkGo=async h=>{tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide()}catch(
  if(window.HPO_THEME){HPO_THEME.reload();await HPO_THEME.ready();await Promise.race([warm(),new Promise(r=>setTimeout(r,8000))])}
  if(location.hash==='#'+h)hh();else location.hash=h};
 Promise.all([CARDS,window.HPO_FONTS?HPO_FONTS():0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
-window.__kk={rankShow,arenaReward,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
+window.__kk={nearMiss,goalLeft,ladderFx,tutEnd,startTutor,arenaReward,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
 }
 </script>
 <script>if('serviceWorker'in navigator&&window.parent===window)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))</script>
