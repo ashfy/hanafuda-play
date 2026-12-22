@@ -950,7 +950,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
 <div id="hdlg" hidden role="dialog" aria-modal="true" aria-labelledby="hdt"><div class="fbox"><h2 id="hdt">Hanafuda Score Counter</h2><div class="hbody"></div><div class="frow"><button data-h="x">Batal</button><button data-h="go" class="pri">Mulai</button></div></div></div>
 <div id="hks" class="hks" hidden role="dialog" aria-modal="true"></div><div id="hkm" class="hkm" hidden role="dialog" aria-modal="true"><div class="fbox"></div></div>
 <div id="toast" role="status" aria-live="polite" hidden></div>
-<div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen; microphone; autoplay"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p><div class="lbar"><i id="lbar"></i></div></div></div>
+<div id="play" hidden><iframe id="frame" title="Game Koi-Koi" allow="fullscreen; microphone; autoplay; web-share; clipboard-write"></iframe><div id="load" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Menyiapkan meja…</p><div class="lbar"><i id="lbar"></i></div></div></div>
 
 <footer><div class="wrap">
   <p><b class="mc">Hanafuda Play Online</b> · Main Hanafuda Online Free di mana saja.</p>
@@ -2226,7 +2226,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
 const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
- const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>openOnlineDlg(jm[1].toUpperCase()),0)}
+ const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>{openOnlineDlg(jm[1].toUpperCase());if(ls.get('hpo-name','')){const b=document.querySelector('#odlg [data-o=go]');if(b)b.click()}},0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
  document.body.classList.toggle('playing',play);$('#play').hidden=!play;
  if(play){let reused=false;
