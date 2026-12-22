@@ -316,6 +316,7 @@ h3.sub{font-size:24px;margin:34px 0 12px}
 .upchk{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.upchk label{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;text-align:center}.upchk img{width:100%;border-radius:4px}
 .jlrow .lnk{font-size:12px;white-space:nowrap}.ac small.ath{font-weight:700;opacity:.8}
 .jltabs{display:flex;gap:4px;padding:4px;border-radius:12px;background:light-dark(#1c14100d,#f3e9d814);margin:4px 0 12px}.jltabs button{flex:1;font-size:13.5px;padding:0 2px;min-height:40px;border:0;border-radius:9px;background:none;color:inherit;font-weight:700;opacity:.7}.jltabs button.on{background:var(--seal);color:#fff;opacity:1}
+.pxf{display:block;margin:0 0 12px;font-size:14px;font-weight:700}.pxf input{display:block;margin:4px 0 2px}.pxf small{font-weight:400;opacity:.75}.pxs{cursor:default}.pxbt{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 8px}.pxbt button{flex:1 1 140px;min-height:46px;border-radius:12px;border:2px solid #b3262b;background:#b3262b;color:#fff;font-weight:700}.pxbt button.alt{background:transparent;color:light-dark(#b3262b,#ffb4a8)}.pxbt button:disabled{opacity:.5}
 .jlwarn{background:light-dark(#fff4d6,#3a2e10);border:2px solid var(--gold);border-radius:12px;padding:8px 12px;font-size:13.5px;margin:0 0 10px}.jlme{display:flex;gap:8px;align-items:center;font-size:13px;opacity:.8;margin:-6px 0 6px}
 .jlchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}.jlchips button{min-height:34px;padding:0 12px;border-radius:999px;border:2px solid light-dark(#1c141030,#f3e9d830);background:none;color:inherit;font-size:13px;font-weight:700}.jlchips button.on{background:var(--seal);border-color:var(--seal);color:#fff}
 .jlrow{display:flex;align-items:center;gap:10px;padding:8px 10px;margin:0 0 7px;border-radius:14px;background:light-dark(#fff,#2a1d1a);border:2px solid light-dark(#1c14101a,#ffffff1a);cursor:pointer}.jlrow.off{opacity:.55}.jlrow>i{font-style:normal;opacity:.5;font-size:20px}
@@ -691,7 +692,7 @@ html[lang=en] .kp.off .tile::before{content:"🔒 Sign in first"}
 .hkm{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}.hkm[hidden]{display:none}
 .hkm table{width:100%;border-collapse:collapse;font-size:14px}.hkm td{padding:7px 4px;border-bottom:1px solid #1c141018;vertical-align:top}.hkm td.n{text-align:right;font-weight:700;white-space:nowrap}.hkm td small{display:block;opacity:.7}
 .hkm .mb{display:grid;gap:8px;margin-top:12px}.hkm .mb button{min-height:48px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font-weight:700}.hkm .mb button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
-</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js"></script><script src="oya.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js"></script><script src="oya.js"></script><script src="pixel.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
  in an off-screen box so the browser does not drop them before they are needed */
  const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
  for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
@@ -816,6 +817,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <p class="lead">Hanya terlihat di akunmu. Tempat mencoba fitur yang belum rilis.</p>
     <a class="anlink" href="#jualan"><b>🛒 Dashboard Toko</b><small>Penjualan skin & tema: pendapatan, harga & promo, label, tampil/sembunyi, order, beri manual</small><i>›</i></a>
     <a class="anlink" href="#analitik"><b>📊 Dashboard analitik</b><small>Pemain, retensi, duel, Arena, Story, pendapatan, pengunjung situs, sumber, perangkat, kecepatan</small><i>›</i></a>
+    <a class="anlink" href="#pixel"><b>🎯 Pixel & CAPI</b><small>Meta Pixel, Conversions API, kirim IPv6, uji koneksi</small><i>›</i></a>
     <a class="anlink" href="#developer" data-rwdemo><b>🎁 Coba animasi hadiah</b><small>Contoh semua jenis hadiah: kartu Ukiyo-e, tema, motif belakang, gelar, skin Arena</small><i>›</i></a>
     <div id="dvBody"></div>
     <div id="dvThemes"></div>
@@ -830,6 +832,13 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <div id="jlBody"></div>
   </div></section>
   <div id="jlSheet" class="jlsheet" hidden role="dialog" aria-modal="true"><div class="jlsbox"><div class="jlsb"></div></div></div>
+</div>
+<div data-view="pixel" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Pixel & CAPI</h2>
+    <div id="pxBody"></div>
+  </div></section>
 </div>
 <div data-view="analitik" hidden>
   <section class="band"><div class="wrap narrow">
@@ -1006,7 +1015,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
   const t=Date.now();e.forEach(x=>{x.a=Math.max(0,Math.round((t-x.t)/1000));delete x.t});
   try{fetch(SBU,{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p:{c,e}})}).catch(()=>{})}catch(err){}
   if(Q.length)tm=setTimeout(flush,1000)};
- window.KK_SINK=ev=>{if(!ev||!ev.name||SKIP[ev.name])return;const{name,t,view,...d}=ev;ls.set('hpo-sess',{id:sid,t:Date.now()});
+ window.KK_SINK=ev=>{if(window.HPO_PX)HPO_PX.ev(ev);if(!ev||!ev.name||SKIP[ev.name])return;const{name,t,view,...d}=ev;ls.set('hpo-sess',{id:sid,t:Date.now()});
   Q.push({n:String(name).slice(0,32),t:t||Date.now(),w:name==='view'?ev.view:undefined,d});if(Q.length>=20)flush();else if(!tm)tm=setTimeout(flush,8000)};
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});addEventListener('pagehide',flush);
  /* a new session after 30 idle minutes, also when the app comes back from the background */
@@ -1282,7 +1291,7 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
  show('','Memeriksa pembayaranmu…');
  for(let i=0;i<tries;i++){let r;try{r=await TH.shop(orderId?{action:'confirm',order_id:orderId}:{action:'confirm'})}catch(e){r=null}
   const os=(r&&r.orders)||[],paid=os.find(o=>o.status==='paid'),pend=os.find(o=>o.status==='pending'),bad=os.find(o=>['deny','cancel','expire','failure'].includes(o.status));
-  if(paid){await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme),pk=TH.PACKS.find(x=>x.id===paid.theme);
+  if(paid){if(window.HPO_PX&&paid.order_id)HPO_PX.send('Purchase',{order:paid.order_id});await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme),pk=TH.PACKS.find(x=>x.id===paid.theme);
   payReward(paid,t,pk);
   if(pk||/^art:/.test(paid.theme))show('ok',`Pembayaran berhasil! ${pk?'<b>'+esc(pk.n)+'</b>':'Skin <b>'+esc(TH.artName(paid.theme))+'</b>'} sudah terbuka dan langsung dipakai di kartumu. Atur di Koleksi kapan saja.`);
   else show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
@@ -1346,7 +1355,7 @@ ${u?'':'<p class="tnote">Masuk dengan Google dulu supaya tema tersimpan di akunm
 async function thBuy(theme,btn,msg){
  if(!(window.HPO_ON&&HPO_ON.user())){if(window.HPO_ON)HPO_ON.loginGoogle(location.hash||'#toko');return}
  btn.disabled=true;
- try{const r=await TH.shop({action:'checkout',theme,cur:TH.cur()});if(r&&r.url){location.href=r.url;return}}
+ try{const r=await TH.shop({action:'checkout',theme,cur:TH.cur()});if(r&&r.url){if(window.HPO_PX)await Promise.race([HPO_PX.send('InitiateCheckout',{item:theme}),new Promise(z=>setTimeout(z,600))]).catch(()=>{});location.href=r.url;return}}
  catch(err){const me=window.HPO_FR&&HPO_FR.me(),code=me&&pidFmt(me.pid);msg.hidden=false;
   const M={usd_soon:'Pembayaran dalam dolar segera hadir. Untuk sekarang, ganti ke rupiah (IDR).',owned:'Sudah milikmu.',login:'Masuk dengan Google dulu.',gateway:'Halaman pembayaran gagal dibuat. Coba lagi sebentar lagi.'};
   if(M[err.message]){msg.hidden=false;msg.textContent=M[err.message];btn.disabled=false;return}
@@ -1494,6 +1503,36 @@ function openAdmin(){const d=$('#adlg'),body=d.querySelector('.abody');
  $('#aGrant').onclick=act('grant');$('#aRev').onclick=act('revoke');
  d.hidden=false;log();d.onclick=e=>{if(e.target===d||e.target.closest('[data-a=x]'))d.hidden=true}}
 if(TH&&window.HPO_ON){const chk=()=>{const u=HPO_ON.user(),id=u?u.id:'';if(id!==thUid){thUid=id;thRefresh()}};HPO_ON.on(chk);setTimeout(chk,1500)}
+/* Developer → Pixel & CAPI (#pixel, shop admins only; edge function capi checks again). The access token is write-only:
+   the server only tells whether one is saved. */
+let pxD=null;
+const PX_ERR={pixel_id:'Pixel ID harus angka saja (8–20 digit).',token:'Access token tidak valid. Salin ulang utuh, tanpa spasi.',test_code:'Kode uji tidak valid. Contoh: TEST12345.',need_pixel:'Isi Pixel ID dulu.',need_token:'Isi Pixel ID dan access token dulu.',need_code:'Isi Kode uji dulu, lalu Simpan. Tanpa kode, tes akan tercatat sebagai data sungguhan.',admin:'Halaman ini khusus developer.',save:'Gagal menyimpan. Coba lagi.',server:'Server bermasalah. Coba lagi.'};
+async function pxRun(b){try{const c=await HPO_ON.client();const{data,error}=await c.functions.invoke('capi',{body:b});if(error){let m='server';try{m=(await error.context.json()).error||m}catch(e){}return{error:m}}return data||{error:'server'}}catch(e){return{error:'server'}}}
+function renderPixel(){const b=$('#pxBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
+ if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#pixel')return;if(TH.isAdmin())renderPixel();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
+ b.innerHTML='<p class="small">Memuat setelan…</p>';
+ HPO_PX.ip6().then(ip6=>pxRun({action:'get',ip6})).then(r=>{if(location.hash!=='#pixel')return;if(r.error){b.innerHTML=`<p class="small err">Gagal memuat: ${esc(PX_ERR[r.error]||r.error)}</p>`;return}pxD=r;pxDraw()})}
+function pxDraw(msg,bad){const r=pxD,b=$('#pxBody'),v6=(r.ip||'').includes(':');
+ const sw=(k,l,t)=>`<div class="jlrow pxs"><div class="jlnm"><b>${l}</b><small>${t}</small></div><button type="button" class="jlsw${r[k]?' on':''}" role="switch" aria-checked="${!!r[k]}" aria-label="${l}" data-px="${k}"></button></div>`;
+ b.innerHTML=`${r.test_code?'<p class="jlwarn">⚠️ <b>Mode uji aktif.</b> Event CAPI hanya masuk ke Test Events. Kosongkan Kode uji sebelum beriklan.</p>':''}
+<label class="pxf">Pixel ID<input class="jlq" id="pxId" inputmode="numeric" autocomplete="off" maxlength="20" value="${esc(r.pixel_id)}" placeholder="Contoh: 123456789012345"></label>
+<label class="pxf">Access token CAPI<input class="jlq" id="pxTok" type="password" autocomplete="new-password" spellcheck="false" placeholder="${r.has_token?'Tersimpan ✓ · isi hanya kalau mau ganti':'Tempel token di sini'}"><small>Disimpan di server dan tidak pernah ditampilkan lagi. Jangan kirim token lewat chat.</small></label>
+<label class="pxf">Kode uji (opsional)<input class="jlq" id="pxTc" autocomplete="off" spellcheck="false" maxlength="40" value="${esc(r.test_code)}" placeholder="Contoh: TEST12345"><small>Dari Events Manager → Test Events.</small></label>
+${sw('pixel_on','Meta Pixel','Event dikirim dari browser pemain')}${sw('capi_on','Conversions API','Event yang sama dikirim dari server; Meta menghitungnya sekali')}${sw('ipv6','Kirim IPv6',"Pakai alamat IPv6 pengunjung kalau ada; kalau tidak, IPv4")}${sw('skip_eu','Lewati pengunjung Eropa','Di sana pelacakan iklan wajib minta izin dulu')}
+<div class="pxbt"><button id="pxSave">Simpan</button><button class="alt" id="pxTest">Kirim event uji</button></div>
+<p class="small${bad?' err':''}" id="pxMsg" role="status">${esc(msg||'')}</p>
+<p class="small">Alamatmu sekarang: <b translate="no">${esc(r.ip||'tidak terbaca')}</b> (${v6?'IPv6 ✓':'jaringanmu tidak memakai IPv6'})<br>CAPI terakhir berhasil: ${r.last_ok?jlDate(r.last_ok):'belum pernah'}${r.last_err?`<br>Error terakhir (${jlDate(r.last_err_at)}): ${esc(r.last_err)}`:''}</p>
+<h3 class="sub">Event yang dikirim</h3><p class="small">PageView · ViewContent (buka Toko) · CompleteRegistration (akun Google baru) · InitiateCheckout · Purchase · TutorialDone · StartMatch.${r.sandbox?' Purchase baru dikirim setelah Midtrans Production, atau saat Kode uji terisi.':''} Purchase butuh CAPI aktif.</p>
+${r.has_token?'<button class="lnk" id="pxDel">Hapus token</button>':''}`;
+ const say=(m,e)=>{const p=$('#pxMsg');p.textContent=m;p.classList.toggle('err',!!e)};
+ const form=()=>({pixel_id:$('#pxId').value.trim(),token:$('#pxTok').value.trim(),test_code:$('#pxTc').value.trim(),pixel_on:r.pixel_on,capi_on:r.capi_on,ipv6:r.ipv6,skip_eu:r.skip_eu});
+ const save=async x=>{say('Menyimpan…');const q=await pxRun({action:'set',...form(),...x});if(q.error){say(PX_ERR[q.error]||q.error,1);return false}pxD={...q,ip:r.ip};HPO_PX.forget();return true};
+ b.querySelectorAll('[data-px]').forEach(s=>s.onclick=()=>{const k=s.dataset.px;r[k]=!r[k];s.classList.toggle('on',r[k]);s.setAttribute('aria-checked',r[k]);say('Belum disimpan. Ketuk Simpan.')});
+ $('#pxSave').onclick=async e=>{e.target.disabled=true;if(await save())pxDraw('Tersimpan ✓ Berlaku untuk pemain dalam ±10 menit.');else e.target.disabled=false};
+ $('#pxTest').onclick=async e=>{const t=e.target;t.disabled=true;if(!await save()){t.disabled=false;return}
+  say('Mengirim…');const q=await pxRun({action:'test',ip6:await HPO_PX.ip6()});if(q.error)pxDraw(PX_ERR[q.error]||q.error,1);
+  else if(q.ok)pxDraw(`Berhasil ✓ Diterima Meta dengan alamat ${q.ip||'-'}. Cek di Test Events.`);else pxDraw('Ditolak Meta: '+q.err,1)};
+ if($('#pxDel'))$('#pxDel').onclick=async e=>{const t=e.target;if(!t.dataset.y){t.dataset.y=1;t.textContent='Ketuk lagi untuk menghapus (CAPI ikut mati)';return}if(await save({del_token:true,token:''}))pxDraw('Token dihapus. CAPI dimatikan.')}}
 /* Developer → Dashboard Toko (#jualan, shop admins only; the shop server checks again): sales, catalog (price, promo, label,
    shown/hidden, banner, first), orders with a Midtrans re-check, and manual grant/revoke */
 let jlTab=ls.get('hpo-jltab','ring')||'ring',jlDays=+ls.get('hpo-jldays',30),jlMe=false,jlKind='art',jlSt='',jlQ='',jlD=null,jlBusy=false;
@@ -2119,7 +2158,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={jualan:renderJualan,analitik:renderAna,developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={pixel:renderPixel,jualan:renderJualan,analitik:renderAna,developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -2228,7 +2267,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',analitik:'Analitik',jualan:'Dashboard Toko',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>{openOnlineDlg(jm[1].toUpperCase());if(ls.get('hpo-name','')){const b=document.querySelector('#odlg [data-o=go]');if(b)b.click()}},0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
