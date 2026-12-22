@@ -453,7 +453,11 @@ const RX=P.slice().sort((a,b)=>b[0].length-a[0].length).map(([a,b])=>{const l=/^
 const TC=new Map();
 function tr(s){if(!s||!/[A-Za-z]/.test(s))return s;const c=TC.get(s);if(c!==undefined)return c;let o=s;for(const[re,b]of RX)if(re.test(o)){re.lastIndex=0;o=o.replace(re,(m,p)=>p+b)}else re.lastIndex=0;
  if(TC.size>4000)TC.clear();TC.set(s,o);return o}
-let lang='id';try{lang=localStorage.getItem('hpo-lang')==='en'?'en':'id'}catch(e){}
+/* Language: the player's own choice (hpo-lang) wins. Without one, follow the device: Indonesian -> id, anything else -> en.
+   Search crawlers report en-US, so they keep the Indonesian page that is already indexed. */
+const autoLang=()=>/^(id|in)\b/i.test(navigator.language||'id')||/bot\b|crawler|spider|Google-InspectionTool/i.test(navigator.userAgent)?'id':'en';
+let lang;try{lang=localStorage.getItem('hpo-lang')}catch(e){}
+if(lang!=='en'&&lang!=='id')lang=autoLang();
 const ATTR=['aria-label','placeholder','title'];
 const SKIP=new Set(['SCRIPT','STYLE','CODE','TEXTAREA']);
 function doText(n){if(n.__busy)return;const p=n.parentNode;if(!p||SKIP.has(p.nodeName)||(p.closest&&p.closest('[translate=no]')))return;
@@ -466,12 +470,12 @@ let obs=null;
 function start(){walk(document.body);document.documentElement.lang=lang;
  obs=new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')doText(m.target);else if(m.type==='attributes')doEl(m.target);else m.addedNodes.forEach(walk)}});
  obs.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:ATTR})}
-function setLang(l){lang=l==='en'?'en':'id';try{localStorage.setItem('hpo-lang',lang)}catch(e){}document.documentElement.lang=lang;if(document.body)walk(document.body);
+function setLang(l,save=true){lang=l==='en'?'en':'id';if(save)try{localStorage.setItem('hpo-lang',lang)}catch(e){}document.documentElement.lang=lang;if(document.body)walk(document.body);
  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang?'true':'false'));
  try{const f=document.getElementById('frame');if(f&&f.contentWindow&&f.contentWindow.HPO_I18N)f.contentWindow.HPO_I18N.set(lang)}catch(e){}}
 addEventListener('storage',e=>{if(e.key==='hpo-lang'&&e.newValue&&e.newValue!==lang)setLang(e.newValue)});
 window.HPO_I18N={get:()=>lang,set:setLang,tr};
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{start();setLang(lang)});else{start();setLang(lang)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>{start();setLang(lang,false)});else{start();setLang(lang,false)}
 })();
 /* Fonts: Google serves the Japanese faces in many small pieces, each fetched only when a character from
    it first appears, which made text flicker when opening a new page. HPO_FONTS() fetches, up front, every
