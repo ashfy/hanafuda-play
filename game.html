@@ -220,13 +220,39 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 .chatp .cpm{flex:none;font:700 11px system-ui;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fffb;border-radius:99px;height:30px;padding:0 9px;cursor:pointer}.chatp .cpm.on{background:#fff;color:#2a0a0c}
 .chath{position:fixed;z-index:8;right:calc(60px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;background:rgba(20,4,6,.45);border:1px solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.6}
 .chath[hidden]{display:none}.chath svg{width:19px;height:19px}.chath.on{opacity:1;background:rgba(20,4,6,.8);color:#ff9a9a}
-#chatL{position:fixed;z-index:8;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:3px}
-#chatL .cl{background:rgba(10,2,3,.42);color:#fff;font:600 13px/1.35 system-ui;padding:3px 9px;border-radius:8px;text-shadow:0 1px 2px #000a;max-width:100%;word-wrap:break-word;animation:clIn .2s ease-out;transition:opacity .4s}
-#chatL .cl b.op{color:var(--gold)}#chatL .cl b.me{color:#9fd8ff}#chatL .cl .em{font-size:17px;vertical-align:-2px}#chatL .cl.sys{opacity:.8}
-#chatL .cl.out{opacity:0}@keyframes clIn{from{opacity:0;transform:translateY(4px)}}
-#chatL .cl.vn{display:flex;align-items:center;gap:6px;pointer-events:auto}
+#chatL{position:fixed;inset:0;z-index:8;pointer-events:none}
+#chatL .cb{position:fixed;background:var(--washi);color:var(--cink);border-radius:18px;padding:8px 16px 9px;box-shadow:0 6px 18px #0007;word-wrap:break-word;animation:cbIn .22s cubic-bezier(.2,1.4,.5,1);transition:opacity .35s;box-sizing:border-box}
+#chatL .cb.op{border-bottom-left-radius:6px;transform-origin:0 100%}#chatL .cb.me{border-bottom-right-radius:6px;transform-origin:100% 100%;text-align:right}
+#chatL .cb small{display:block;font:700 12px/1.2 system-ui;color:#b3262b;margin-bottom:1px}
+#chatL .cb .tx{display:block;font:800 19px/1.25 system-ui}
+#chatL .cb .em{display:block;font-size:34px;line-height:1.1}
+#chatL .cb.sys .tx{font-size:14px;font-weight:600;opacity:.75}
+#chatL .cb.vn{pointer-events:auto}#chatL .cb .vnr{display:flex;align-items:center;gap:7px;padding-top:2px}
+#chatL .cb.out{opacity:0}
+#chatL .cb.bb{animation:cbPop .38s cubic-bezier(.18,1.6,.4,1);transition:opacity .35s,top .25s ease-out}
+#chatL .cb.bb.me{background:#ffd66b;color:#1c1410;border-radius:22px 22px 6px 22px;padding:7px 15px}
+#chatL .cb.bb.me .tx{font-size:17px}#chatL .cb.bb.me .em{font-size:30px}
+#chatL .cb.bb.op{border-radius:22px 22px 22px 6px}
+#chatL .cb.typ{padding:8px 14px}#chatL .cb .dots{display:flex;gap:5px;padding:4px 2px}#chatL .cb .dots i{width:8px;height:8px;border-radius:50%;background:#1c1410;animation:cbDot 1s ease-in-out infinite}#chatL .cb .dots i:nth-child(2){animation-delay:.15s}#chatL .cb .dots i:nth-child(3){animation-delay:.3s}
+@keyframes cbPop{0%{opacity:0;transform:scale(.3) rotate(-4deg)}60%{opacity:1;transform:scale(1.08) rotate(1deg)}100%{transform:scale(1)}}
+#chatL .cb.bb.op{pointer-events:auto;cursor:pointer}#chatL .cb.bb.op .tx{font-size:16px}#chatL .cb.bb.op .em{font-size:30px}
+#chatL .cb.bb.op.old.out,#chatL .cb.bb.out{opacity:0}
+#chatL .cb.bb.op.old{opacity:.5;transform:scale(.94);transform-origin:0 100%;transition:opacity .3s,transform .3s,top .25s ease-out}
+#chatL .cb.bb.me{pointer-events:none;animation:cbRise 2.9s ease-out forwards}#chatL .cb.bb.me .tx{font-size:15px}#chatL .cb.bb.me .em{font-size:26px}
+@keyframes cbRise{0%{opacity:0;transform:translateY(8px) scale(.5)}12%{opacity:1;transform:translateY(0) scale(1.06)}20%{transform:scale(1)}70%{opacity:1;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-30px)}}
+@keyframes cbDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.chatp .cpc{flex:none;font:700 11px system-ui;opacity:.55;min-width:16px;text-align:right}.chatp .cpc.lo{color:#ffd66b;opacity:1}
+/* chat panel in the promo-video look: soft dark glass, cream field, yellow send */
+.chatp{background:rgba(28,8,10,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(251,245,232,.14);border-radius:20px}
+.chatp .cpr button{background:#fbf5e8;color:#1c1410;border:0;box-shadow:0 2px 6px #0005}
+.chatp .cpr button.ce{background:rgba(251,245,232,.16);box-shadow:none}
+.chatp input{background:#fbf5e8;color:#1c1410;border:0;font-weight:600}.chatp input::placeholder{color:#1c141088}
+.chatp .cps{background:#ffd66b;color:#1c1410}
+.chatp .cpc{font:800 12px system-ui;opacity:.85}.chatp .cpc.lo{color:#ffd66b}.chatp .cpc[hidden]{display:none}
+
+@keyframes cbIn{from{opacity:0;transform:scale(.6)}}
 .cvp{width:22px;height:22px;border-radius:50%;border:0;background:#b3262b;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}.cvp svg{width:11px;height:11px}
-.cwv{display:inline-flex;gap:2px;align-items:center;height:14px}.cwv b{width:2px;background:#fff;border-radius:1px}.cl.pl .cwv b{animation:cwv .6s ease-in-out infinite alternate}.cl.pl .cwv b:nth-child(2n){animation-delay:.3s}@keyframes cwv{to{transform:scaleY(.4)}}
+.cwv{display:inline-flex;gap:2px;align-items:center;height:16px}.cwv b{width:3px;background:#b3262b;border-radius:1px}.cb.pl .cwv b{animation:cwv .6s ease-in-out infinite alternate}.cb.pl .cwv b:nth-child(2n){animation-delay:.3s}@keyframes cwv{to{transform:scaleY(.4)}}
 .cdu{font-size:11px;opacity:.7}
 #chatR{position:fixed;z-index:12;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,4,6,.85);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 8px 24px #0009;font:600 13px system-ui;width:210px;pointer-events:none}
 #chatR i{width:54px;height:54px;margin:6px auto;border-radius:50%;background:#d8343a;display:grid;place-items:center;animation:crP 1s ease-in-out infinite alternate}#chatR i svg{width:26px;height:26px}
@@ -1023,7 +1049,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.onli
 
 /* ---------- in-match chat (online only): emotes, quick lines, short text, 5 s voice notes; sent peer to peer over the room's realtime channel, nothing is stored ---------- */
 const CH={E:['👍','😂','😱','😤','🙏','🎉'],
- Q:[['Bagus!','Nice!'],['Hati-hati 😏','Watch out 😏'],['Ayo cepat~','Hurry up~'],['Koi-Koi!','Koi-Koi!'],['Hampir!','So close!'],['GG 🙇','GG 🙇']],
+ Q:[['Terlalu gampang 😂','Too easy 😂'],['Dadah 👋','Bye bye 👋'],['Hoki doang 😏','Just lucky 😏'],['Ampun 😭','Have mercy 😭'],['Sekali lagi!','One more!'],['GG 🙇','GG 🙇']],
  IC:{chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>',
  send:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20 21 12 3 4v6l12 2-12 2z"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
@@ -1031,6 +1057,9 @@ const CH={E:['👍','😂','😱','😤','🙏','🎉'],
  stop:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'},
  last:0,lastV:0,unread:0};
 const chL=(id,en)=>MEN()?en:id;
+const CHB=()=>true;
+/* tell the opponent you are typing (at most every 2.5 s); they see a bubble with bouncing dots */
+function chTyping(){const g=G;if(!g||!g.online||!g.chan||!chFull())return;const now=Date.now();if(now-(CH.typ||0)<2500)return;CH.typ=now;try{g.chan.send({type:'broadcast',event:'chat',payload:{t:'typ'}})}catch(e){}}
 const chMuted=()=>!!(window.HPO_SET&&HPO_SET.get().chatOff);
 /* strangers (Ranked/Arena) only get emotes and quick lines; typing and voice notes are for friend rooms */
 const chFull=()=>!!(G&&G.online&&G.view&&!G.view.ranked&&!G.view.arena);
@@ -1039,8 +1068,8 @@ function chMuteIc(){const h=$('#chatH'),m=chMuted();h.classList.toggle('on',m);h
 function chBadge(){const c=$('#chatB .cnt');c.hidden=!CH.unread;$('#chatB').classList.toggle('new',!!CH.unread);c.textContent=CH.unread>9?'9+':CH.unread}
 function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
  p.innerHTML=`<div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
- <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="60" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}</div>`;
- const f=p.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,60);if(s&&chSend({t:'x',s})){i.value=''}};
+ <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="40" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><span class="cpc" hidden>40</span><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}</div>`;
+ const f=p.querySelector('form');if(f){const inp=f.querySelector('input'),cc=f.querySelector('.cpc');inp.oninput=()=>{const n=40-inp.value.length;cc.textContent=n;cc.hidden=n>15;cc.classList.toggle('lo',n<=8);chTyping()}}if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(s&&chSend({t:'x',s})){i.value=''}};
  const v=p.querySelector('.cpv');if(v)chMicBind(v)}
 function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;CH.unread=0;chBadge()}else p.hidden=true}
 function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
@@ -1051,22 +1080,40 @@ function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=
  /* a bot opponent sometimes answers with an emote */
  if(g.view&&g.view.bot&&Math.random()<.45)setTimeout(()=>{if(G===g)chShowMsg({t:'e',i:[0,1,3,4][Math.floor(Math.random()*4)]},false)},1200+Math.random()*1500);
  return true}
-function chRecv(p){const g=G;if(!g||!g.online||!p)return;const m={};
+function chRecv(p){const g=G;if(!g||!g.online||!p)return;if(p.t==='typ'){if(!chMuted()&&CHB())chLog('<span class="dots"><i></i><i></i><i></i></span>','typ',3200,false);return}const m={};
  if(p.t==='e'&&CH.E[p.i|0])m.t='e',m.i=p.i|0;else if(p.t==='q'&&CH.Q[p.i|0])m.t='q',m.i=p.i|0;
- else if(p.t==='x'&&typeof p.s==='string'&&chFull())m.t='x',m.s=p.s.slice(0,60);
+ else if(p.t==='x'&&typeof p.s==='string'&&chFull())m.t='x',m.s=p.s.slice(0,40);
  else if(p.t==='v'&&typeof p.a==='string'&&p.a.length<400000&&chFull())m.t='v',m.a=p.a,m.m=String(p.m||'audio/mp4').slice(0,40),m.d=Math.min(6,+p.d||0);else return;
  if($('#chatP').hidden){CH.unread++;chBadge()}if(chMuted())return;SND.play('tap');chShowMsg(m,false)}
-/* messages go to a small see-through log above your name bar (like a MOBA chat), each line fades after a few seconds */
-function chLog(html,cls,ms){const L=$('#chatL'),anc=$('#scM');if(!anc)return null;const d=document.createElement('div');d.className='cl'+(cls?' '+cls:'');d.innerHTML=html;L.appendChild(d);
- while(L.children.length>4)L.firstChild.remove();chPlace();setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},400)},ms||6000);return d}
-function chPlace(){const L=$('#chatL'),anc=$('#scM');if(!anc||!L.children.length)return;const r=anc.getBoundingClientRect();L.style.right=Math.max(6,document.documentElement.clientWidth-r.right)+'px';L.style.maxWidth=Math.max(200,r.width*.8)+'px';L.style.top=Math.max(50,r.top-L.offsetHeight-8)+'px'}
-function chToast(s){chLog(`<i>${esc(s)}</i>`,'sys',1800)}
-function chShowMsg(m,mine){const who=`<b class="${mine?'me':'op'}">${mine?chL('Kamu','You'):esc(G&&G.ai?G.ai.s:'')}:</b> `;
- if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`);return}
- if(m.t==='q'||m.t==='x'){chLog(who+esc(m.t==='q'?chL(...CH.Q[m.i]):m.s));return}
+/* each message pops up as a cream speech balloon over the sender's name bar (opponent: top-left of their bar, you: top-right of yours), newest replaces the last */
+function chLog(html,cls,ms,mine){const L=$('#chatL'),anc=$(mine?'#scM':'#scO');if(!anc)return null;const B=CHB(),side=mine?'me':'op';
+ if(!B)L.querySelectorAll('.cb.'+side).forEach(x=>x.remove());
+ else if(mine)L.querySelectorAll('.cb.me').forEach(x=>x.remove());/* style B: my own line is one small bubble that floats up from the chat button */
+ else{L.querySelectorAll('.cb.typ.op').forEach(x=>x.remove());if(cls==='typ'&&L.querySelector('.cb.op:not(.out)'))return null}
+ const d=document.createElement('div');d.className='cb '+side+(B?' bb':'')+(cls?' '+cls:'');d.innerHTML=(B&&mine?html.replace(/<small>.*?<\/small>/,''):html);L.appendChild(d);
+ if(B&&!mine){const st=[...L.querySelectorAll('.cb.op:not(.out)')];while(st.length>2)st.shift().remove();
+  if(cls!=='vn')d.onclick=()=>{clearTimeout(d._t);d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},350)}}
+ chPlace();if(B&&mine){setTimeout(()=>{d.remove()},3000);return d}
+ clearTimeout(d._t);d._t=setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},350)},ms||(cls==='vn'?9000:B?4000:4500));return d}
+function chPlaceOne(d,anc,mine){const r=anc.getBoundingClientRect(),vw=document.documentElement.clientWidth;d.style.maxWidth=Math.min(300,r.width*.72)+'px';
+ if(mine){d.style.right=Math.max(6,vw-r.right+8)+'px';d.style.left='auto'}else{d.style.left=Math.max(6,r.left+8)+'px';d.style.right='auto'}d.style.top=Math.max(50,r.top+r.height*.45-d.offsetHeight)+'px'}
+function chPlace(){const L=$('#chatL');if(!CHB()){L.querySelectorAll('.cb').forEach(d=>{const mine=d.classList.contains('me'),anc=$(mine?'#scM':'#scO');if(anc)chPlaceOne(d,anc,mine)});return}
+ const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth;
+ /* both sides sit above the opponent's name bar, over their face-down hand: opponent left (up to 2, newest at the bottom, the older one faded), me right (one bubble that floats up and fades) */
+ const mw=Math.min(280,r.width*.62)+'px',mw2=Math.min(240,r.width*.56)+'px';
+ /* opponent bubbles sit left-aligned and dip into the top edge of their bar, stopping just above the name text */
+ const nm=o.querySelector('.nm'),nt=nm?nm.getBoundingClientRect().top:r.top,oL=Math.max(6,r.left+8),omw=mw;
+ let y=Math.max(r.top+2,nt-1),oTop=y,oR=0;const ops=[...L.querySelectorAll('.cb.op')].reverse();
+ ops.forEach((d,k)=>{d.style.maxWidth=omw;d.style.left=oL+'px';d.style.right='auto';d.classList.toggle('old',k>0&&!d.classList.contains('out'));y-=d.offsetHeight;oTop=Math.max(50,y);d.style.top=oTop+'px';oR=Math.max(oR,oL+d.offsetWidth);y-=6});
+ const m=L.querySelector('.cb.me');if(m){const rt=Math.max(6,vw-r.right+8);m.style.maxWidth=mw2;m.style.right=rt+'px';m.style.left='auto';
+  let t=r.top-4-m.offsetHeight;/* stay clear of the coin count on the right of the bar */if(ops.length&&vw-rt-m.offsetWidth<oR+6)t=Math.min(t,oTop-8-m.offsetHeight);m.style.top=Math.max(50,t)+'px'}}
+function chToast(s){chLog(`<span class="tx">${esc(s)}</span>`,'sys',1800,true)}
+function chShowMsg(m,mine){const who=`<small>${mine?chL('Kamu','You'):esc(G&&G.ai?G.ai.s:'')}</small>`;
+ if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`,'emo',0,mine);return}
+ if(m.t==='q'||m.t==='x'){chLog(who+`<span class="tx">${esc(m.t==='q'?chL(...CH.Q[m.i]):m.s)}</span>`,'',0,mine);return}
  if(m.t==='v'){let url=null;try{const bin=atob(m.a),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);url=URL.createObjectURL(new Blob([u],{type:m.m}))}catch(e){return}
   let w='';for(let i=0;i<12;i++)w+=`<b style="height:${4+Math.round(Math.abs(Math.sin(i*1.7+m.a.length))*9)}px"></b>`;
-  const d=chLog(who+`<button type="button" class="cvp" aria-label="${chL('Putar','Play')}">${CH.IC.play}</button><span class="cwv">${w}</span> <span class="cdu">0:0${Math.max(1,Math.round(m.d))}</span>`,'vn',10000);if(!d){URL.revokeObjectURL(url);return}
+  const d=chLog(who+`<span class="vnr"><button type="button" class="cvp" aria-label="${chL('Putar','Play')}">${CH.IC.play}</button><span class="cwv">${w}</span><span class="cdu">0:0${Math.max(1,Math.round(m.d))}</span></span>`,'vn',0,mine);if(!d){URL.revokeObjectURL(url);return}
   const au=new Audio(url),bt=d.querySelector('button');au.onended=()=>{bt.innerHTML=CH.IC.play;d.classList.remove('pl')};
   bt.onclick=e=>{e.stopPropagation();if(au.paused){au.currentTime=0;au.play().then(()=>{bt.innerHTML=CH.IC.stop;d.classList.add('pl')}).catch(()=>{})}else{au.pause();au.onended()}};
   if(!mine)bt.click();setTimeout(()=>URL.revokeObjectURL(url),12000)}}
