@@ -692,7 +692,7 @@ html[lang=en] .kp.off .tile::before{content:"🔒 Sign in first"}
 .hkm{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}.hkm[hidden]{display:none}
 .hkm table{width:100%;border-collapse:collapse;font-size:14px}.hkm td{padding:7px 4px;border-bottom:1px solid #1c141018;vertical-align:top}.hkm td.n{text-align:right;font-weight:700;white-space:nowrap}.hkm td small{display:block;opacity:.7}
 .hkm .mb{display:grid;gap:8px;margin-top:12px}.hkm .mb button{min-height:48px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font-weight:700}.hkm .mb button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
-</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js"></script><script src="oya.js"></script><script src="pixel.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js"></script><script src="oya.js"></script><script src="pixel.js"></script><script src="install.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
  in an off-screen box so the browser does not drop them before they are needed */
  const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
  for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
@@ -1015,7 +1015,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
   const t=Date.now();e.forEach(x=>{x.a=Math.max(0,Math.round((t-x.t)/1000));delete x.t});
   try{fetch(SBU,{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json'},body:JSON.stringify({p:{c,e}})}).catch(()=>{})}catch(err){}
   if(Q.length)tm=setTimeout(flush,1000)};
- window.KK_SINK=ev=>{if(window.HPO_PX)HPO_PX.ev(ev);if(!ev||!ev.name||SKIP[ev.name])return;const{name,t,view,...d}=ev;ls.set('hpo-sess',{id:sid,t:Date.now()});
+ window.KK_SINK=ev=>{if(window.HPO_PX)HPO_PX.ev(ev);if(window.HPO_PWA)HPO_PWA.ev(ev);if(!ev||!ev.name||SKIP[ev.name])return;const{name,t,view,...d}=ev;ls.set('hpo-sess',{id:sid,t:Date.now()});
   Q.push({n:String(name).slice(0,32),t:t||Date.now(),w:name==='view'?ev.view:undefined,d});if(Q.length>=20)flush();else if(!tm)tm=setTimeout(flush,8000)};
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});addEventListener('pagehide',flush);
  /* a new session after 30 idle minutes, also when the app comes back from the background */
@@ -2283,7 +2283,7 @@ function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:
   const to=pv&&!GAME[pv]&&VNAME[pv]?pv:null;bk.setAttribute('href',to?'#'+to:bk.dataset.h);bk.textContent=to?'← '+VNAME[to]:bk.dataset.t}}
  $('#toMenu').hidden=v==='menu';document.body.classList.toggle('home',v==='menu');
  if(FR)FR.setStatus(play?'playing':'online');if(!play){if(window.HPO_SND)HPO_SND.bgm(false);/* the game page stays loaded in the background: halt its match */try{const w=frame.contentWindow;if(w&&w.__kkStop)w.__kkStop()}catch(e){}}document.body.classList.toggle('inchat',v==='chat');if(v!=='chat')CH={id:null,msgs:[],duel:false};
- if(v!=='ranked'&&RQ.on)rkStop();if(v!=='arena'&&AQ.on)arStop();if(R[v])R[v]();if(!play)scrollTo(0,0);track('view',{view:v})}
+ if(v!=='ranked'&&RQ.on)rkStop();if(v!=='arena'&&AQ.on)arStop();if(R[v])R[v]();if(v==='menu'&&window.HPO_PWA)HPO_PWA.menu();if(!play)scrollTo(0,0);track('view',{view:v})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(b&&window.HPO_I18N)HPO_I18N.set(b.dataset.lang)});
 addEventListener('hashchange',route);let lt=0,lto=0;function showLoad(){const l=$('#load');l.classList.remove('off');lt=Date.now();clearTimeout(lto);const b=document.getElementById('lbar');if(b)b.style.width=(window.__kkPre||0)+'%';lto=setTimeout(hideLoad,20000)}
 /* the game page waits for 'shown' before dealing, so no card is dealt (or heard) under the loading screen */
