@@ -1380,12 +1380,16 @@ setInterval(()=>{const g=G,T=$('#ninT'),V=$('#ninV'),v=g&&g.online&&g.view,off=(
  if(c<=0&&mine){SND.vib(60);if(g.koiOut)g.koiOut();else{busy=true;g.sel=null;g.choose=null;setMsg(chL('Terlambat!','Too late!'));show()}}
  if(!mine&&!run)return off();
  if(!mine&&c>0)return off(); /* already played, waiting for the server */
- const s=Math.max(0,Math.ceil(c/1000)),low=c<3000,koi=!$('#modal').hidden||!$('#kbar').hidden;T.hidden=false;T.classList.toggle('low',low);
- T.querySelector('b').textContent=s;T.querySelector('.p').style.strokeDashoffset=100-Math.max(0,Math.min(100,c/v.nin.full[0]*100));ninPlace(T,koi||!!g.choose);
+ const s=Math.max(0,Math.ceil(c/1000)),low=c<3000;T.hidden=false;T.classList.toggle('low',low);
+ T.querySelector('b').textContent=s;T.querySelector('.p').style.strokeDashoffset=100-Math.max(0,Math.min(100,c/v.nin.full[0]*100));ninPlace(T,g);
  V.hidden=!low;if(low&&c>0&&now-ninBeat>(c>2000?640:c>1000?450:300)){ninBeat=now;SND.play('heart');SND.vib(25);
   if(!RM.matches){T.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.25},{transform:'scale(1)'}],{duration:280});V.animate([{opacity:.25},{opacity:.8,offset:.25},{opacity:.25}],{duration:300,fill:'forwards'})}else V.style.opacity=.4}},80);
-function ninPlace(T,koi){if(koi){T.style.left=(innerWidth/2-26)+'px';T.style.top='calc(8px + env(safe-area-inset-top))';return}
- const r=$('#deck').getBoundingClientRect();T.style.left=Math.max(6,r.left+r.width/2-26)+'px';T.style.top=(r.bottom-60)+'px'}
+/* under the deck; while picking for the drawn card (it lies there) beside the opponent's hand; above the Stop / Koi-Koi dialog. Never on the header. */
+function ninPlace(T,g){const box=$('#modal').hidden?null:$('#modal .box');let x,y;
+ if(box){const b=box.getBoundingClientRect();x=b.left+b.width/2-26;y=Math.max(8,b.top-60)}
+ else if(g.choose){const o=$('#opp .backs').getBoundingClientRect(),m=$('#opp').getBoundingClientRect();x=m.right-52;y=o.top+o.height/2-26}
+ else{const r=$('#deck').getBoundingClientRect();x=Math.max(6,r.left+r.width/2-26);y=r.bottom-60}
+ T.style.left=x+'px';T.style.top=y+'px'}
 /* ranked emblems + the tier change scene after a ranked match */
 const RKIMG=t=>`<img src="ranks/${t}.webp" alt="" draggable="false">`;
 const RKQ=['','Pedangmu mulai diperhitungkan.','Kini kamu layak mengajar di dojo.','Sedikit pemain yang sampai sejauh ini.','Namamu kini legenda di dojo mana pun.'];
