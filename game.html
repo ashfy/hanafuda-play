@@ -496,11 +496,11 @@ const EMB=window.parent!==window;let ENTRY='';
 /* sound & settings: audio lives in the parent page when embedded (it already has the user's tap) */
 /* use the parent's engine when it is already playing (desktop/Android); otherwise (e.g. iOS, where a tap in this frame
    may not unlock the parent's audio) fall back to this frame's own engine */
-const SND=(()=>{const L=window.HPO_SND||{play(){},vib(){},bgm(){},panel(){},unlock(){},running:()=>false};let P=null;try{if(EMB)P=window.parent.HPO_SND||null}catch(e){}
+const SND=(()=>{const L=window.HPO_SND||{play(){},vib(){},bgm(){},koi(){},panel(){},unlock(){},running:()=>false};let P=null;try{if(EMB)P=window.parent.HPO_SND||null}catch(e){}
  let want=false;const eng=()=>P&&P.running&&P.running()?P:(L.running&&L.running()?L:(P||L));
  const sync=()=>{const e=eng();[P,L].forEach(x=>{if(x)x.bgm(x===e&&want)})};
  return{play:(...a)=>IDLE?0:eng().play(...a),playArg:(...a)=>!IDLE&&eng().playArg&&eng().playArg(...a),playYaku:(...a)=>!IDLE&&eng().playYaku&&eng().playYaku(...a),vib:(...a)=>L.vib(...a),panel:(...a)=>(P||L).panel(...a),
-  bgm:on=>{want=!!on;sync()},unlock:()=>{try{P&&P.unlock()}catch(e){}if(!(P&&P.running&&P.running()))L.unlock();setTimeout(sync,60)}}})();
+  bgm:on=>{want=!!on;sync()},koi:on=>{[P,L].forEach(x=>{try{x&&x.koi&&x.koi(on)}catch(e){}})},unlock:()=>{try{P&&P.unlock()}catch(e){}if(!(P&&P.running&&P.running()))L.unlock();setTimeout(sync,60)}}})();
 const SETS=(()=>{try{return window.parent!==window&&window.parent.HPO_SET}catch(e){}})()||window.HPO_SET||{get:()=>({hint:true}),speed:()=>1,on(){}};
 const SPD=()=>SETS.speed();
 const applySet=()=>document.body.classList.toggle('nohint',SETS.get().hint===false);
@@ -557,7 +557,7 @@ function victory(kind,title,sub,coins){const v=$('#vict');if(!v)return Promise.r
  else if(kind==='lose')SND.play('lose',.45*D);
  if(coins!=null){const b=v.querySelector('.vcoin b'),t0=performance.now()+650*D,dur=900;const step=n=>{const k=Math.max(0,Math.min(1,(n-t0)/dur));b.textContent=Math.round(coins*(1-Math.pow(1-k,3)));if(k<1&&!v.hidden)requestAnimationFrame(step)};requestAnimationFrame(step)}
  return new Promise(r=>{let done=false;const end=()=>{if(done)return;done=true;v.hidden=true;v.innerHTML='';v.onclick=null;r()};v.onclick=end;setTimeout(end,(kind==='win'?3200:2600)*D)})}
-function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD();const sn=BSND[big];if(sn){SND.play(sn);if(sn==='win'||sn==='yaku')SND.vib(sn==='win'?[40,60,40]:30);}
+function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD();const sn=BSND[big];if(big==='こいこい')SND.koi(true);if(sn){SND.play(sn);if(sn==='win'||sn==='yaku')SND.vib(sn==='win'?[40,60,40]:30);}
  if(cards&&cards.length){const n=cards.length,w=40,st=n>1?Math.min(w+5,(Math.min(innerWidth-80,320)-w)/(n-1)):0;
   row=`<p class="bcards">${cards.map((c,k)=>`<img src="${faceOf(c)}" alt="" style="margin-left:${k?(st-w).toFixed(1):0}px;animation-delay:${180+Math.min(k,12)*60}ms">`).join('')}</p>`}
  b.innerHTML=`<div><b>${big}</b>${row}<span>${small}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');return wait(ms).then(()=>b.classList.remove('on'))}
@@ -613,7 +613,7 @@ async function gather(){const pile=$('#pile');if(!pile||RM.matches)return;const 
 /* undian Oya sebelum ronde 1 (oya.js); g.dealer sudah ditentukan */
 function oyaDraw(g,seed,auto){if(!window.HPO_OYA||RU&&!RU.und)return Promise.resolve();
  return HPO_OYA.draw({seed,winner:g.dealer,names:[MEN()?'You':'Kamu',g.ai.s],auto,face:c=>FACE(c),back:(BACK.match(/src="([^"]+)"/)||[])[1]||'cards/back.webp',speed:SPD(),play:n=>SND.play(n),alive:()=>G===g})}
-async function nextRound(){const g=G;g.round++;const und=g.round===1&&!g.tut&&!!window.HPO_OYA&&!(RU&&!RU.und);g.oyaHide=und;g.sawStop=false;let d;g.fast=false;
+async function nextRound(){const g=G;SND.koi(false);g.round++;const und=g.round===1&&!g.tut&&!!window.HPO_OYA&&!(RU&&!RU.und);g.oyaHide=und;g.sawStop=false;let d;g.fast=false;
  if(g.tut)d=tutDeck();else do{d=shuffle(DECK.slice())}while(d.slice(16,24).some((c,i,a)=>a.filter(x=>x.m===c.m).length===4));
  busy=true;
  /* empty the table first (no gathering animation), then deal */
@@ -804,7 +804,7 @@ async function askKoi0(g,tot){
   if(g!==G)return true;if(a!=='look')return a==='stop';
   const b=await koiBar(tot);if(g!==G)return true;if(b!=='back')return b==='stop'}}
 
-async function endRound(w,special){const g=G;if(g.tut)return tutEnd(w);busy=true;g.ended=true;g.sel=null;g.choose=null;show();let pts=0,pay=0,body='',notes=[],mults=[];
+async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return tutEnd(w);busy=true;g.ended=true;g.sel=null;g.choose=null;show();let pts=0,pay=0,body='',notes=[],mults=[];
  const d0=g.dealer;let oya6=false;if(w===null&&RU&&RU.draw6){w=g.dealer;special='Seri — Oya dapat 6 poin';g.instCards=[];oya6=true}
  if(w!==null){
   if(special){pts=6;body=`<ul class="yl"><li><span>${special}</span><b>6 poin</b></li></ul>${cg(g.instCards||[],'big')}`}
@@ -1280,7 +1280,7 @@ async function applyView(g,v){if(g!==G)return;
  if(v.phase==='over'&&v.final&&v.final.reason==='timeout'){busy=true;stopOnline();setFromView(g,v);show();const lost=v.final.winner===1;SND.play(lost?'lose':'win');await rankShow(v);if(g!==G)return;await arenaReward(v);if(g!==G)return;
   const pm=modal(`<h2>${lost?"Waktumu habis":`Waktu habis: ${g.ai.s}`}</h2><p>${lost?'Tabungan waktumu habis, pertandingan dihitung kalah.':'Kamu menang karena lawan kehabisan waktu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div>`);countRated();await pm;return toMenu(backTo(v))}
  const newRound=!prev||prev.round!==v.round||prev.phase==='waiting'||prev.phase==='over';
- if(newRound){g.last=[0,0];g.endDone=null;$('#modal').hidden=true;
+ if(newRound){SND.koi(false);g.last=[0,0];g.endDone=null;$('#modal').hidden=true;
   Object.assign(g,{hands:[[],[]],field:[],cap:[[],[]],koi:[0,0],lift:null,reveal:false,drawn:null,ended:false,deck:Array(48).fill(0),round:v.round,rounds:v.rounds,coins:v.coins.slice(),dealer:v.dealer,turn:-1});
   /* first round of a new match only (a rematch: the loser starts; after a reload mid-round: no draw). With a clock running it plays by itself. */
   RU=ruIn(v.ru);const drew=v.round===1&&(v.match||1)===1&&v.hand.length===8&&v.oppCount===8&&!v.last&&!!window.HPO_OYA&&!(RU&&!RU.und);
@@ -1301,7 +1301,7 @@ async function applyView(g,v){if(g!==G)return;
  if(v.phase==='choose'){if(v.pending&&v.pending.mine){busy=true;g.choose={m:DECK[v.pending.card].m,r:c=>{g.choose=null;show();sendAct({action:'choose',target:c.id})}};show()}return}
  if(v.phase==='decide'){if(v.decide&&v.decide.mine){const stop=await askKoi0(g,score(g.cap[0]));if(g!==G)return;if(stop)g.sawStop=g.round;await sendAct({action:'decide',stop})}return}
  if(v.phase==='roundEnd'||v.phase==='over')return onlineRoundEnd(g,v)}
-async function onlineRoundEnd(g,v){const r=v.result,w=r.winner,who=w===0?'Kamu':g.ai.s;busy=true;
+async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,who=w===0?'Kamu':g.ai.s;busy=true;
  if(g.endDone!==g.round){g.endDone=g.round;
   if(r.special){g.lift=new Set(r.cards||[]);if(w===1&&v.oppHand)g.reveal=true;show();await wait(1100);if(g!==G)return;await banner('手役',spName(r.special),1600,ids(r.cards))}
   else if(w!==null&&!(v.phase==='over'&&w===0&&v.coins[0]>v.coins[1]))await banner(w===0?'勝':'負',`${who} menang ronde ini · ${r.pay<0?'−'+(-r.pay):r.pay}文`,1100);

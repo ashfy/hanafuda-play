@@ -190,6 +190,8 @@ let style=null;
 const FILES={hanagoyomi:{name:'Hanagoyomi',src:'bgm/hanagoyomi-full.bin',gain:1.45},
  sakuya2:{name:'Sakuya2',src:'bgm/sakuya2-full.bin',gain:1.45},
  hanabi:{name:'Hanabi',src:'bgm/hanabi-full.bin',gain:1.3}};/* Hanabi = lagu Suno milik Zaenal (bukan PeriTune), -9 LUFS */
+/* Yatta (lagu Suno milik Zaenal): BGM tegang, main sejak Koi-Koi pertama di ronde sampai ronde selesai (loop kalau ronde masih lama) */
+const YATTA={name:'Yatta',src:'bgm/yatta-full.bin',gain:1.3,koi:1};let koiMode=false;
 const BK=['PllQ==','C2uODZ','jHs/KQ','8DrZoY'];let bkey=null;
 function bgmKey(){return bkey||(bkey=crypto.subtle.importKey('raw',Uint8Array.from(atob(BK.slice().reverse().join('')),c=>c.charCodeAt(0)),'AES-GCM',false,['decrypt']))}
 async function unlockBgm(ab){const b=new Uint8Array(ab);return crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},await bgmKey(),b.slice(12))}
@@ -200,15 +202,18 @@ try{lastPick=sessionStorage.getItem('hpo-bgm-last')}catch(e){}
 let fileSrc=null;const fileBufs={};
 function loadFile(F){if(fileBufs[F.src])return fileBufs[F.src];
  return fileBufs[F.src]=fetch(F.src).then(r=>{if(!r.ok)throw new Error('bgm');return r.arrayBuffer()}).then(unlockBgm).then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).catch(e=>{delete fileBufs[F.src];throw e})}
-function startFile(F,xfade){if(fileSrc&&!xfade)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||(fileSrc&&!xfade))return;if(xfade)stopFile(2.5);
+function startFile(F,xfade){if(fileSrc&&!xfade)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||(fileSrc&&!xfade)||!!F.koi!==koiMode||(fileSrc&&fileSrc.F===F))return;if(xfade)stopFile(2.5);
  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;/* whole song repeats if only one track / timer is late */
- const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,0);fileSrc={src,g,F};/* a decoded track is ~40MB: keep only the one playing */for(const k in fileBufs)if(k!==F.src)setTimeout(()=>{if(!fileSrc||fileSrc.F.src!==k)delete fileBufs[k]},4000);clearTimeout(nextTimer);if(S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},Math.max(5,buf.duration-.8)*1000)}).catch(()=>{})}
+ const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,0);fileSrc={src,g,F};/* a decoded track is ~40MB: keep only the one playing */for(const k in fileBufs)if(k!==F.src)setTimeout(()=>{if(!fileSrc||fileSrc.F.src!==k)delete fileBufs[k]},4000);clearTimeout(nextTimer);if(!F.koi&&S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},Math.max(5,buf.duration-.8)*1000)}).catch(()=>{})}
 function stopFile(fd=.6){clearTimeout(nextTimer);if(!fileSrc)return;const{src,g}=fileSrc;fileSrc=null;try{const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||1,t);g.gain.exponentialRampToValueAtTime(.0001,t+fd);src.stop(t+fd+.1)}catch(e){}}
-function startLoop(){if(!ctx||ctx.state!=='running')return;const rnd=S.bgmStyle==='random'||(!FILES[S.bgmStyle]&&!STYLES[S.bgmStyle]);const F=rnd?null:FILES[S.bgmStyle];if(rnd||F){if(fileSrc&&F&&fileSrc.F!==F)stopFile();if(!fileSrc)startFile(F||pickFile());return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
+function startLoop(){if(!ctx||ctx.state!=='running')return;if(koiMode){clearInterval(bgmTimer);bgmTimer=0;if(!fileSrc||!fileSrc.F.koi)startFile(YATTA,true);return}const rnd=S.bgmStyle==='random'||(!FILES[S.bgmStyle]&&!STYLES[S.bgmStyle]);const F=rnd?null:FILES[S.bgmStyle];if(rnd||F){if(fileSrc&&F&&fileSrc.F!==F)stopFile();if(!fileSrc)startFile(F||pickFile());return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
 function stopLoop(){clearInterval(bgmTimer);bgmTimer=0;stopFile()}
 function fill(until){const E=60/style.bpm/2;while(nextT<until){const i=step%8,bar=Math.floor(step/8);style.bar=bar;style.step(i,bar%8,nextT,E);nextT+=E;step++}}
 function sched(){if(!ctx||!bgmOn||!S.bgmOn||S.bgm<=0){stopLoop();return}if(style!==STYLES[S.bgmStyle]){stopLoop();startLoop();return}fill(ctx.currentTime+.5)}
-function bgm(on){bgmOn=!!on;if(bgmOn){ac();if(ctx&&ctx.state==='running')startLoop()}else stopLoop()}
+/* Koi-Koi BGM: on = switch to Yatta (stays on for the rest of the round), off = round over, back to a normal track */
+function koiBgm(on){on=!!on;if(on===koiMode)return;koiMode=on;if(!bgmOn||!ctx||ctx.state!=='running')return;
+ if(on){clearInterval(bgmTimer);bgmTimer=0;stopFile(.8);startFile(YATTA,true)}else{stopFile(1.2);startLoop()}}
+function bgm(on){bgmOn=!!on;if(!bgmOn)koiMode=false;if(bgmOn){ac();if(ctx&&ctx.state==='running')startLoop()}else stopLoop()}
 /* offline render (for previews): returns an AudioBuffer of `sec` seconds of the given style */
 async function renderFx(seq,sec=6){const O=new OfflineAudioContext(2,44100*sec,44100);const keep=[ctx,mBgm,mSfx,noiseBuf];
  ctx=O;const c=O.createDynamicsCompressor();c.threshold.value=-14;c.connect(O.destination);mSfx=O.createGain();mSfx.gain.value=.6;mSfx.connect(c);mBgm=mSfx;
@@ -242,5 +247,5 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   else if(b.dataset.lg){[window.top&&window.top.HPO_I18N,window.HPO_I18N].forEach(x=>{try{x&&x.set(b.dataset.lg)}catch(err){}});play('tap');setTimeout(draw,30)}};
  draw();return draw}
 
-window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playArg:(n,a)=>{play._arg=a;play(n)},playYaku,vib,bgm,unlock,panel,render,renderFx,styles:()=>Object.entries({...FILES,...STYLES}).map(([k,v])=>[k,v.name])};
+window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playArg:(n,a)=>{play._arg=a;play(n)},playYaku,vib,bgm,koi:koiBgm,unlock,panel,render,renderFx,styles:()=>Object.entries({...FILES,...STYLES}).map(([k,v])=>[k,v.name])};
 })();
