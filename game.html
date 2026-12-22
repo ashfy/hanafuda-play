@@ -440,8 +440,8 @@ const KAI=12,KE=6,kaiMonths=j=>Math.min(12,2*(j+1)),MON3=m=>MON[m].slice(0,3),ka
 const PALACE=[.15,.3,.45,.6,.75,.9];
 const KAISAR={k:'皇',img:'sensei/kaisar.webp',n:'Istana Kaisar',s:'Kaisar Hanafuda',t:'Penguasa istana 48 kartu',
  q:'Di istanaku, setiap kartu dilukis dalam gaya Ukiyo-e.',
- qs:'Jadi kau yang menaklukkan dua belas dojo. Di istanaku, keempat puluh delapan kartu dilukis dalam gaya Ukiyo-e. Phoenix paulownia dan bangau istana sudah menunggumu.',
- qw:'Bangau istana kini terbang untukmu. Terimalah hadiahku, Master.',ql:'Istana ini belum milikmu. Kembalilah lebih kuat.',qk:'Kaisar tidak pernah berhenti. Koi-Koi!'};
+ qs:'Jadi kau yang menaklukkan dua belas dojo dan keenam pengawalku. Kini keempat puluh delapan kartu Ukiyo-e ada di mejaku. Kalahkan aku, dan Bangau Kaisar jadi milikmu.',
+ qw:'Bangau Kaisar kini terbang untukmu. Terimalah hadiahku, Master.',ql:'Istana ini belum milikmu. Kembalilah lebih kuat.',qk:'Kaisar tidak pernah berhenti. Koi-Koi!'};
 KAISAR.matches=[
  ['Kuro','Pengawal gerbang pinus','B','Pinus dan plum di gerbang istana sudah berganti lukisan Ukiyo-e. Lihat baik-baik sebelum kau kalah!'],
  ['Tsubame','Pengawal taman sakura','tan','Sakura dan wisteria istana mekar dalam lukisan Ukiyo-e. Indah, tapi berbahaya!'],
@@ -557,9 +557,9 @@ const MB3=['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','De
 function kaiProg(k,live){return `<div class="kprog"><b>Tema Ukiyo-e terbuka: ${k}/12 bulan</b><div class="matm">${MB3.map((b,i)=>`<span class="${i<k?'on':''}"><img src="${i<k?(live?FACE(i*4):kaiTh(i*4)):`cards/${i*4}.webp`}" alt="">${b}</span>`).join('')}</div><small>${k<12?`Kartu Jan–${MB3[k-1]} bertema Ukiyo-e di meja, milikmu dan lawan. Menangkan duel untuk membuka ${MB3[k]}–${MB3[k+1]}.`:'Semua 48 kartu bertema Ukiyo-e.'}</small></div>`}
 /* before each palace duel: open its Ukiyo-e months, then the guard (or the Emperor) shows the two new ones */
 async function kaiIntro(d,j){SND.play('koi',.5);const H=window.HPO_THEME,n=H&&H.showcase?await Promise.race([H.showcase(kaiMonths(j)),wait(8000).then(()=>0)]):0;
- const sk=n?kaiProg(kaiMonths(j),true)
+ const sk=n?(j>=KE?`<p class="note">Semua 48 kartu bertema Ukiyo-e. Hadiah: skin Bangau Kaisar.</p>`:kaiProg(kaiMonths(j),true))
   :`<p class="note">Tema Ukiyo-e istana hanya tampil kalau kamu masuk dengan Google dan progres Story sudah tersinkron. Duel tetap bisa dimainkan dengan kartu biasa.</p>`;
- await modal(`<div class="intro">${d.img?`<img src="${d.img}" alt="">`:`<span class="kseal big">${d.k}</span>`}<div class="bub"><b>${d.s}</b><p>“${d.qs}”</p></div></div>${sk}<div class="row"><button data-act="go" class="pri">Mulai bertanding</button></div>`)}
+ await modal(`<div class="intro">${d.img?`<img src="${d.img}" alt="">`:`<span class="kseal big">${d.k}</span>`}<div class="bub"><b>${d.s}</b><p>“${d.qs}”</p></div></div>${sk}<div class="row"><button data-act="go" class="pri">Mulai bertanding</button></div>`,true)}
 const FL=[['Mudah',.3,.35],['Sedang',.65,.45],['Sulit',1,.45]];
 function freeAI(lv,r,c,tl){return{...FREE,tl:tl||0,d:FL[lv][1],koi:FL[lv][2],r,c:c||coinsFor(r),s:'Lawan ('+FL[lv][0]+')',n:'Main bebas'}}
 async function openFree(){let lv=1,r=6,c=30;const L=FL;
@@ -570,7 +570,7 @@ async function openFree(){let lv=1,r=6,c=30;const L=FL;
 
 function startMatch(d,i,j=0){RU=i<0?d.ru||null:null;SND.bgm(true);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
 /* the sensei says a few words before the match starts */
-async function senseiSay(d,line,btn){await modal(`<div class="intro"><img src="${d.img}" alt=""><div class="bub"><b>${d.s}</b><p>“${line}”</p></div></div><div class="row"><button data-act="go" class="pri">${btn}</button></div>`)}
+async function senseiSay(d,line,btn){await modal(`<div class="intro"><img src="${d.img}" alt=""><div class="bub"><b>${d.s}</b><p>“${line}”</p></div></div><div class="row"><button data-act="go" class="pri">${btn}</button></div>`,true)}
 function senseiIntro(d){SND.play('koi',.5);return senseiSay(d,d.qs,'Mulai bertanding')}
 
 const pause=ms=>wait((G&&G.fast?ms*.15:ms)*SPD());
@@ -828,7 +828,7 @@ async function kaiEnd(g,won,diff,bk,why){const j=g.mj||0,K=KAISAR,emp=j===KE,was
  if(won&&emp&&!wasDone&&window.HPO_ON&&HPO_ON.push)HPO_ON.push().then(()=>window.HPO_THEME&&HPO_THEME.refresh()).catch(()=>{});
  const first=won&&emp&&!wasDone;if(first)track('kaisar_done',{});
  await victory(won?'win':diff<0?'lose':'draw',won?(emp?'Istana Kaisar ditaklukkan!':'Kamu menang!'):diff<0?`${g.ai.short} menang`:'Seri',won?(emp?'':`${g.ai.s} dikalahkan`):'Coba lagi, kamu pasti bisa.',g.coins[0]);if(g!==G)return;
- if(emp){await modal(`<div class="intro"><img src="${K.img}" alt=""><div class="bub"><b>${K.s}</b><p>“${won?K.qw:K.ql}”</p></div></div><div class="row"><button data-act="go" class="pri">Lanjut</button></div>`);if(g!==G)return}
+ if(emp){await modal(`<div class="intro"><img src="${K.img}" alt=""><div class="bub"><b>${K.s}</b><p>“${won?K.qw:K.ql}”</p></div></div><div class="row"><button data-act="go" class="pri">Lanjut</button></div>`,true);if(g!==G)return}
  if(first&&window.HPO_REWARD){await HPO_REWARD.show([{imgs:[kaiSkin],big:true,tag:['🎁 SKIN SPESIAL','🎁 SPECIAL SKIN'],t:['Skin Bangau Kaisar!',"Emperor's Crane skin!"],s:['Hanya untuk penakluk Istana Kaisar. Dipakai bersama tema Ukiyo-e.','Only for those who conquer the palace. Worn with the Ukiyo-e theme.']}]);if(g!==G)return}
  const nextAct=`<button data-act="list" class="pri">Kembali ke Istana</button>`;
  const rw=won&&emp?`<div class="reward kair"><img src="${kaiSkin}" alt=""><span><b>${first?'Hadiah: ':''}Skin Bangau Kaisar</b><br>${first?'Skin ini jadi milikmu dan dipakai saat tema Ukiyo-e aktif. Lihat di Koleksi › Tema & skin.':'Sudah milikmu. Lihat di Koleksi › Tema & skin.'}</span></div>`:'';
