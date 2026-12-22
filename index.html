@@ -555,7 +555,7 @@ body.playing main,body.playing footer{display:none}
 
 /* continue-story card sits in the hero: under the title on phones, in place of the card fan on desktop */
 .hero .top .rs2{margin:0;grid-column:1/-1}
-@media(min-width:760px) and (max-width:999px){.hero .top{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:center}.hero .top>div:first-child{grid-column:1;grid-row:1}.hero .top .fan{grid-column:2;grid-row:1/3;order:0;align-self:center}.hero .top .rs2{grid-column:1;grid-row:2}.hero .top .rs2[hidden]{display:none}.hero .top .rs2>div{min-width:0}}
+@media(min-width:760px) and (max-width:999px){.hero .top{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:center}.hero .top>div:first-child{grid-column:1;grid-row:1}.hero .top .fan{grid-column:2;grid-row:1/3;order:0;align-self:center}.hero .top .rs2{grid-column:1;grid-row:2}.hero .top .rs2[hidden]{display:none}.hero .top .rs2>div{min-width:0}.hero .top .rs2>div:not(.rbtn){flex:1 1 calc(100% - 60px)}.hero .top .rs2 .rbtn{flex:1 1 100%}}
 @media(min-width:1000px){.hero .top{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:14px;align-items:center}.hero .top>div:first-child{grid-column:1/4;grid-row:1}.hero .top .fan{grid-column:4;grid-row:1/3;align-self:center}.hero .top .rs2{grid-column:1/3;grid-row:2;margin-top:-4px}.hero .top .rs2[hidden]{display:none}.hero .top .rs2>div{min-width:0}}
 /* menu grid: 1 column on phones, 2x2 on tablets, one row of four on desktop */
 @media(min-width:620px){.menu{grid-template-columns:repeat(2,minmax(0,1fr))}.menu .tile.big{grid-column:auto}}
