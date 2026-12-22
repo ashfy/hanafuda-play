@@ -1,9 +1,11 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v199'
-/* Gambar & mp3 TIDAK ikut V: cache-nya tetap antar rilis, jadi pemain tidak unduh ulang ±10MB tiap update.
-   WAJIB naikkan IV kalau ada file gambar/mp3 yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu). */
+const V='hpo-v200'
+/* Gambar, mp3 & file terenkripsi (.bin tema/skin/BGM, juga skin & Matsuri di storage Supabase) TIDAK ikut V:
+   cache-nya tetap antar rilis, jadi pemain tidak unduh ulang tiap update atau tiap buka app.
+   WAJIB naikkan IV kalau ada file gambar/mp3/.bin yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu).
+   Skin upload Developer (storage arts/...?v=N) aman: versinya ada di URL. */
 const IV='img-3';
 const IMG='hpo-'+IV, APP=V+'-app', EXT='hpo-ext-1'; /* EXT: font & library CDN, URL-nya sudah berversi */
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
@@ -14,34 +16,42 @@ const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','s
 self.addEventListener('install',e=>{
   e.waitUntil(Promise.all([
     caches.open(IMG).then(c=>Promise.all(CARDS.concat(BACKS,RANKS).map(u=>c.match(u).then(h=>h||c.add(u))))),
-    caches.open(APP).then(c=>c.addAll(SHELL))
+    caches.open(APP).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:'reload'}))))
   ]).catch(()=>{}).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
   e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>!k.startsWith(V)&&k!==IMG&&k!==EXT).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 
-const cacheFirst=async(req,name)=>{
-  const c=await caches.open(name);const hit=await c.match(req,{ignoreSearch:true});if(hit)return hit;
+const cacheFirst=async(req,name,exact)=>{
+  const c=await caches.open(name);const hit=await c.match(req,{ignoreSearch:!exact});if(hit)return hit;
   let res;try{res=await fetch(req)}catch(e){await new Promise(r=>setTimeout(r,300));res=await fetch(req)}
   if(!res.ok&&res.type!=='opaque'){try{const again=await fetch(req,{cache:'reload'});if(again.ok)res=again}catch(e){}}
   if(res.ok||res.type==='opaque')c.put(req,res.clone());return res;
 };
+/* pages & scripts: the network first (a release shows at once), but on a slow connection the saved copy is
+   used after 2.5 s and the download carries on in the background for the next visit */
 const networkFirst=async(req,name)=>{
   const c=await caches.open(name);
   const key=req.url.split('?')[0].split('#')[0];
-  try{const res=await fetch(req.url,{cache:'no-cache',credentials:'same-origin'});if(res.ok)c.put(key,res.clone());return res}
-  catch(err){const hit=await c.match(key)||await c.match(req,{ignoreSearch:true});if(hit)return hit;throw err}
+  const net=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(res=>{if(res.ok)c.put(key,res.clone());return res});
+  const saved=async()=>await c.match(key)||await c.match(req,{ignoreSearch:true});
+  const hit0=await saved();
+  if(!hit0){try{return await net}catch(err){throw err}}
+  net.catch(()=>{});
+  return Promise.race([net.catch(()=>hit0),new Promise(r=>setTimeout(()=>r(hit0),2500))]).then(res=>res.ok?res:hit0);
 };
 
 self.addEventListener('fetch',e=>{
   const r=e.request;if(r.method!=='GET')return;
   const u=new URL(r.url);
   if(u.origin===location.origin){
-    if(/\.(webp|png|jpg|svg|mp3)$/.test(u.pathname)||/\/bgm\/[^/]+\.bin$/.test(u.pathname))return e.respondWith(cacheFirst(r,IMG));
+    if(/\.(webp|png|jpg|svg|mp3)$/.test(u.pathname)||/\/(bgm|themes|arts)\/.+\.bin$/.test(u.pathname))return e.respondWith(cacheFirst(r,IMG));
     if(u.pathname.includes('/supabase/'))return;
     return e.respondWith(networkFirst(r,APP));
   }
+  // encrypted skins & Matsuri copies in Supabase storage (public buckets artc/arts): same rule as the pictures
+  if(u.hostname==='kqlqewzwdbbupbewpbye.supabase.co'&&/^\/storage\/v1\/object\/public\/(artc|arts)\//.test(u.pathname))return e.respondWith(cacheFirst(r,IMG,true));
   if(u.hostname==='cdn.jsdelivr.net'||u.hostname==='fonts.gstatic.com')return e.respondWith(cacheFirst(r,EXT));
   if(u.hostname==='fonts.googleapis.com')return e.respondWith(networkFirst(r,EXT));
   // everything else (Supabase API/Realtime) goes straight to the network
