@@ -1745,8 +1745,8 @@ async function dvLoad(mode){const u=HPO_ON.user();try{const sb=await HPO_ON.clie
 /* Developer: play every kind of reward scene with sample items */
 document.addEventListener('click',e=>{if(!e.target.closest('[data-rwdemo]')||!window.HPO_REWARD)return;e.preventDefault();
  const r=TH&&TH.REWARD_SETS[2],mt=ARENA.mode('matsuri');
- HPO_REWARD.show([{imgs:[8,9,10,11].map(c=>`themes/washi/${c}.webp`),t:['4 kartu Ukiyo-e','4 Ukiyo-e cards'],s:['Bulan Maret masuk koleksimu · 12/48','March joins your collection · 12/48']},
-  {imgs:[0,8,28,40,44].map(c=>`themes/washi/${c}.webp`),big:true,tag:['🎁 TEMA TERBUKA','🎁 THEME UNLOCKED'],t:['Tema Ukiyo-e terbuka!','Ukiyo-e theme unlocked!'],s:['48 kartu lengkap. Pakai di Koleksi › Tema & skin.','All 48 cards. Use it in Collection › Themes & skins.']},
+ HPO_REWARD.show([{imgs:[8,9,10,11].map(c=>`themes/washi/c/${c}.webp`),t:['4 kartu Ukiyo-e','4 Ukiyo-e cards'],s:['Bulan Maret masuk koleksimu · 12/48','March joins your collection · 12/48']},
+  {imgs:[0,8,28,40,44].map(c=>`themes/washi/c/${c}.webp`),big:true,tag:['🎁 TEMA TERBUKA','🎁 THEME UNLOCKED'],t:['Tema Ukiyo-e terbuka!','Ukiyo-e theme unlocked!'],s:['48 kartu lengkap. Pakai di Koleksi › Tema & skin.','All 48 cards. Use it in Collection › Themes & skins.']},
   {imgs:['backs/3.webp'],t:['Motif belakang kartu baru','New card back'],s:['Dojo Sakura · langsung dipakai, bisa diganti di Koleksi.','Sakura Dojo · in use now, change it in Collection.']},
   {seal:'称',t:['Gelar baru: Pendekar Sakura','New title: Pendekar Sakura'],s:['Tampil di profilmu.','Shown on your profile.']},
   mt&&mt.theme&&{imgs:[0,1,2,3,4,5,6,7].map(c=>TH.preview(mt.theme,c)),tag:['祭 BULAN BARU','祭 NEW MONTHS'],t:['Bulan baru terbuka: Jan–Feb!','New months unlocked: Jan–Feb!'],s:[`Tema ${mt.themeName}: 2/12 bulan. Kartunya langsung dipakai di duel Matsuri.`,`${mt.themeEn||mt.themeName} theme: 2/12 months. These cards are used in your Matsuri duels now.`]},
