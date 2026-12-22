@@ -43,8 +43,8 @@ function root(){if(el&&el.isConnected)return el;if(!document.getElementById('rwd
 /* card size and fan spot for card i of n */
 function lay(n,big){const vw=Math.min(innerWidth,560),vh=innerHeight;
  let w=n===1?Math.min(vw*.46,200,vh*.28):n<=3?Math.min(vw*.28,128,vh*.22):n<=5?Math.min(vw*.22,104,vh*.2):Math.min(vw*.15,80);if(big&&n>1)w*=1.08;
- return{w,h:w/.62*1.18+(n>1?w*.35:0)}}
-function spot(i,n,w){const m=(n-1)/2,d=i-m,step=n<=3?w*.82:n<=5?w*.62:w*.5;return{x:d*step,y:d*d*(n>3?5:7),r:d*(n>3?9:7)}}
+ return{w,h:w/.62*1.18+(n>5?w*1.1:n>1?w*.35:0)}}
+function spot(i,n,w){const m=(n-1)/2,d=i-m,step=n<=3?w*.82:n<=5?w*.62:w*.5;return{x:d*step,y:d*d*(n>5?3:n>3?5:7),r:d*(n>5?7:n>3?9:7)}}
 function sparks(x,y,k){if(RM.matches)return;for(let j=0;j<k;j++){const p=document.createElement('i');p.className='rw-sp';p.style.left=x+'px';p.style.top=y+'px';el.appendChild(p);
  const a=Math.random()*Math.PI*2,r=60+Math.random()*110;p.animate([{transform:'translate(0,0) scale(1)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r}px) scale(.2)`,opacity:0}],{duration:650+Math.random()*450,easing:'cubic-bezier(.2,.7,.3,1)',fill:'forwards'}).finished.then(()=>p.remove()).catch(()=>p.remove())}}
 function petals(delay){if(RM.matches)return;for(let i=0;i<34;i++){const p=document.createElement('i');p.className='rw-pt'+(i%3===0?' g':'');

@@ -1299,14 +1299,21 @@ function rankShow(v){const R=v&&v.rated;if(!R)return Promise.resolve();const o=R
  else if(kind==='div')SND.play('yaku',.25);else SND.play('lose',.4*D);
  return new Promise(r=>{let done=false;const end=()=>{if(done)return;done=true;el.hidden=true;el.innerHTML='';el.onclick=null;r()};
   setTimeout(()=>{el.onclick=end},400);setTimeout(end,(kind==='up'?5200:kind==='down'?3400:2600)*D)})}
-/* Seasonal Arena: reaching Hikari gives the month's reward (Ame skin, or the Matsuri theme): its reward scene.
+/* Seasonal Arena reward scenes after a duel: Matsuri months opened, a new tier, and at Hikari the month's reward (Ame skin / Matsuri theme).
    On the Developer test ladder the scene plays too, marked as a test (nothing is given there). */
-function arenaReward(v){const L=v&&v.ladder;if(!L||!L.up||L.tier<3||!v.arena||!window.HPO_REWARD)return Promise.resolve();const TH=window.HPO_THEME,dev=!!v.arena.dev;
- const tag=dev?['🧪 UJI · HADIAH HIKARI','🧪 TEST · HIKARI REWARD']:null,ds=dev?[' (Tangga uji: hadiah tidak diberikan.)',' (Test ladder: nothing is given.)']:['',''];
- if(v.mat){const M=ARENA.mode('matsuri'),t=M&&M.theme;if(!t||!TH)return Promise.resolve();
-  return HPO_REWARD.show([{imgs:[0,8,28,40,44].map(c=>TH.preview(t,c)),big:true,tag,t:[`Tema ${MTN(M)} jadi milikmu!`,`The ${MTN(M)} theme is yours!`],s:['Pakai di Koleksi › Tema & skin.'+ds[0],'Use it in Collection › Themes & skins.'+ds[1]]}])}
- const r=TH&&TH.REWARD_SETS&&TH.REWARD_SETS.find(x=>x.mode===v.arena.mode);if(!r)return Promise.resolve();
- return HPO_REWARD.show([{imgs:[TH.artPreview(`art:${r.id}-40`)],tag,t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Seasonal Arena. Lihat di Koleksi › Tema & skin.'+ds[0],'Seasonal Arena Hikari reward. See it in Collection › Themes & skins.'+ds[1]]}])}
+function arenaReward(v){const L=v&&v.ladder;if(!L||!v.arena||!window.HPO_REWARD)return Promise.resolve();const TH=window.HPO_THEME,dev=!!v.arena.dev,RW=[];
+ const ds=dev?[' (Tangga uji: hadiah tidak diberikan.)',' (Test ladder: nothing is given.)']:['',''];
+ /* Matsuri: the theme months this duel opened */
+ if(v.mat&&L.mp!=null&&TH){const M=ARENA.mode('matsuri'),t=M&&M.theme,was=v.mat.months,k=ARENA.matMonths(L.mp);
+  if(t&&k>was){const B=MB(),ms=[];for(let m=was;m<k;m++)ms.push(m);
+   RW.push({imgs:ms.flatMap(m=>[0,1,2,3].map(x=>TH.preview(t,m*4+x))),tag:dev?['🧪 UJI · BULAN BARU','🧪 TEST · NEW MONTHS']:['祭 BULAN BARU','祭 NEW MONTHS'],t:[`Bulan baru terbuka: ${B[was]}–${B[k-1]}!`,`New months unlocked: ${B[was]}–${B[k-1]}!`],s:[`Tema ${MTN(M)}: ${k}/12 bulan. Kartunya langsung dipakai di duel Matsuri.`,`${MTN(M)} theme: ${k}/12 months. These cards are used in your Matsuri duels now.`]})}}
+ /* a new tier on the ladder (Hikari also gives the month's reward below) */
+ if(L.up){const T=ARENA.TIERS,tr=T[L.tier]||T[0];
+  RW.push({imgs:[`cards/${tr.card}.webp`],tag:dev?['🧪 UJI · NAIK TIER','🧪 TEST · TIER UP']:['⬆ NAIK TIER','⬆ TIER UP'],t:[`Naik tier: ${tr.n}!`,`Tier up: ${tr.n}!`],s:L.tier>=3?['Puncak tangga bulan ini.','Top of this month\u2019s ladder.']:['Menang 3 beruntun atau 4 kali di tier ini untuk naik lagi.','Win 3 in a row or 4 times in this tier to climb again.']})}
+ if(L.up&&L.tier>=3){const tag=dev?['🧪 UJI · HADIAH HIKARI','🧪 TEST · HIKARI REWARD']:null;
+  if(v.mat){const M=ARENA.mode('matsuri'),t=M&&M.theme;if(t&&TH)RW.push({imgs:[0,8,28,40,44].map(c=>TH.preview(t,c)),big:true,tag,t:[`Tema ${MTN(M)} jadi milikmu!`,`The ${MTN(M)} theme is yours!`],s:['Pakai di Koleksi › Tema & skin.'+ds[0],'Use it in Collection › Themes & skins.'+ds[1]]})}
+  else{const r=TH&&TH.REWARD_SETS&&TH.REWARD_SETS.find(x=>x.mode===v.arena.mode);if(r)RW.push({imgs:[TH.artPreview(`art:${r.id}-40`)],tag,t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Seasonal Arena. Lihat di Koleksi › Tema & skin.'+ds[0],'Seasonal Arena Hikari reward. See it in Collection › Themes & skins.'+ds[1]]})}}
+ return RW.length?HPO_REWARD.show(RW):Promise.resolve()}
 /* .bkb: bankruptcy bonus badge */
 const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'developer':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Developer':'Ke Seasonal Arena'):'Menu';
 /* Seasonal Arena: the ladder result after a match */
