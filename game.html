@@ -238,8 +238,8 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 #chatL .cb.bb.op{pointer-events:auto;cursor:pointer}#chatL .cb.bb.op .tx{font-size:16px}#chatL .cb.bb.op .em{font-size:30px}
 #chatL .cb.bb.op.old.out,#chatL .cb.bb.out{opacity:0}
 #chatL .cb.bb.op.old{opacity:.5;transform:scale(.94);transform-origin:0 100%;transition:opacity .3s,transform .3s,top .25s ease-out}
-#chatL .cb.bb.me{pointer-events:none;animation:cbRise 2.6s ease-out forwards}#chatL .cb.bb.me .tx{font-size:15px}#chatL .cb.bb.me .em{font-size:26px}
-@keyframes cbRise{0%{opacity:0;transform:translateY(10px) scale(.5)}12%{opacity:1;transform:translateY(0) scale(1.06)}20%{transform:scale(1)}65%{opacity:1;transform:translateY(-18px)}100%{opacity:0;transform:translateY(-56px)}}
+#chatL .cb.bb.me{pointer-events:none;animation:cbRise 2.9s ease-out forwards}#chatL .cb.bb.me .tx{font-size:15px}#chatL .cb.bb.me .em{font-size:26px}
+@keyframes cbRise{0%{opacity:0;transform:translateY(8px) scale(.5)}12%{opacity:1;transform:translateY(0) scale(1.06)}20%{transform:scale(1)}70%{opacity:1;transform:translateY(-10px)}100%{opacity:0;transform:translateY(-30px)}}
 @keyframes cbDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 .chatp .cpc{flex:none;font:700 11px system-ui;opacity:.55;min-width:16px;text-align:right}.chatp .cpc.lo{color:#ffd66b;opacity:1}
 /* chat panel in the promo-video look: soft dark glass, cream field, yellow send */
@@ -1093,18 +1093,18 @@ function chLog(html,cls,ms,mine){const L=$('#chatL'),anc=$(mine?'#scM':'#scO');i
  const d=document.createElement('div');d.className='cb '+side+(B?' bb':'')+(cls?' '+cls:'');d.innerHTML=(B&&mine?html.replace(/<small>.*?<\/small>/,''):html);L.appendChild(d);
  if(B&&!mine){const st=[...L.querySelectorAll('.cb.op:not(.out)')];while(st.length>2)st.shift().remove();
   if(cls!=='vn')d.onclick=()=>{clearTimeout(d._t);d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},350)}}
- chPlace();if(B&&mine){setTimeout(()=>{d.remove()},2700);return d}
+ chPlace();if(B&&mine){setTimeout(()=>{d.remove()},3000);return d}
  clearTimeout(d._t);d._t=setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},350)},ms||(cls==='vn'?9000:B?4000:4500));return d}
 function chPlaceOne(d,anc,mine){const r=anc.getBoundingClientRect(),vw=document.documentElement.clientWidth;d.style.maxWidth=Math.min(300,r.width*.72)+'px';
  if(mine){d.style.right=Math.max(6,vw-r.right+8)+'px';d.style.left='auto'}else{d.style.left=Math.max(6,r.left+8)+'px';d.style.right='auto'}d.style.top=Math.max(50,r.top+r.height*.45-d.offsetHeight)+'px'}
 function chPlace(){const L=$('#chatL');if(!CHB()){L.querySelectorAll('.cb').forEach(d=>{const mine=d.classList.contains('me'),anc=$(mine?'#scM':'#scO');if(anc)chPlaceOne(d,anc,mine)});return}
- const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth,mw=Math.min(300,r.width*.74)+'px';
- /* opponent: up to 2 bubbles growing up from their name bar, newest at the bottom, the older one faded */
- let y=r.top+r.height*.45;const ops=[...L.querySelectorAll('.cb.op')].reverse();
- ops.forEach((d,k)=>{d.style.maxWidth=mw;d.style.left=Math.max(6,r.left+8)+'px';d.style.right='auto';d.classList.toggle('old',k>0&&!d.classList.contains('out'));y-=d.offsetHeight;d.style.top=Math.max(50,y)+'px';y-=6});
- /* me: one bubble just above the chat button (or above the open panel) */
- const m=L.querySelector('.cb.me');if(m){const p=$('#chatP'),b=$('#chatB'),a=(p&&!p.hidden?p:b).getBoundingClientRect(),br=b.getBoundingClientRect();
-  m.style.maxWidth=Math.min(260,vw*.62)+'px';m.style.right=Math.max(6,vw-br.right)+'px';m.style.left='auto';m.style.top=(a.top-10-m.offsetHeight)+'px'}}
+ const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth;
+ /* both sides sit above the opponent's name bar, over their face-down hand: opponent left (up to 2, newest at the bottom, the older one faded), me right (one bubble that floats up and fades) */
+ const mw=Math.min(280,r.width*.62)+'px',mw2=Math.min(240,r.width*.56)+'px';
+ let y=r.top+r.height*.45,oTop=y,oR=0;const oL=Math.max(6,r.left+8),ops=[...L.querySelectorAll('.cb.op')].reverse();
+ ops.forEach((d,k)=>{d.style.maxWidth=mw;d.style.left=oL+'px';d.style.right='auto';d.classList.toggle('old',k>0&&!d.classList.contains('out'));y-=d.offsetHeight;oTop=Math.max(50,y);d.style.top=oTop+'px';oR=Math.max(oR,oL+d.offsetWidth);y-=6});
+ const m=L.querySelector('.cb.me');if(m){const rt=Math.max(6,vw-r.right+8);m.style.maxWidth=mw2;m.style.right=rt+'px';m.style.left='auto';
+  let t=r.top-4-m.offsetHeight;/* stay clear of the coin count on the right of the bar */if(ops.length&&vw-rt-m.offsetWidth<oR+6)t=Math.min(t,oTop-8-m.offsetHeight);m.style.top=Math.max(50,t)+'px'}}
 function chToast(s){chLog(`<span class="tx">${esc(s)}</span>`,'sys',1800,true)}
 function chShowMsg(m,mine){const who=`<small>${mine?chL('Kamu','You'):esc(G&&G.ai?G.ai.s:'')}</small>`;
  if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`,'emo',0,mine);return}
