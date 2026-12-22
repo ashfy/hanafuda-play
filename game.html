@@ -197,41 +197,37 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 <div id="scM" class="sc"></div>
 <section id="hand" aria-label="Kartu di tanganmu"></section>
 <button type="button" id="chatB" class="chatb" hidden aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="cnt" hidden></span></button>
-<div id="chatT" class="chatt" hidden translate="no"></div>
-<div id="chatP" class="chatp" hidden translate="no"><div class="cph"><b id="chatHd">Chat</b><button type="button" id="chatH" class="chath" aria-label="Sembunyikan chat"></button></div><div id="chatLog" class="chatlog"></div><div id="chatC"></div></div>
+<button type="button" id="chatH" class="chath" hidden></button><div id="chatP" class="chatp" hidden translate="no"></div><div id="chatL" translate="no"></div>
 </main>
 <div id="tspot" hidden></div><div id="tcoach" hidden translate="no" role="dialog" aria-live="polite"></div>
 <style>
 #modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9}
 /* in-match chat */
-.chatb{position:fixed;z-index:7;width:40px;height:40px;border-radius:50%;background:rgba(20,4,6,.6);border:1px solid rgba(233,184,76,.5);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.8;transition:opacity .2s}
-.chatb[hidden]{display:none}.chatb.new{opacity:1;border-color:var(--gold)}.chatb svg{width:20px;height:20px}
+.chatb{position:fixed;z-index:8;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;background:rgba(20,4,6,.45);border:1px solid rgba(233,184,76,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.6;transition:opacity .2s}
+.chatb:hover,.chatb.new{opacity:1}.chatb svg{width:20px;height:20px}
 .chatb .cnt{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#2a0a0c;font:800 11px/18px system-ui;text-align:center;padding:0 3px;box-sizing:border-box}
-.chatt{position:fixed;z-index:7;background:#1c0608;color:#fff;font:600 13px/1.3 system-ui;padding:6px 12px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px #0008;cursor:pointer;animation:clIn .2s ease-out;transition:opacity .3s}
-.chatt[hidden]{display:none}.chatt.out{opacity:0}.chatt b.op{color:var(--gold)}.chatt b.me{color:#9fd8ff}
-@keyframes clIn{from{opacity:0;transform:translateX(8px)}}
-.chatp{position:fixed;z-index:8;background:var(--washi);color:var(--cink);border-radius:16px;padding:10px;box-shadow:0 -4px 24px #0009;font-size:13px;box-sizing:border-box;overflow-y:auto;animation:cpUp .2s ease-out}
-.chatp[hidden]{display:none}@keyframes cpUp{from{opacity:0;transform:translateY(12px)}}
-.chatp .cph{display:flex;align-items:center;justify-content:space-between;margin:-2px 0 6px}.chatp .cph b{font:800 14px "Shippori Mincho B1",serif;color:#b3262b}
-.chath{width:30px;height:30px;border-radius:50%;background:#fff;border:1px solid #e3d5bb;color:#6a5444;display:grid;place-items:center;cursor:pointer;padding:0}.chath svg{width:16px;height:16px}.chath.on{background:#2a0a0c;color:#fff;border-color:#2a0a0c}
-.chatlog{max-height:118px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px;padding:6px;background:#f1e7d3;border-radius:12px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
-.chatlog[hidden]{display:none}.chatlog:empty{display:none}
-.chatlog .cl{align-self:flex-start;max-width:82%;font:600 13px/1.35 system-ui;word-wrap:break-word;background:#fff;padding:4px 10px;border-radius:12px 12px 12px 4px;box-shadow:0 1px 0 #0001}
-.chatlog .cl.mine{align-self:flex-end;background:#b3262b;color:#fff;border-radius:12px 12px 4px 12px}
-.chatlog .cl b.op{color:#b3262b}.chatlog .cl b.me{display:none}.chatlog .cl.sys{align-self:center;background:transparent;box-shadow:none;opacity:.6;font-size:12px}
-.chatlog .cl.vn{display:flex;align-items:center;gap:6px}.chatlog .cl.mine .cvp{background:#fff;color:#b3262b}.chatlog .cl.mine .cwv b{background:#fff}
+.chatp{position:fixed;z-index:8;right:calc(8px + env(safe-area-inset-right));left:8px;bottom:calc(60px + env(safe-area-inset-bottom));max-width:430px;margin-left:auto;background:rgba(20,4,6,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;border-radius:14px;padding:8px;box-shadow:0 8px 24px #0008;font-size:13px;box-sizing:border-box}
 .chatp .cpr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}.chatp .cpr::-webkit-scrollbar{display:none}
-.chatp .cpr button{flex:none;font:700 13px system-ui;height:34px;padding:0 11px;border-radius:99px;border:1px solid #e3d5bb;background:#fff;color:var(--cink);cursor:pointer;white-space:nowrap}
+.chatp .cpr button{flex:none;font:700 13px system-ui;height:34px;padding:0 11px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;white-space:nowrap}
 .chatp .cpr button.ce{font-size:19px;padding:0;width:34px}
-.chatp .cpi{display:flex;gap:6px;align-items:center;margin:8px 0 0}
-.chatp input{flex:1;min-width:0;font:16px system-ui;background:#fff;border:1px solid #e3d5bb;border-radius:99px;padding:6px 14px;color:var(--cink);height:38px;box-sizing:border-box}
-.chatp .cps,.chatp .cpv{flex:none;width:38px;height:38px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:#b3262b;cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.chatp .cpv{background:#2a0a0c}.chatp .cps svg,.chatp .cpv svg{width:18px;height:18px}
-.chatp .cpn{margin:8px 2px 0;font-size:11.5px;opacity:.6}
-.cvp{flex:none;width:24px;height:24px;border-radius:50%;border:0;background:#b3262b;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}.cvp svg{width:11px;height:11px}
-.cwv{display:inline-flex;gap:2px;align-items:center;height:14px}.cwv b{width:2px;background:#b3262b;border-radius:1px}.cl.pl .cwv b{animation:cwv .6s ease-in-out infinite alternate}.cl.pl .cwv b:nth-child(2n){animation-delay:.3s}@keyframes cwv{to{transform:scaleY(.4)}}
+.chatp .cpb{display:flex;gap:6px;align-items:center;margin-top:7px}
+.chatp .cpi{display:flex;gap:6px;align-items:center;margin:0;flex:1;min-width:0}
+.chatp input{flex:1;min-width:0;font:16px system-ui;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 12px;color:#fff;height:34px;box-sizing:border-box}.chatp input::placeholder{color:#fff8}
+.chatp .cps,.chatp .cpv{flex:none;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:#b3262b;cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chatp .cpv{background:rgba(255,255,255,.16)}.chatp .cps svg,.chatp .cpv svg{width:17px;height:17px}
+.chatp .cpn{flex:1;font-size:11.5px;opacity:.65}
+.chatp .cpm{flex:none;font:700 11px system-ui;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fffb;border-radius:99px;height:30px;padding:0 9px;cursor:pointer}.chatp .cpm.on{background:#fff;color:#2a0a0c}
+.chath{position:fixed;z-index:8;right:calc(60px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;background:rgba(20,4,6,.45);border:1px solid rgba(255,255,255,.25);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.6}
+.chath[hidden]{display:none}.chath svg{width:19px;height:19px}.chath.on{opacity:1;background:rgba(20,4,6,.8);color:#ff9a9a}
+#chatL{position:fixed;z-index:8;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;text-align:right;gap:3px}
+#chatL .cl{background:rgba(10,2,3,.42);color:#fff;font:600 13px/1.35 system-ui;padding:3px 9px;border-radius:8px;text-shadow:0 1px 2px #000a;max-width:100%;word-wrap:break-word;animation:clIn .2s ease-out;transition:opacity .4s}
+#chatL .cl b.op{color:var(--gold)}#chatL .cl b.me{color:#9fd8ff}#chatL .cl .em{font-size:17px;vertical-align:-2px}#chatL .cl.sys{opacity:.8}
+#chatL .cl.out{opacity:0}@keyframes clIn{from{opacity:0;transform:translateY(4px)}}
+#chatL .cl.vn{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.cvp{width:22px;height:22px;border-radius:50%;border:0;background:#b3262b;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}.cvp svg{width:11px;height:11px}
+.cwv{display:inline-flex;gap:2px;align-items:center;height:14px}.cwv b{width:2px;background:#fff;border-radius:1px}.cl.pl .cwv b{animation:cwv .6s ease-in-out infinite alternate}.cl.pl .cwv b:nth-child(2n){animation-delay:.3s}@keyframes cwv{to{transform:scaleY(.4)}}
 .cdu{font-size:11px;opacity:.7}
-#chatR{position:fixed;z-index:12;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,4,6,.88);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 8px 24px #0009;font:600 13px system-ui;width:210px;pointer-events:none}
+#chatR{position:fixed;z-index:12;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,4,6,.85);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 8px 24px #0009;font:600 13px system-ui;width:210px;pointer-events:none}
 #chatR i{width:54px;height:54px;margin:6px auto;border-radius:50%;background:#d8343a;display:grid;place-items:center;animation:crP 1s ease-in-out infinite alternate}#chatR i svg{width:26px;height:26px}
 #chatR b{display:block;font:800 18px system-ui}#chatR .bar{height:4px;background:#fff3;border-radius:2px;overflow:hidden;margin:8px 0 5px}#chatR .bar span{display:block;height:100%;width:0;background:var(--gold)}
 #chatR small{font-size:11px;opacity:.7}#chatR.cx{background:rgba(60,60,60,.9)}#chatR.cx i{background:#777;animation:none}
@@ -1033,57 +1029,42 @@ const chL=(id,en)=>MEN()?en:id;
 const chMuted=()=>!!(window.HPO_SET&&HPO_SET.get().chatOff);
 /* strangers (Ranked/Arena) only get emotes and quick lines; typing and voice notes are for friend rooms */
 const chFull=()=>!!(G&&G.online&&G.view&&!G.view.ranked&&!G.view.arena);
-/* layout: phone = small button on the table's bottom-right corner, a one-line pop-up for each new message, tap = log (4 lines, scrolls) + send box;
-   wide screen with room beside the table = the same box docked to the right of the table, always open */
-function chatShow(on){const b=$('#chatB');if(!b)return;clearInterval(CH.pt);CH.on=on;
- if(on){chBuild();CH.pt=setInterval(chPlace,500);chPlace()}else{b.hidden=true;$('#chatP').hidden=true;$('#chatT').hidden=true;chRecStop(true);$('#chatLog').innerHTML='';CH.unread=0;chBadge()}}
-const chDock=()=>false;
-function chBuild(){const p=$('#chatP'),m=chMuted();
- $('#chatH').innerHTML=m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 7.6C4.3 9.2 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.8-1"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg>';$('#chatH').title=m?chL('Tampilkan chat','Show chat'):chL('Sembunyikan & bisukan chat','Hide & mute chat');$('#chatH').classList.toggle('on',m);
- $('#chatHd').textContent=m?chL('Chat dibisukan','Chat muted'):'Chat';$('#chatLog').hidden=m;
- const full=chFull(),c=$('#chatC');
- c.innerHTML=`<div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
- ${full?`<form class="cpi" autocomplete="off"><input maxlength="60" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<p class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</p>`}`;
- const f=c.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,60);if(s&&chSend({t:'x',s})){i.value=''}};
- const v=c.querySelector('.cpv');if(v)chMicBind(v)}
+function chatShow(on){const b=$('#chatB');if(!b)return;b.hidden=!on;$('#chatH').hidden=!on;chMuteIc();if(!on){$('#chatP').hidden=true;chRecStop(true);$('#chatL').innerHTML='';CH.unread=0;chBadge()}}
+function chMuteIc(){const h=$('#chatH'),m=chMuted();h.classList.toggle('on',m);h.setAttribute('aria-pressed',m);h.setAttribute('aria-label',m?chL('Nyalakan chat','Unmute chat'):chL('Bisukan chat','Mute chat'));h.innerHTML=m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M16 9l5 6M21 9l-5 6"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke-linecap="round"/></svg>'}
 function chBadge(){const c=$('#chatB .cnt');c.hidden=!CH.unread;$('#chatB').classList.toggle('new',!!CH.unread);c.textContent=CH.unread>9?'9+':CH.unread}
-function chPlace(){if(!CH.on)return;const t=$('#game .table'),b=$('#chatB'),p=$('#chatP'),T=$('#chatT');if(!t)return;const r=t.getBoundingClientRect(),vw=document.documentElement.clientWidth,dock=chDock();
- p.classList.toggle('dock',dock);
- if(dock){CH.wasDock=true;b.hidden=true;T.hidden=true;p.hidden=false;p.style.left=(r.right+16)+'px';p.style.right='auto';p.style.width='300px';p.style.top=r.top+'px';return}
- if(CH.wasDock){p.hidden=true}CH.wasDock=false;b.hidden=false;
- const bx=r.right-48,by=r.bottom-22;b.style.left=bx+'px';b.style.top=by+'px';
- if(!T.hidden){T.style.right=(vw-bx+6)+'px';T.style.maxWidth=Math.max(120,bx-r.left-12)+'px';T.style.top=(by+20-T.offsetHeight/2)+'px'}
- if(!p.hidden){const me=$('#scM'),mr=me?me.getBoundingClientRect():r;p.style.right='auto';p.style.left=Math.max(6,mr.left)+'px';p.style.width=Math.min(vw-12,mr.width)+'px';const lg=$('#chatLog');lg.style.maxHeight='118px';p.style.maxHeight='';const need=p.offsetHeight,top=Math.max(60,Math.min(mr.bottom+8,innerHeight-need-8));p.style.top=top+'px';p.style.maxHeight=(innerHeight-top-8)+'px'}}
-function chToggle(){const p=$('#chatP');if(p.classList.contains('dock'))return;if(p.hidden){p.hidden=false;$('#chatT').hidden=true;CH.unread=0;chBadge();chPlace();const L=$('#chatLog');L.scrollTop=L.scrollHeight}else p.hidden=true}
-CH.wasDock=false;
+function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
+ p.innerHTML=`<div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
+ <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="60" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}</div>`;
+ const f=p.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,60);if(s&&chSend({t:'x',s})){i.value=''}};
+ const v=p.querySelector('.cpv');if(v)chMicBind(v)}
+function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;CH.unread=0;chBadge()}else p.hidden=true}
 function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
  if(!chFull()&&(msg.t==='x'||msg.t==='v'))return false;CH.last=now;
  try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
- chShowMsg(msg,true);
+ chShowMsg(msg,true);if(msg.t!=='v')$('#chatP').hidden=true;
  track('chat_send',{t:{e:'emote',q:'quick',x:'text',v:'voice'}[msg.t],kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'});
  /* a bot opponent sometimes answers with an emote */
  if(g.view&&g.view.bot&&Math.random()<.45)setTimeout(()=>{if(G===g)chShowMsg({t:'e',i:[0,1,3,4][Math.floor(Math.random()*4)]},false)},1200+Math.random()*1500);
  return true}
-function chRecv(p){const g=G;if(!g||!g.online||!p||chMuted())return;const m={};
+function chRecv(p){const g=G;if(!g||!g.online||!p)return;const m={};
  if(p.t==='e'&&CH.E[p.i|0])m.t='e',m.i=p.i|0;else if(p.t==='q'&&CH.Q[p.i|0])m.t='q',m.i=p.i|0;
  else if(p.t==='x'&&typeof p.s==='string'&&chFull())m.t='x',m.s=p.s.slice(0,60);
  else if(p.t==='v'&&typeof p.a==='string'&&p.a.length<400000&&chFull())m.t='v',m.a=p.a,m.m=String(p.m||'audio/mp4').slice(0,40),m.d=Math.min(6,+p.d||0);else return;
- SND.play('tap');chShowMsg(m,false)}
-/* every message goes to the log; an incoming one also pops up as one line next to the button while the box is closed */
-function chLog(html,cls,mine){if(chMuted()&&!mine)return null;const L=$('#chatLog'),d=document.createElement('div');d.className='cl'+(cls?' '+cls:'')+(mine?' mine':'');d.innerHTML=html;L.appendChild(d);
- while(L.children.length>40)L.firstChild.remove();L.scrollTop=L.scrollHeight;
- const p=$('#chatP');if(!mine&&p.hidden){CH.unread++;chBadge();const T=$('#chatT');T.innerHTML=html;T.querySelectorAll('button').forEach(x=>x.remove());T.hidden=false;T.classList.remove('out');void T.offsetWidth;chPlace();clearTimeout(CH.tt);CH.tt=setTimeout(()=>{T.classList.add('out');setTimeout(()=>{T.hidden=true},300)},4000)}
- return d}
-function chToast(s){const T=$('#chatT');if($('#chatP').classList.contains('dock')||!$('#chatP').hidden){const d=chLog(`<i>${esc(s)}</i>`,'sys',true);if(d)setTimeout(()=>d.remove(),2000);return}T.innerHTML=`<i>${esc(s)}</i>`;T.hidden=false;chPlace();clearTimeout(CH.tt);CH.tt=setTimeout(()=>{T.hidden=true},1800)}
+ if($('#chatP').hidden){CH.unread++;chBadge()}if(chMuted())return;SND.play('tap');chShowMsg(m,false)}
+/* messages go to a small see-through log above your name bar (like a MOBA chat), each line fades after a few seconds */
+function chLog(html,cls,ms){const L=$('#chatL'),anc=$('#scM');if(!anc)return null;const d=document.createElement('div');d.className='cl'+(cls?' '+cls:'');d.innerHTML=html;L.appendChild(d);
+ while(L.children.length>4)L.firstChild.remove();chPlace();setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},400)},ms||6000);return d}
+function chPlace(){const L=$('#chatL'),anc=$('#scM');if(!anc||!L.children.length)return;const r=anc.getBoundingClientRect();L.style.right=Math.max(6,document.documentElement.clientWidth-r.right)+'px';L.style.maxWidth=Math.max(200,r.width*.8)+'px';L.style.top=Math.max(50,r.top-L.offsetHeight-8)+'px'}
+function chToast(s){chLog(`<i>${esc(s)}</i>`,'sys',1800)}
 function chShowMsg(m,mine){const who=`<b class="${mine?'me':'op'}">${mine?chL('Kamu','You'):esc(G&&G.ai?G.ai.s:'')}:</b> `;
- if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`,'',mine);return}
- if(m.t==='q'||m.t==='x'){chLog(who+esc(m.t==='q'?chL(...CH.Q[m.i]):m.s),'',mine);return}
+ if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`);return}
+ if(m.t==='q'||m.t==='x'){chLog(who+esc(m.t==='q'?chL(...CH.Q[m.i]):m.s));return}
  if(m.t==='v'){let url=null;try{const bin=atob(m.a),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);url=URL.createObjectURL(new Blob([u],{type:m.m}))}catch(e){return}
   let w='';for(let i=0;i<12;i++)w+=`<b style="height:${4+Math.round(Math.abs(Math.sin(i*1.7+m.a.length))*9)}px"></b>`;
-  const d=chLog(who+`<button type="button" class="cvp" aria-label="${chL('Putar','Play')}">${CH.IC.play}</button><span class="cwv">${w}</span> <span class="cdu">0:0${Math.max(1,Math.round(m.d))}</span>`,'vn',mine);if(!d){URL.revokeObjectURL(url);return}
+  const d=chLog(who+`<button type="button" class="cvp" aria-label="${chL('Putar','Play')}">${CH.IC.play}</button><span class="cwv">${w}</span> <span class="cdu">0:0${Math.max(1,Math.round(m.d))}</span>`,'vn',10000);if(!d){URL.revokeObjectURL(url);return}
   const au=new Audio(url),bt=d.querySelector('button');au.onended=()=>{bt.innerHTML=CH.IC.play;d.classList.remove('pl')};
   bt.onclick=e=>{e.stopPropagation();if(au.paused){au.currentTime=0;au.play().then(()=>{bt.innerHTML=CH.IC.stop;d.classList.add('pl')}).catch(()=>{})}else{au.pause();au.onended()}};
-  if(!mine)bt.click()}}
+  if(!mine)bt.click();setTimeout(()=>URL.revokeObjectURL(url),12000)}}
 /* voice note: hold the mic, release to send, slide left to cancel, stops itself at 5 s */
 let REC=null;
 function chMicBind(btn){btn.onpointerdown=e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){};chRecStart(e.clientX)};
@@ -1105,11 +1086,11 @@ function chRecDone(R){if(REC===R)REC=null;R.st.getTracks().forEach(t=>t.stop());
  if(R.cancel||(R.dur||0)<.6||!R.chunks.length)return;const bl=new Blob(R.chunks,{type:(R.mr.mimeType||'audio/mp4').split(';')[0]});if(bl.size>250000)return;
  const fr=new FileReader();fr.onload=()=>{const a=String(fr.result).split(',')[1];CH.last=0;if(chSend({t:'v',a,m:bl.type,d:Math.round(R.dur)}))CH.lastV=Date.now()};fr.readAsDataURL(bl)}
 $('#chatB').onclick=()=>{SND.play('tap');chToggle()};
-$('#chatT').onclick=()=>chToggle();
-$('#chatH').onclick=()=>{SND.play('tap');if(window.HPO_SET)HPO_SET.set({chatOff:!chMuted()});chBuild();chPlace()};
-$('#chatP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.ce)chSend({t:'e',i:+b.dataset.ce});else if(b.dataset.cq)chSend({t:'q',i:+b.dataset.cq})});
-addEventListener('resize',()=>chPlace());
-document.addEventListener('pointerdown',e=>{const p=$('#chatP');if(p&&!p.hidden&&!p.classList.contains('dock')&&!e.target.closest('#chatP,#chatB,#chatT'))p.hidden=true},true);
+$('#chatH').onclick=()=>{SND.play('tap');if(window.HPO_SET)HPO_SET.set({chatOff:!chMuted()});if(chMuted())$('#chatL').innerHTML='';chMuteIc()};
+$('#chatP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ce)chSend({t:'e',i:+b.dataset.ce});else if(b.dataset.cq)chSend({t:'q',i:+b.dataset.cq});
+ else if(b.dataset.cm){if(window.HPO_SET)HPO_SET.set({chatOff:!chMuted()});if(chMuted())$('#chatL').innerHTML='';chPanel()}});
+document.addEventListener('pointerdown',e=>{const p=$('#chatP');if(p&&!p.hidden&&!e.target.closest('#chatP,#chatB'))p.hidden=true},true);
 /* friend room result screen: the host can start a rematch, the guest waits for it */
 function finalHTML(g){const v=g.final,won=v.coins[0]>v.coins[1],draw=v.coins[0]===v.coins[1],gone=v.gone||[false,false];
  return `<h2 style="margin-top:0">${won?'Kamu menang!':draw?'Imbang':`${g.ai.s} menang`}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><p class="note rmst" id="rmSt">${rmStatus(g)}</p><div class="row">${v.host?`<button data-act="again" class="pri"${gone[1]?' disabled':''}>Main lagi</button><button data-act="ok">Menu</button>`:`<button data-act="ok" class="pri">Menu</button>`}</div><!--LOOK-->`}
