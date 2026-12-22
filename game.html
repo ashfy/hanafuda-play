@@ -196,10 +196,40 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 <p id="msg" aria-live="polite"></p>
 <div id="scM" class="sc"></div>
 <section id="hand" aria-label="Kartu di tanganmu"></section>
+<button type="button" id="chatB" class="chatb" hidden aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="cnt" hidden></span></button>
+<div id="chatP" class="chatp" hidden translate="no"></div><div id="chatL" translate="no"></div>
 </main>
 <div id="tspot" hidden></div><div id="tcoach" hidden translate="no" role="dialog" aria-live="polite"></div>
 <style>
 #modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9}
+/* in-match chat */
+.chatb{position:fixed;z-index:8;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;background:rgba(20,4,6,.45);border:1px solid rgba(233,184,76,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.6;transition:opacity .2s}
+.chatb:hover,.chatb.new{opacity:1}.chatb svg{width:20px;height:20px}
+.chatb .cnt{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#2a0a0c;font:800 11px/18px system-ui;text-align:center;padding:0 3px;box-sizing:border-box}
+.chatp{position:fixed;z-index:8;right:calc(8px + env(safe-area-inset-right));left:8px;bottom:calc(60px + env(safe-area-inset-bottom));max-width:430px;margin-left:auto;background:rgba(20,4,6,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;border-radius:14px;padding:8px;box-shadow:0 8px 24px #0008;font-size:13px;box-sizing:border-box}
+.chatp .cpr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}.chatp .cpr::-webkit-scrollbar{display:none}
+.chatp .cpr button{flex:none;font:700 13px system-ui;height:34px;padding:0 11px;border-radius:99px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.1);color:#fff;cursor:pointer;white-space:nowrap}
+.chatp .cpr button.ce{font-size:19px;padding:0;width:34px}
+.chatp .cpb{display:flex;gap:6px;align-items:center;margin-top:7px}
+.chatp .cpi{display:flex;gap:6px;align-items:center;margin:0;flex:1;min-width:0}
+.chatp input{flex:1;min-width:0;font:16px system-ui;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:99px;padding:6px 12px;color:#fff;height:34px;box-sizing:border-box}.chatp input::placeholder{color:#fff8}
+.chatp .cps,.chatp .cpv{flex:none;width:34px;height:34px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;background:#b3262b;cursor:pointer;padding:0;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.chatp .cpv{background:rgba(255,255,255,.16)}.chatp .cps svg,.chatp .cpv svg{width:17px;height:17px}
+.chatp .cpn{flex:1;font-size:11.5px;opacity:.65}
+.chatp .cpm{flex:none;font:700 11px system-ui;border:1px solid rgba(255,255,255,.2);background:transparent;color:#fffb;border-radius:99px;height:30px;padding:0 9px;cursor:pointer}.chatp .cpm.on{background:#fff;color:#2a0a0c}
+#chatL{position:fixed;z-index:8;pointer-events:none;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
+#chatL .cl{background:rgba(10,2,3,.42);color:#fff;font:600 13px/1.35 system-ui;padding:3px 9px;border-radius:8px;text-shadow:0 1px 2px #000a;max-width:100%;word-wrap:break-word;animation:clIn .2s ease-out;transition:opacity .4s}
+#chatL .cl b.op{color:var(--gold)}#chatL .cl b.me{color:#9fd8ff}#chatL .cl .em{font-size:17px;vertical-align:-2px}#chatL .cl.sys{opacity:.8}
+#chatL .cl.out{opacity:0}@keyframes clIn{from{opacity:0;transform:translateY(4px)}}
+#chatL .cl.vn{display:flex;align-items:center;gap:6px;pointer-events:auto}
+.cvp{width:22px;height:22px;border-radius:50%;border:0;background:#b3262b;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}.cvp svg{width:11px;height:11px}
+.cwv{display:inline-flex;gap:2px;align-items:center;height:14px}.cwv b{width:2px;background:#fff;border-radius:1px}.cl.pl .cwv b{animation:cwv .6s ease-in-out infinite alternate}.cl.pl .cwv b:nth-child(2n){animation-delay:.3s}@keyframes cwv{to{transform:scaleY(.4)}}
+.cdu{font-size:11px;opacity:.7}
+#chatR{position:fixed;z-index:12;left:50%;top:40%;transform:translate(-50%,-50%);background:rgba(20,4,6,.85);color:#fff;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 8px 24px #0009;font:600 13px system-ui;width:210px;pointer-events:none}
+#chatR i{width:54px;height:54px;margin:6px auto;border-radius:50%;background:#d8343a;display:grid;place-items:center;animation:crP 1s ease-in-out infinite alternate}#chatR i svg{width:26px;height:26px}
+#chatR b{display:block;font:800 18px system-ui}#chatR .bar{height:4px;background:#fff3;border-radius:2px;overflow:hidden;margin:8px 0 5px}#chatR .bar span{display:block;height:100%;width:0;background:var(--gold)}
+#chatR small{font-size:11px;opacity:.7}#chatR.cx{background:rgba(60,60,60,.9)}#chatR.cx i{background:#777;animation:none}
+@keyframes crP{from{box-shadow:0 0 0 4px #d8343a44}to{box-shadow:0 0 0 12px #d8343a22}}
 /* tutorial coach */
 #tspot{position:fixed;z-index:60;border-radius:14px;box-shadow:0 0 0 200vmax rgba(10,2,3,.72);outline:2px solid var(--hi);outline-offset:2px;pointer-events:none;transition:left .3s,top .3s,width .3s,height .3s}
 #tspot.soft{box-shadow:0 0 0 200vmax rgba(10,2,3,.5)}
@@ -538,7 +568,7 @@ function kaiTile(){const open=kaiOpen(),done=kaiDone(),nx=kaiNext(),st=[0,1,2,3,
  const dots=[0,1,2,3,4,5,6].map(j=>`<i class="${kStars(j)?'on':''}${j===KE?' boss':''}"></i>`).join('');
  return `<button class="dj kai${open&&!done?' cur':''}${open?'':' lock'}" data-kai ${open?'':'disabled'}><span class="pt"><img src="${KAISAR.img}" alt="" loading="lazy"><em>皇</em></span><span class="dt"><b>${KAISAR.n} <span class="mo">Baru</span></b><small>${open?`${KAISAR.s} · 6 pengawal + Kaisar · tema Ukiyo-e bertahap`:'Terkunci, tamatkan 12 dojo dulu'}</small>${open?`<span class="dots">${dots}<small>${done?'Tamat':`Duel ${nx+1}/7`}</small></span>`:''}</span><span class="stars">${open?`${st}<small>/21★</small>`:''}</span></button>`}
 
-function goHome(){tutOff();if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);SND.bgm(false);G=null;busy=false;$('#kbar').hidden=true;document.body.classList.remove('kb');$('#game').hidden=true;$('#home').hidden=EMB&&ENTRY.startsWith('bebas');$('#modal').hidden=true;renderHome();scrollTo(0,0)}
+function goHome(){tutOff();chatShow(false);if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);SND.bgm(false);G=null;busy=false;$('#kbar').hidden=true;document.body.classList.remove('kb');$('#game').hidden=true;$('#home').hidden=EMB&&ENTRY.startsWith('bebas');$('#modal').hidden=true;renderHome();scrollTo(0,0)}
 
 async function openDojo(i){const d=DOJO[i];if(!dojoOpen(i))return;const nx=nextMatch(i),mo=monthNow()===i;
  const rows=d.matches.map((m,j)=>{const ok=j===0||mStars(i,j-1)>0,st=mStars(i,j);
@@ -568,7 +598,7 @@ async function openFree(){let lv=1,r=6,c=30;const L=FL;
  const seg=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v[0]==='l')lv=+v.slice(1);else if(v[0]==='c')c=+v.slice(1);else r=+v.slice(1);m.querySelector('.box').innerHTML=draw()};m.addEventListener('click',seg,true);
  const a=await p;m.removeEventListener('click',seg,true);if(a!=='go'&&EMB&&ENTRY.startsWith('bebas')&&!G)return toMenu();if(a==='go')startMatch({...FREE,d:L[lv][1],koi:L[lv][2],r,c:coinsFor(r),s:'Lawan ('+L[lv][0]+')',n:'Main bebas'},-1)}
 
-function startMatch(d,i,j=0){RU=i<0?d.ru||null:null;SND.bgm(true);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
+function startMatch(d,i,j=0){chatShow(false);RU=i<0?d.ru||null:null;SND.bgm(true);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
 /* the sensei says a few words before the match starts */
 async function senseiSay(d,line,btn){await modal(`<div class="intro"><img src="${d.img}" alt=""><div class="bub"><b>${d.s}</b><p>“${line}”</p></div></div><div class="row"><button data-act="go" class="pri">${btn}</button></div>`,true)}
 function senseiIntro(d){SND.play('koi',.5);return senseiSay(d,d.qs,'Mulai bertanding')}
@@ -976,14 +1006,87 @@ function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=perfo
 const LANDMS=()=>Math.round(520*SPD());
 async function startOnline(){RU=null;SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();if(window.HPO_THEME&&HPO_THEME.matsuri)HPO_THEME.matsuri(null);if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
- $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
+ $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';chatShow(true);
  G={t0:Date.now(),online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
  busy=true;const g=G;show();
  try{const sb=await HPO_ON.client();if(g!==G)return;
-  g.chan=sb.channel('room-'+o.room).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
+  g.chan=sb.channel('room-'+o.room).on('broadcast',{event:'chat'},m=>{if(G===g)chRecv(m&&m.payload)}).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
   g.poll=setInterval(()=>sync(),8000);await sync()}catch(e){onlineErr(e)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.online)sync()});
 
+/* ---------- in-match chat (online only): emotes, quick lines, short text, 5 s voice notes; sent peer to peer over the room's realtime channel, nothing is stored ---------- */
+const CH={E:['👍','😂','😱','😤','🙏','🎉'],
+ Q:[['Bagus!','Nice!'],['Hati-hati 😏','Watch out 😏'],['Ayo cepat~','Hurry up~'],['Koi-Koi!','Koi-Koi!'],['Hampir!','So close!'],['GG 🙇','GG 🙇']],
+ IC:{chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>',
+ send:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20 21 12 3 4v6l12 2-12 2z"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'},
+ last:0,lastV:0,unread:0};
+const chL=(id,en)=>MEN()?en:id;
+const chMuted=()=>!!(window.HPO_SET&&HPO_SET.get().chatOff);
+/* strangers (Ranked/Arena) only get emotes and quick lines; typing and voice notes are for friend rooms */
+const chFull=()=>!!(G&&G.online&&G.view&&!G.view.ranked&&!G.view.arena);
+function chatShow(on){const b=$('#chatB');if(!b)return;b.hidden=!on;if(!on){$('#chatP').hidden=true;chRecStop(true);$('#chatL').innerHTML='';CH.unread=0;chBadge()}}
+function chBadge(){const c=$('#chatB .cnt');c.hidden=!CH.unread;$('#chatB').classList.toggle('new',!!CH.unread);c.textContent=CH.unread>9?'9+':CH.unread}
+function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
+ p.innerHTML=`<div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
+ <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="60" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}<button type="button" class="cpm${m?' on':''}" data-cm="1" role="switch" aria-checked="${m}" title="${chL('Bisukan lawan','Mute opponent')}">${m?chL('Dibisukan','Muted'):chL('Bisukan','Mute')}</button></div>`;
+ const f=p.querySelector('form');if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,60);if(s&&chSend({t:'x',s})){i.value=''}};
+ const v=p.querySelector('.cpv');if(v)chMicBind(v)}
+function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;CH.unread=0;chBadge()}else p.hidden=true}
+function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
+ if(!chFull()&&(msg.t==='x'||msg.t==='v'))return false;CH.last=now;
+ try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
+ chShowMsg(msg,true);if(msg.t!=='v')$('#chatP').hidden=true;
+ track('chat_send',{t:{e:'emote',q:'quick',x:'text',v:'voice'}[msg.t],kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'});
+ /* a bot opponent sometimes answers with an emote */
+ if(g.view&&g.view.bot&&Math.random()<.45)setTimeout(()=>{if(G===g)chShowMsg({t:'e',i:[0,1,3,4][Math.floor(Math.random()*4)]},false)},1200+Math.random()*1500);
+ return true}
+function chRecv(p){const g=G;if(!g||!g.online||!p||chMuted())return;const m={};
+ if(p.t==='e'&&CH.E[p.i|0])m.t='e',m.i=p.i|0;else if(p.t==='q'&&CH.Q[p.i|0])m.t='q',m.i=p.i|0;
+ else if(p.t==='x'&&typeof p.s==='string'&&chFull())m.t='x',m.s=p.s.slice(0,60);
+ else if(p.t==='v'&&typeof p.a==='string'&&p.a.length<400000&&chFull())m.t='v',m.a=p.a,m.m=String(p.m||'audio/mp4').slice(0,40),m.d=Math.min(6,+p.d||0);else return;
+ if($('#chatP').hidden){CH.unread++;chBadge()}SND.play('tap');chShowMsg(m,false)}
+/* messages go to a small see-through log above your name bar (like a MOBA chat), each line fades after a few seconds */
+function chLog(html,cls,ms){const L=$('#chatL'),anc=$('#scM');if(!anc)return null;const d=document.createElement('div');d.className='cl'+(cls?' '+cls:'');d.innerHTML=html;L.appendChild(d);
+ while(L.children.length>4)L.firstChild.remove();chPlace();setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},400)},ms||6000);return d}
+function chPlace(){const L=$('#chatL'),anc=$('#scM');if(!anc||!L.children.length)return;const r=anc.getBoundingClientRect();L.style.left=Math.max(6,r.left)+'px';L.style.maxWidth=Math.max(200,r.width*.8)+'px';L.style.top=Math.max(50,r.top-L.offsetHeight-8)+'px'}
+function chToast(s){chLog(`<i>${esc(s)}</i>`,'sys',1800)}
+function chShowMsg(m,mine){const who=`<b class="${mine?'me':'op'}">${mine?chL('Kamu','You'):esc(G&&G.ai?G.ai.s:'')}:</b> `;
+ if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`);return}
+ if(m.t==='q'||m.t==='x'){chLog(who+esc(m.t==='q'?chL(...CH.Q[m.i]):m.s));return}
+ if(m.t==='v'){let url=null;try{const bin=atob(m.a),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);url=URL.createObjectURL(new Blob([u],{type:m.m}))}catch(e){return}
+  let w='';for(let i=0;i<12;i++)w+=`<b style="height:${4+Math.round(Math.abs(Math.sin(i*1.7+m.a.length))*9)}px"></b>`;
+  const d=chLog(who+`<button type="button" class="cvp" aria-label="${chL('Putar','Play')}">${CH.IC.play}</button><span class="cwv">${w}</span> <span class="cdu">0:0${Math.max(1,Math.round(m.d))}</span>`,'vn',10000);if(!d){URL.revokeObjectURL(url);return}
+  const au=new Audio(url),bt=d.querySelector('button');au.onended=()=>{bt.innerHTML=CH.IC.play;d.classList.remove('pl')};
+  bt.onclick=e=>{e.stopPropagation();if(au.paused){au.currentTime=0;au.play().then(()=>{bt.innerHTML=CH.IC.stop;d.classList.add('pl')}).catch(()=>{})}else{au.pause();au.onended()}};
+  if(!mine)bt.click();setTimeout(()=>URL.revokeObjectURL(url),12000)}}
+/* voice note: hold the mic, release to send, slide left to cancel, stops itself at 5 s */
+let REC=null;
+function chMicBind(btn){btn.onpointerdown=e=>{e.preventDefault();try{btn.setPointerCapture(e.pointerId)}catch(_){};chRecStart(e.clientX)};
+ btn.onpointermove=e=>{if(REC&&REC.x0!=null){const c=e.clientX<REC.x0-60;if(c!==REC.cancel){REC.cancel=c;const o=$('#chatR');if(o)o.classList.toggle('cx',c)}}};
+ btn.onpointerup=()=>chRecStop(false);btn.onpointercancel=()=>chRecStop(true);btn.oncontextmenu=e=>e.preventDefault()}
+const chSess=t=>{[window,window.top].forEach(w=>{try{if(w.navigator.audioSession)w.navigator.audioSession.type=t}catch(e){}})};
+async function chRecStart(x0){if(REC)return;if(Date.now()-CH.lastV<10000){chToast(chL('Voice note berikutnya bisa 10 detik lagi','Next voice note in 10 s'));return}
+ if(!navigator.mediaDevices||!window.MediaRecorder){chToast(chL('Perangkat ini tidak bisa merekam suara','This device cannot record audio'));return}
+ const R=REC={x0,cancel:false,up:false,chunks:[]};
+ const o=document.createElement('div');o.id='chatR';o.innerHTML=`<div>${chL('Merekam…','Recording…')}</div><i>${CH.IC.mic}</i><b>0:00</b><div class="bar"><span></span></div><small>${chL('Lepas = kirim · geser kiri = batal','Release = send · slide left = cancel')}</small>`;document.body.appendChild(o);
+ try{chSess('play-and-record');R.st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}catch(e){chSess('playback');o.remove();REC=null;chToast(chL('Izin mikrofon ditolak','Microphone permission denied'));return}
+ if(R.up||REC!==R){R.st.getTracks().forEach(t=>t.stop());chSess('playback');o.remove();if(REC===R)REC=null;return}
+ const mt=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm'].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||'';
+ try{R.mr=new MediaRecorder(R.st,{...(mt?{mimeType:mt}:{}),audioBitsPerSecond:32000})}catch(e){R.mr=new MediaRecorder(R.st)}
+ R.mr.ondataavailable=e=>{if(e.data&&e.data.size)R.chunks.push(e.data)};R.mr.onstop=()=>chRecDone(R);R.t0=Date.now();R.mr.start(250);
+ const tick=()=>{if(REC!==R)return;const s=(Date.now()-R.t0)/1000;o.querySelector('b').textContent='0:0'+Math.min(5,Math.floor(s));o.querySelector('.bar span').style.width=Math.min(100,s*20)+'%';if(s>=5)chRecStop(false);else requestAnimationFrame(tick)};tick()}
+function chRecStop(cancel){const R=REC;if(!R)return;R.up=true;if(cancel)R.cancel=true;if(R.mr&&R.mr.state!=='inactive'){R.dur=(Date.now()-R.t0)/1000;R.mr.stop()}else if(!R.mr&&!R.st){/* still waiting for permission: chRecStart cleans up */}}
+function chRecDone(R){if(REC===R)REC=null;R.st.getTracks().forEach(t=>t.stop());chSess('playback');const o=$('#chatR');if(o)o.remove();
+ if(R.cancel||(R.dur||0)<.6||!R.chunks.length)return;const bl=new Blob(R.chunks,{type:(R.mr.mimeType||'audio/mp4').split(';')[0]});if(bl.size>250000)return;
+ const fr=new FileReader();fr.onload=()=>{const a=String(fr.result).split(',')[1];CH.last=0;if(chSend({t:'v',a,m:bl.type,d:Math.round(R.dur)}))CH.lastV=Date.now()};fr.readAsDataURL(bl)}
+$('#chatB').onclick=()=>{SND.play('tap');chToggle()};
+$('#chatP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ce)chSend({t:'e',i:+b.dataset.ce});else if(b.dataset.cq)chSend({t:'q',i:+b.dataset.cq});
+ else if(b.dataset.cm){if(window.HPO_SET)HPO_SET.set({chatOff:!chMuted()});if(chMuted())$('#chatL').innerHTML='';chPanel()}});
+document.addEventListener('pointerdown',e=>{const p=$('#chatP');if(p&&!p.hidden&&!e.target.closest('#chatP,#chatB'))p.hidden=true},true);
 /* friend room result screen: the host can start a rematch, the guest waits for it */
 function finalHTML(g){const v=g.final,won=v.coins[0]>v.coins[1],draw=v.coins[0]===v.coins[1],gone=v.gone||[false,false];
  return `<h2 style="margin-top:0">${won?'Kamu menang!':draw?'Imbang':`${g.ai.s} menang`}</h2><p>Koin akhir: Kamu <b>${v.coins[0]}文</b> · ${g.ai.s} <b>${v.coins[1]}文</b></p><p class="note rmst" id="rmSt">${rmStatus(g)}</p><div class="row">${v.host?`<button data-act="again" class="pri"${gone[1]?' disabled':''}>Main lagi</button><button data-act="ok">Menu</button>`:`<button data-act="ok" class="pri">Menu</button>`}</div><!--LOOK-->`}
@@ -1002,7 +1105,7 @@ async function onlineFinal(g,v){g.final=v;g.match=v.match||1;g.finalShown=g.matc
    catch(e){const m=String(e.message||e);if(/keluar/.test(m))g.final={...g.final,gone:[false,true]};else g.rmErr='Gagal memulai lagi: '+m}
    continue}
   g.finalWait=null;HPO_ON.call({action:'leave',room:g.room}).catch(()=>{});stopOnline();return toMenu('menu')}}
-function stopOnline(){const g=G;if(g&&g.online){clearInterval(g.poll);try{g.chan&&g.chan.unsubscribe()}catch(e){}}}
+function stopOnline(){const g=G;chatShow(false);if(g&&g.online){clearInterval(g.poll);try{g.chan&&g.chan.unsubscribe()}catch(e){}}}
 async function sync(force){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({action:'sync',room:g.room});if(g===G){if(force)g.qseq=-1;enqueue(r.view)}}catch(e){if(g===G)onlineErr(e)}}
 function enqueue(v){const g=G;if(!g||!g.online||!v||v.seq<=g.qseq)return;g.qseq=v.seq;
  if(g.finalWait){if(v.phase==='over'&&(v.match||1)===g.match){g.final=v;updFinal(g);return}
