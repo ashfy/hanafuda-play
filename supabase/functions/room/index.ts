@@ -105,8 +105,8 @@ const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: n
 // Ninja, new clock (Zaenal 22 Dec): no time bank. Each of the 8 turns of a round has its own time, 10 s down to 4 s;
 // Stop / Koi-Koi has its own 5 s. Running out costs 1 of 3 shuriken (for the whole match) and the server plays for you:
 // a random card, or Stop. No shuriken left = the match is lost.
-// NIN_PUBLIC false: only the Developer test arena uses it, the monthly Ninja keeps the 20 s bank (flip it here and in arena.js).
-const NIN_PUBLIC = false;
+// NIN_PUBLIC true (Zaenal 23 Dec): the monthly Ninja uses it too; false = only the Developer test arena (also in arena.js).
+const NIN_PUBLIC = true;
 const NIN_TURN = [10, 10, 9, 8, 7, 6, 5, 4].map((x) => x * 1000), NIN_KOI = 5000, NIN_PICK = 3000, NIN_LIVES = 3, NIN_LAG = 1000, NIN_NET = 600;
 const ninTurn = (s: S, p: number) => NIN_TURN[Math.min(7, Math.max(0, 8 - s.hands[p].length))];
 // Matsuri (Developer trial, Zaenal 15 Dec): every player duels with one set theme, which opens two months at a time

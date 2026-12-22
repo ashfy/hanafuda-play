@@ -3,10 +3,10 @@
    ("coming soon"). The server decides the same way (room edge function). */
 (function(){
 /* hook: the inviting line (menu tile, start banner); rules: a few short lines for the Arena page */
-const NIN_PUBLIC=false;
+const NIN_PUBLIC=true;
 const NINJA={id:'ninja',k:'忍',n:'Ninja',tag:'Adu cepat',short:'Pikir kilat, tangan lebih cepat. Yang ragu, kalah.',
   rules:['20 detik waktu pikir, +4 detik tiap giliran','3 ronde · modal 20文','Waktu habis = kalah']},
- /* new clock (Zaenal 22 Dec): only in the Developer test arena until NIN_PUBLIC is true (here and in the room edge function) */
+ /* new clock (Zaenal 22 Dec): for everyone while NIN_PUBLIC is true, else only in the Developer test arena (same flag in the room edge function) */
  NINJA2={...NINJA,rules:['Waktu tiap giliran makin pendek: 10, 10, 9, 8, 7, 6, 5, 4 detik. Ronde baru mulai lagi dari 10','Kamu punya 3 shuriken untuk satu pertandingan','Terlambat = hilang 1 shuriken dan kartu dimainkan otomatis','Shuriken habis = kalah','Stop atau Koi-Koi: 5 detik, terlambat = otomatis Stop','3 ronde · modal 20文']},
  SAMURAI={id:'samurai',k:'侍',n:'Samurai',tag:'Sampai bangkrut',short:'Tak ada ronde terakhir. Bertarung sampai koin lawan habis.',
   rules:['Tanpa batas ronde · modal 20文','Mulai ronde 9 poin ×2, ×3, ×4, dan seterusnya']},

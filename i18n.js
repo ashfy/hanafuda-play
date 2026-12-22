@@ -218,7 +218,7 @@ const P=[
 ['Belum ada yang bertanding bulan ini. Jadilah yang pertama!','Nobody has played this month yet. Be the first!'],['Gagal memuat data Arena. Coba lagi nanti.','Could not load Arena data. Try again later.'],
 ['Setiap bulan ada satu mode dengan aturan khusus, dibuka tiap tanggal 5 sampai akhir bulan (WIB); tanggal 1–4 istirahat. Ada 4 tier:','Every month has one mode with special rules, open from the 5th to the end of the month (WIB), with a break on the 1st–4th. There are 4 tiers:'],
 ['Naik tier kalau menang','Move up a tier with'],['3 kali berturut-turut','3 wins in a row'],['atau sudah menang','or'],['4 kali','4 wins'],
-['di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.','in that tier. You never drop a tier. The ladder resets every month. Running out of time or leaving mid-match = loss. Your Ranked rating does not change.'],
+['di tier itu. Tier tidak pernah turun. Tangga direset tiap bulan. Waktu habis (di Ninja: shuriken habis) atau keluar di tengah pertandingan = kalah. Rating Ranked tidak berubah.','in that tier. You never drop a tier. The ladder resets every month. Running out of time (in Ninja: out of shuriken) or leaving mid-match = loss. Your Ranked rating does not change.'],
 ['Ke Seasonal Arena','To Seasonal Arena'],['Naik tier:','Tier up:'],['Puncak tangga bulan ini',"Top of this month's ladder"],['⬆ Naik tier','⬆ Tier up'],
 ['tumpukan tiap Koi-Koi','stack per Koi-Koi'],['Tahap akhir','Final stage'],['Bushido ronde','Bushido round'],
 ['Lawan bot siap!','Bot opponent ready!'],
