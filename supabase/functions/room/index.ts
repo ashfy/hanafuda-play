@@ -160,11 +160,11 @@ interface S {
   ranked?: boolean; timed?: boolean; clock?: number[]; actor?: number; tStart?: number; tKey?: string; reAt?: number;
   final?: { winner: number | null; reason: string } | null;
   // friend rooms: who has left the result screen, and which match of the room this is (rematches)
-  gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean } | null;
+  gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean; same?: boolean } | null;
   // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
   ru?: RU | null; e2?: boolean; // friend rooms: house rules and Shogun scoring picked by the host
   arena?: boolean; mode?: Mode; mkey?: string; dev?: boolean; // dev: a developer's trial room, on its own test ladder (mkey dev-<mode>)
-  ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[]; mp?: number[]; mc?: boolean[] } | null;
+  ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[]; mp?: number[]; mc?: boolean[]; same?: boolean } | null;
   // Matsuri: the theme, each player's progress (counted duels) when the match began, and the theme's key
   // ks: the keys of the Matsuri copy, one per two months (theme_keys 'mat:<theme>-<g>'); each player only gets the ones they opened
   mat?: { theme: string; prog: number[]; ks: string[] } | null;
@@ -439,8 +439,8 @@ function view(s: S, p: number, status: string) {
     arena: s.arena ? { mode: s.mode, mkey: s.mkey, dev: !!s.dev } : null,
     mat: s.mat ? { theme: s.mat.theme, months: matMonths(s.mat.prog[p] || 0), ks: (s.mat.ks || []).slice(0, matMonths(s.mat.prog[p] || 0) / 2) } : null,
     arts: { mine: !!s.arts?.[p], opp: Object.fromEntries(Object.entries(s.arts?.[o] || {}).map(([cid, aid]) => [cid, [aid, s.akeys?.["artc:" + aid.slice(4)] || ""]]).filter((x) => (x[1] as string[])[1])) },
-    ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p], ...(s.ladder.mp ? { mp: s.ladder.mp[p], mc: !!s.ladder.mc?.[p] } : {}) } : null,
-    rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p } : null,
+    ladder: s.ladder ? { old: s.ladder.old[p], tier: s.ladder.tier[p], streak: s.ladder.streak[p], tw: s.ladder.tw[p], up: s.ladder.up[p], ...(s.ladder.mp ? { mp: s.ladder.mp[p], mc: !!s.ladder.mc?.[p] } : {}), ...(s.ladder.same ? { same: true } : {}) } : null,
+    rated: s.rated ? { old: [s.rated.old[p], s.rated.old[o]], r: [s.rated.r[p], s.rated.r[o]], d: [s.rated.d[p], s.rated.d[o]], bk: !!s.rated.bk && !!s.final && s.final.winner === p, ...(s.rated.same ? { same: true } : {}) } : null,
   };
 }
 
@@ -488,6 +488,7 @@ async function rateMatch(roomId: string, s: S) {
     return;
   }
   const { data: P } = await admin.from("ranked_players").select("*").in("user_id", s.players);
+  const same = await metToday("ranked_matches", roomId, s.players[0], s.players[1]);
   const pl = s.players.map((u) => (P || []).find((x) => x.user_id === u) || { user_id: u, rating: 1000, placement: 5, floor_losses: 0, games: 0, wins: 0, losses: 0, draws: 0, peak: 1000 });
   const w = s.final.winner, sc = w === null ? [0.5, 0.5] : w === 0 ? [1, 0] : [0, 1];
   const e0 = 1 / (1 + 10 ** ((pl[1].rating - pl[0].rating) / 400)), E = [e0, 1 - e0];
@@ -495,6 +496,7 @@ async function rateMatch(roomId: string, s: S) {
   for (const i of [0, 1]) {
     const K = pl[i].placement > 0 ? 64 : 32;
     const gain = Math.round(K * (sc[i] - E[i]));
+    if (same) { nr[i] = pl[i].rating; fls[i] = pl[i].floor_losses || 0; continue; }
     const sh = applyShield(pl[i].rating, pl[i].rating + (bk && sc[i] === 1 && gain > 0 ? gain * 2 : gain), sc[i], pl[i].floor_losses || 0);
     nr[i] = Math.max(0, sh.r); fls[i] = sh.fl;
   }
@@ -503,9 +505,17 @@ async function rateMatch(roomId: string, s: S) {
   if (error) { const { data: again } = await admin.from("ranked_matches").select("*").eq("room_id", roomId).maybeSingle(); if (again) fill(again); return; }
   for (const i of [0, 1]) {
     const x = pl[i];
-    await admin.from("ranked_players").update({ rating: nr[i], games: x.games + 1, wins: x.wins + (sc[i] === 1 ? 1 : 0), losses: x.losses + (sc[i] === 0 ? 1 : 0), draws: x.draws + (sc[i] === 0.5 ? 1 : 0), peak: Math.max(x.peak, nr[i]), placement: Math.max(0, x.placement - 1), floor_losses: fls[i], updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
+    await admin.from("ranked_players").update({ rating: nr[i], games: x.games + 1, wins: x.wins + (sc[i] === 1 ? 1 : 0), losses: x.losses + (sc[i] === 0 ? 1 : 0), draws: x.draws + (sc[i] === 0.5 ? 1 : 0), peak: Math.max(x.peak, nr[i]), placement: same ? x.placement : Math.max(0, x.placement - 1), floor_losses: fls[i], updated_at: new Date().toISOString() }).eq("user_id", x.user_id);
   }
-  s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d, bk };
+  s.rated = { old: [pl[0].rating, pl[1].rating], r: nr, d, bk, ...(same ? { same: true } : {}) };
+}
+// Win-trading guard: two people who already played a rated/ladder match in the last 24 hours get no rating or tier change from the next ones
+async function metToday(table: string, roomId: string, a: string, b: string) {
+  if (!a || !b) return false;
+  const since = new Date(Date.now() - 864e5).toISOString();
+  const { count } = await admin.from(table).select("room_id", { count: "exact", head: true }).neq("room_id", roomId).gt("created_at", since)
+    .or(`and(p0.eq.${a},p1.eq.${b}),and(p0.eq.${b},p1.eq.${a})`);
+  return (count || 0) > 0;
 }
 
 /* ---------------- Arena Musim: ladder ---------------- */
@@ -532,9 +542,12 @@ async function rateArena(roomId: string, s: S) {
   const w = s.final.winner, L: NonNullable<S["ladder"]> = { old: [0, 0], tier: [0, 0], streak: [0, 0], tw: [0, 0], up: [false, false] };
   const mat = s.mode === "matsuri";
   if (mat) { L.mp = [0, 0]; L.mc = [false, false]; }
+  const same = !s.bot && await metToday("arena_matches", roomId, s.players[0], s.players[1]);
+  if (same) L.same = true;
   for (const i of [0, 1]) {
     if (s.bot && i === 1) continue;
     const u = s.players[i], x = (await arenaRow(u, s.mkey!)) || arenaBlank(u, s, s.names[i]);
+    if (same) { L.old[i] = x.tier; L.tier[i] = x.tier; L.streak[i] = x.streak; L.tw[i] = x.tier_wins; if (mat) L.mp![i] = x.mprog || 0; continue; }
     const y = arenaStep(x, w === null ? 0.5 : w === i ? 1 : 0);
     const { up: _up, ...row } = y;
     if (mat) {

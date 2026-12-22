@@ -81,6 +81,11 @@ function tooMany(k: string) {
   return ++h.n > 40;
 }
 
+async function dbRate(k: string, max: number) {
+  const { data, error } = await db.rpc("capi_rate", { p_key: k, p_max: max });
+  return error ? true : data !== false;
+}
+
 async function adminOf(req: Request): Promise<string | null> {
   const t = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
   if (!t) return null;
@@ -106,7 +111,10 @@ Deno.serve(async (req) => {
       if (!c.capi_on || !c.pixel_id || !c.token) return json({ off: true });
       const name = String(b.n || ""), id = String(b.id || ""), ip = addr(req, b.ip6, c.ipv6);
       if (!EVENTS.includes(name) || !/^[A-Za-z0-9._-]{6,64}$/.test(id) || !ua) return json({ error: "event" }, 400);
-      if (tooMany((req.headers.get("x-forwarded-for") || "").split(",")[0] || ip)) return json({ error: "rate" }, 429);
+      const who = (req.headers.get("x-forwarded-for") || "").split(",")[0] || ip;
+      if (tooMany(who)) return json({ error: "rate" }, 429);
+      // same limit counted in the database, so it holds across every running instance; the address is stored only as a hash, kept 5 minutes
+      if (!(await dbRate("ip:" + (await sha(who)).slice(0, 32), 40)) || !(await dbRate("all", 600))) return json({ error: "rate" }, 429);
       let time = Math.floor(Date.now() / 1000), eid = id;
       const cd: Record<string, unknown> = {};
       if (/^[A-Za-z0-9:*_-]{1,60}$/.test(String(b.item || ""))) { cd.content_ids = [String(b.item)]; cd.content_type = "product"; }
