@@ -1137,7 +1137,7 @@ function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=perfo
 const LANDMS=()=>Math.round(520*SPD());
 async function startOnline(){RU=null;SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();if(window.HPO_THEME&&HPO_THEME.matsuri)HPO_THEME.matsuri(null);if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
- $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';chatShow(true);
+ $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
  G={t0:Date.now(),online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
  busy=true;const g=G;show();
  try{const sb=await HPO_ON.client();if(g!==G)return;
@@ -1175,8 +1175,6 @@ function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=
  try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
  chShowMsg(msg,true);if(msg.t!=='v')$('#chatP').hidden=true;
  track('chat_send',{t:{e:'emote',q:'quick',x:'text',v:'voice'}[msg.t],kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'});
- /* a bot opponent sometimes answers with an emote */
- if(g.view&&g.view.bot&&Math.random()<.45)setTimeout(()=>{if(G===g)chShowMsg({t:'e',i:[0,1,3,4][Math.floor(Math.random()*4)]},false)},1200+Math.random()*1500);
  return true}
 function chRecv(p){const g=G;if(!g||!g.online||!p||g.chBlock)return;if(p.t==='typ'){if(!chMuted()&&CHB())chLog('<span class="dots"><i></i><i></i><i></i></span>','typ',3200,false);return}const m={};
  if(p.t==='e'&&CH.E[p.i|0])m.t='e',m.i=p.i|0;else if(p.t==='q'&&CH.Q[p.i|0])m.t='q',m.i=p.i|0;
@@ -1453,7 +1451,7 @@ function onlineArts(g,v){if(!window.HPO_THEME||!HPO_THEME.wornMap||!v.arts||v.ma
  HPO_THEME.setOppArts(v.arts.opp).then(n=>{if(n&&g===G&&!busy)show()})}
 async function applyView(g,v){if(g!==G)return;
  /* a late copy of a round end we already answered (the opponent got ready first): just keep waiting, never ask twice */
- if(v.phase==='roundEnd'&&g.readySent===v.round&&g.view&&g.view.round===v.round&&(v.match||1)===(g.match||1)){g.view=v;return}if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;g.ai.s=v.names[1]||'…';if(!['waiting','left','over'].includes(v.phase)&&g.startSent!==(v.match||1)){g.startSent=v.match||1;if(!v.ranked&&!v.bot&&!v.arena)h2hOpp(g);track('online_start',{kind:v.ranked?'ranked':v.arena?'arena':'teman',arena:v.arena?v.arena.mode:null,bot:v.bot?1:0,rematch:(v.match||1)>1?1:0})}if(!['waiting','left'].includes(v.phase))oppPhoto(g,v);onlineArts(g,v);g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';else if(v.arena)$('#where').textContent='Arena · '+ARENA.mode(v.arena.mode).n+(v.bot?' · Bot':'');
+ if(v.phase==='roundEnd'&&g.readySent===v.round&&g.view&&g.view.round===v.round&&(v.match||1)===(g.match||1)){g.view=v;return}if((v.match||1)<(g.match||1)||(v.phase==='over'&&g.finalShown===(v.match||1)))return;const prev=g.view;g.view=v;if($('#chatB').hidden!==!!v.bot)chatShow(!v.bot);/* chat only against a person, never a bot */g.ai.s=v.names[1]||'…';if(!['waiting','left','over'].includes(v.phase)&&g.startSent!==(v.match||1)){g.startSent=v.match||1;if(!v.ranked&&!v.bot&&!v.arena)h2hOpp(g);track('online_start',{kind:v.ranked?'ranked':v.arena?'arena':'teman',arena:v.arena?v.arena.mode:null,bot:v.bot?1:0,rematch:(v.match||1)>1?1:0})}if(!['waiting','left'].includes(v.phase))oppPhoto(g,v);onlineArts(g,v);g.off=(v.now||Date.now())-Date.now();if(v.ranked)$('#where').textContent=v.bot?'Ranked · Bot':'Ranked';else if(v.arena)$('#where').textContent='Arena · '+ARENA.mode(v.arena.mode).n+(v.bot?' · Bot':'');
  /* Matsuri: wear the festival theme on the months this player has opened (decrypted once, before the deal) */
  if(v.mat&&window.HPO_THEME&&HPO_THEME.matsuri&&g.matOn!==v.mat.months){g.matOn=v.mat.months;await Promise.race([HPO_THEME.matsuri(v.mat),wait(6000)]);if(g!==G)return}
  if(v.phase==='waiting'){setFromView(g,v);g.turn=-1;show();if($('#modal').hidden)waitingBox(g,v);return}
