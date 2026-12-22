@@ -237,6 +237,14 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 @keyframes cbPop{0%{opacity:0;transform:scale(.3) rotate(-4deg)}60%{opacity:1;transform:scale(1.08) rotate(1deg)}100%{transform:scale(1)}}
 @keyframes cbDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 .chatp .cpc{flex:none;font:700 11px system-ui;opacity:.55;min-width:16px;text-align:right}.chatp .cpc.lo{color:#ffd66b;opacity:1}
+/* chat panel in the promo-video look: soft dark glass, cream field, yellow send */
+.chatp{background:rgba(28,8,10,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(251,245,232,.14);border-radius:20px}
+.chatp .cpr button{background:#fbf5e8;color:#1c1410;border:0;box-shadow:0 2px 6px #0005}
+.chatp .cpr button.ce{background:rgba(251,245,232,.16);box-shadow:none}
+.chatp input{background:#fbf5e8;color:#1c1410;border:0;font-weight:600}.chatp input::placeholder{color:#1c141088}
+.chatp .cps{background:#ffd66b;color:#1c1410}
+.chatp .cpc{font:800 12px system-ui;opacity:.85}.chatp .cpc.lo{color:#ffd66b}.chatp .cpc[hidden]{display:none}
+
 @keyframes cbIn{from{opacity:0;transform:scale(.6)}}
 .cvp{width:22px;height:22px;border-radius:50%;border:0;background:#b3262b;color:#fff;display:grid;place-items:center;padding:0;cursor:pointer}.cvp svg{width:11px;height:11px}
 .cwv{display:inline-flex;gap:2px;align-items:center;height:16px}.cwv b{width:3px;background:#b3262b;border-radius:1px}.cb.pl .cwv b{animation:cwv .6s ease-in-out infinite alternate}.cb.pl .cwv b:nth-child(2n){animation-delay:.3s}@keyframes cwv{to{transform:scaleY(.4)}}
@@ -1036,7 +1044,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.onli
 
 /* ---------- in-match chat (online only): emotes, quick lines, short text, 5 s voice notes; sent peer to peer over the room's realtime channel, nothing is stored ---------- */
 const CH={E:['👍','😂','😱','😤','🙏','🎉'],
- Q:[['Bagus!','Nice!'],['Hati-hati 😏','Watch out 😏'],['Ayo cepat~','Hurry up~'],['Koi-Koi!','Koi-Koi!'],['Hampir!','So close!'],['GG 🙇','GG 🙇']],
+ Q:[['Terlalu gampang 😂','Too easy 😂'],['Dadah 👋','Bye bye 👋'],['Hoki doang 😏','Just lucky 😏'],['Ampun 😭','Have mercy 😭'],['Sekali lagi!','One more!'],['GG 🙇','GG 🙇']],
  IC:{chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>',
  send:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20 21 12 3 4v6l12 2-12 2z"/></svg>',
  mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>',
@@ -1044,7 +1052,7 @@ const CH={E:['👍','😂','😱','😤','🙏','🎉'],
  stop:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>'},
  last:0,lastV:0,unread:0};
 const chL=(id,en)=>MEN()?en:id;
-const CHB=()=>localStorage.getItem('hpo-chatstyle')!=='A';
+const CHB=()=>true;
 /* tell the opponent you are typing (at most every 2.5 s); they see a bubble with bouncing dots */
 function chTyping(){const g=G;if(!g||!g.online||!g.chan||!chFull())return;const now=Date.now();if(now-(CH.typ||0)<2500)return;CH.typ=now;try{g.chan.send({type:'broadcast',event:'chat',payload:{t:'typ'}})}catch(e){}}
 const chMuted=()=>!!(window.HPO_SET&&HPO_SET.get().chatOff);
@@ -1055,8 +1063,8 @@ function chMuteIc(){const h=$('#chatH'),m=chMuted();h.classList.toggle('on',m);h
 function chBadge(){const c=$('#chatB .cnt');c.hidden=!CH.unread;$('#chatB').classList.toggle('new',!!CH.unread);c.textContent=CH.unread>9?'9+':CH.unread}
 function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
  p.innerHTML=`<div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
- <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="40" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><span class="cpc">40</span><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}</div>`;
- const f=p.querySelector('form');if(f){const inp=f.querySelector('input'),cc=f.querySelector('.cpc');inp.oninput=()=>{const n=40-inp.value.length;cc.textContent=n;cc.classList.toggle('lo',n<=8);chTyping()}}if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(s&&chSend({t:'x',s})){i.value=''}};
+ <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="40" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><span class="cpc" hidden>40</span><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}</div>`;
+ const f=p.querySelector('form');if(f){const inp=f.querySelector('input'),cc=f.querySelector('.cpc');inp.oninput=()=>{const n=40-inp.value.length;cc.textContent=n;cc.hidden=n>15;cc.classList.toggle('lo',n<=8);chTyping()}}if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(s&&chSend({t:'x',s})){i.value=''}};
  const v=p.querySelector('.cpv');if(v)chMicBind(v)}
 function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;CH.unread=0;chBadge()}else p.hidden=true}
 function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
@@ -1082,10 +1090,14 @@ function chLog(html,cls,ms,mine){const L=$('#chatL'),anc=$(mine?'#scM':'#scO');i
 function chPlaceOne(d,anc,mine){const r=anc.getBoundingClientRect(),vw=document.documentElement.clientWidth;d.style.maxWidth=Math.min(300,r.width*.72)+'px';
  if(mine){d.style.right=Math.max(6,vw-r.right+8)+'px';d.style.left='auto'}else{d.style.left=Math.max(6,r.left+8)+'px';d.style.right='auto'}d.style.top=Math.max(50,r.top+r.height*.45-d.offsetHeight)+'px'}
 function chPlace(){const L=$('#chatL');if(!CHB()){L.querySelectorAll('.cb').forEach(d=>{const mine=d.classList.contains('me'),anc=$(mine?'#scM':'#scO');if(anc)chPlaceOne(d,anc,mine)});return}
- const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth;
- for(const side of ['op','me']){let y=side==='op'?r.top+r.height*.45:r.top-6;const list=[...L.querySelectorAll('.cb.'+side)].reverse();
-  for(const d of list){d.style.maxWidth=Math.min(320,r.width*.78)+'px';if(side==='me'){d.style.right=Math.max(6,vw-r.right+4)+'px';d.style.left='auto'}else{d.style.left=Math.max(6,r.left+8)+'px';d.style.right='auto'}
-   y-=d.offsetHeight;d.style.top=Math.max(50,y)+'px';y-=8}}}
+ const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth,mw=Math.min(320,r.width*.78)+'px';
+ /* opponent stack grows up from their name bar on the left; my stack sits on the right and is lifted above theirs wherever the two would touch */
+ let y=r.top+r.height*.45,oTop=y,oR=0;const oL=Math.max(6,r.left+8);
+ for(const d of [...L.querySelectorAll('.cb.op')].reverse()){d.style.maxWidth=mw;d.style.left=oL+'px';d.style.right='auto';y-=d.offsetHeight;d.style.top=Math.max(50,y)+'px';oTop=Math.max(50,y);oR=Math.max(oR,oL+d.offsetWidth);y-=8}
+ /* my stack goes above the opponent bar on the right; if any of my bubbles would touch theirs, the whole stack drops below the bar instead */
+ const mine=[...L.querySelectorAll('.cb.me')],rt=Math.max(6,vw-r.right+4);mine.forEach(d=>{d.style.maxWidth=mw;d.style.right=rt+'px';d.style.left='auto'});
+ if(oR&&mine.some(d=>vw-rt-d.offsetWidth<oR+6)){y=r.bottom+6;for(const d of mine){d.style.top=y+'px';y+=d.offsetHeight+8}}
+ else{y=r.top-6;for(const d of mine.reverse()){y-=d.offsetHeight;d.style.top=Math.max(50,y)+'px';y-=8}}}
 function chToast(s){chLog(`<span class="tx">${esc(s)}</span>`,'sys',1800,true)}
 function chShowMsg(m,mine){const who=`<small>${mine?chL('Kamu','You'):esc(G&&G.ai?G.ai.s:'')}</small>`;
  if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`,'emo',0,mine);return}
