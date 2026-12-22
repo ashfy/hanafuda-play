@@ -236,8 +236,6 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 #chatL .cb.typ{padding:8px 14px}#chatL .cb .dots{display:flex;gap:5px;padding:4px 2px}#chatL .cb .dots i{width:8px;height:8px;border-radius:50%;background:#1c1410;animation:cbDot 1s ease-in-out infinite}#chatL .cb .dots i:nth-child(2){animation-delay:.15s}#chatL .cb .dots i:nth-child(3){animation-delay:.3s}
 @keyframes cbPop{0%{opacity:0;transform:scale(.3) rotate(-4deg)}60%{opacity:1;transform:scale(1.08) rotate(1deg)}100%{transform:scale(1)}}
 #chatL .cb.bb.op{pointer-events:auto;cursor:pointer}#chatL .cb.bb.op .tx{font-size:16px}#chatL .cb.bb.op .em{font-size:30px}
-/* small tail pointing left at the opponent's name, so it reads as them speaking */
-#chatL .cb.bb.op::after{content:"";position:absolute;left:-8px;bottom:7px;border:8px solid transparent;border-left:0;border-right-color:var(--washi)}
 #chatL .cb.bb.op.old.out,#chatL .cb.bb.out{opacity:0}
 #chatL .cb.bb.op.old{opacity:.5;transform:scale(.94);transform-origin:0 100%;transition:opacity .3s,transform .3s,top .25s ease-out}
 #chatL .cb.bb.me{pointer-events:none;animation:cbRise 2.9s ease-out forwards}#chatL .cb.bb.me .tx{font-size:15px}#chatL .cb.bb.me .em{font-size:26px}
@@ -1103,9 +1101,9 @@ function chPlace(){const L=$('#chatL');if(!CHB()){L.querySelectorAll('.cb').forE
  const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth;
  /* both sides sit above the opponent's name bar, over their face-down hand: opponent left (up to 2, newest at the bottom, the older one faded), me right (one bubble that floats up and fades) */
  const mw=Math.min(280,r.width*.62)+'px',mw2=Math.min(240,r.width*.56)+'px';
- /* opponent bubbles overlap the bar but start right after the name label, so the name stays readable */
- const nm=o.querySelector('.nm'),nr=nm?nm.getBoundingClientRect().right:r.left,oL=Math.min(Math.max(6,nr+10),r.right-170),omw=Math.max(160,Math.min(280,r.right-6-oL))+'px';
- let y=r.top+r.height*.6,oTop=y,oR=0;const ops=[...L.querySelectorAll('.cb.op')].reverse();
+ /* opponent bubbles sit left-aligned and dip into the top edge of their bar, stopping just above the name text */
+ const nm=o.querySelector('.nm'),nt=nm?nm.getBoundingClientRect().top:r.top,oL=Math.max(6,r.left+8),omw=mw;
+ let y=Math.max(r.top+2,nt-1),oTop=y,oR=0;const ops=[...L.querySelectorAll('.cb.op')].reverse();
  ops.forEach((d,k)=>{d.style.maxWidth=omw;d.style.left=oL+'px';d.style.right='auto';d.classList.toggle('old',k>0&&!d.classList.contains('out'));y-=d.offsetHeight;oTop=Math.max(50,y);d.style.top=oTop+'px';oR=Math.max(oR,oL+d.offsetWidth);y-=6});
  const m=L.querySelector('.cb.me');if(m){const rt=Math.max(6,vw-r.right+8);m.style.maxWidth=mw2;m.style.right=rt+'px';m.style.left='auto';
   let t=r.top-4-m.offsetHeight;/* stay clear of the coin count on the right of the bar */if(ops.length&&vw-rt-m.offsetWidth<oR+6)t=Math.min(t,oTop-8-m.offsetHeight);m.style.top=Math.max(50,t)+'px'}}
