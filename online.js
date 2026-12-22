@@ -11,7 +11,9 @@ const tabOnly=()=>{try{return sessionStorage.getItem('hpo-tab')==='1'}catch(e){r
 const store=()=>tabOnly()?sessionStorage:localStorage;
 const isTop=window.parent===window;
 
-async function base(){if(cl)return cl;if(clP)return clP;
+/* Developer → Coba sebagai pemain baru: no account, no cloud save, nothing sent */
+const SIM=()=>!!(window.HPO_SIM&&HPO_SIM.on);
+async function base(){if(SIM())throw new Error('Mode coba pemain baru: login dan online dimatikan.');if(cl)return cl;if(clP)return clP;
  clP=(async()=>{const L=await load();
   cl=L.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:isTop,flowType:'pkce',storageKey:'hpo-auth',storage:store()}});
   await cl.auth.getSession();return cl})();
@@ -31,7 +33,7 @@ async function shop(body){const c=await client();const{data,error}=await c.funct
 const J=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const JS=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 /* is there a stored Google (non-guest) session? read without loading the library */
-function storedUser(){try{const s=JSON.parse(store().getItem('hpo-auth'));const u=s&&(s.user||(s.currentSession&&s.currentSession.user));return u&&!u.is_anonymous?u:null}catch(e){return null}}
+function storedUser(){if(SIM())return null;try{const s=JSON.parse(store().getItem('hpo-auth'));const u=s&&(s.user||(s.currentSession&&s.currentSession.user));return u&&!u.is_anonymous?u:null}catch(e){return null}}
 let USER=storedUser(),listeners=[];
 const emit=()=>listeners.forEach(f=>{try{f(USER,SYNC)}catch(e){}});
 const SYNC={state:USER?'idle':'off',at:J('hpo-sync-at',0),err:''};

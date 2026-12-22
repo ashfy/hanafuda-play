@@ -4,7 +4,7 @@
 (function(){
 const SB='https://kqlqewzwdbbupbewpbye.supabase.co',KEY='sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03';
 const J=(s,k)=>{try{return JSON.parse(s.getItem(k))}catch(e){return null}},P=(s,k,v)=>{try{s.setItem(k,JSON.stringify(v))}catch(e){}};
-const on=!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&!/[?&]notrack/.test(location.search);
+const on=!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&!/[?&]notrack/.test(location.search)&&!(window.HPO_SIM&&HPO_SIM.on);
 const tz=()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){return''}};
 const rid=()=>Date.now().toString(36)+'.'+Math.random().toString(36).slice(2,12);
 const STD=['PageView','ViewContent','CompleteRegistration','InitiateCheckout','Purchase'];

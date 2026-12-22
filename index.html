@@ -366,6 +366,8 @@ body.home #play{inset:0}
 .lang button[aria-pressed=true]{background:var(--cream);color:var(--seal)}
 .lang button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 nav .lang{margin-left:4px}
+.annb{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 8px 8px 14px;border-radius:14px;background:#1c1410;color:#fbf5e8;box-shadow:0 0 0 2px var(--gold);font-size:15px;line-height:1.35;position:relative;z-index:2}.annb[hidden]{display:none}.annb p{flex:1;margin:0;overflow-wrap:anywhere}.annb a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--gold);color:#2a1a08;font-weight:700;text-decoration:none}.annb button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;opacity:.75}
+html[lang=en] .annb .i,html:not([lang=en]) .annb .e{display:none}
 .gbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:600 15px/1 "Zen Kaku Gothic New",system-ui,sans-serif;box-shadow:0 2px 6px #0004;cursor:pointer}
 .gbtn svg{width:20px;height:20px;flex:none}.gbtn img{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-4px}.gbtn .av0{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1a08;display:grid;place-items:center;font-weight:800;font-size:14px;margin-left:-4px}
 .gbtn small{background:var(--gold);color:#2a1a08;font-size:12px;font-weight:700;padding:3px 8px;border-radius:99px}
@@ -694,7 +696,7 @@ html[lang=en] .kp.off .tile::before{content:"🔒 Sign in first"}
 .hkm{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}.hkm[hidden]{display:none}
 .hkm table{width:100%;border-collapse:collapse;font-size:14px}.hkm td{padding:7px 4px;border-bottom:1px solid #1c141018;vertical-align:top}.hkm td.n{text-align:right;font-weight:700;white-space:nowrap}.hkm td small{display:block;opacity:.7}
 .hkm .mb{display:grid;gap:8px;margin-top:12px}.hkm .mb button{min-height:48px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font-weight:700}.hkm .mb button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
-</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js" defer></script><script src="oya.js" defer></script><script src="pixel.js" defer></script><script src="install.js" defer></script><script src="avatar.js" defer></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+</style><script src="sim.js"></script><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js" defer></script><script src="oya.js" defer></script><script src="pixel.js" defer></script><script src="install.js" defer></script><script src="avatar.js" defer></script><script src="dev.js" defer></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
  in an off-screen box so the browser does not drop them before they are needed */
  const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
  for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
@@ -720,6 +722,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
 <div data-view="menu">
   <header class="hero"><div class="kanji">花札</div><div class="wrap">
     <div class="bar"><div class="lang" role="group" aria-label="Bahasa / Language"><button type="button" data-lang="id">ID</button><button type="button" data-lang="en">EN</button></div><button class="gbtn" id="topG" type="button"><svg viewBox="0 0 48 48" width="20" height="20" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.7 13.3l7.9 6.1C12.5 13.6 17.8 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 2.9-2.2 5.4-4.7 7.1l7.6 5.9c4.4-4.1 6.9-10.1 6.9-17.5z"/><path fill="#FBBC05" d="M10.6 28.6c-.5-1.4-.8-3-.8-4.6s.3-3.2.8-4.6l-7.9-6.1C1 16.6 0 20.2 0 24s1 7.4 2.7 10.7l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.6-5.9c-2.1 1.4-4.9 2.3-8.3 2.3-6.2 0-11.5-4.1-13.4-9.9l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg><span>Masuk dengan Google</span></button></div>
+    <div class="annb" id="ann" translate="no" hidden></div>
     <div class="top">
       <div>
         <h1>Hanafuda Play Online</h1>
@@ -816,6 +819,11 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="back" href="#profil">← Profil</a>
     <h2>Developer</h2>
     <p class="lead">Hanya terlihat di akunmu. Tempat mencoba fitur yang belum rilis.</p>
+    <a class="anlink" href="#cek"><b>🔔 Perlu dicek</b><em class="dvn" data-dbdg hidden></em><small>Laporan foto, laporan chat, dan order bermasalah</small><i>›</i></a>
+    <a class="anlink" href="#pemainbaru"><b>🧪 Coba sebagai pemain baru</b><small>Tutorial, hadiah pertama, dan pop-up, tanpa menyentuh progresmu</small><i>›</i></a>
+    <a class="anlink" href="#umumkan"><b>📣 Pengumuman</b><small>Pesan singkat di menu semua pemain, Indonesia & Inggris</small><i>›</i></a>
+    <a class="anlink" href="#cari"><b>🔎 Cari pemain</b><small>Profil, progres, riwayat duel, barang, dan perangkat satu pemain</small><i>›</i></a>
+    <a class="anlink" href="#galat"><b>🐞 Catatan error</b><small>Error di HP pemain, lengkap dengan jenis HP dan versi app</small><i>›</i></a>
     <a class="anlink" href="#jualan"><b>🛒 Dashboard Toko</b><small>Penjualan skin & tema: pendapatan, harga & promo, label, tampil/sembunyi, order, beri manual</small><i>›</i></a>
     <a class="anlink" href="#analitik"><b>📊 Dashboard analitik</b><small>Pemain, retensi, duel, Arena, Story, pendapatan, pengunjung situs, sumber, perangkat, kecepatan</small><i>›</i></a>
     <a class="anlink" href="#pixel"><b>🎯 Pixel & CAPI</b><small>Meta Pixel, Conversions API, kirim IPv6, uji koneksi</small><i>›</i></a>
@@ -823,6 +831,41 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="anlink" href="#developer" data-rwdemo><b>🎁 Coba animasi hadiah</b><small>Contoh semua jenis hadiah: kartu Ukiyo-e, tema, motif belakang, gelar, skin Arena</small><i>›</i></a>
     <a class="anlink" href="#ujiarena"><b>⚔️ Arena uji</b><small>Coba Ninja, Samurai, Shogun, Matsuri lawan bot kapan saja, dengan tangga uji sendiri</small><i>›</i></a>
     <a class="anlink" href="#temakartu"><b>🎴 Tema kartu</b><small>Lihat & pakai semua tema, termasuk yang belum rilis, dan panel admin tema</small><i>›</i></a>
+  </div></section>
+</div>
+<div data-view="cek" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Perlu dicek</h2>
+    <div id="dvCek" translate="no"></div>
+  </div></section>
+</div>
+<div data-view="pemainbaru" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Coba sebagai pemain baru</h2>
+    <div id="dvBaru" translate="no"></div>
+  </div></section>
+</div>
+<div data-view="umumkan" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Pengumuman</h2>
+    <div id="dvUmum" translate="no"></div>
+  </div></section>
+</div>
+<div data-view="cari" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Cari pemain</h2>
+    <div id="dvCari" translate="no"></div>
+  </div></section>
+</div>
+<div data-view="galat" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Catatan error</h2>
+    <div id="dvGalat" translate="no"></div>
   </div></section>
 </div>
 <div data-view="ujiarena" hidden>
@@ -1026,7 +1069,7 @@ const DECK=[];M.forEach((m,i)=>{for(let j=0;j<4;j++){const s=SP[i][j]||['C',''];
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* own analytics → Supabase rpc track_events (no cookies; random visitor id in localStorage; Developer → Analitik) */
 {const SBU='https://kqlqewzwdbbupbewpbye.supabase.co/rest/v1/rpc/track_events',SBK='sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03';
- const on=!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&!/[?&]notrack/.test(location.search);
+ const on=!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&!/[?&]notrack/.test(location.search)&&!(window.HPO_SIM&&HPO_SIM.on);
  const rid=()=>(Math.random().toString(36).slice(2,10)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'');
  let vid=ls.get('hpo-vid','');if(!/^[a-z0-9]{6,40}$/.test(vid)){vid=rid();ls.set('hpo-vid',vid)}
  const S=ls.get('hpo-sess',null),now=Date.now(),fresh=!S||now-S.t>30*60000;let sid=fresh?rid():S.id;ls.set('hpo-sess',{id:sid,t:now});
@@ -1034,6 +1077,12 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const br=/SamsungBrowser/.test(ua)?'Samsung':/EdgA?\//.test(ua)?'Edge':/OPR\/|Opera/.test(ua)?'Opera':/FBAN|FBAV|Instagram|Line\/|TikTok|musical_ly/.test(ua)?'In-app':/Firefox|FxiOS/.test(ua)?'Firefox':/CriOS|Chrome/.test(ua)?'Chrome':/Safari/.test(ua)?'Safari':'Lain';
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
+ /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
+ const VER='v215';/* naikkan bersama V di sw.js */
+ let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
+ {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
+  if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
+  try{const h=navigator.userAgentData;if(h&&h.getHighEntropyValues)h.getHighEntropyValues(['model','platformVersion']).then(x=>{if(x.model)md=String(x.model).slice(0,40);if(h.platform==='Android'&&x.platformVersion)os='Android '+x.platformVersion.replace(/(\.0)+$/,'')}).catch(()=>{})}catch(e){}}
  const SKIP={round_end:1,koi:1,decision:1};let Q=[],tm=0;
  const flush=()=>{clearTimeout(tm);tm=0;if(!Q.length||!on)return;const e=Q.splice(0,40),c={v:vid,s:sid,z:(Intl.DateTimeFormat().resolvedOptions().timeZone||'').slice(0,40),l:(navigator.language||'').slice(0,12),d:dev,b:br,p:pwa(),...acct()};
   const t=Date.now();e.forEach(x=>{x.a=Math.max(0,Math.round((t-x.t)/1000));delete x.t});
@@ -1042,6 +1091,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
   try{fetch(SBU,{method:'POST',keepalive:true,headers:{apikey:SBK,'Content-Type':'application/json',...(tok?{Authorization:'Bearer '+tok}:{})},body:JSON.stringify({p:{c,e}})}).catch(()=>{})}catch(err){}
   if(Q.length)tm=setTimeout(flush,1000)};
  window.KK_SINK=ev=>{if(window.HPO_PX)HPO_PX.ev(ev);if(window.HPO_PWA)HPO_PWA.ev(ev);if(!ev||!ev.name||SKIP[ev.name])return;const{name,t,view,...d}=ev;ls.set('hpo-sess',{id:sid,t:Date.now()});
+  if(name==='error'||name==='page_load'){d.v=VER;if(md)d.md=md;if(os)d.os=os;if(name==='error')d.pg=(location.hash.slice(1)||'menu').replace(/=.*/,'').slice(0,20)}
   Q.push({n:String(name).slice(0,32),t:t||Date.now(),w:name==='view'?ev.view:undefined,d});if(Q.length>=20)flush();else if(!tm)tm=setTimeout(flush,8000)};
  addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush()});addEventListener('pagehide',flush);
  /* a new session after 30 idle minutes, also when the app comes back from the background */
@@ -1050,7 +1100,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
   if(host)src=/google|bing|yahoo|duckduckgo|yandex|ecosia|baidu/.test(host)?'pencarian':/facebook|fb\.|instagram|tiktok|twitter|x\.com|t\.co|whatsapp|wa\.me|youtube|youtu\.be|reddit|threads|discord|telegram|t\.me|line\.me|pinterest/.test(host)?'sosmed':'situs lain';
   KK_TRACK({name:'visit',t:Date.now(),src,host,pwa:pwa()?1:0})}
  addEventListener('appinstalled',()=>KK_TRACK({name:'app_installed',t:Date.now()}));
- {let ne=0;const er=(m,src)=>{if(++ne>5)return;KK_TRACK({name:'error',t:Date.now(),m:String(m||'?').slice(0,160),src:String(src||'').replace(/^.*\//,'').slice(0,60)})};addEventListener('error',e=>{if(e.message)er(e.message,e.filename+':'+e.lineno)});addEventListener('unhandledrejection',e=>er(e.reason&&(e.reason.message||e.reason)))}
+ {let ne=0;const er=(m,src,x)=>{if(++ne>5)return;KK_TRACK({name:'error',t:Date.now(),m:String(m||'?').slice(0,160),src:String(src||'').replace(/^.*\//,'').slice(0,60),st:String(x&&x.stack||'').split(location.origin).join('').slice(0,500)})};addEventListener('error',e=>{if(e.message)er(e.message,e.filename+':'+e.lineno,e.error)});addEventListener('unhandledrejection',e=>er(e.reason&&(e.reason.message||e.reason),'',e.reason))}
  /* load speed: once per page load, after the loading screen is gone */
  let lcp=0;try{new PerformanceObserver(l=>{const a=l.getEntries();if(a.length)lcp=a[a.length-1].startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch(e){}
  addEventListener('load',()=>setTimeout(()=>{try{const n=performance.getEntriesByType('navigation')[0]||{},f=performance.getEntriesByName('first-contentful-paint')[0],r=Math.round;
@@ -1086,7 +1136,7 @@ const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" hr
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko']];
 const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
-const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
+const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':h==='developer'?'<em class="bdg" data-dbdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
 async function checkResume(){const box=$('#resume');let has=false;try{has=!!(sessionStorage.getItem('hpo-tab')==='1'?sessionStorage:localStorage).getItem('hpo-auth')}catch(e){}
  if(!has||!window.HPO_ON){box.hidden=true;return}
@@ -1103,7 +1153,14 @@ async function checkResume(){const box=$('#resume');let has=false;try{has=!!(ses
    if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
    b.disabled=true;try{await HPO_ON.call({action:'leave',room:r.id})}catch(x){}box.hidden=true}}
  catch(e){box.hidden=true}}
-function renderMenu(){checkResume();if(FR&&FR.me())setTimeout(profSync,1500);const n=ls.get('hpo-name','');
+/* announcement from Developer → Pengumuman (rpc announce_public): one at a time, remembered per device once closed */
+function annDraw(){const b=$('#ann'),c=ls.get('hpo-ann-c',null),a=c&&c.a;if(!a||a.u&&new Date(a.u)<Date.now()||ls.get('hpo-ann-x',0)>=a.id){b.hidden=true;return}
+ b.innerHTML=`<span aria-hidden="true">📣</span><p><span class="i">${esc(a.i)}</span><span class="e">${esc(a.e)}</span></p>${/^[a-z-]+$/.test(a.l||'')?`<a href="#${a.l}"><span class="i">Lihat</span><span class="e">Open</span></a>`:''}<button type="button" aria-label="Tutup / Close">✕</button>`;b.hidden=false;
+ b.querySelector('button').onclick=()=>{ls.set('hpo-ann-x',a.id);b.hidden=true}}
+async function annLoad(force){annDraw();const c=ls.get('hpo-ann-c',null);if(!force&&c&&Date.now()-c.t<600000)return;
+ try{const r=await fetch('https://kqlqewzwdbbupbewpbye.supabase.co/rest/v1/rpc/announce_public',{method:'POST',headers:{apikey:'sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03','Content-Type':'application/json'},body:'{}'});if(!r.ok)return;ls.set('hpo-ann-c',{t:Date.now(),a:await r.json()});annDraw()}catch(e){}}
+window.HPO_ANN=annLoad;
+function renderMenu(){annLoad();checkResume();if(FR&&FR.me())setTimeout(profSync,1500);const n=ls.get('hpo-name','');
  $('#hello').textContent=n?`Halo, ${n}! Mau main apa hari ini?`:'Main Koi-Koi, kartu bunga dari Jepang, langsung di browser. Pilih mode di bawah.';
  $('#menu').onclick=e=>{const rk=e.target.closest('[data-rk]');if(rk){rk.disabled=true;track('google_login',{from:'ranked'});HPO_ON.loginGoogle('#menu').catch(x=>{rk.disabled=false;alertErr(rk,x)});return}const a=e.target.closest('a.tile[href="#lawan-bot"]');if(a){e.preventDefault();openFreeDlg()}const o=e.target.closest('a.tile[href="#online"]');if(o){e.preventDefault();openOnlineDlg()}};
  {const uk=window.HPO_ON&&HPO_ON.user(),kp=$('#kp');kp.className='kp'+(uk?'':' off');kp.innerHTML=`<div class="kph"><div><h3 id="kph">競 Kompetitif</h3><small>${uk?'Lawan pemain lain, naik tier dan peringkat.':'Lawan pemain lain dan naik peringkat · perlu login Google'}</small></div>${uk?'':`<button class="glogin sm" data-rk="in">${GSVG}<span>Masuk dengan Google</span></button>`}</div><div class="menu">${rankedHTML()}${arenaTile()}</div>`;kp.onclick=e=>{const rk=e.target.closest('[data-rk]');if(rk){rk.disabled=true;track('google_login',{from:'kompetitif'});HPO_ON.loginGoogle('#menu').catch(x=>{rk.disabled=false;alertErr(rk,x)})}}}
@@ -1331,7 +1388,7 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
  show('','Pembayaranmu belum terkonfirmasi. Kalau sudah membayar, tema akan terbuka otomatis setelah dikonfirmasi. Buka lagi Toko nanti untuk memeriksa.')}
 const TH=window.HPO_THEME,MK='松梅桜藤菖牡萩芒菊紅柳桐';
 let thBusy=false,thUid=null;
-function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(location.hash==='#koleksi'){renderThemes();renderTS()}if(location.hash==='#toko')renderToko()})}
+function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(window.HPO_DEV)HPO_DEV.count();if(location.hash==='#koleksi'){renderThemes();renderTS()}if(location.hash==='#toko')renderToko()})}
 /* Card themes are hidden from the public for now (planned for the seasonal modes): the developer sees them all on
    Developer → Tema kartu; other players only see themes they already own, so they can keep using them. */
 function renderThemes(){if(!TH)return;const cur=TH.active(),m=TH.mine(),adm=TH.isAdmin(),sec=$('#kthsec');
@@ -1864,7 +1921,7 @@ function renderKoleksi(){renderThemes();renderTS();thRefresh();
  $('#kbacks').onclick=e=>{const b=e.target.closest('[data-bk]');if(!b||b.disabled)return;ls.set('hpo-back',+b.dataset.bk);if(window.HPO_ON)HPO_ON.push();renderKoleksi()}}
 
 /* ---------- profile ---------- */
-const pTiles=()=>{$('#ptiles').innerHTML=PTILES.concat(TH&&TH.isAdmin()?[['developer','開','Developer','Coba mode musiman & tema yang belum rilis.']]:[]).map(tileHTML).join('');if(typeof frBadge==='function')frBadge()};
+const pTiles=()=>{$('#ptiles').innerHTML=PTILES.concat(TH&&TH.isAdmin()?[['developer','開','Developer','Coba mode musiman & tema yang belum rilis.']]:[]).map(tileHTML).join('');if(typeof frBadge==='function')frBadge();if(window.HPO_DEV)HPO_DEV.count()};
 function renderProfil(){renderAcct();pTiles();if(TH&&!TH.isAdmin()&&window.HPO_ON&&HPO_ON.user())TH.refresh().then(()=>{if(TH.isAdmin()&&location.hash==='#profil')pTiles()}).catch(()=>{});renderPcode();if(typeof frBadge==='function')frBadge();const n=ls.get('hpo-name',''),SP=storyGet(),S=ls.get('kk-stats',{w:0,l:0,d:0}),Yc=ls.get('kk-yaku',{});
  const stars=stStars(SP),ytot=Object.values(Yc).reduce((a,b)=>a+b,0),cu=stCur(SP);
  $('#pname').textContent=n?`Profil ${n}`:'Profil';
@@ -1964,9 +2021,9 @@ const h2hOf=id=>(ls.get('hpo-h2h',{})||{})[id],h2hHTML=id=>{const r=h2hOf(id);re
 const stText=f=>{const p=FR.presence(f.user_id);return p==='playing'?'Sedang bermain':p==='online'?'Online':f.last_seen?`Aktif ${ago(f.last_seen)}`:'Offline'};
 const prev=f=>!f.last_kind?'':f.last_kind==='invite'?'⚔ Ajakan duel':f.last_kind==='invite_end'?'⚔ Ajakan selesai':(f.last_from===f.user_id?'':'Kamu: ')+f.last_body;
 function frBadge(){const L=FR.list(),me=FR.me();const n=L.reduce((a,f)=>a+(f.status==='accepted'?f.unread:0)+(f.status==='pending'&&me&&f.requested_by!==me.id?1:0),0);
- document.querySelectorAll('[data-bdg]').forEach(b=>{b.hidden=!n;b.textContent=n>9?'9+':n});
+ /* the account button also counts what waits in Developer → Perlu dicek */const dn=window.HPO_DEV?HPO_DEV.n():0;document.querySelectorAll('[data-bdg]').forEach(b=>{const x=b.closest('#topG')?n+dn:n;b.hidden=!x;b.textContent=x>9?'9+':x});
  const on=L.filter(f=>f.status==='accepted'&&FR.presence(f.user_id)).length,fo=document.getElementById('frOn');if(fo){fo.hidden=!on;fo.textContent=`🟢 ${on} teman online`}}
-let frMsg='',frErr=false;
+window.HPO_FRB=frBadge;let frMsg='',frErr=false;
 const SHARE=c=>PSHARE(c);const myId=me=>me.pid;
 function renderPcode(){const el=$('#pcode');if(!el)return;const me=FR&&FR.me();renderPedit();if(!me){el.hidden=true;return}profSync();
  el.innerHTML=`<span>ID</span><b>${esc(pidFmt(myId(me)))}</b><button class="mini" data-pc="share">Bagikan</button><a class="mini" href="#pemain" data-pc="view">Lihat</a>`;el.hidden=false;
@@ -2201,7 +2258,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['ujiarena','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['cek','galat','umumkan','cari','pemainbaru','ujiarena','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={developer:()=>window.HPO_DEV&&HPO_DEV.count(true),...Object.fromEntries(['cek','galat','umumkan','cari','pemainbaru'].map(v=>[v,()=>window.HPO_DEV&&HPO_DEV.page(v)])),foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -2310,7 +2367,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',ujiarena:'Arena uji',temakartu:'Tema kartu',analitik:'Analitik',jualan:'Dashboard Toko',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',cek:'Perlu dicek',galat:'Catatan error',umumkan:'Pengumuman',cari:'Cari pemain',pemainbaru:'Pemain baru',ujiarena:'Arena uji',temakartu:'Tema kartu',analitik:'Analitik',jualan:'Dashboard Toko',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>{openOnlineDlg(jm[1].toUpperCase());if(ls.get('hpo-name','')){const b=document.querySelector('#odlg [data-o=go]');if(b)b.click()}},0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
