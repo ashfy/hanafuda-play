@@ -59,11 +59,21 @@ const CSS=`#pwad{position:fixed;inset:0;z-index:9;background:#000b;display:grid;
 #pwad .bt button,#pwad .bt a{box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:8px 14px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
 #pwad .bt .pri{background:#b3262b;border-color:#b3262b;color:#fff}#pwad .bt .gg{background:#fff;border-color:#dadce0}#pwad .bt .gg svg{width:20px;height:20px}
 #pwad .bt .txt{border-color:transparent;min-height:44px}#pwad button:disabled{opacity:.6}
+#pwad .il{height:172px;margin:-20px -20px 16px;overflow:hidden;position:relative;background:radial-gradient(circle at 50% 60%,#b3262b,#5a1216)}
+#pwad .il+h2{text-align:center}#pwad .il~p:not(.warn):not(.err){text-align:center}
+#pwad .il>div{position:absolute;left:50%;top:10px;box-sizing:border-box;width:252px;height:320px;margin-left:-126px;border-radius:30px;border:6px solid #1c1410;background:linear-gradient(160deg,#3b4a6b,#24304c);padding:28px 12px 0;box-shadow:0 12px 30px #0007;display:grid;grid-template-columns:repeat(4,1fr);gap:6px 10px;justify-items:center;align-content:start}
+#pwad .il>div::before{content:"";position:absolute;top:9px;left:50%;width:58px;height:13px;margin-left:-29px;border-radius:8px;background:#1c1410}
+#pwad .il span{display:grid;justify-items:center;align-content:start;gap:4px;width:44px}#pwad .il b{width:40px;height:40px;border-radius:10px;background:#ffffff38}#pwad .il u{width:26px;height:5px;border-radius:3px;background:#ffffff38}
+#pwad .il .h{position:relative;z-index:1}#pwad .il img{width:44px;height:44px;border-radius:11px;box-shadow:0 0 0 3px #ffd66b,0 0 22px 6px #ffd66bb0;transform:scale(1.18)}#pwad .il em{font:700 10.5px/1.2 system-ui,sans-serif;color:#fff;margin-top:5px}
+@media(prefers-reduced-motion:no-preference){#pwad .il img{animation:pwi .5s .25s cubic-bezier(.3,1.6,.5,1) backwards}}@keyframes pwi{from{transform:scale(.2);opacity:0}}
+@media(max-height:620px){#pwad .il{display:none}}
 #pwad :focus-visible{outline:3px solid #b07a10;outline-offset:2px}#pwad h2:focus{outline:none}
 #pwad .err{color:#b3261e;font-size:14px}#pwad .err:empty{display:none}`;
 const SHARE='<svg viewBox="0 0 24 24" fill="none" stroke="#0a6ae0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3M8.5 6.2 12 2.8l3.5 3.4M8 10H6v11h12V10h-2"/></svg>',
  PLUS='<svg class="r" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',
  G='<svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.2 5.5-4.8 7.2l7.7 6C44.4 38 47 31.8 47 24.6z"/><path fill="#FBBC05" d="M10.5 28.6c-.5-1.5-.8-3-.8-4.6s.3-3.1.8-4.6l-8-6.2C.9 16.5 0 20.1 0 24s.9 7.5 2.6 10.8l7.9-6.2z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48z"/></svg>';
+/* gambar atas: HP mini, ikon Hanafuda menyala di antara ikon lain (hanya layar pertama, bukan panduan) */
+const HERO='<div class="il" aria-hidden="true"><div>'+Array.from({length:12},(_,i)=>i===5?'<span class="h"><img src="hana-192.png" alt=""><em>Hanafuda</em></span>':'<span><b></b><u></u></span>').join('')+'</div></div>';
 const li=(n,t,pic)=>`<li><i>${n}</i><div>${t}</div>${pic?`<div class="pic" aria-hidden="true">${pic}</div>`:''}</li>`;
 const later=()=>`<button class="txt" data-p="later">${L('Nanti saja','Not now')}</button>`;
 const TITLE=()=>L('Pasang Hanafuda Play di layar utama','Add Hanafuda Play to your home screen');
@@ -93,7 +103,7 @@ function dismiss(){log('pwa_later',{n:get().n||0});close()}
 function open(k){const again=!!el;if(el)el.remove();else{addEventListener('keydown',key);addEventListener('hashchange',close)}
  if(!document.getElementById('pwcss')){const s=document.createElement('style');s.id='pwcss';s.textContent=CSS;document.head.appendChild(s)}
  const[t,body,bt]=view(k);el=document.createElement('div');el.id='pwad';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-labelledby','pwt');el.setAttribute('translate','no');
- el.innerHTML=`<div class="pw"><div class="ph"><img src="hana-192.png" alt=""><h2 id="pwt" tabindex="-1">${t}</h2></div>${body}<p class="err" role="status"></p><div class="bt">${bt}</div></div>`;
+ el.innerHTML=`<div class="pw">${k==='ios'||k==='app'?`<div class="ph"><img src="hana-192.png" alt=""><h2 id="pwt" tabindex="-1">${t}</h2></div>`:`${HERO}<h2 id="pwt" tabindex="-1">${t}</h2>`}${body}<p class="err" role="status"></p><div class="bt">${bt}</div></div>`;
  if(again)el.firstElementChild.style.animation='none';el.onclick=click;document.body.appendChild(el);el.querySelector('h2').focus({preventScroll:true})}
 async function click(e){if(e.target===el)return dismiss();const b=e.target.closest('[data-p]');if(!b)return;const a=b.dataset.p,err=el.querySelector('.err');
  if(a==='later')dismiss();
