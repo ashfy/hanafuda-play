@@ -31,7 +31,7 @@ function draw(o){hide();
  if(!document.getElementById('oycss')){const s=document.createElement('style');s.id='oycss';s.textContent=CSS;document.head.appendChild(s)}
  const en=!!(window.HPO_I18N&&HPO_I18N.get()==='en'),L=(a,b)=>en?b:a,esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]),
   K=o.speed||1,calm=matchMedia('(prefers-reduced-motion: reduce)').matches,play=o.play||(()=>{}),alive=o.alive||(()=>true),
-  [lo,hi]=pair(o.seed),cards=o.winner===0?[lo,hi]:[hi,lo],nm=o.names.map(x=>esc(en?String(x).replace(/^Pemain ([12])$/,'Player $1').replace(/^Lawan \((.*)\)$/,(_,l)=>`Opponent (${({Mudah:'Easy',Sedang:'Medium',Sulit:'Hard'})[l]||l})`):x)),you=o.you!==false;
+  [lo,hi]=pair(o.seed),cards=o.winner===0?[lo,hi]:[hi,lo],nm=o.names.map(x=>esc(en?String(x).replace(/^Pemain ([12])$/,'Player $1').replace(/^Kaisar Hanafuda$/,'Hanafuda Emperor').replace(/^Pengawal (.+)$/,'Guard $1').replace(/^Lawan \((.*)\)$/,(_,l)=>`Opponent (${({Mudah:'Easy',Sedang:'Medium',Sulit:'Hard'})[l]||l})`):x)),you=o.you!==false;
  const el=document.createElement('div');el.id='oyad';el.setAttribute('role','dialog');el.setAttribute('aria-label',L('Undian Oya','Oya draw'));el.setAttribute('translate','no');
  const slot=i=>`<div class="oys"><em>${nm[i]}</em><div class="oyh"></div><small></small></div>`;
  el.innerHTML=`<h2>${L('Undian Oya','Oya draw')}</h2><div class="oysl">${slot(0)}${slot(1)}</div><p aria-live="polite">${o.auto?'':(you?L('Ambil satu kartu.','Pick a card.'):L(`<b>${nm[0]}</b>, ambil satu kartu.`,`<b>${nm[0]}</b>, pick a card.`))+' '}${L('Bulan paling awal jadi Oya dan jalan duluan.','The earliest month becomes the Oya and goes first.')}</p>
