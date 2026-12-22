@@ -1031,7 +1031,9 @@ $('#bBack').onclick=async()=>{const mo=$('#modal'),prev=mo.hidden?null:{h:mo.inn
 /* ---------- online match (server is the referee; this only shows its views) ---------- */
 const playAct=(c,t)=>G&&G.online?onlinePlay(c,t):doTurn(0,c,t);
 function onlineErr(e){const m=(e&&e.message)||String(e);console.warn(m);const b=$('#banner');b.innerHTML=`<div><b>!</b><span>${m.replace(/[<>&]/g,'')}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
-async function sendAct(body){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({...body,room:g.room});if(r&&r.view&&g===G)enqueue(r.view)}catch(e){onlineErr(e);busy=false;g.choose=null;g.pre=null;sync(true)}}
+/* after my move the opponent's screen hears it straight away over the room channel (a broadcast is quicker than the database tick, which stays as the fallback) */
+function tickOut(g,seq){try{if(g&&g.chan&&seq)g.chan.send({type:'broadcast',event:'tick',payload:{s:seq}})}catch(e){}}
+async function sendAct(body){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({...body,room:g.room});if(r&&r.seq)tickOut(g,r.seq);if(r&&r.view&&g===G)enqueue(r.view)}catch(e){onlineErr(e);busy=false;g.choose=null;g.pre=null;sync(true)}}
 function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=performance.now();g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
  // predict the move at once: onto its matching card(s), or into an empty spot on the table
  const ms=g.field.filter(x=>x.m===c.m),on=t?[t]:ms;if(ms.length)g.land={c,on};else g.field.push(c);
@@ -1044,7 +1046,7 @@ async function startOnline(){RU=null;SND.bgm(true);if(window.HPO_THEME&&HPO_THEM
  G={t0:Date.now(),online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
  busy=true;const g=G;show();
  try{const sb=await HPO_ON.client();if(g!==G)return;
-  g.chan=sb.channel('room-'+o.room).on('broadcast',{event:'chat'},m=>{if(G===g)chRecv(m&&m.payload)}).on('broadcast',{event:'rematch'},()=>{if(G===g&&g.finalWait&&g.final&&g.final.host&&!g.rmBusy){g.rmBusy=true;HPO_ON.call({action:'rematch',room:g.room}).then(r=>{if(r&&r.view&&G===g)enqueue(r.view)}).catch(e=>console.warn(e)).finally(()=>{g.rmBusy=false})}}).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
+  g.chan=sb.channel('room-'+o.room).on('broadcast',{event:'chat'},m=>{if(G===g)chRecv(m&&m.payload)}).on('broadcast',{event:'rematch'},()=>{if(G===g&&g.finalWait&&g.final&&g.final.host&&!g.rmBusy){g.rmBusy=true;HPO_ON.call({action:'rematch',room:g.room}).then(r=>{if(r&&r.seq)tickOut(g,r.seq);if(r&&r.view&&G===g)enqueue(r.view)}).catch(e=>console.warn(e)).finally(()=>{g.rmBusy=false})}}).on('broadcast',{event:'tick'},m=>{const sq=+(m&&m.payload&&m.payload.s)||0,now=Date.now();if(G===g&&sq>g.qseq&&now-(g.tkT||0)>200){g.tkT=now;sync()}}).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
   g.poll=setInterval(()=>sync(),8000);await sync()}catch(e){onlineErr(e)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.online)sync()});
 
@@ -1195,7 +1197,7 @@ async function onlineFinal(g,v){g.final=v;h2hRecord(g,v);g.match=v.match||1;g.fi
    if(await Promise.race([sig,wait(10000).then(()=>'slow')])==='rematch'||!g.finalWait){$('#modal').hidden=true;return}
    g.rmErr=chL(`${g.ai.s} belum merespons. Coba lagi, atau tunggu dia menekan Main lagi.`,`${g.ai.s} did not respond. Try again, or wait for them to tap Play again.`);continue}
   if(a==='again'){g.rmErr='';modal(`<h2>Memulai lagi…</h2><p class="note">Pertandingan baru dengan pengaturan yang sama.</p>`);
-   try{const r=await HPO_ON.call({action:'rematch',room:g.room});if(g!==G)return;track('online_rematch',{});if(r&&r.view)enqueue(r.view);if(await Promise.race([sig,wait(8000).then(()=>'slow')])==='rematch'||!g.finalWait){$('#modal').hidden=true;return}}
+   try{const r=await HPO_ON.call({action:'rematch',room:g.room});if(g!==G)return;if(r&&r.seq)tickOut(g,r.seq);track('online_rematch',{});if(r&&r.view)enqueue(r.view);if(await Promise.race([sig,wait(8000).then(()=>'slow')])==='rematch'||!g.finalWait){$('#modal').hidden=true;return}}
    catch(e){const m=String(e.message||e);if(/keluar/.test(m))g.final={...g.final,gone:[false,true]};else g.rmErr='Gagal memulai lagi: '+m}
    continue}
   g.finalWait=null;HPO_ON.call({action:'leave',room:g.room}).catch(()=>{});stopOnline();return toMenu('menu')}}
