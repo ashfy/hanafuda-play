@@ -235,6 +235,11 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 #chatL .cb.bb.op{border-radius:22px 22px 22px 6px}
 #chatL .cb.typ{padding:8px 14px}#chatL .cb .dots{display:flex;gap:5px;padding:4px 2px}#chatL .cb .dots i{width:8px;height:8px;border-radius:50%;background:#1c1410;animation:cbDot 1s ease-in-out infinite}#chatL .cb .dots i:nth-child(2){animation-delay:.15s}#chatL .cb .dots i:nth-child(3){animation-delay:.3s}
 @keyframes cbPop{0%{opacity:0;transform:scale(.3) rotate(-4deg)}60%{opacity:1;transform:scale(1.08) rotate(1deg)}100%{transform:scale(1)}}
+#chatL .cb.bb.op{pointer-events:auto;cursor:pointer}#chatL .cb.bb.op .tx{font-size:16px}#chatL .cb.bb.op .em{font-size:30px}
+#chatL .cb.bb.op.old.out,#chatL .cb.bb.out{opacity:0}
+#chatL .cb.bb.op.old{opacity:.5;transform:scale(.94);transform-origin:0 100%;transition:opacity .3s,transform .3s,top .25s ease-out}
+#chatL .cb.bb.me{pointer-events:none;animation:cbRise 2.6s ease-out forwards}#chatL .cb.bb.me .tx{font-size:15px}#chatL .cb.bb.me .em{font-size:26px}
+@keyframes cbRise{0%{opacity:0;transform:translateY(10px) scale(.5)}12%{opacity:1;transform:translateY(0) scale(1.06)}20%{transform:scale(1)}65%{opacity:1;transform:translateY(-18px)}100%{opacity:0;transform:translateY(-56px)}}
 @keyframes cbDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
 .chatp .cpc{flex:none;font:700 11px system-ui;opacity:.55;min-width:16px;text-align:right}.chatp .cpc.lo{color:#ffd66b;opacity:1}
 /* chat panel in the promo-video look: soft dark glass, cream field, yellow send */
@@ -1082,22 +1087,24 @@ function chRecv(p){const g=G;if(!g||!g.online||!p)return;if(p.t==='typ'){if(!chM
  if($('#chatP').hidden){CH.unread++;chBadge()}if(chMuted())return;SND.play('tap');chShowMsg(m,false)}
 /* each message pops up as a cream speech balloon over the sender's name bar (opponent: top-left of their bar, you: top-right of yours), newest replaces the last */
 function chLog(html,cls,ms,mine){const L=$('#chatL'),anc=$(mine?'#scM':'#scO');if(!anc)return null;const B=CHB(),side=mine?'me':'op';
- if(B){L.querySelectorAll('.cb.typ.'+side).forEach(x=>x.remove());if(cls==='typ'&&L.querySelector('.cb.op:not(.out)'))return null}
  if(!B)L.querySelectorAll('.cb.'+side).forEach(x=>x.remove());
- const d=document.createElement('div');d.className='cb '+side+(B?' bb':'')+(cls?' '+cls:'');d.innerHTML=(B&&!mine?html:B?html.replace(/<small>.*?<\/small>/,''):html);L.appendChild(d);
- if(B){const st=[...L.querySelectorAll('.cb.'+side+':not(.out)')];while(st.length>3)st.shift().remove()}
- chPlace();clearTimeout(d._t);d._t=setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},350)},ms||(cls==='vn'?9000:4500));return d}
+ else if(mine)L.querySelectorAll('.cb.me').forEach(x=>x.remove());/* style B: my own line is one small bubble that floats up from the chat button */
+ else{L.querySelectorAll('.cb.typ.op').forEach(x=>x.remove());if(cls==='typ'&&L.querySelector('.cb.op:not(.out)'))return null}
+ const d=document.createElement('div');d.className='cb '+side+(B?' bb':'')+(cls?' '+cls:'');d.innerHTML=(B&&mine?html.replace(/<small>.*?<\/small>/,''):html);L.appendChild(d);
+ if(B&&!mine){const st=[...L.querySelectorAll('.cb.op:not(.out)')];while(st.length>2)st.shift().remove();
+  if(cls!=='vn')d.onclick=()=>{clearTimeout(d._t);d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},350)}}
+ chPlace();if(B&&mine){setTimeout(()=>{d.remove()},2700);return d}
+ clearTimeout(d._t);d._t=setTimeout(()=>{d.classList.add('out');setTimeout(()=>{d.remove();chPlace()},350)},ms||(cls==='vn'?9000:B?4000:4500));return d}
 function chPlaceOne(d,anc,mine){const r=anc.getBoundingClientRect(),vw=document.documentElement.clientWidth;d.style.maxWidth=Math.min(300,r.width*.72)+'px';
  if(mine){d.style.right=Math.max(6,vw-r.right+8)+'px';d.style.left='auto'}else{d.style.left=Math.max(6,r.left+8)+'px';d.style.right='auto'}d.style.top=Math.max(50,r.top+r.height*.45-d.offsetHeight)+'px'}
 function chPlace(){const L=$('#chatL');if(!CHB()){L.querySelectorAll('.cb').forEach(d=>{const mine=d.classList.contains('me'),anc=$(mine?'#scM':'#scO');if(anc)chPlaceOne(d,anc,mine)});return}
- const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth,mw=Math.min(320,r.width*.78)+'px';
- /* opponent stack grows up from their name bar on the left; my stack sits on the right and is lifted above theirs wherever the two would touch */
- let y=r.top+r.height*.45,oTop=y,oR=0;const oL=Math.max(6,r.left+8);
- for(const d of [...L.querySelectorAll('.cb.op')].reverse()){d.style.maxWidth=mw;d.style.left=oL+'px';d.style.right='auto';y-=d.offsetHeight;d.style.top=Math.max(50,y)+'px';oTop=Math.max(50,y);oR=Math.max(oR,oL+d.offsetWidth);y-=8}
- /* my stack goes above the opponent bar on the right; if any of my bubbles would touch theirs, the whole stack drops below the bar instead */
- const mine=[...L.querySelectorAll('.cb.me')],rt=Math.max(6,vw-r.right+4);mine.forEach(d=>{d.style.maxWidth=mw;d.style.right=rt+'px';d.style.left='auto'});
- if(oR&&mine.some(d=>vw-rt-d.offsetWidth<oR+6)){y=r.bottom+6;for(const d of mine){d.style.top=y+'px';y+=d.offsetHeight+8}}
- else{y=r.top-6;for(const d of mine.reverse()){y-=d.offsetHeight;d.style.top=Math.max(50,y)+'px';y-=8}}}
+ const o=$('#scO');if(!o)return;const r=o.getBoundingClientRect(),vw=document.documentElement.clientWidth,mw=Math.min(300,r.width*.74)+'px';
+ /* opponent: up to 2 bubbles growing up from their name bar, newest at the bottom, the older one faded */
+ let y=r.top+r.height*.45;const ops=[...L.querySelectorAll('.cb.op')].reverse();
+ ops.forEach((d,k)=>{d.style.maxWidth=mw;d.style.left=Math.max(6,r.left+8)+'px';d.style.right='auto';d.classList.toggle('old',k>0&&!d.classList.contains('out'));y-=d.offsetHeight;d.style.top=Math.max(50,y)+'px';y-=6});
+ /* me: one bubble just above the chat button (or above the open panel) */
+ const m=L.querySelector('.cb.me');if(m){const p=$('#chatP'),b=$('#chatB'),a=(p&&!p.hidden?p:b).getBoundingClientRect(),br=b.getBoundingClientRect();
+  m.style.maxWidth=Math.min(260,vw*.62)+'px';m.style.right=Math.max(6,vw-br.right)+'px';m.style.left='auto';m.style.top=(a.top-10-m.offsetHeight)+'px'}}
 function chToast(s){chLog(`<span class="tx">${esc(s)}</span>`,'sys',1800,true)}
 function chShowMsg(m,mine){const who=`<small>${mine?chL('Kamu','You'):esc(G&&G.ai?G.ai.s:'')}</small>`;
  if(m.t==='e'){chLog(who+`<span class="em">${CH.E[m.i]}</span>`,'emo',0,mine);return}
