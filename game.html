@@ -1432,7 +1432,7 @@ function arenaReward(v){const L=v&&v.ladder;if(!L||!v.arena||!window.HPO_REWARD)
   else{const r=TH&&TH.REWARD_SETS&&TH.REWARD_SETS.find(x=>x.mode===v.arena.mode);if(r)RW.push({imgs:[TH.artPreview(`art:${r.id}-40`)],tag,t:[`Skin ${r.n}!`,`${r.e} skin!`],s:['Hadiah Hikari Seasonal Arena. Lihat di Koleksi › Tema & skin.'+ds[0],'Seasonal Arena Hikari reward. See it in Collection › Themes & skins.'+ds[1]]})}}
  return RW.length?HPO_REWARD.show(RW):Promise.resolve()}
 /* .bkb: bankruptcy bonus badge */
-const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'developer':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Developer':'Ke Seasonal Arena'):'Menu';
+const backTo=v=>v.ranked?'ranked':v.arena?(v.arena.dev?'ujiarena':'arena'):'menu',backLbl=v=>v.ranked?'Ke halaman Ranked':v.arena?(v.arena.dev?'Ke Arena uji':'Ke Seasonal Arena'):'Menu';
 /* Seasonal Arena: the ladder result after a match */
 /* Matsuri: theme months opened after this duel */
 /* Matsuri text is built per language (the phrase table would mix the two) */
