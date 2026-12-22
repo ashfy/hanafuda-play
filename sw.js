@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v204'
+const V='hpo-v205'
 /* Gambar, mp3 & file terenkripsi (.bin tema/skin/BGM, juga skin & Matsuri di storage Supabase) TIDAK ikut V:
    cache-nya tetap antar rilis, jadi pemain tidak unduh ulang tiap update atau tiap buka app.
    WAJIB naikkan IV kalau ada file gambar/mp3/.bin yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu).
@@ -11,7 +11,7 @@ const IMG='hpo-'+IV, APP=V+'-app', EXT='hpo-ext-1'; /* EXT: font & library CDN, 
 const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const BACKS=[...Array(12).keys()].map(i=>'backs/'+(i+1)+'.webp');
 const RANKS=[0,1,2,3,4].map(i=>'ranks/'+i+'.webp');
-const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','sound.js','theme.js','arena.js','reward.js','oya.js','pixel.js','install.js','manifest.webmanifest','hana-192.png','favicon.png'];
+const SHELL=['./','index.html','game.html','i18n.js','online.js','friends.js','sound.js','theme.js','arena.js','reward.js','oya.js','pixel.js','install.js','avatar.js','manifest.webmanifest','hana-192.png','favicon.png'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(Promise.all([

@@ -692,7 +692,7 @@ html[lang=en] .kp.off .tile::before{content:"🔒 Sign in first"}
 .hkm{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}.hkm[hidden]{display:none}
 .hkm table{width:100%;border-collapse:collapse;font-size:14px}.hkm td{padding:7px 4px;border-bottom:1px solid #1c141018;vertical-align:top}.hkm td.n{text-align:right;font-weight:700;white-space:nowrap}.hkm td small{display:block;opacity:.7}
 .hkm .mb{display:grid;gap:8px;margin-top:12px}.hkm .mb button{min-height:48px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font-weight:700}.hkm .mb button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
-</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js" defer></script><script src="oya.js" defer></script><script src="pixel.js" defer></script><script src="install.js" defer></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js" defer></script><script src="oya.js" defer></script><script src="pixel.js" defer></script><script src="install.js" defer></script><script src="avatar.js" defer></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
  in an off-screen box so the browser does not drop them before they are needed */
  const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
  for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
@@ -818,6 +818,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="anlink" href="#jualan"><b>🛒 Dashboard Toko</b><small>Penjualan skin & tema: pendapatan, harga & promo, label, tampil/sembunyi, order, beri manual</small><i>›</i></a>
     <a class="anlink" href="#analitik"><b>📊 Dashboard analitik</b><small>Pemain, retensi, duel, Arena, Story, pendapatan, pengunjung situs, sumber, perangkat, kecepatan</small><i>›</i></a>
     <a class="anlink" href="#pixel"><b>🎯 Pixel & CAPI</b><small>Meta Pixel, Conversions API, kirim IPv6, uji koneksi</small><i>›</i></a>
+    <a class="anlink" href="#foto"><b>🖼 Foto profil</b><small>Foto yang diupload pemain: laporan, hapus, blokir upload</small><i>›</i></a>
     <a class="anlink" href="#developer" data-rwdemo><b>🎁 Coba animasi hadiah</b><small>Contoh semua jenis hadiah: kartu Ukiyo-e, tema, motif belakang, gelar, skin Arena</small><i>›</i></a>
     <div id="dvBody"></div>
     <div id="dvThemes"></div>
@@ -838,6 +839,13 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="back" href="#developer">← Developer</a>
     <h2>Pixel & CAPI</h2>
     <div id="pxBody"></div>
+  </div></section>
+</div>
+<div data-view="foto" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Foto profil</h2>
+    <div id="avAdm"></div>
   </div></section>
 </div>
 <div data-view="analitik" hidden>
@@ -2022,19 +2030,22 @@ async function renderPemain(){const root=$('#pmRoot');if(!root)return;
  else if(p.rel==='none')btn=`<button class="btn pri" data-pm="add">Tambah teman</button>`;
  const h=p.h2h&&p.h2h.n?`<p class="pmh2h"><b>Kamu vs <span translate="no">${esc(p.name)}</span> di Ranked:</b> ${p.h2h.w} menang · ${p.h2h.l} kalah</p>`:'';
  const act=p.act?`<h3>Aktivitas terbaru</h3>${p.act.length?`<ul class="pmact">${p.act.map(actHTML).join('')}</ul>`:'<p class="small" style="margin:4px 0 0">Belum ada aktivitas.</p>'}${p.rel==='self'?'<p class="small">Aktivitas hanya terlihat oleh temanmu.</p>':''}`:(p.full?'<p class="small">Aktivitas terbaru hanya terlihat oleh teman.</p>':'');
- root.innerHTML=`<div class="pm">${card}<div class="pmbtn">${btn}</div><p class="frmsg" id="pmMsg" aria-live="polite"></p>${h}${act}</div>`;
+ root.innerHTML=`<div class="pm">${card}<div class="pmbtn">${btn}</div><p class="frmsg" id="pmMsg" aria-live="polite"></p>${h}${act}${p.rel!=='self'&&!isG&&HPO_ON.avIsUp(p.avatar)?'<button class="avrep" data-pm="rep">⚑ Laporkan foto profil</button>':''}</div>`;
  root.onclick=async e=>{const b=e.target.closest('[data-pm]');if(!b)return;const a=b.dataset.pm,msg=$('#pmMsg');
   if(a==='share'){const url=PSHARE(p.pid),t='Lihat profil Hanafuda-ku!';if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(url);b.textContent='Link tersalin ✓'}return}
+  if(a==='rep'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Ketuk lagi untuk melapor';return}b.disabled=true;try{await FR.reportAvatar(p.id,p.avatar);track('avatar_report',{});root.dataset.k='';await renderPemain();$('#pmMsg').textContent='✓ Dilaporkan. Foto ini disembunyikan untukmu.'}catch(x){b.disabled=false;msg.textContent=x.message||String(x)}return}
   if(a==='login'){HPO_ON.loginGoogle('#p='+p.pid).catch(x=>msg.textContent=x.message);return}
   if(a==='chat'){openChat(p.id);return}if(a==='duel'){openChat(p.id,true);return}
   b.disabled=true;try{if(a==='add'){const r=await FR.add(p.pid);track('friend_add',{r,from:'profile'})}if(a==='acc')await FR.respond(p.id,true);renderPemain()}catch(x){b.disabled=false;msg.textContent=x.message||String(x)}}}
+/* after a new profile photo: refresh the profile page (avatar.js calls this) */
+addEventListener('load',()=>{if(window.HPO_AV)HPO_AV.saved=k=>{renderPedit();renderAcct();track('avatar_set',{k})}});
 /* own profile page: Profil ID box and the public profile editor */
 let PE=null;
 function renderPedit(){const el=$('#pedit');if(!el)return;const me=FR&&FR.me();if(!me){el.hidden=true;return}
  const SP=storyGet(),have=[...new Set(SP.cards)].sort((a,b)=>a-b);
  if(!PE||PE.id!==me.id)PE={id:me.id,bio:me.bio||'',privacy:me.privacy||'public',showcase:(me.showcase||[]).slice(0,5)};
  const sumTxt=`${PE.privacy==='public'?'Publik':'Teman saja'} · etalase ${PE.showcase.length}/5${PE.bio?' · bio terisi':''}`;
- el.innerHTML=`<button class="psetbtn" data-pe="open"><i>設</i><span><b>Pengaturan profil publik</b><small>${esc(sumTxt)}</small></span><em aria-hidden="true">›</em></button>
+ el.innerHTML=`<button class="psetbtn" data-pe="foto"><i class="avb">${me.avatar?`<img src="${esc(me.avatar)}" alt="" referrerpolicy="no-referrer">`:esc((me.name||'?')[0].toUpperCase())}</i><span><b>Ubah foto profil</b><small>Gambar dari game, upload sendiri, atau foto Google</small></span><em aria-hidden="true">›</em></button><button class="psetbtn" data-pe="open"><i>設</i><span><b>Pengaturan profil publik</b><small>${esc(sumTxt)}</small></span><em aria-hidden="true">›</em></button>
  <div class="pkdlg" id="peSet" ${PE.open?'':'hidden'}><div class="pkbox pset" role="dialog" aria-label="Pengaturan profil publik"><div class="row"><h3>Pengaturan profil publik</h3><button class="mini" data-pe="close">Tutup</button></div>
  <p class="fq"><b>Bio</b></p><input id="peBio" maxlength="120" placeholder="Tulis sesuatu tentang gayamu bermain" value="${esc(PE.bio)}" aria-label="Bio">
  <p class="fq"><b>Siapa yang bisa melihat kartu profilmu</b></p><div class="fseg"><button data-pv="public" class="${PE.privacy==='public'?'on':''}">Publik</button><button data-pv="friends" class="${PE.privacy==='friends'?'on':''}">Teman saja</button></div>
@@ -2050,6 +2061,7 @@ function renderPedit(){const el=$('#pedit');if(!el)return;const me=FR&&FR.me();i
   if(e.target.id==='peDlg'){PE.pick=false;renderPedit();return}
   if(e.target.id==='peSet'){PE.open=false;renderPedit();return}
   const b=e.target.closest('[data-pe]');if(!b)return;
+  if(b.dataset.pe==='foto'){if(window.HPO_AV)HPO_AV.open();return}
   if(b.dataset.pe==='open'){PE.open=true;renderPedit();return}
   if(b.dataset.pe==='close'){PE.open=false;PE.pick=false;renderPedit();return}
   if(b.dataset.pe==='pick'){PE.pick=true;renderPedit();return}
@@ -2166,7 +2178,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={pixel:renderPixel,jualan:renderJualan,analitik:renderAna,developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,developer:renderDev,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);

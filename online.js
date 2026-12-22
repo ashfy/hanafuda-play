@@ -36,7 +36,14 @@ let USER=storedUser(),listeners=[];
 const emit=()=>listeners.forEach(f=>{try{f(USER,SYNC)}catch(e){}});
 const SYNC={state:USER?'idle':'off',at:J('hpo-sync-at',0),err:''};
 function setSync(st,err){SYNC.state=st;SYNC.err=err||'';if(st==='ok'){SYNC.at=Date.now();JS('hpo-sync-at',SYNC.at)}emit()}
-function profileOf(u){if(!u)return null;const m=u.user_metadata||{};return{id:u.id,name:m.full_name||m.name||'',first:(m.given_name||m.full_name||m.name||'').split(' ')[0],email:u.email||m.email||'',avatar:m.avatar_url||m.picture||''}}
+function profileOf(u){if(!u)return null;const m=u.user_metadata||{};return{id:u.id,name:m.full_name||m.name||'',first:(m.given_name||m.full_name||m.name||'').split(' ')[0],email:u.email||m.email||'',gphoto:m.avatar_url||m.picture||'',avatar:avMine(u.id,m.avatar_url||m.picture||'')}}
+/* the picture this player chose (#profil → Ubah foto profil), remembered on the device so it shows at once; the server's answer to me_upsert keeps it right */
+const avMine=(id,g)=>{const o=J('hpo-av',null);return o&&o.id===id?o.a||'':g};
+function setAv(id,a){const o=J('hpo-av',null);if(o&&o.id===id&&(o.a||'')===(a||''))return;JS('hpo-av',{id,a:a||''});emit()}
+/* uploaded photos this player reported stay hidden on this device */
+const avShow=u=>u&&J('hpo-avhide',[]).includes(u)?null:u||null;
+const avHide=u=>{if(u)JS('hpo-avhide',[...J('hpo-avhide',[]).filter(x=>x!==u),u].slice(-60))};
+const avIsUp=u=>/\/object\/public\/avatars\//.test(u||'');
 
 async function loginGoogle(ret){
  try{sessionStorage.setItem('hpo-ret',ret||location.hash||'#profil')}catch(e){}
@@ -91,7 +98,7 @@ async function boot(){
 function clean(){let h='';try{h=sessionStorage.getItem('hpo-ret')||'';sessionStorage.removeItem('hpo-ret')}catch(e){}
  if(location.search){history.replaceState(null,'',BASE+(h||location.hash||''));if(h)dispatchEvent(new HashChangeEvent('hashchange'))}}
 
-window.HPO_ON={client,call,shop,loginGoogle,logout,pull,push,
+window.HPO_ON={setAv,avShow,avHide,avIsUp,client,call,shop,loginGoogle,logout,pull,push,
  user:()=>profileOf(USER),sync:()=>SYNC,on:f=>{listeners.push(f);return()=>{listeners=listeners.filter(x=>x!==f)}}};
 /* the Supabase library is only fetched after the page is shown, unless we are returning from a Google sign-in */
 const bootSoon=()=>{const q=location.search;if(/[?&](code|error|error_code)=/.test(q))return boot();(window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>boot(),{timeout:1500})};

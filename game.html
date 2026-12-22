@@ -958,7 +958,7 @@ function avUpd(){const g=G;if(!g)return;[['#scM',0],['#scO',1]].forEach(([q,p])=
 /* online opponent's photo: read once per room through the public profile (guests have none) */
 async function oppPhoto(g,v){if(v.bot||g.oppAv!==undefined||(g.oppAvN||0)>2)return;g.oppAv=null;g.oppAvN=(g.oppAvN||0)+1;
  try{const sb=await HPO_ON.client(),{data,error}=await sb.from('rooms').select('host,guest').eq('id',g.room).maybeSingle();if(error)throw error;const id=data&&(v.host?data.guest:data.host);if(!id)throw 0;
-  const r=await sb.rpc('profile_get',{p_uid:id});if(r.error)throw r.error;g.oppAv=r.data&&r.data.avatar||null;if(g===G)avUpd()}catch(e){g.oppAv=undefined}}
+  const r=await sb.rpc('profile_get',{p_uid:id});if(r.error)throw r.error;g.oppId2=id;g.oppAv=HPO_ON.avShow(r.data&&r.data.avatar);if(g===G)avUpd()}catch(e){g.oppAv=undefined}}
 function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
  $('#rd').textContent=g.tut?'Ronde latihan':(g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.rounds?g.round+'/'+g.rounds:'ronde '+g.round}`:'')+(g.online&&g.view&&g.view.arena&&g.view.arena.mode==='emperor'&&g.round?` · 皇 Stop (−${empCut(g.koi[0]+g.koi[1])})`.replace('(−0)','(0)'):'')+(uj?' · UJI artwork lawan':'');
  const e2=isE2(g),tag=p=>`${g.dealer===p&&!g.oyaHide?' <i class="oya">親</i>':''}${g.koi[p]?` <em data-koi="${p}" role="button">Koi ×${g.koi[p]}${e2?` · ${score(g.cap[p])*(g.koi[p]+1)*(g.koi[1-p]?2:1)} poin`:''}</em>`:''}`;
@@ -1173,7 +1173,9 @@ $('#chatP').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 /* report: first tap asks, second tap sends the opponent's last lines (text only) to the server and hides their chat for the rest of this match */
 async function chReport(b){const g=G;if(!g||!g.online||g.chBlock)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent=chL('Ketuk lagi untuk melapor','Tap again to report');return}
  g.chBlock=true;b.disabled=true;$('#chatL').querySelectorAll('.cb.op').forEach(x=>x.remove());b.textContent=chL('✓ Dilaporkan · chat lawan dibisukan','✓ Reported · opponent muted');
- try{const sb=await HPO_ON.client();await sb.rpc('chat_report',{p_room:g.room,p_lines:(g.chRx||[]).map(x=>String(x).slice(0,60))})}catch(e){console.warn(e)}track('chat_report',{kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'})}
+ try{const sb=await HPO_ON.client();await sb.rpc('chat_report',{p_room:g.room,p_lines:(g.chRx||[]).map(x=>String(x).slice(0,60))})}catch(e){console.warn(e)}
+ /* an uploaded profile photo is reported and hidden with it */
+ if(HPO_ON.avIsUp(g.oppAv)){const u=g.oppAv;HPO_ON.avHide(u);g.oppAv=null;avUpd();try{const sb=await HPO_ON.client();await sb.rpc('avatar_report',{p_uid:g.oppId2})}catch(e){console.warn(e)}}track('chat_report',{kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'})}
 document.addEventListener('pointerdown',e=>{const p=$('#chatP');if(p&&!p.hidden&&!e.target.closest('#chatP,#chatB'))p.hidden=true},true);
 /* ---------- share a result picture (final screens): score, opponent, best yaku of the match with its cards ---------- */
 function noteBest(g,w){if(!g||w!==0||!g.cap||!g.cap[0])return;const cs=g.cap[0];for(const y of yaku(cs)){if(!g.best||y[2]>g.best.p)g.best={n:y[0],k:y[3],p:y[2],ids:formers(cs,y[0]).map(c=>c.id).slice(0,8)}}}
