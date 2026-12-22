@@ -219,8 +219,16 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 <button type="button" id="chatB" class="chatb" hidden aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="cnt" hidden></span></button>
 <button type="button" id="chatH" class="chath" hidden></button><div id="chatP" class="chatp" hidden translate="no"></div><div id="chatL" translate="no"></div>
 </main>
+<div id="ninT" hidden translate="no" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21" pathLength="100"/></svg><b></b></div><div id="ninV" hidden></div>
 <div id="tspot" hidden></div><div id="tcoach" hidden translate="no" role="dialog" aria-live="polite"></div>
 <style>
+/* Ninja: big countdown of your turn, red edges in the last 3 seconds, shuriken in the name bars */
+#ninT{position:fixed;z-index:10;width:52px;height:52px;pointer-events:none;display:grid;place-items:center;border-radius:50%;background:rgba(20,4,6,.82);color:#f8efe0;box-shadow:0 4px 14px #0007}#ninT[hidden],#ninV[hidden]{display:none}
+#ninT svg{position:absolute;inset:0;transform:rotate(-90deg)}#ninT circle{fill:none;stroke:#fff2;stroke-width:4}#ninT .p{stroke:#e9c46a;stroke-dasharray:100}
+#ninT b{position:relative;font:800 26px/1 "Shippori Mincho B1",serif;font-variant-numeric:tabular-nums}
+#ninT.low{background:#b3262b;color:#fff}#ninT.low .p{stroke:#fff}
+#ninV{position:fixed;inset:0;z-index:10;pointer-events:none;opacity:0;box-shadow:inset 0 0 70px 14px #e5312f}
+.shu{display:inline-flex;gap:2px}.shu svg{width:15px;height:15px;display:block;fill:#e8ebee}.shu .x{fill:#fff3}
 #modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:9}
 .h2h{margin:6px 0 2px;padding:7px 10px;background:#f1e7d3;border-radius:10px;font-size:14px;text-align:center}.h2h b{color:#b3262b;font:800 17px "Shippori Mincho B1",serif}
 /* in-match chat */
@@ -1023,8 +1031,8 @@ async function oppPhoto(g,v){if(v.bot||g.oppAv!==undefined||(g.oppAvN||0)>2)retu
   const r=await sb.rpc('profile_get',{p_uid:id});if(r.error)throw r.error;g.oppId2=id;g.oppAv=HPO_ON.avShow(r.data&&r.data.avatar);if(g===G)avUpd()}catch(e){g.oppAv=undefined}}
 function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
  $('#rd').textContent=g.tut?'Ronde latihan':(g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.rounds?g.round+'/'+g.rounds:'ronde '+g.round}`:'')+(g.online&&g.view&&g.view.arena&&g.view.arena.mode==='emperor'&&g.round?` · 皇 Stop (−${empCut(g.koi[0]+g.koi[1])})`.replace('(−0)','(0)'):'')+(uj?' · UJI artwork lawan':'');
- const e2=isE2(g),tag=p=>`${g.dealer===p&&!g.oyaHide?' <i class="oya">親</i>':''}${g.koi[p]?` <em data-koi="${p}" role="button">Koi ×${g.koi[p]}${e2?` · ${score(g.cap[p])*(g.koi[p]+1)*(g.koi[1-p]?2:1)} poin`:''}</em>`:''}`;
- const box=p=>{const y=score(g.cap[p]),tmd=(g.online&&g.view&&g.view.timed)||(g.tb&&!p);return `<div data-p="${p}" class="${g.turn===p&&!busyEnd()?'turn':''}${tmd?' timed':''}"><span class="nm">${avHTML(g,p)}<span class="nme">${p?(g.online?esc(g.ai.s):g.ai.short||g.ai.s):'Kamu'}</span>${tag(p)}${y?`<span class="pt">· ${y} poin</span>`:''}${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tms${tmVal(g,p)<10000?' low':''}" data-tms="${p}">${Math.max(0,Math.ceil(tmVal(g,p)/1000))}s</span>`:''}</span><b>${g.coins[p]}<small>文</small></b>${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tm${tmAct(g,p)?' act':''}${tmVal(g,p)<10000?' low':''}" data-tm="${p}"><i style="width:${Math.max(0,Math.min(100,tmVal(g,p)/tmBank(g)*100))}%"></i></span>`:''}</div>`};$('#scM').innerHTML=box(0);
+ const e2=isE2(g),shu=p=>g.online&&g.view&&g.view.nin?`<span class="shu" role="img" aria-label="${chL('Sisa shuriken','Shuriken left')}: ${g.view.nin.left[p]}">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<g.view.nin.left[p]?'':'x'}"><path fill-rule="evenodd" d="M12 .5 15.4 8.6 23.5 12 15.4 15.4 12 23.5 8.6 15.4 .5 12 8.6 8.6ZM12 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Z"/></svg>`).join('')}</span>`:'',tag=p=>`${g.dealer===p&&!g.oyaHide?' <i class="oya">親</i>':''}${g.koi[p]?` <em data-koi="${p}" role="button">Koi ×${g.koi[p]}${e2?` · ${score(g.cap[p])*(g.koi[p]+1)*(g.koi[1-p]?2:1)} poin`:''}</em>`:''}`;
+ const box=p=>{const y=score(g.cap[p]),tmd=(g.online&&g.view&&g.view.timed)||(g.tb&&!p);return `<div data-p="${p}" class="${g.turn===p&&!busyEnd()?'turn':''}${tmd?' timed':''}"><span class="nm">${avHTML(g,p)}<span class="nme">${p?(g.online?esc(g.ai.s):g.ai.short||g.ai.s):'Kamu'}</span>${shu(p)}${tag(p)}${y?`<span class="pt">· ${y} poin</span>`:''}${((g.online&&g.view&&g.view.timed)||(g.tb&&!p))&&!(g.online&&g.view.nin&&(!p||g.view.actor!==1))?`<span class="tms${tmVal(g,p)<tmLow(g)?' low':''}" data-tms="${p}">${Math.max(0,Math.ceil(tmVal(g,p)/1000))}s</span>`:''}</span><b>${g.coins[p]}<small>文</small></b>${(g.online&&g.view&&g.view.timed)||(g.tb&&!p)?`<span class="tm${tmAct(g,p)?' act':''}${tmVal(g,p)<tmLow(g)?' low':''}" data-tm="${p}"><i style="width:${Math.max(0,Math.min(100,tmVal(g,p)/tmBank(g,p)*100))}%"></i></span>`:''}</div>`};$('#scM').innerHTML=box(0);
  const caps=p=>{const cs=g.cap[p],gs=['B','A','R','C'].map(t=>[t,cs.filter(c=>c.t===t)]).filter(x=>x[1].length),N=cs.length,G2=gs.length;
   const mw=N>30?18:21,avail=Math.min(innerWidth,560)-42-G2*50-Math.max(0,G2-1)*8,step=N>G2?Math.max(3,Math.min(mw-6,(avail-G2*mw)/(N-G2))):0;
   const grp=gs.map(([t,a])=>`<div class="grp" aria-label="${TN[t]} ${a.length}">${a.map((c,k)=>`<span class="mini${isArt(c)?' artglow':''}" data-k="${c.id}" style="${RVL.has(c.id)?'opacity:0;':''}${isArt(c)?`--ad:${-Math.round(performance.now()%3000)}ms;`:''}width:${mw}px;margin-left:${k?(step-mw).toFixed(1):0}px">${art(c)}</span>`).join('')}<small>${KN[t]} ${a.length}</small></div>`).join('');
@@ -1341,7 +1349,7 @@ const rkTier=r=>{let t=0;RKT.forEach((x,k)=>{if(r>=x[2])t=k});const T=RKT[t];if(
 const rkName=r=>{const x=rkTier(r);return x.n+(x.d?' '+x.d:'')};
 function clockLeft(g,p){const v=g.view;if(!v||!v.timed||!v.clock)return null;let c=v.clock[p];if(v.actor===p)c-=Math.max(0,Date.now()+(g.off||0)-v.tStart);return c}
 let lastBeep=-1,lastT=performance.now();
-const tmBank=g=>g.online?(g.view&&g.view.bank)||60000:(g.tb?g.tb.bank:60000);
+const tmBank=(g,p)=>g.online?(g.view&&g.view.nin?g.view.nin.full[p]:g.view&&g.view.bank)||60000:(g.tb?g.tb.bank:60000),tmLow=g=>g.online&&g.view&&g.view.nin?3000:10000;
 const tmVal=(g,p)=>g.online?(clockLeft(g,p)??0):(g.tb?g.tb.clock:0);
 const tmAct=(g,p)=>g.online?(!!g.view&&g.view.actor===p&&g.turn===p):((g.turn===0&&!busy)||!!g.wait);
 /* local time bank (free play, Advanced menu): runs only while it is your move */
@@ -1354,9 +1362,27 @@ async function timeLoss(g){g.tb.dead=true;g.ended=true;busy=true;g.choose=null;s
  return a==='again'?startMatch(g.ai,-1):(EMB?toMenu():goHome())}
 setInterval(()=>{const g=G;if(!g||!g.online||!g.view||!g.view.timed)return;const v=g.view;if(v.phase==='over'||v.phase==='left')return;
  for(const p of [0,1]){const el=document.querySelector(`.tm[data-tm="${p}"]`);if(!el)continue;const c=clockLeft(g,p),s=Math.max(0,Math.ceil(c/1000));
-  el.firstElementChild.style.width=Math.max(0,Math.min(100,c/(v.bank||60000)*100))+'%';el.classList.toggle('low',c<10000);el.classList.toggle('act',tmAct(g,p));const ts=document.querySelector(`[data-tms="${p}"]`);if(ts){ts.textContent=s+'s';ts.classList.toggle('low',c<10000)}}
- if(v.actor===0){const c=clockLeft(g,0),s=Math.ceil(c/1000);if(c<10000&&c>0&&s!==lastBeep){lastBeep=s;SND.play('tick',.5);if(s<=5)SND.vib(20)}}
- if(v.actor!=null&&v.actor>=0&&!(v.bot&&v.actor===1)){const c=clockLeft(g,v.actor);if(c<-3600&&g.claimed!==v.seq){g.claimed=v.seq;sendAct({action:'timeout'})}}},250);
+  el.firstElementChild.style.width=Math.max(0,Math.min(100,c/tmBank(g,p)*100))+'%';el.classList.toggle('low',c<tmLow(g));el.classList.toggle('act',tmAct(g,p));const ts=document.querySelector(`[data-tms="${p}"]`);if(ts){ts.textContent=s+'s';ts.classList.toggle('low',c<tmLow(g))}}
+ if(v.actor===0&&!v.nin){const c=clockLeft(g,0),s=Math.ceil(c/1000);if(c<10000&&c>0&&s!==lastBeep){lastBeep=s;SND.play('tick',.5);if(s<=5)SND.vib(20)}}
+ if(!v.nin&&v.actor!=null&&v.actor>=0&&!(v.bot&&v.actor===1)){const c=clockLeft(g,v.actor);if(c<-3600&&g.claimed!==v.seq){g.claimed=v.seq;sendAct({action:'timeout'})}}},250);
+/* Ninja: the big countdown on your own turn. In the last 3 seconds it turns red and the heartbeat speeds up. At 0 the table
+   locks and the server is asked to play for whoever is late (it checks its own clock, 1 s of slack for the connection). */
+let ninBeat=0;
+setInterval(()=>{const g=G,T=$('#ninT'),V=$('#ninV'),v=g&&g.online&&g.view,off=()=>{if(!T.hidden){T.hidden=true;V.hidden=true}};
+ if(!v||!v.nin||v.actor==null||v.actor<0||v.phase==='over'||v.phase==='left')return off();
+ const c=clockLeft(g,v.actor),now=performance.now();
+ if(!(v.bot&&v.actor===1)&&c<-1150&&(g.claimed!==v.seq||now-g.claimT>1500)){g.claimed=v.seq;g.claimT=now;sendAct({action:'timeout'})}
+ if(v.actor!==0)return off();
+ const run=c<v.clock[0],mine=v.phase==='decide'?!!g.koiOut:v.phase==='choose'?!!g.choose:g.turn===0&&!busy;
+ if(c<=0&&mine){SND.vib(60);if(g.koiOut)g.koiOut();else{busy=true;g.sel=null;g.choose=null;setMsg(chL('Terlambat!','Too late!'));show()}}
+ if(!mine&&!run)return off();
+ if(!mine&&c>0)return off(); /* already played, waiting for the server */
+ const s=Math.max(0,Math.ceil(c/1000)),low=c<3000,koi=!$('#modal').hidden||!$('#kbar').hidden;T.hidden=false;T.classList.toggle('low',low);
+ T.querySelector('b').textContent=s;T.querySelector('.p').style.strokeDashoffset=100-Math.max(0,Math.min(100,c/v.nin.full[0]*100));ninPlace(T,koi||!!g.choose);
+ V.hidden=!low;if(low&&c>0&&now-ninBeat>(c>2000?640:c>1000?450:300)){ninBeat=now;SND.play('heart');SND.vib(25);
+  if(!RM.matches){T.animate([{transform:'scale(1)'},{transform:'scale(1.18)',offset:.25},{transform:'scale(1)'}],{duration:280});V.animate([{opacity:.25},{opacity:.8,offset:.25},{opacity:.25}],{duration:300,fill:'forwards'})}else V.style.opacity=.4}},80);
+function ninPlace(T,koi){if(koi){T.style.left=(innerWidth/2-26)+'px';T.style.top='calc(8px + env(safe-area-inset-top))';return}
+ const r=$('#deck').getBoundingClientRect();T.style.left=Math.max(6,r.left+r.width/2-26)+'px';T.style.top=(r.bottom-60)+'px'}
 /* ranked emblems + the tier change scene after a ranked match */
 const RKIMG=t=>`<img src="ranks/${t}.webp" alt="" draggable="false">`;
 const RKQ=['','Pedangmu mulai diperhitungkan.','Kini kamu layak mengajar di dojo.','Sedikit pemain yang sampai sejauh ini.','Namamu kini legenda di dojo mana pun.'];
@@ -1427,8 +1453,11 @@ async function applyView(g,v){if(g!==G)return;
  if(prev&&prev.phase==='waiting')$('#modal').hidden=true;
  if(v.phase==='left'){busy=true;stopOnline();const me=v.leftBy===0;await rankShow(v);if(g!==G)return;await arenaReward(v);if(g!==G)return;
   const pm=modal(`<h2>${me?'Kamu menyerah':`${g.ai.s} menyerah`}</h2><p>${me?(v.ranked?'Pertandingan dihitung kalah.':'Lawan dihitung menang.'):'Kemenangan untukmu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div>`);countRated();await pm;return toMenu(backTo(v))}
+ /* Ninja: someone ran out of time, one shuriken less */
+ if(prev&&prev.nin&&v.nin)for(const p of [0,1]){const n=v.nin.left[p];if(n>=prev.nin.left[p])continue;busy=true;g.sel=null;g.choose=null;show();SND.play('shuriken');if(!p)SND.vib([30,40,60]);
+  await banner('手裏剣',(p?chL(`${esc(g.ai.s)} terlambat`,`${esc(g.ai.s)} was too slow`):chL('Kamu terlambat','You were too slow'))+' · '+(n?chL(`sisa ${n} shuriken`,`${n} shuriken left`):chL('shuriken habis','no shuriken left'))+(n&&prev.phase==='decide'?chL(' · otomatis Stop',' · automatic Stop'):''),1100);if(g!==G)return}
  if(v.phase==='over'&&v.final&&v.final.reason==='timeout'){busy=true;stopOnline();setFromView(g,v);show();const lost=v.final.winner===1;SND.play(lost?'lose':'win');await rankShow(v);if(g!==G)return;await arenaReward(v);if(g!==G)return;
-  const pm=modal(`<h2>${lost?"Waktumu habis":`Waktu habis: ${g.ai.s}`}</h2><p>${lost?'Tabungan waktumu habis, pertandingan dihitung kalah.':'Kamu menang karena lawan kehabisan waktu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div>`);countRated();await pm;return toMenu(backTo(v))}
+  const pm=modal(`<h2>${v.nin?(lost?chL('Shurikenmu habis','You are out of shuriken'):chL(`Shuriken ${esc(g.ai.s)} habis`,`${esc(g.ai.s)} is out of shuriken`)):lost?"Waktumu habis":`Waktu habis: ${g.ai.s}`}</h2><p>${v.nin?(lost?chL('Terlambat 3 kali, pertandingan dihitung kalah.','Too late 3 times, so the match counts as a loss.'):chL('Kamu menang karena lawan terlambat 3 kali.','You win because your opponent was too late 3 times.')):lost?'Tabungan waktumu habis, pertandingan dihitung kalah.':'Kamu menang karena lawan kehabisan waktu.'}</p>${ratedHTML(v)}<div class="row"><button data-act="ok" class="pri">${backLbl(v)}</button></div>`);countRated();await pm;return toMenu(backTo(v))}
  const newRound=!prev||prev.round!==v.round||prev.phase==='waiting'||prev.phase==='over';
  if(newRound){SND.koi(false);g.last=[0,0];g.endDone=null;$('#modal').hidden=true;
   Object.assign(g,{hands:[[],[]],field:[],cap:[[],[]],koi:[0,0],lift:null,reveal:false,drawn:null,ended:false,deck:Array(48).fill(0),round:v.round,rounds:v.rounds,coins:v.coins.slice(),dealer:v.dealer,turn:-1});
@@ -1438,7 +1467,7 @@ async function applyView(g,v){if(g!==G)return;
   if(drew){await oyaDraw(g,g.room,!!v.timed);if(g!==G)return;g.oyaHide=false}
   setFromView(g,v);if(v.result&&v.result.special){g.lift=null;g.reveal=false;g.hands[1]=Array.from({length:8},(_,i)=>({id:-1-i}))}
   g.dealing=true;show();await wait(1100);if(g!==G)return;
-  if(v.arena&&v.round===1&&g.modeShown!==g.view){g.modeShown=g.view;const M=ARENA.mode(v.arena.mode);await banner(M.k,`${M.n} Mode · ${M.short}`,drew?1300:2200);if(g!==G)return
+  if(v.arena&&v.round===1&&g.modeShown!==g.view){g.modeShown=g.view;const M=ARENA.mode(v.arena.mode,!!v.nin);await banner(M.k,`${M.n} Mode · ${M.short}`,drew?1300:2200);if(g!==G)return
    if(v.mat){const B=MB(),k=v.mat.months,tn=MTN(M),en=MEN();await banner('祭',k>=12?(en?`${tn} theme complete: all 48 cards!`:`Tema ${tn} penuh: 48 kartu!`):(en?`${tn} theme: ${B[0]}–${B[k-1]} cards unlocked (${k}/12 months)`:`Tema ${tn}: kartu ${B[0]}–${B[k-1]} terbuka (${k}/12 bulan)`),1800);if(g!==G)return}}
   if(v.arena&&v.arena.mode==='samurai'&&v.round>=9){await banner('武士道',`Bushido · ronde ${v.round}: poin ×${v.round-7}`,1300);if(g!==G)return}
   if(!(drew&&v.timed)){await banner(`${g.round}月`,`${MON[(g.round-1)%12]} · ${v.rounds?`ronde ${g.round} dari ${g.rounds}`:`ronde ${g.round}`} · ${v.dealer===0?'kamu':g.ai.s} jalan duluan`,1250);if(g!==G)return}}
@@ -1449,7 +1478,10 @@ async function applyView(g,v){if(g!==G)return;
  if(v.bot&&((v.phase==='play'&&v.turn===1)||(v.phase==='choose'&&v.pending&&!v.pending.mine)||(v.phase==='decide'&&v.decide&&!v.decide.mine))){busy=true;show();setTimeout(()=>{if(G===g&&g.view===v)sendAct({action:'botgo'})},300);return}
  if(v.phase==='play'){busy=v.turn!==0;show();return}
  if(v.phase==='choose'){if(v.pending&&v.pending.mine){busy=true;g.choose={m:DECK[v.pending.card].m,r:c=>{g.choose=null;show();sendAct({action:'choose',target:c.id})}};show()}return}
- if(v.phase==='decide'){if(v.decide&&v.decide.mine){const stop=await askKoi0(g,score(g.cap[0]));if(g!==G)return;if(stop)g.sawStop=g.round;await sendAct({action:'decide',stop})}return}
+ if(v.phase==='decide'){if(v.decide&&v.decide.mine){const ask=askKoi0(g,score(g.cap[0]));const stop=await(v.nin?Promise.race([ask,new Promise(r=>{g.koiOut=()=>{g.koiOut=null;r('late')}})]):ask);g.koiOut=null;if(g!==G)return;
+  /* Ninja: 5 s are over. Close the question; the countdown asks the server to stop for us */
+  if(stop==='late'){$('#modal').hidden=true;$('#kbar').hidden=true;document.body.classList.remove('kb');busy=true;setMsg(chL('Terlambat!','Too late!'));return}
+  if(stop)g.sawStop=g.round;await sendAct({action:'decide',stop})}return}
  if(v.phase==='roundEnd'||v.phase==='over')return onlineRoundEnd(g,v)}
 async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,who=w===0?'Kamu':g.ai.s;busy=true;
  if(g.endDone!==g.round){g.endDone=g.round;

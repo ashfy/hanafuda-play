@@ -102,6 +102,13 @@ const PRESET: Record<Mode, { rounds: number; coins: number; bank: number; add: n
   emperor2: { rounds: 6, coins: 40, bank: BANK_, add: ADD_ },
   matsuri: { rounds: 6, coins: 30, bank: BANK_, add: ADD_ }, // standard Koi-Koi (same as Ranked) until Zaenal picks other rules
 };
+// Ninja, new clock (Zaenal 22 Dec): no time bank. Each of the 8 turns of a round has its own time, 10 s down to 4 s;
+// Stop / Koi-Koi has its own 5 s. Running out costs 1 of 3 shuriken (for the whole match) and the server plays for you:
+// a random card, or Stop. No shuriken left = the match is lost.
+// NIN_PUBLIC false: only the Developer test arena uses it, the monthly Ninja keeps the 20 s bank (flip it here and in arena.js).
+const NIN_PUBLIC = false;
+const NIN_TURN = [10, 10, 9, 8, 7, 6, 5, 4].map((x) => x * 1000), NIN_KOI = 5000, NIN_PICK = 3000, NIN_LIVES = 3, NIN_LAG = 1000, NIN_NET = 600;
+const ninTurn = (s: S, p: number) => NIN_TURN[Math.min(7, Math.max(0, 8 - s.hands[p].length))];
 // Matsuri (Developer trial, Zaenal 15 Dec): every player duels with one set theme, which opens two months at a time
 // per player: duel 1 = Jan-Feb cards in the theme, the rest Klasik; each counted duel +2 months; duel 6 on = all 48.
 // Counted: every finished duel (win, loss or draw); not counted for whoever surrendered or ran out of time
@@ -165,6 +172,8 @@ interface S {
   ru?: RU | null; e2?: boolean; // friend rooms: house rules and Shogun scoring picked by the host
   arena?: boolean; mode?: Mode; mkey?: string; dev?: boolean; // dev: a developer's trial room, on its own test ladder (mkey dev-<mode>)
   ladder?: { old: number[]; tier: number[]; streak: number[]; tw: number[]; up: boolean[]; mp?: number[]; mc?: boolean[]; same?: boolean } | null;
+  // Ninja: shuriken left, the full time of the clock now shown per player, and when the scenes on screen end
+  nin?: { left: number[]; full: number[]; scene: number } | null;
   // Matsuri: the theme, each player's progress (counted duels) when the match began, and the theme's key
   // ks: the keys of the Matsuri copy, one per two months (theme_keys 'mat:<theme>-<g>'); each player only gets the ones they opened
   mat?: { theme: string; prog: number[]; ks: string[] } | null;
@@ -187,11 +196,13 @@ function spend(s: S, now: number) {
   s.clock![s.actor] -= Math.max(0, now - (s.tStart || now));
   s.tStart = now;
 }
+const lagOf = (s: S) => (s.nin ? NIN_LAG : LAG);
 const leftMs = (s: S, a: number, now: number) => s.clock![a] - Math.max(0, now - (s.tStart || now));
 // start the clock of whoever must act now; the grace covers the card animations on screen (timer paused there)
-function arm(s: S, now: number) {
+function arm(s: S, now: number, pre?: Snap) {
   if (!s.timed) return;
   const a = actorOf(s);
+  if (s.nin) return armNin(s, a, now, pre);
   if (a < 0) { s.actor = -1; if (s.phase === "roundEnd") s.reAt = now; return; }
   let grace = 2000;
   if (s.phase === "play") {
@@ -199,6 +210,43 @@ function arm(s: S, now: number) {
     if (key !== s.tKey) { s.tKey = key; s.clock![a] = Math.min(s.bank ?? BANK, s.clock![a] + (s.add ?? ADD)); grace = s.hands[0].length + s.hands[1].length === 16 ? 5000 : 3200; }
   }
   s.actor = a; s.tStart = now + grace;
+}
+// Ninja: how long the scenes of the last action take on screen (the waits in game.html applyView at normal speed),
+// so that a 4-second turn really starts after them
+type Snap = { round: number; phase: string; koi: number; last: number[]; lives: number };
+const snap = (s: S): Snap => ({ round: s.round, phase: s.phase, koi: s.koi[0] + s.koi[1], last: s.last.slice(), lives: s.nin ? s.nin.left[0] + s.nin.left[1] : 0 });
+function sceneMs(s: S, pre?: Snap): number {
+  if (!pre || pre.round !== s.round) return s.round === 1 ? 6800 : 2650; // deal and banners (round 1: also opening the table and the Oya draw)
+  let ms = s.nin!.left[0] + s.nin!.left[1] < pre.lives ? 1100 : 0;
+  if (s.koi[0] + s.koi[1] > pre.koi) return ms + 1200;
+  const L = s.log; if (!L) return ms;
+  const t = (x?: number[]) => (x && x.length ? 970 : 450);
+  if (pre.phase === "play") ms += t(L.playTake) + 700 + (L.drawTake ? t(L.drawTake) : 0);
+  else if (pre.phase === "choose") ms += t(L.drawTake);
+  for (const p of [0, 1]) if (s.last[p] > pre.last[p]) ms += 1400 * ys(s, s.cap[p]).length;
+  return ms;
+}
+function armNin(s: S, a: number, now: number, pre?: Snap) {
+  const n = s.nin!, fresh = !pre || pre.round !== s.round;
+  n.scene = (fresh ? now : Math.max(n.scene, now)) + sceneMs(s, pre);
+  if (a < 0) { s.actor = -1; if (s.phase === "roundEnd") s.reAt = now; return; }
+  if (s.phase === "play") s.clock![a] = n.full[a] = ninTurn(s, a);
+  else if (s.phase === "decide") s.clock![a] = n.full[a] = NIN_KOI;
+  else s.clock![a] = Math.max(NIN_PICK, s.clock![a]); // picking for the drawn card: the rest of the turn, at least 3 s
+  s.clock![1 - a] = n.full[1 - a] = ninTurn(s, 1 - a); // the waiting player sees the time of their next turn
+  s.actor = a; s.tStart = n.scene + NIN_NET;
+}
+// Ninja: time is up for player a. One shuriken less and an automatic move, or the match is lost with the last one.
+function missNin(s: S, a: number) {
+  s.clock![a] = 0;
+  if (--s.nin!.left[a] <= 0) { s.nin!.left[a] = 0; return endMatch(s, 1 - a, "timeout"); }
+  const any = (x: number[]) => x[Math.floor(Math.random() * x.length)];
+  if (s.phase === "decide") return act(s, a, { action: "decide", stop: true });
+  if (s.phase === "play") {
+    const card = any(s.hands[a]), ms = s.field.filter((id) => C(id).m === C(card).m);
+    act(s, a, { action: "play", card, target: ms.length === 2 ? any(ms) : null });
+  }
+  if ((s.phase as string) === "choose") act(s, a, { action: "choose", target: any(s.pending!.options) });
 }
 function endMatch(s: S, winner: number | null, reason: string) {
   s.phase = "over"; s.final = { winner, reason }; s.pending = null; s.actor = -1;
@@ -433,6 +481,7 @@ function view(s: S, p: number, status: string) {
     result: r ? { ...r, winner: rel(r.winner as number | null) } : null,
     leftBy: rel(s.leftBy),
     ranked: !!s.ranked, bot: !!s.bot, timed: !!s.timed, bank: s.bank ?? BANK, now: Date.now(),
+    nin: s.nin ? { left: [s.nin.left[p], s.nin.left[o]], full: [s.nin.full[p], s.nin.full[o]] } : null,
     clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
@@ -595,6 +644,7 @@ async function makeRoom(host: string, hostName: string, guest: string | null, gu
   if (mode) {
     const P = PRESET[mode];
     s.arena = true; s.mode = mode; s.mkey = dev ? "dev-" + mode : sea!.mkey; s.timed = true; if (dev) s.dev = true; s.bank = P.bank; s.add = P.add; s.clock = [P.bank - P.add, P.bank - P.add];
+    if (mode === "ninja" && (dev || NIN_PUBLIC)) { s.nin = { left: [NIN_LIVES, NIN_LIVES], full: [NIN_TURN[0], NIN_TURN[0]], scene: 0 }; s.clock = [NIN_TURN[0], NIN_TURN[0]]; }
   }
   const TL: Record<number, number[]> = { 1: [120000, 15000], 2: [60000, 10000], 3: [30000, 5000] };
   if (!ranked && TL[tl]) { s.timed = true; s.bank = TL[tl][0]; s.add = TL[tl][1]; s.clock = [s.bank - s.add, s.bank - s.add]; }
@@ -787,27 +837,27 @@ Deno.serve(async (req) => {
         await admin.from("room_state").update({ state: s, seq: s.seq }).eq("room_id", roomId);
         await publish(roomId, s, "left"); return json({ ok: true });
       }
-      const now = Date.now();
+      const now = Date.now(), pre = snap(s);
       if (wear) {
         s.arts = s.arts || [null, null]; s.arts[p] = wear.m; s.akeys = { ...(s.akeys || {}), ...wear.keys };
       } else if (b.action === "botgo") {
         // the player's screen asks the bot to move once its animations are done
         if (!s.bot || actorOf(s) !== 1) return json({ ok: false });
-        botStep(s); arm(s, now);
+        botStep(s); arm(s, now, pre);
       } else if (b.action === "timeout") {
         // either player may report a stalled clock; the server checks it against its own time
         if (!s.timed || s.phase === "over" || s.phase === "left") return json({ ok: false });
         const a = actorOf(s);
-        if (a >= 0 && !(s.bot && a === 1) && leftMs(s, a, now) < -LAG) { s.clock![a] = 0; endMatch(s, 1 - a, "timeout"); }
-        else if (s.phase === "roundEnd" && s.reAt && now - s.reAt > RE_WAIT) { nextRound(s); arm(s, now); }
+        if (a >= 0 && !(s.bot && a === 1) && leftMs(s, a, now) < -lagOf(s)) { if (s.nin) { missNin(s, a); arm(s, now, pre); } else { s.clock![a] = 0; endMatch(s, 1 - a, "timeout"); } }
+        else if (s.phase === "roundEnd" && s.reAt && now - s.reAt > RE_WAIT) { nextRound(s); arm(s, now, pre); }
         else return json({ ok: false });
       } else {
         let late = false;
         if (s.timed && actorOf(s) === p && ["play", "choose", "decide"].includes(String(b.action))) {
           spend(s, now);
-          if (s.clock![p] < -LAG) { s.clock![p] = 0; endMatch(s, 1 - p, "timeout"); late = true; }
+          if (s.clock![p] < -lagOf(s)) { late = true; if (s.nin) { missNin(s, p); arm(s, now, pre); } else { s.clock![p] = 0; endMatch(s, 1 - p, "timeout"); } }
         }
-        if (!late) { act(s, p, b); if (s.timed) arm(s, now); }
+        if (!late) { act(s, p, b); if (s.timed) arm(s, now, pre); }
       }
       if (!wear && (s.phase === "over" || s.phase === "left") && s.ranked) await rateMatch(roomId, s);
       if (!wear && (s.phase === "over" || s.phase === "left") && s.arena) await rateArena(roomId, s);

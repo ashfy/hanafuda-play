@@ -63,6 +63,9 @@ const FX={
  coins(t,o={}){const k=Math.max(1,Math.min(14,o.k||1));for(let i=0;i<k;i++)FX.coinA(t+.7+i*.07,i);if(o.sting!==false)(o.win?FX.coinWin:FX.coinLose)(t+.7+(k-1)*.07+.25)},
  coinWin(t){[0,.08,.16].forEach((dt,k)=>tone([1568,1976,2637][k],t+dt,{d:.35,v:.1,type:'triangle'}));noise(t+.16,{f:8000,q:1,d:.25,v:.05,type:'highpass'})},
  coinLose(t){[0,.12].forEach((dt,k)=>tone([660,494][k],t+dt,{d:.4,v:.09,type:'triangle'}))},
+ /* Ninja: heartbeat (last 3 seconds) and a shuriken cutting the air */
+ heart(t){[[0,120,.75],[.13,95,.5]].forEach(([dt,f,v])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(f*1.5,t+dt);o.frequency.exponentialRampToValueAtTime(f*.6,t+dt+.1);o.connect(g);g.connect(mSfx);env(g,t+dt,.004,v,.12);o.start(t+dt);o.stop(t+dt+.18)})},
+ shuriken(t){[0,.07,.14].forEach(dt=>noise(t+dt,{f:3000,sweep:7000,q:3,d:.06,v:.22}));noise(t+.24,{f:1800,q:2,d:.05,v:.4});tone(2350,t+.24,{d:.5,v:.09,type:'triangle'});tone(3520,t+.24,{d:.35,v:.05})},
  tick(t){tone(1320,t,{d:.05,v:.18});noise(t,{f:5000,q:3,d:.015,v:.12})},
  place(t){noise(t,{f:1800,q:1.4,d:.05,v:.45});tone(150,t,{d:.08,v:.25})},
  /* card capture candidates */

@@ -1755,7 +1755,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('[data-rwdemo]')||!wi
   mt&&mt.theme&&{imgs:[0,8,28,40,44].map(c=>TH.preview(mt.theme,c)),big:true,t:[`Tema ${mt.themeName} jadi milikmu!`,`The ${mt.themeEn||mt.themeName} theme is yours!`],s:['Pakai di Koleksi › Tema & skin.','Use it in Collection › Themes & skins.']}])});
 async function renderDev(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO_ON.user()){b.innerHTML='<p class="small">Masuk dengan Google dulu.</p>';return}
  if(!TH.isAdmin()){b.innerHTML='<p class="small">Memeriksa akses…</p>';TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#developer')return;if(TH.isAdmin())renderDev();else b.innerHTML='<p class="small">Halaman ini khusus developer.</p>'});return}
- const M=ARENA.mode(dvMode);dvMode=M.id;
+ const M=ARENA.mode(dvMode,true);dvMode=M.id;
  if(!b.querySelector('#dvSeg'))b.innerHTML=`<h3 class="sub">Arena uji</h3><p class="small">Coba mode musiman lawan bot kapan saja, tidak tergantung bulan atau tanggal 5. Tiap mode punya tangga uji sendiri, terpisah dari tangga asli dan tidak muncul di papan peringkat.</p><div class="seg" id="dvSeg"></div><div id="dvHero"></div><div id="dvMe"></div><div id="dvQ"></div><p class="small err" id="dvMsg"></p>`;
  $('#dvSeg').innerHTML=(ARENA.DEV||ARENA.MODES).map(x=>`<button data-dm="${x.id}" class="${x.id===M.id?'on':''}">${x.k} ${x.n}</button>`).join('');
  $('#dvHero').innerHTML=`<div class="arhero"><span class="ak">${M.k}</span>${arVis(M)}<span class="tg">Uji developer · ${M.tag}</span><h3>${M.n} Mode</h3><p class="hook">${M.short}</p><ul>${M.rules.map(r=>`<li>${r}</li>`).join('')}</ul></div>`;

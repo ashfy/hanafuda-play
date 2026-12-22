@@ -3,8 +3,11 @@
    ("coming soon"). The server decides the same way (room edge function). */
 (function(){
 /* hook: the inviting line (menu tile, start banner); rules: a few short lines for the Arena page */
+const NIN_PUBLIC=false;
 const NINJA={id:'ninja',k:'忍',n:'Ninja',tag:'Adu cepat',short:'Pikir kilat, tangan lebih cepat. Yang ragu, kalah.',
   rules:['20 detik waktu pikir, +4 detik tiap giliran','3 ronde · modal 20文','Waktu habis = kalah']},
+ /* new clock (Zaenal 22 Dec): only in the Developer test arena until NIN_PUBLIC is true (here and in the room edge function) */
+ NINJA2={...NINJA,rules:['Waktu tiap giliran makin pendek: 10, 10, 9, 8, 7, 6, 5, 4 detik. Ronde baru mulai lagi dari 10','Kamu punya 3 shuriken untuk satu pertandingan','Terlambat = hilang 1 shuriken dan kartu dimainkan otomatis','Shuriken habis = kalah','Stop atau Koi-Koi: 5 detik, terlambat = otomatis Stop','3 ronde · modal 20文']},
  SAMURAI={id:'samurai',k:'侍',n:'Samurai',tag:'Sampai bangkrut',short:'Tak ada ronde terakhir. Bertarung sampai koin lawan habis.',
   rules:['Tanpa batas ronde · modal 20文','Mulai ronde 9 poin ×2, ×3, ×4, dan seterusnya']},
  SHOGUN={id:'emperor2',k:'将',n:'Shogun',tag:'Pengali Koi-Koi',short:'Makin berani Koi-Koi, makin besar poinmu.',
@@ -21,8 +24,8 @@ const MATSURI_DEV={id:'matsuri',k:'祭',n:'Matsuri',tag:'Festival tema',theme:'k
   reward:'Capai Hikari: tema Kontemporer masuk Koleksi dan bisa kamu pakai di semua pertandingan, selamanya.',
   rules:['🎁 Hadiah Hikari: tema Kontemporer jadi milikmu, bisa dipakai di semua pertandingan','Semua pemain bertanding dengan tema Kontemporer','Duel 1: kartu Jan–Feb tampil Kontemporer, sisanya Klasik','Tiap duel selesai, 2 bulan berikutnya terbuka · duel 6: 48 kartu penuh','Menyerah atau kehabisan waktu tidak membuka bulan baru','Skin mati · 6 ronde · modal 30文 · aturan Koi-Koi biasa']};
 /* Matsuri joins the public rotation (Zaenal 16 Dec: "rilis matsuri"), first month April 2027 */
-const MODES=[NINJA,SAMURAI,SHOGUN,MATSURI_DEV];
-const ALL=[NINJA,SAMURAI,SHOGUN,MATSURI_DEV,EMPEROR];
+const MODES=[NIN_PUBLIC?NINJA2:NINJA,SAMURAI,SHOGUN,MATSURI_DEV];
+const ALL=[NIN_PUBLIC?NINJA2:NINJA,SAMURAI,SHOGUN,MATSURI_DEV,EMPEROR];
 /* Matsuri month for the public while Matsuri is not released: the arena stays closed ("segera hadir") */
 const MATSURI={id:'matsuri',k:'祭',n:'Matsuri',tag:'Segera hadir',short:'Mode baru sedang disiapkan.',rules:['Mode baru sedang disiapkan.']};
 const ROT=['ninja','samurai','emperor2','matsuri'];
@@ -37,7 +40,8 @@ const dur=ms=>{ms=Math.max(0,ms);const d=Math.floor(ms/864e5),h=Math.floor(ms%86
 function left(t){const A=now(t),x=t||Date.now();return dur((A.open?A.end:A.start)-x)}
 /* Developer: every rotation mode, any day */
 const DEV=MODES;
-const mode=id=>ALL.find(m=>m.id===id)||(id==='matsuri'?MATSURI_DEV:MODES[0]);
+/* dev = the version being tried out in the Developer arena */
+const mode=(id,dev)=>dev&&id==='ninja'?NINJA2:ALL.find(m=>m.id===id)||(id==='matsuri'?MATSURI_DEV:MODES[0]);
 /* Matsuri: months whose cards wear the theme after n counted duels (duel 1 = 2 months, duel 6 on = 12) */
 const matMonths=n=>Math.min(12,2*((n||0)+1));
 window.ARENA={MODES,DEV,TIERS,FLOWER,BULAN,now,left,mode,matMonths};
