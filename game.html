@@ -233,7 +233,7 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 .h2h{margin:6px 0 2px;padding:7px 10px;background:#f1e7d3;border-radius:10px;font-size:14px;text-align:center}.h2h b{color:#b3262b;font:800 17px "Shippori Mincho B1",serif}
 /* in-match chat */
 .chatb{position:fixed;z-index:8;right:calc(12px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));width:40px;height:40px;border-radius:50%;background:rgba(20,4,6,.45);border:1px solid rgba(233,184,76,.45);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;opacity:.6;transition:opacity .2s}
-.chatb:hover,.chatb.new{opacity:1}.chatb svg{width:20px;height:20px}
+.chatb[hidden]{display:none}.chatb:hover,.chatb.new{opacity:1}.chatb svg{width:20px;height:20px}
 .chatb .cnt{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--gold);color:#2a0a0c;font:800 11px/18px system-ui;text-align:center;padding:0 3px;box-sizing:border-box}
 .chatp{position:fixed;z-index:8;right:calc(8px + env(safe-area-inset-right));left:8px;bottom:calc(60px + env(safe-area-inset-bottom));max-width:430px;margin-left:auto;background:rgba(20,4,6,.82);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;border-radius:14px;padding:8px;box-shadow:0 8px 24px #0008;font-size:13px;box-sizing:border-box}
 .chatp .cpr{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px;-webkit-overflow-scrolling:touch}.chatp .cpr::-webkit-scrollbar{display:none}
@@ -354,6 +354,8 @@ body.nohint .card.hint::after{display:none}
 #kbar button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
 #kbar button.ghost{flex:.7;border-color:#1c141040}
 body.kb .app{padding-bottom:150px}
+/* online: the chat controls sit above the Stop / Koi-Koi bar, never on its buttons */
+body.kb .chatb,body.kb .chath{bottom:calc(var(--kbh,110px) + 10px)}body.kb .chatp{bottom:calc(var(--kbh,110px) + 58px)}
 .threat{background:#b3262b14;border-radius:10px;padding:8px 10px;margin:10px 0}
 .threat b{display:block;font-size:14px;margin-bottom:2px}
 .threat li{font-size:14px;margin:2px 0}.threat ul{margin:0;padding-left:18px}
@@ -1234,6 +1236,7 @@ function chRecStop(cancel){const R=REC;if(!R)return;R.up=true;if(cancel)R.cancel
 function chRecDone(R){if(REC===R)REC=null;R.st.getTracks().forEach(t=>t.stop());chSess('playback');const o=$('#chatR');if(o)o.remove();
  if(R.cancel||(R.dur||0)<.6||!R.chunks.length)return;const bl=new Blob(R.chunks,{type:(R.mr.mimeType||'audio/mp4').split(';')[0]});if(bl.size>250000)return;
  const fr=new FileReader();fr.onload=()=>{const a=String(fr.result).split(',')[1];CH.last=0;if(chSend({t:'v',a,m:bl.type,d:Math.round(R.dur)}))CH.lastV=Date.now()};fr.readAsDataURL(bl)}
+if(window.ResizeObserver)new ResizeObserver(()=>{const h=$('#kbar').offsetHeight;if(h)document.documentElement.style.setProperty('--kbh',h+'px')}).observe($('#kbar'));
 $('#chatB').onclick=()=>{SND.play('tap');chToggle()};
 $('#chatH').onclick=()=>{SND.play('tap');if(window.HPO_SET)HPO_SET.set({chatOff:!chMuted()});if(chMuted())$('#chatL').innerHTML='';chMuteIc()};
 $('#chatP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
