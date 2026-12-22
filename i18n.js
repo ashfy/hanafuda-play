@@ -328,6 +328,7 @@ const P=[
 ['Koinmu habis.','You ran out of coins.'],
 ['Ronde selesai.','Rounds finished.'],
 ['bangkrut!','went broke!'],
+['Kamu menang ronde ini ·','You win this round ·'],
 ['menang ronde ini ·','wins this round ·'],
 ['Kamu menang ronde!','You win the round!'],
 ['menang ronde','wins the round'],
