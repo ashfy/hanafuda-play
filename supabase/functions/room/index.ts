@@ -47,9 +47,10 @@ const C = (id: number) => CARD[id];
 // House rules a friend room's host can pick (Advanced → Rules). Missing = Hanafuda Play's own rules.
 // sake: Hanami/Tsukimi-zake on; rain: the Rain Man voids them; sk: the sake cup also counts as Kasu; nin: Nintendo-style +1 for
 // extra cards on Inoshikachō/Akatan/Aotan; tsuki: Tsukifuda (all 4 cards of the round's month, +4); inst: Teshi/Kuttsuki;
-// draw6: a round nobody wins gives the Oya 6 points; alt: the Oya alternates every round instead of going to the winner.
-type RU = { sake: number; rain: number; sk: number; nin: number; tsuki: number; inst: number; draw6: number; alt: number };
-const RU_DEF: RU = { sake: 1, rain: 0, sk: 1, nin: 0, tsuki: 0, inst: 1, draw6: 0, alt: 0 };
+// draw6: a round nobody wins gives the Oya 6 points; alt: the Oya alternates every round instead of going to the winner;
+// und: show the Oya draw before round 1 (only a scene on screen: who is first is always picked here, at random).
+type RU = { sake: number; rain: number; sk: number; nin: number; tsuki: number; inst: number; draw6: number; alt: number; und: number };
+const RU_DEF: RU = { sake: 1, rain: 0, sk: 1, nin: 0, tsuki: 0, inst: 1, draw6: 0, alt: 0, und: 1 };
 function cleanRu(x: unknown): RU | null {
   if (!x || typeof x !== "object") return null;
   const o = { ...RU_DEF }, src = x as Record<string, unknown>;

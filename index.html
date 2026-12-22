@@ -691,7 +691,7 @@ html[lang=en] .kp.off .tile::before{content:"🔒 Sign in first"}
 .hkm{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}.hkm[hidden]{display:none}
 .hkm table{width:100%;border-collapse:collapse;font-size:14px}.hkm td{padding:7px 4px;border-bottom:1px solid #1c141018;vertical-align:top}.hkm td.n{text-align:right;font-weight:700;white-space:nowrap}.hkm td small{display:block;opacity:.7}
 .hkm .mb{display:grid;gap:8px;margin-top:12px}.hkm .mb button{min-height:48px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font-weight:700}.hkm .mb button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
-</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+</style><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js"></script><script src="oya.js"></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
  in an off-screen box so the browser does not drop them before they are needed */
  const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
  for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
@@ -1088,17 +1088,18 @@ const HK_T=[['goko','Gokō',10,[0,8,28,40,44],'L'],['shiko','Shikō',8,[0,8,28,4
  HK_C=[['tane','Tane',5,9],['tan','Tanzaku',5,10],['kasu','Kasu',10,24]],HK_TL=[null,[120,15],[60,10],[30,5]],
  HK_MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
  /* preset aturan: Default = aturan Hanafuda Play; Jepang = aturan rumah yang umum di Jepang */
- HK_RU={def:{sake:1,rain:0,sk:1,nin:0,tsuki:0,inst:1,draw6:0,alt:0},jp:{sake:1,rain:1,sk:1,nin:1,tsuki:1,inst:1,draw6:1,alt:0}},
+ HK_RU={def:{sake:1,rain:0,sk:1,nin:0,tsuki:0,inst:1,draw6:0,alt:0,und:1},jp:{sake:1,rain:1,sk:1,nin:1,tsuki:1,inst:1,draw6:1,alt:0,und:1}},
  HK_RL=[['sake','Hanami & Tsukimi-zake','Tirai Sakura atau Bulan + Sake = 5 poin.'],['rain','Hujan membatalkan sake','Kalau punya Orang Hujan, Hanami/Tsukimi batal.'],['sk','Sake juga Kasu','Cawan sake ikut dihitung sebagai kartu Kasu.'],
   ['nin','Poin gaya Nintendo','Ino, Akatan, Aotan +1 tiap kartu sejenis lebih.'],['tsuki','Tsukifuda','4 kartu bulan ronde itu = +4 poin.'],['inst','Teshi / Kuttsuki','4 kartu sebulan atau 4 pasang di tangan awal = 6 poin.'],
-  ['draw6','Seri: Oya +6','Kalau tak ada yang Stop, Oya dapat 6 poin.'],['alt','Oya bergantian','Oya ganti tiap ronde, bukan ke pemenang.']];
+  ['draw6','Seri: Oya +6','Kalau tak ada yang Stop, Oya dapat 6 poin.'],['alt','Oya bergantian','Oya ganti tiap ronde, bukan ke pemenang.'],
+  ['und','Undian Oya','Sebelum ronde 1 tiap pemain ambil satu kartu, bulan paling awal jadi Oya. Kalau mati, Oya pertama diacak.']];
 let HKD=null,HKWL=null,HKC=null,HKIV=null;
 /* Aturan (dipakai Hitung skor, Main bebas, Online lawan teman): Shogun Mode + preset Default/Jepang + saklar per aturan.
    o.md = Shogun Mode, o.ru = aturan. Lipatan dibuka/tutup diingat lewat dialog._o.ruOpen. */
 const ruBlock=o=>{o.ru=Object.assign({},HK_RU.def,o.ru);const pre=hkPre(o.ru);
  return`<details class="radv"${o.ruOpen?' open':''}><summary>Aturan<span class="rsum">${o.md?'Shogun':'Normal'} · ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</span></summary>
   <div class="fseg" style="margin-top:6px"><button type="button" data-rp="def" class="${pre==='def'?'on':''}">Default</button><button type="button" data-rp="jp" class="${pre==='jp'?'on':''}">Aturan Jepang</button></div>
-  <div class="rlist">${[['md','Shogun Mode','Poin × (jumlah Koi-Koi sendiri + 1), tanpa aturan 7+ ×2.',o.md]].concat(HK_RL.map(([k,l,t])=>[k,l,t,o.ru[k]])).map(([k,l,t,v])=>`<button type="button" class="rrow" role="switch" aria-checked="${v?'true':'false'}" data-rk="${k}"><span><b>${l}</b><small>${t}</small></span><i class="sw${v?' on':''}"></i></button>`).join('')}</div></details>`};
+  <div class="rlist">${[['md','Shogun Mode','Poin × (jumlah Koi-Koi sendiri + 1), tanpa aturan 7+ ×2.',o.md]].concat(HK_RL.filter(([k])=>k!=='und'||!o.hk).map(([k,l,t])=>[k,l,t,o.ru[k]])).map(([k,l,t,v])=>`<button type="button" class="rrow" role="switch" aria-checked="${v?'true':'false'}" data-rk="${k}"><span><b>${l}</b><small>${t}</small></span><i class="sw${v?' on':''}"></i></button>`).join('')}</div></details>`};
 const ruClick=(e,o,draw)=>{let v;if(v=e.target.closest('[data-rp]')){o.ru=Object.assign({},HK_RU[v.dataset.rp]);draw();return true}
  if(v=e.target.closest('[data-rk]')){const k=v.dataset.rk;if(k==='md')o.md=o.md?0:1;else o.ru[k]=o.ru[k]?0:1;draw();return true}return false};
 /* aturan yang dikirim ke game/server: null kalau semuanya bawaan */
@@ -1134,12 +1135,12 @@ function hkTick(){if(!HKC||!HKC.run)return;const now=performance.now();HKC.bank[
 const hkMdNote=md=>md?'Poin × (jumlah Koi-Koi sendiri + 1). ×2 lagi kalau lawan sudah Koi-Koi. Tanpa aturan 7 poin ke atas ×2.':'7 poin ke atas ×2. ×2 lagi kalau lawan sudah Koi-Koi.';
 /* masuk dari menu: selalu pop-up pengaturan (seperti Online lawan teman) */
 function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentElement.style.overflow='hidden';HKD=null;
- const S=hkS(),st=ls.get('hpo-hitung-set',{}),o={r:st.r||6,cc:st.cc||0,tl:st.tl||0,oya:0,md:st.md||0,ru:Object.assign({},HK_RU.def,st.ru)},d=$('#hdlg');
+ const S=hkS(),st=ls.get('hpo-hitung-set',{}),o={r:st.r||6,cc:st.cc||0,tl:st.tl||0,oya:0,hk:1,md:st.md||0,ru:Object.assign({},HK_RU.def,st.ru)},d=$('#hdlg');
  const draw=()=>{const pre=hkPre(o.ru);d.querySelector('.hbody').innerHTML=`${S&&!S.end?`<button type="button" class="hres" data-h="res">▶ Lanjutkan skor sebelumnya<small translate="no">${esc(S.names[0])} ${S.coins[0]}文 · ${esc(S.names[1])} ${S.coins[1]}文 · ronde ${S.log.length+1}/${S.rounds}</small></button>`:''}
   <p class="fq">Pemain 1 (bawah)</p><input id="hkn0" class="oin" maxlength="16" value="${esc(st.n0!=null?st.n0:ls.get('hpo-name','')||'')}" placeholder="Pemain 1" translate="no">
   <p class="fq">Pemain 2 (atas)</p><input id="hkn1" class="oin" maxlength="16" value="${esc(st.n1||'')}" placeholder="Pemain 2" translate="no">
   <p class="fq">Jumlah ronde</p><div class="fseg">${[3,6,12].map(x=>`<button data-v="r:${x}" class="${o.r===x?'on':''}">${x}</button>`).join('')}</div>
-  <p class="fq">Oya pertama</p><div class="fseg"><button data-v="oya:0" class="${o.oya===0?'on':''}">Pemain 1</button><button data-v="oya:1" class="${o.oya===1?'on':''}">Pemain 2</button></div>
+  <p class="fq">Oya pertama</p><div class="fseg"><button data-v="oya:0" class="${o.oya===0?'on':''}">Pemain 1</button><button data-v="oya:1" class="${o.oya===1?'on':''}">Pemain 2</button><button data-v="oya:2" class="${o.oya===2?'on':''}">Undi kartu</button></div>${o.oya===2?'<p class="fnote">Tiap pemain ambil satu kartu di layar, bulan paling awal jadi Oya.</p>':''}
   ${coinNote(o).replace('class="fnote"','class="fnote coinN"')}${advHTML(o)}
   ${ruBlock(o)}`};
  const keep=()=>{const a=$('#hkn0'),b=$('#hkn1');if(a){st.n0=a.value;st.n1=b.value}};
@@ -1152,8 +1153,11 @@ function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentEle
   if(!f||f.dataset.h==='x'){d.hidden=true;location.hash='menu';return}
   keep();if(!CCOK(o.cc))o.cc=0;const c=CC(o),n0=(st.n0||'').trim().slice(0,16)||'Pemain 1',n1=(st.n1||'').trim().slice(0,16)||'Pemain 2';
   ls.set('hpo-hitung-set',{n0:(st.n0||'').trim(),n1:(st.n1||'').trim(),r:o.r,cc:o.cc,tl:o.tl||0,md:o.md,ru:o.ru});
-  const N={names:[n0,n1],rounds:o.r,c0:c,coins:[c,c],tl:o.tl||0,md:o.md,ru:o.ru,koi:[0,0],oya:o.oya,oya0:o.oya,log:[],end:null,t:Date.now()};hkSave(N);
-  track('score_counter',{rounds:o.r,coins:c,tl:o.tl||0,md:o.md,ru:hkPre(o.ru)});d.hidden=true;hkClockReset(N);hkBoard()}}
+  const go=()=>{const N={names:[n0,n1],rounds:o.r,c0:c,coins:[c,c],tl:o.tl||0,md:o.md,ru:o.ru,koi:[0,0],oya:o.oya,oya0:o.oya,log:[],end:null,t:Date.now()};hkSave(N);
+  track('score_counter',{rounds:o.r,coins:c,tl:o.tl||0,md:o.md,ru:hkPre(o.ru)});d.hidden=true;hkClockReset(N);hkBoard()};
+  if(o.oya!==2||!window.HPO_OYA)return o.oya===2&&(o.oya=Math.random()<.5?0:1),go();
+  const w=Math.random()<.5?0:1;d.hidden=true;let ok=true;
+  HPO_OYA.draw({seed:Math.random(),winner:w,names:[n0,n1],you:false,wait:0,face:c=>`cards/${c}.webp`,back:'cards/back.webp',play:n=>{try{HPO_SND.play(n)}catch(e){}},alive:()=>ok=location.hash==='#hitung'}).then(()=>{if(ok){o.oya=w;go()}})}}
 function hkBoard(){const box=$('#hk'),S=hkS();if(!S)return renderHitung();const N=S.names.map(esc),E=S.end,last=S.log[S.log.length-1],K=hkK(S),ru=hkRu(S);hkWake(!E);
  if(!HKIV)HKIV=setInterval(hkTick,200);
  const half=i=>{let h=`<div class="nm">${S.oya===i&&!E?'<i class="oya" title="Oya">親</i>':''}<span translate="no">${N[i]}</span>${!E&&K[i]?`<i class="kkb">こいこい ×${K[i]}</i>`:''}</div>`;
