@@ -3,7 +3,7 @@
 (function(){
 if(window.HPO_SND)return;
 /* ---------- settings ---------- */
-const DEF={bgmStyle:'random',sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal',vib:true,hint:true};
+const DEF={bgmStyle:'random',sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal',vib:true,hint:true,chatOff:false};
 const KEY='hpo-set';let S=load(),subs=[];
 function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){o={...DEF}}if((o.bgmV||0)<3){o.bgmStyle='random';o.bgmV=3}return o}
 addEventListener('storage',e=>{if(e.key===KEY){S=load();apply();subs.forEach(f=>f(S))}});
@@ -230,6 +230,7 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   <div class="sp-row"><span><b>Kecepatan animasi</b></span><div class="sp-seg"><button data-sp="normal" class="${s.speed!=='fast'?'on':''}">Normal</button><button data-sp="fast" class="${s.speed==='fast'?'on':''}">Cepat</button></div></div>
   <div class="sp-row"><span><b>Getar</b><small>Saat yaku & menang (Android)</small></span><button class="sp-tg${s.vib?' on':''}" data-t="vib" role="switch" aria-checked="${s.vib}"><i></i></button></div>
   <div class="sp-row"><span><b>Bantuan pasangan</b><small>Kedipan kuning pada kartu yang punya pasangan</small></span><button class="sp-tg${s.hint?' on':''}" data-t="hint" role="switch" aria-checked="${s.hint}"><i></i></button></div>
+  <div class="sp-row"><span><b>Bisukan chat lawan</b><small>Emote, pesan & voice note di duel online</small></span><button class="sp-tg${s.chatOff?' on':''}" data-t="chatOff" role="switch" aria-checked="${!!s.chatOff}"><i></i></button></div>
   <div class="sp-row sp-cr"><small>${cur==='en'?'Music':'Musik'}: PeriTune (<a href="https://peritune.com/" target="_blank" rel="noopener">peritune.com</a>): Hanagoyomi, Sakuya2</small></div>
   ${lang?`<div class="sp-row"><span><b>Bahasa</b></span><div class="sp-seg"><button data-lg="id" class="${cur==='id'?'on':''}">ID</button><button data-lg="en" class="${cur==='en'?'on':''}">EN</button></div></div>`:''}
   </div>`;
