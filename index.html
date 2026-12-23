@@ -684,6 +684,28 @@ html[lang=en] .kp.off .tile::before{content:"🔒 Sign in first"}
 .hks .t.dis{opacity:.35}
 .hks .sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:10px 0 0;padding:10px 12px;border-radius:12px;background:#f0e2c8;font-size:14px}.hks .sum .tot{margin-left:auto;font:800 24px/1 "Shippori Mincho B1",serif}
 .hks .frow{position:static;box-shadow:none;padding:10px 0 0;margin:0;background:none}
+/* Score Counter: akhir permainan, YOU WIN / YOU LOSE di sisi masing-masing (hkEndFx) */
+.hkx .half.pre>*{visibility:hidden}.hkx .half.pre>.nm,.hkx .half.pre>.co{visibility:visible}
+.hkend{position:absolute;inset:0;z-index:2;overflow:hidden;display:grid;place-items:center;cursor:pointer;animation:hkein .25s ease-out both}
+.hkend.w{background:radial-gradient(circle at 50% 50%,#ffe39a,#e9a93a 45%,#b3262b 100%)}.hkend.l{background:radial-gradient(circle at 50% 40%,#3b3a40,#121115 85%)}
+.hkend.out{animation:hkeout .45s ease-in both}
+.hkend .ray{position:absolute;left:50%;top:50%;width:200vmax;height:200vmax;margin:-100vmax 0 0 -100vmax;background:repeating-conic-gradient(#fff6 0 9deg,#fff0 9deg 18deg);-webkit-mask:radial-gradient(circle,#000 0,#0000 45%);mask:radial-gradient(circle,#000 0,#0000 45%);animation:hkray 24s linear infinite}
+.hkend .tx{position:relative;z-index:1;text-align:center;font:800 min(25vw,14dvh,150px)/.98 "Shippori Mincho B1",serif;letter-spacing:.02em}
+.hkend .tx div{white-space:nowrap}.hkend .tx b{display:inline-block;font:inherit}
+.hkend.w .tx{color:#a5161c;text-shadow:0 0 1px #fff,0 3px 0 #fff,0 -2px 0 #fff,3px 0 0 #fff,-3px 0 0 #fff,0 8px 18px #7e171b88;animation:hkbeat 1s ease-in-out 1.1s infinite}
+.hkend.w .tx b{animation:hkstamp .42s cubic-bezier(.2,1.5,.4,1) both;animation-delay:calc(.15s + var(--n)*.09s)}
+.hkend.l .tx{color:#a9a6b0;text-shadow:0 5px 0 #0008}
+.hkend.l .tx b{animation:hkdrop .7s cubic-bezier(.3,0,.6,1) both;animation-delay:calc(.15s + var(--n)*.11s)}
+.hkend.l .tx b:last-child{transform-origin:15% 90%}.hkend.l .tx div:last-child b:last-child{animation:hkdrop .7s cubic-bezier(.3,0,.6,1) .92s both,hktip .6s cubic-bezier(.5,0,.4,1.6) 1.9s forwards}
+.hkend .pt{position:absolute;top:-24px;left:var(--x);width:var(--s);height:var(--s);border-radius:80% 0 80% 20%;background:#ffd3de;animation:hkpt var(--t) linear var(--d) infinite both}
+.hkend.w .pt:nth-child(3n){background:#fff}.hkend.w .pt:nth-child(4n){background:#d8323a}.hkend.l .pt{background:#77727f;opacity:.55}
+@keyframes hkein{from{opacity:0}}@keyframes hkeout{to{opacity:0}}@keyframes hkray{to{transform:rotate(360deg)}}
+@keyframes hkbeat{50%{transform:scale(1.06)}}
+@keyframes hkstamp{0%{transform:scale(3.2) rotate(-14deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes hkdrop{0%{transform:translateY(-60dvh);opacity:0}55%{transform:translateY(0) scaleY(.82);opacity:1}75%{transform:translateY(-9%)}100%{transform:none;opacity:1}}
+@keyframes hktip{to{transform:rotate(17deg) translateY(4%)}}
+@keyframes hkpt{to{transform:translate(var(--w),70dvh) rotate(540deg)}}
+@media(prefers-reduced-motion:reduce){.hkend .ray,.hkend .pt{display:none}.hkend .tx,.hkend .tx b{animation:none!important}}
 .hkcoin{position:fixed;left:0;top:0;z-index:10;width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe9a8,#e9b84c 55%,#b8862a);color:#7e171b;display:grid;place-items:center;font:800 19px/1 "Shippori Mincho B1",serif;box-shadow:0 3px 8px #0006,inset 0 0 0 2px #fff6;pointer-events:none}
 .hkx .co b{font:inherit;display:inline-block}.hkx .dl.pop{animation:hkpop .5s ease-out}@keyframes hkpop{0%{transform:scale(.6);opacity:0}60%{transform:scale(1.2);opacity:1}100%{transform:scale(1)}}
 .radv{margin:14px 0 4px;border-top:1px solid #1c141020;padding-top:10px}.radv summary{cursor:pointer;font-weight:700;list-style:none;display:flex;align-items:center;gap:6px;min-height:40px}.radv summary::-webkit-details-marker{display:none}.radv summary::before{content:'▸';transition:transform .15s}.rlist{margin-top:8px}.rrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #1c141018;padding:10px 0;color:#1c1410;font:inherit;cursor:pointer}.rrow span{flex:1;min-width:0;display:grid;gap:2px}.rrow b{font-size:15px}.rrow small{font-size:13px;opacity:.7;line-height:1.3}
@@ -1078,7 +1100,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v222';/* naikkan bersama V di sw.js */
+ const VER='v223';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1217,16 +1239,16 @@ const hkCards=ids=>`<span class="cs" aria-hidden="true">${ids.map(i=>`<img src="
 const hkS=()=>{const S=ls.get('hpo-hitung',null);return S&&Array.isArray(S.coins)?S:null},hkSave=S=>ls.set('hpo-hitung',S);
 const hkFmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 function hkWake(on){try{if(on&&!HKWL&&navigator.wakeLock&&document.visibilityState==='visible')navigator.wakeLock.request('screen').then(l=>{HKWL=l;l.addEventListener('release',()=>{if(HKWL===l)HKWL=null})}).catch(()=>{});else if(!on&&HKWL){HKWL.release().catch(()=>{});HKWL=null}}catch(e){}}
-function hkLeave(){hkWake(false);if(HKC)HKC.run=false;clearInterval(HKIV);HKIV=null;document.documentElement.style.overflow='';['#hdlg','#hks','#hkm'].forEach(s=>{const e=$(s);if(e)e.hidden=true})}
+function hkLeave(){hkEndOff();hkWake(false);if(HKC)HKC.run=false;clearInterval(HKIV);HKIV=null;document.documentElement.style.overflow='';['#hdlg','#hks','#hkm'].forEach(s=>{const e=$(s);if(e)e.hidden=true})}
 addEventListener('hashchange',()=>{if(location.hash!=='#hitung')hkLeave()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash==='#hitung'){const S=hkS();if(S&&!S.end)hkWake(true)}else if(HKC&&HKC.run){HKC.run=false;hkBoard()}});
 function hkClockReset(S){const T=HK_TL[S.tl||0];HKC=T?{bank:[T[0],T[0]],inc:T[1],turn:S.oya,run:false,last:0}:null}
 function hkTick(){if(!HKC||!HKC.run)return;const now=performance.now();HKC.bank[HKC.turn]-=(now-HKC.last)/1000;HKC.last=now;
- if(HKC.bank[HKC.turn]<=0){const S=hkS();HKC.run=false;if(S&&!S.end){S.end={w:1-HKC.turn,why:'waktu'};hkSave(S)}return hkBoard()}
+ if(HKC.bank[HKC.turn]<=0){const S=hkS();HKC.run=false;if(S&&!S.end){S.end={w:1-HKC.turn,why:'waktu'};hkSave(S);hkBoard();return hkEndFx(S,0)}return hkBoard()}
  [0,1].forEach(i=>{const e=$('#hkclk'+i);if(e){e.textContent=hkFmt(HKC.bank[i]);const c=e.closest('.clk');if(c&&!c.classList.contains('act'))c.classList.toggle('low',HKC.bank[i]<10)}})}
 const hkMdNote=md=>md?'Poin × (jumlah Koi-Koi sendiri + 1). ×2 lagi kalau lawan sudah Koi-Koi. Tanpa aturan 7 poin ke atas ×2.':'7 poin ke atas ×2. ×2 lagi kalau lawan sudah Koi-Koi.';
 /* masuk dari menu: selalu pop-up pengaturan (seperti Online lawan teman) */
-function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentElement.style.overflow='hidden';HKD=null;
+function renderHitung(){hkEndOff();const box=$('#hk');box.innerHTML='';document.documentElement.style.overflow='hidden';HKD=null;
  const S=hkS(),st=ls.get('hpo-hitung-set',{}),o={r:st.r||6,cc:st.cc||0,tl:st.tl||0,oya:0,hk:1,md:st.md||0,ru:Object.assign({},HK_RU.def,st.ru)},d=$('#hdlg');
  const draw=()=>{const pre=hkPre(o.ru);d.querySelector('.hbody').innerHTML=`${S&&!S.end?`<button type="button" class="hres" data-h="res">▶ Lanjutkan skor sebelumnya<small translate="no">${esc(S.names[0])} ${S.coins[0]}文 · ${esc(S.names[1])} ${S.coins[1]}文 · ronde ${S.log.length+1}/${S.rounds}</small></button>`:''}
   <p class="fq">Pemain 1 (bawah)</p><input id="hkn0" class="oin" maxlength="16" value="${esc(st.n0!=null?st.n0:ls.get('hpo-name','')||'')}" placeholder="Pemain 1" translate="no">
@@ -1253,7 +1275,7 @@ function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentEle
 /* tombol bar tengah: ikon SVG (karakter ⏸ jadi emoji di iPhone); ronde tanpa pemenang = Seri / No winner ("Draw" bisa disangka ambil kartu) */
 const HK_IC={play:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>',pause:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>'};
 const hkNoWin=arm=>window.HPO_I18N&&HPO_I18N.get()==='en'?(arm?'Tap again':'No winner'):(arm?'Tekan lagi':'Seri');
-function hkBoard(){const box=$('#hk'),S=hkS();if(!S)return renderHitung();const N=S.names.map(esc),E=S.end,last=S.log[S.log.length-1],K=hkK(S),ru=hkRu(S);hkWake(!E);
+function hkBoard(){hkEndOff();const box=$('#hk'),S=hkS();if(!S)return renderHitung();const N=S.names.map(esc),E=S.end,last=S.log[S.log.length-1],K=hkK(S),ru=hkRu(S);hkWake(!E);
  if(!HKIV)HKIV=setInterval(hkTick,200);
  const half=i=>{let h=`<div class="nm">${S.oya===i&&!E?'<i class="oya" title="Oya">親</i>':''}<span translate="no">${N[i]}</span>${!E&&K[i]?`<i class="kkb">こいこい ×${K[i]}</i>`:''}</div>`;
   if(E){const win=E.w===i;h+=`<div class="big">${E.w==null?'Seri':win?'Menang!':'Kalah'}</div><div class="co"><b id="hkco${i}">${S.coins[i]}</b><small>文</small></div><div class="why">${E.why==='bangkrut'?(win?'Koin lawan habis':'Koinmu habis'):E.why==='waktu'?(win?'Waktu lawan habis':'Waktumu habis'):'Setelah '+S.rounds+' ronde'}</div>`}
@@ -1277,11 +1299,23 @@ function hkBoard(){const box=$('#hk'),S=hkS();if(!S)return renderHitung();const 
 function hkAdd(S,r){const old=S.coins.slice();r.o=S.oya;S.koi=[0,0];S.yk=null;if(r.w!=null){S.coins[r.w]+=r.pay;S.coins[1-r.w]-=r.pay}
  S.oya=hkRu(S).alt?1-S.oya:r.w!=null?r.w:S.oya;S.log.push(r);
  if(r.w!=null&&S.coins[1-r.w]<=0)S.end={w:r.w,why:'bangkrut'};else if(S.log.length>=S.rounds)S.end={w:S.coins[0]===S.coins[1]?null:S.coins[0]>S.coins[1]?0:1,why:'ronde'};
- hkSave(S);hkClockReset(S);hkBoard();if(r.w!=null&&r.pay>0)hkFly(1-r.w,r.w,r.pay,old)}
+ hkSave(S);hkClockReset(S);hkBoard();const fly=r.w!=null&&r.pay>0;if(fly)hkFly(1-r.w,r.w,r.pay,old,!!S.end);if(S.end)hkEndFx(S,fly?1100+Math.min(r.pay,14)*70:0)}
+/* akhir permainan: setelah koin selesai terbang, tiap pemain melihat YOU WIN / YOU LOSE di sisinya sendiri (sisi atas ikut terbalik).
+   ±4 detik lalu kembali ke skor akhir; ketuk = lewati. Seri tidak memakai adegan ini. */
+let HKET=[];
+function hkEndOff(){HKET.forEach(clearTimeout);HKET=[];document.querySelectorAll('.hkend').forEach(e=>e.remove());document.querySelectorAll('#hk .half.pre').forEach(e=>e.classList.remove('pre'))}
+function hkEndFx(S,wait){hkEndOff();const w=S.end.w;if(w==null)return;const H=[...document.querySelectorAll('#hk .half')].map(h=>[h,h.classList.contains('top')?1:0]);
+ H.forEach(([h])=>h.classList.add('pre'));
+ const word=(t,n)=>`<div>${[...t].map((c,k)=>`<b style="--n:${n+k}">${c}</b>`).join('')}</div>`,R=(a,b)=>a+Math.random()*(b-a);
+ HKET.push(setTimeout(()=>{try{HPO_SND.play('win')}catch(e){}
+  H.forEach(([h,i])=>{const win=i===w,e=document.createElement('div');e.className='hkend '+(win?'w':'l');e.setAttribute('translate','no');e.setAttribute('role','status');e.setAttribute('aria-label',win?'YOU WIN':'YOU LOSE');
+   e.innerHTML=(win?'<i class="ray"></i>':'')+Array.from({length:win?26:7},()=>`<i class="pt" style="--x:${R(0,100).toFixed(1)}%;--s:${R(10,20).toFixed(0)}px;--t:${(win?R(2.2,4):R(5,8)).toFixed(2)}s;--d:${R(win?-1.5:-3,1).toFixed(2)}s;--w:${R(-60,60).toFixed(0)}px"></i>`).join('')+`<div class="tx" aria-hidden="true">${word('YOU',0)}${word(win?'WIN':'LOSE',3)}</div>`;
+   h.appendChild(e);h.classList.remove('pre');e.onclick=ev=>{ev.stopPropagation();hkEndOff()}});
+  HKET.push(setTimeout(()=>document.querySelectorAll('.hkend').forEach(e=>e.classList.add('out')),4000),setTimeout(hkEndOff,4450))},wait))}
 /* animasi: koin 文 terbang dari sisi yang kalah ke sisi yang menang, angka berjalan, bunyi koin seperti di game */
-function hkFly(from,to,n,v0){const A=$('#hkco'+from),B=$('#hkco'+to);if(!A||!B)return;const set=(i,v)=>{const e=$('#hkco'+i);if(e)e.textContent=v};
+function hkFly(from,to,n,v0,end){const A=$('#hkco'+from),B=$('#hkco'+to);if(!A||!B)return;const set=(i,v)=>{const e=$('#hkco'+i);if(e)e.textContent=v};
  const dls=[0,1].map(i=>$('#hkdl'+i)).filter(Boolean);dls.forEach(d=>d.style.visibility='hidden');const showDl=()=>dls.forEach(d=>{d.style.visibility='';d.classList.add('pop')});
- try{if(window.HPO_SND)HPO_SND.playArg('coins',{k:Math.min(n,14),win:true})}catch(e){}
+ try{if(window.HPO_SND)HPO_SND.playArg('coins',{k:Math.min(n,14),win:true,sting:!end})}catch(e){}
  if(matchMedia('(prefers-reduced-motion: reduce)').matches){showDl();return}
  set(from,v0[from]);set(to,v0[to]);
  const a=A.getBoundingClientRect(),b=B.getBoundingClientRect(),x0=a.left+a.width/2-19,y0=a.top+a.height/2-19,x1=b.left+b.width/2-19,y1=b.top+b.height/2-19,k=Math.min(n,14),T=750,GAP=70,side=(from?1:-1)*90,D=0;
