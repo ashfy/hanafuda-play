@@ -829,7 +829,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="anlink" href="#pixel"><b>🎯 Pixel & CAPI</b><small>Meta Pixel, Conversions API, kirim IPv6, uji koneksi</small><i>›</i></a>
     <a class="anlink" href="#foto"><b>🖼 Foto profil</b><small>Foto yang diupload pemain: laporan, hapus, blokir upload</small><i>›</i></a>
     <a class="anlink" href="#developer" data-rwdemo><b>🎁 Coba animasi hadiah</b><small>Contoh semua jenis hadiah: kartu Ukiyo-e, tema, motif belakang, gelar, skin Arena</small><i>›</i></a>
-    <a class="anlink" href="#getar"><b>💥 Layar bergetar</b><small>Efek pachi seperti di video iklan: mati, semua pachi, atau kasu saja</small><i>›</i></a>
+    <a class="anlink" href="#getar"><b>💥 Layar bergetar</b><small>Efek pachi seperti di video iklan: mati, semua pachi, atau yaku saja</small><i>›</i></a>
     <a class="anlink" href="#ujiarena"><b>⚔️ Arena uji</b><small>Coba Ninja, Samurai, Shogun, Matsuri lawan bot kapan saja, dengan tangga uji sendiri</small><i>›</i></a>
     <a class="anlink" href="#temakartu"><b>🎴 Tema kartu</b><small>Lihat & pakai semua tema, termasuk yang belum rilis, dan panel admin tema</small><i>›</i></a>
   </div></section>
@@ -1086,7 +1086,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v217';/* naikkan bersama V di sw.js */
+ const VER='v218';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
