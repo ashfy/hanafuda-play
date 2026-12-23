@@ -696,7 +696,7 @@ html[lang=en] .kp.off .tile::before{content:"🔒 Sign in first"}
 .hkm{position:fixed;inset:0;z-index:9;background:#000b;display:grid;place-items:center;padding:16px}.hkm[hidden]{display:none}
 .hkm table{width:100%;border-collapse:collapse;font-size:14px}.hkm td{padding:7px 4px;border-bottom:1px solid #1c141018;vertical-align:top}.hkm td.n{text-align:right;font-weight:700;white-space:nowrap}.hkm td small{display:block;opacity:.7}
 .hkm .mb{display:grid;gap:8px;margin-top:12px}.hkm .mb button{min-height:48px;border-radius:12px;border:2px solid #1c1410;background:none;color:#1c1410;font-weight:700}.hkm .mb button.pri{background:#b3262b;border-color:#b3262b;color:#fff}
-</style><script src="sim.js"></script><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js" defer></script><script src="oya.js" defer></script><script src="pixel.js" defer></script><script src="install.js" defer></script><script src="avatar.js" defer></script><script src="dev.js" defer></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
+</style><script src="sim.js"></script><script src="i18n.js"></script><script src="arena.js"></script><script src="online.js"></script><script src="theme.js"></script><script src="friends.js"></script><script src="sound.js"></script><script src="reward.js" defer></script><script src="oya.js" defer></script><script src="pixel.js" defer></script><script src="install.js" defer></script><script src="avatar.js" defer></script><script src="getar.js"></script><script src="dev.js" defer></script></head><body><div id="boot" aria-live="polite"><div class="lseal">花</div><div class="lfan"><i></i><i></i><i></i></div><p>Memuat…</p></div><script>/* cover the page until its fonts are in, so text never jumps on first view */(function(){/* every picture the app's pages show: fetch and decode them behind the cover too, and keep them
  in an off-screen box so the browser does not drop them before they are needed */
  const L=[];for(let i=0;i<48;i++)L.push('cards/'+i+'.webp');L.push('cards/back.webp');
  for(let i=1;i<=12;i++)L.push('sensei/'+i+'.webp','backs/'+i+'.webp');for(let i=0;i<5;i++)L.push('ranks/'+i+'.webp');
@@ -829,6 +829,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="anlink" href="#pixel"><b>🎯 Pixel & CAPI</b><small>Meta Pixel, Conversions API, kirim IPv6, uji koneksi</small><i>›</i></a>
     <a class="anlink" href="#foto"><b>🖼 Foto profil</b><small>Foto yang diupload pemain: laporan, hapus, blokir upload</small><i>›</i></a>
     <a class="anlink" href="#developer" data-rwdemo><b>🎁 Coba animasi hadiah</b><small>Contoh semua jenis hadiah: kartu Ukiyo-e, tema, motif belakang, gelar, skin Arena</small><i>›</i></a>
+    <a class="anlink" href="#getar"><b>💥 Layar bergetar</b><small>Efek pachi seperti di video iklan: mati, semua pachi, atau kasu saja</small><i>›</i></a>
     <a class="anlink" href="#ujiarena"><b>⚔️ Arena uji</b><small>Coba Ninja, Samurai, Shogun, Matsuri lawan bot kapan saja, dengan tangga uji sendiri</small><i>›</i></a>
     <a class="anlink" href="#temakartu"><b>🎴 Tema kartu</b><small>Lihat & pakai semua tema, termasuk yang belum rilis, dan panel admin tema</small><i>›</i></a>
   </div></section>
@@ -866,6 +867,13 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="back" href="#developer">← Developer</a>
     <h2>Catatan error</h2>
     <div id="dvGalat" translate="no"></div>
+  </div></section>
+</div>
+<div data-view="getar" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Layar bergetar</h2>
+    <div id="dvGetar" translate="no"></div>
   </div></section>
 </div>
 <div data-view="ujiarena" hidden>
@@ -1078,7 +1086,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v216';/* naikkan bersama V di sw.js */
+ const VER='v217';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -2258,7 +2266,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['cek','galat','umumkan','cari','pemainbaru','ujiarena','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={developer:()=>window.HPO_DEV&&HPO_DEV.count(true),...Object.fromEntries(['cek','galat','umumkan','cari','pemainbaru'].map(v=>[v,()=>window.HPO_DEV&&HPO_DEV.page(v)])),foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['cek','galat','umumkan','cari','pemainbaru','getar','ujiarena','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={developer:()=>window.HPO_DEV&&HPO_DEV.count(true),...Object.fromEntries(['cek','galat','umumkan','cari','pemainbaru','getar'].map(v=>[v,()=>window.HPO_DEV&&HPO_DEV.page(v)])),foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -2367,7 +2375,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',cek:'Perlu dicek',galat:'Catatan error',umumkan:'Pengumuman',cari:'Cari pemain',pemainbaru:'Pemain baru',ujiarena:'Arena uji',temakartu:'Tema kartu',analitik:'Analitik',jualan:'Dashboard Toko',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',cek:'Perlu dicek',galat:'Catatan error',umumkan:'Pengumuman',cari:'Cari pemain',pemainbaru:'Pemain baru',getar:'Layar bergetar',ujiarena:'Arena uji',temakartu:'Tema kartu',analitik:'Analitik',jualan:'Dashboard Toko',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>{openOnlineDlg(jm[1].toUpperCase());if(ls.get('hpo-name','')){const b=document.querySelector('#odlg [data-o=go]');if(b)b.click()}},0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];
