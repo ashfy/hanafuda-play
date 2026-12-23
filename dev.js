@@ -109,18 +109,20 @@ function baru(b){b.innerHTML=`<p>Game dibuka seperti di HP pemain baru. <b>Progr
  b.onclick=async e=>{const t=e.target.closest('[data-s]');if(!t)return;t.disabled=true;try{await ON().push()}catch(x){}HPO_SIM.enter(t.dataset.s)}}
 
 /* ---------- 6. Layar bergetar (uji, getar.js) ---------- */
-const GT=[['','Mati','Seperti yang dilihat pemain sekarang'],['pachi','Semua pachi','Bergetar setiap kartu dibanting ke pasangannya'],['yaku','Yaku saja','Bergetar lebih kuat saat yaku jadi, punyamu atau punya lawan']];
+const GT=[['','Mati','Seperti yang dilihat pemain sekarang'],['pachi','Semua pachi','Bergetar setiap kartu dibanting ke pasangannya'],['yaku','Yaku saja','Bergetar lebih kuat saat kartu yang dibanting menjadikan yaku, punyamu atau punya lawan']];
 function getar(b){const S=window.HPO_GETAR,m=S.mode();
  b.innerHTML=`<p class="small">Hanya berlaku di akunmu, di perangkat ini, untuk semua duelmu. Pemain lain tidak melihat perubahan.</p>
  ${S.still()?'<p class="jlwarn">HP ini menyalakan “kurangi gerakan”, jadi layar tidak akan bergetar. Matikan dulu di setelan aksesibilitas HP.</p>':''}
  <div role="radiogroup" aria-label="Kapan layar bergetar">${GT.map(g=>`<button class="dvp${g[0]===m?' on':''}" role="radio" aria-checked="${g[0]===m}" data-g="${g[0]}"><div><b>${g[1]}</b><small>${g[2]}</small></div><span aria-hidden="true">${g[0]===m?'✓':''}</span></button>`).join('')}</div>
  <h3 class="sub">Coba di sini</h3><div class="dvgt"><div><img src="cards/1.webp" alt=""><img class="k" src="cards/0.webp" alt=""></div><div class="y"><b>三光</b><small>Sankō · 5 poin</small></div></div>
- <div class="pxbt dvgb"><button data-h="pachi">Banting kartu</button><button data-h="yaku">Yaku jadi</button></div>
+ <div class="pxbt dvgb"><button data-h="pachi">Banting biasa</button><button data-h="yaku">Banting jadi yaku</button></div>
  <div class="pxbt"><a class="btn pri big" href="#lawan-bot">Coba di duel lawan bot</a></div>`;
  b.onclick=e=>{const g=e.target.closest('[data-g]');if(g){S.set(g.dataset.g);getar(b);b.querySelector('[aria-checked="true"]').focus();return}
-  const h=e.target.closest('[data-h]');if(!h)return;const w=h.dataset.h,Y=w==='yaku',D=Y?1350:520,at=Y?190:D*.9,k=b.querySelector(Y?'.dvgt .y':'.dvgt .k'),up='translate(0,-34px) scale(1.12)';
-  if(!S.still())k.animate(Y?[{opacity:0,transform:'scale(.5) rotate(-4deg)'},{opacity:1,transform:'scale(1.08) rotate(1deg)',offset:.14},{transform:'none',offset:.24},{transform:'none'}]:[{transform:'none'},{transform:up,offset:.6},{transform:up,offset:.78,easing:'cubic-bezier(.7,0,1,1)'},{transform:'translate(0,2px) scale(1.04,.93)',offset:.9},{transform:'none'}],D);
-  const N=window.HPO_SND;if(N)Y?N.playYaku(true,5):N.play('pachi',at/1000);if(m===w)S.run(b.closest('[data-view]'),w,at)}}
+  const h=e.target.closest('[data-h]');if(!h)return;const w=h.dataset.h,Y=w==='yaku',D=520,at=D*.9,N=window.HPO_SND,up='translate(0,-34px) scale(1.12)';
+  if(!S.still())b.querySelector('.dvgt .k').animate([{transform:'none'},{transform:up,offset:.6},{transform:up,offset:.78,easing:'cubic-bezier(.7,0,1,1)'},{transform:'translate(0,2px) scale(1.04,.93)',offset:.9},{transform:'none'}],D);
+  if(N)N.play('pachi',at/1000);if(m==='pachi'||m===w)S.run(b.closest('[data-view]'),m,at);
+  const y=b.querySelector('.dvgt .y');clearTimeout(y._t);y.style.visibility=Y?'hidden':'';if(!Y)return;
+  y._t=setTimeout(()=>{y.style.visibility='';if(N)N.playYaku(true,5);if(!S.still())y.animate([{opacity:0,transform:'scale(.5) rotate(-4deg)'},{opacity:1,transform:'scale(1.08) rotate(1deg)',offset:.6},{transform:'none'}],320)},1000)}}
 
 const PG={cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],getar:['#dvGetar',getar]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
