@@ -198,6 +198,10 @@ function spend(s: S, now: number) {
 }
 const lagOf = (s: S) => (s.nin ? NIN_LAG : LAG);
 const leftMs = (s: S, a: number, now: number) => s.clock![a] - Math.max(0, now - (s.tStart || now));
+// the Oya draw before round 1 of a new match: both players pick a card on screen (up to 4 s each, then it is picked for them),
+// so the first clock starts later. game.html lets them pick only when at least 9 s are left before tStart.
+const OYA_MS = 14000;
+const drawn = (s: S) => (s.match || 1) === 1 && (!s.ru || !!s.ru.und);
 // start the clock of whoever must act now; the grace covers the card animations on screen (timer paused there)
 function arm(s: S, now: number, pre?: Snap) {
   if (!s.timed) return;
@@ -207,7 +211,7 @@ function arm(s: S, now: number, pre?: Snap) {
   let grace = 2000;
   if (s.phase === "play") {
     const key = `${s.round}:${s.hands[0].length + s.hands[1].length}:${s.turn}`;
-    if (key !== s.tKey) { s.tKey = key; s.clock![a] = Math.min(s.bank ?? BANK, s.clock![a] + (s.add ?? ADD)); grace = s.hands[0].length + s.hands[1].length === 16 ? 5000 : 3200; }
+    if (key !== s.tKey) { s.tKey = key; s.clock![a] = Math.min(s.bank ?? BANK, s.clock![a] + (s.add ?? ADD)); grace = s.hands[0].length + s.hands[1].length === 16 ? (s.round === 1 && drawn(s) ? OYA_MS : 5000) : 3200; }
   }
   s.actor = a; s.tStart = now + grace;
 }
@@ -216,7 +220,7 @@ function arm(s: S, now: number, pre?: Snap) {
 type Snap = { round: number; phase: string; koi: number; last: number[]; lives: number };
 const snap = (s: S): Snap => ({ round: s.round, phase: s.phase, koi: s.koi[0] + s.koi[1], last: s.last.slice(), lives: s.nin ? s.nin.left[0] + s.nin.left[1] : 0 });
 function sceneMs(s: S, pre?: Snap): number {
-  if (!pre || pre.round !== s.round) return s.round === 1 ? 6800 : 2650; // deal and banners (round 1: also opening the table and the Oya draw)
+  if (!pre || pre.round !== s.round) return s.round === 1 ? (drawn(s) ? OYA_MS : 6800) : 2650; // deal and banners (round 1: also opening the table and the Oya draw)
   let ms = s.nin!.left[0] + s.nin!.left[1] < pre.lives ? 1100 : 0;
   if (s.koi[0] + s.koi[1] > pre.koi) return ms + 1200;
   const L = s.log; if (!L) return ms;

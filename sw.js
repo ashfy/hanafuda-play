@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v220' /* naikkan juga VER di index.html (dipakai Catatan error) */
+const V='hpo-v221' /* naikkan juga VER di index.html (dipakai Catatan error) */
 /* Gambar, mp3 & file terenkripsi (.bin tema/skin/BGM, juga skin & Matsuri di storage Supabase) TIDAK ikut V:
    cache-nya tetap antar rilis, jadi pemain tidak unduh ulang tiap update atau tiap buka app.
    WAJIB naikkan IV kalau ada file gambar/mp3/.bin yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu).

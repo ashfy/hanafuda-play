@@ -2,7 +2,9 @@
    Siapa Oya sudah ditentukan pemanggil (acak 50:50; online: oleh server). Dua kartunya diturunkan dari `seed`,
    jadi kedua layar online menampilkan kartu yang sama tanpa data tambahan dari server.
    HPO_OYA.draw({seed,winner,names,you,auto,face,back,speed,play,alive}) → Promise (selesai saat adegan tertutup)
-   winner: 0 = pemain bawah, 1 = lawan · auto: tanpa ketuk · wait: ms sebelum kartu diambilkan (0 = tunggu terus) */
+   winner: 0 = pemain bawah, 1 = lawan · auto: tanpa ketuk · wait: ms sebelum kartu diambilkan (0 = tunggu terus)
+   peer: {send(i), on(cb)} = lawan orang di layar lain, tiap orang ambil sendiri (lawan diam: diambilkan wait + 3,5 dtk)
+   both: dua pemain di satu layar, bergantian ambil. Tanpa peer/both, kartu lawan (bot) diambil otomatis. */
 (()=>{
 const MI=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'],
  ME=['January','February','March','April','May','June','July','August','September','October','November','December'],N=6;
@@ -36,25 +38,38 @@ function draw(o){hide();
  const slot=i=>`<div class="oys"><em>${nm[i]}</em><div class="oyh"></div><small></small></div>`;
  el.innerHTML=`<h2>${L('Undian Oya','Oya draw')}</h2><div class="oysl">${slot(0)}${slot(1)}</div><p aria-live="polite">${o.auto?'':(you?L('Ambil satu kartu.','Pick a card.'):L(`<b>${nm[0]}</b>, ambil satu kartu.`,`<b>${nm[0]}</b>, pick a card.`))+' '}${L('Bulan paling awal jadi Oya dan jalan duluan.','The earliest month becomes the Oya and goes first.')}</p>
  <div class="oyfan">${Array.from({length:N},(_,i)=>`<button type="button" aria-label="${L('Kartu','Card')} ${i+1}"><img src="${o.back}" alt="" draggable="false"></button>`).join('')}</div>`;
- return new Promise(res=>{let over=false,T=[],picked=false;
+ return new Promise(res=>{let over=false,T=[];
   const end=()=>{if(over)return;over=true;T.forEach(clearTimeout);clearInterval(iv);if(cur===end)cur=null;el.remove();res()};
   const at=(f,ms)=>T.push(setTimeout(()=>{if(!over)f()},ms)),iv=setInterval(()=>{if(!alive())end()},200);cur=end;
   document.body.appendChild(el);const im=el.querySelector('.oyfan img'),ar=()=>{if(im.naturalWidth)el.style.setProperty('--ar',im.naturalWidth/im.naturalHeight)};im.complete?ar():im.onload=ar;
   cards.forEach(c=>{const i=new Image;i.src=o.face(c)});
   const S=[...el.querySelectorAll('.oys')],F=[...el.querySelectorAll('.oyfan button')],fan=el.querySelector('.oyfan');
-  const fly=(i,b)=>{const h=S[i].querySelector('.oyh'),A=b.getBoundingClientRect(),B=h.getBoundingClientRect();b.classList.add('t');b.disabled=true;h.classList.add('f');
-   const g=document.createElement('img');g.src=o.back;g.alt='';h.appendChild(g);play('place');
+  const P=[null,null],fig=[null,null],say=h=>el.querySelector('p').innerHTML=h,free=()=>F.filter(x=>!x.disabled),any=()=>{const x=free();return x[Math.floor(Math.random()*x.length)]};
+  /* a picked card flies face down to its player's slot; once both are there they are turned over together */
+  const put=(i,b)=>{if(P[i]||over)return;P[i]=b;const h=S[i].querySelector('.oyh'),A=b.getBoundingClientRect(),B=h.getBoundingClientRect();b.classList.add('t');b.disabled=true;h.classList.add('f');
+   const g=fig[i]=document.createElement('img');g.src=o.back;g.alt='';h.appendChild(g);play('place');
    if(!calm)g.animate([{transform:`translate(${A.left+A.width/2-B.left-B.width/2}px,${A.top+A.height/2-B.top-B.height/2}px) scale(${A.width/B.width})`},{transform:'none'}],{duration:340*K,easing:'cubic-bezier(.2,.8,.2,1)'});
-   at(()=>{play('pachi');const m=Math.floor(cards[i]/4),up=()=>{g.src=o.face(cards[i]);g.alt=(en?ME:MI)[m];S[i].querySelector('small').textContent=(en?ME:MI)[m]};
-    if(calm)return up();g.animate([{transform:'perspective(500px) rotateY(0)'},{transform:'perspective(500px) rotateY(90deg)'}],{duration:130*K,easing:'ease-in'});
-    at(()=>{up();g.animate([{transform:'perspective(500px) rotateY(-90deg)'},{transform:'none'}],{duration:170*K,easing:'ease-out'})},130*K)},360*K)};
-  const go=b=>{if(picked||over)return;picked=true;fan.classList.add('done');fly(0,b);const rest=F.filter(x=>x!==b),gap=o.auto?180:420;
-   at(()=>fly(1,rest[Math.floor(Math.random()*rest.length)]),gap*K);
+   if(P[0]&&P[1]){fan.classList.add('done');at(reveal,(o.auto?380:520)*K)}};
+  const flip=i=>{const g=fig[i],m=Math.floor(cards[i]/4),up=()=>{g.src=o.face(cards[i]);g.alt=(en?ME:MI)[m];S[i].querySelector('small').textContent=(en?ME:MI)[m]};
+   if(calm)return up();g.animate([{transform:'perspective(500px) rotateY(0)'},{transform:'perspective(500px) rotateY(90deg)'}],{duration:130*K,easing:'ease-in'});
+   at(()=>{up();g.animate([{transform:'perspective(500px) rotateY(-90deg)'},{transform:'none'}],{duration:170*K,easing:'ease-out'})},130*K)};
+  const reveal=()=>{play('pachi');flip(0);flip(1);
    at(()=>{const w=o.winner;S[w].classList.add('w');S[1-w].classList.add('l');fan.classList.add('end');play(w===0&&you?'yaku':'open');
-    el.querySelector('p').innerHTML=w===0&&you?L('<b>Kamu jadi Oya</b> dan jalan duluan!','<b>You are the Oya</b> and go first!'):L(`<b>${nm[w]} jadi Oya</b> dan jalan duluan.`,`<b>${nm[w]} is the Oya</b> and goes first.`);
-    at(()=>{el.onclick=end},250);at(end,o.auto?950:1500)},(gap+700)*K)};
-  F.forEach(b=>b.onclick=()=>go(b));
-  if(o.auto)at(()=>go(F[Math.floor(Math.random()*N)]),250*K);else{if(o.wait!==0)at(()=>go(F[Math.floor(Math.random()*N)]),o.wait||5000)}
+    say(w===0&&you?L('<b>Kamu jadi Oya</b> dan jalan duluan!','<b>You are the Oya</b> and go first!'):L(`<b>${nm[w]} jadi Oya</b> dan jalan duluan.`,`<b>${nm[w]} is the Oya</b> and goes first.`));
+    at(()=>{el.onclick=end},250);at(end,o.auto?950:1500)},360*K)};
+  /* the bottom player's pick: tell the other screen (repeated, in case it is still loading), or let the bot / player 2 pick */
+  const mine=b=>{if(P[0]||over)return;const i=F.indexOf(b);put(0,b);
+   if(o.peer){o.peer.send(i);const r=setInterval(()=>over?clearInterval(r):o.peer.send(i),900)}
+   if(P[1])return;
+   if(o.both)say(L(`<b>${nm[1]}</b>, ambil satu kartu.`,`<b>${nm[1]}</b>, pick a card.`));
+   else if(o.peer&&!o.auto){fan.classList.add('done');say(L(`Menunggu <b>${nm[1]}</b> ambil kartu…`,`Waiting for <b>${nm[1]}</b> to pick a card…`))}
+   else{fan.classList.add('done');at(()=>put(1,any()),(o.auto?180:420)*K)}};
+  F.forEach(b=>b.onclick=()=>{if(b.disabled||o.auto)return;if(!P[0])mine(b);else if(o.both&&!P[1])put(1,b)});
+  if(o.peer&&!o.auto){
+   /* both reached for the same card at the same moment: here the other player's card comes from another spot */
+   o.peer.on(i=>{if(over||P[1]||!Number.isInteger(i)||i<0||i>=N)return;put(1,F[i].disabled?any():F[i]);if(!P[0])say(L(`<b>${nm[1]}</b> sudah ambil. Sekarang kamu.`,`<b>${nm[1]}</b> has picked. Your turn.`))});
+   at(()=>{if(!P[1])put(1,any())},(o.wait||5000)+3500)}
+  if(o.auto)at(()=>mine(any()),250*K);else if(o.wait!==0)at(()=>{if(!P[0])mine(any())},o.wait||5000);
  })}
 window.HPO_OYA={draw,pair,hide};
 })();

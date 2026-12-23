@@ -690,9 +690,11 @@ async function gather(){const pile=$('#pile');if(!pile||RM.matches)return;const 
  els.forEach((e,i)=>{const r=e.getBoundingClientRect();if(!r.width)return;e.animate([{transform:e.style.transform||'none',opacity:1},{transform:`translate(${P.left-r.left}px,${P.top-r.top}px) scale(${P.width/r.width})`,opacity:.9}],{duration:420,delay:i*8,easing:'cubic-bezier(.5,0,.75,0)',fill:'forwards'})});
  await wait(420+els.length*8)}
 /* undian Oya sebelum ronde 1 (oya.js); g.dealer sudah ditentukan */
-function oyaDraw(g,seed,auto){if(!window.HPO_OYA||RU&&!RU.und)return Promise.resolve();
- return HPO_OYA.draw({seed,winner:g.dealer,names:[MEN()?'You':'Kamu',g.ai.s],auto,face:c=>FACE(c),back:(BACK.match(/src="([^"]+)"/)||[])[1]||'cards/back.webp',speed:SPD(),play:n=>SND.play(n),alive:()=>G===g})}
-async function nextRound(){const g=G;SND.koi(false);g.round++;const und=g.round===1&&!g.tut&&!!window.HPO_OYA&&!(RU&&!RU.und);g.oyaHide=und;g.sawStop=false;let d;g.fast=false;
+/* oya.js is loaded with defer: a quick start must wait for it, or the draw would be skipped */
+const oyaReady=()=>window.HPO_OYA||document.readyState==='complete'?Promise.resolve():Promise.race([new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true})),new Promise(r=>setTimeout(r,3000))]);
+function oyaDraw(g,seed,auto,peer,wt){if(!window.HPO_OYA||RU&&!RU.und)return Promise.resolve();
+ return HPO_OYA.draw({seed,winner:g.dealer,names:[MEN()?'You':'Kamu',g.ai.s],auto,peer,wait:wt,face:c=>FACE(c),back:(BACK.match(/src="([^"]+)"/)||[])[1]||'cards/back.webp',speed:SPD(),play:n=>SND.play(n),alive:()=>G===g})}
+async function nextRound(){const g=G;if(!window.HPO_OYA&&!g.round){await oyaReady();if(g!==G)return}SND.koi(false);g.round++;const und=g.round===1&&!g.tut&&!!window.HPO_OYA&&!(RU&&!RU.und);g.oyaHide=und;g.sawStop=false;let d;g.fast=false;
  if(g.tut)d=tutDeck();else do{d=shuffle(DECK.slice())}while(d.slice(16,24).some((c,i,a)=>a.filter(x=>x.m===c.m).length===4));
  busy=true;
  /* empty the table first (no gathering animation), then deal */
@@ -1143,7 +1145,7 @@ async function startOnline(){RU=null;SND.bgm(true);if(window.HPO_THEME&&HPO_THEM
  G={t0:Date.now(),online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
  busy=true;const g=G;show();
  try{const sb=await HPO_ON.client();if(g!==G)return;
-  g.chan=sb.channel('room-'+o.room,{config:{private:true}}).on('broadcast',{event:'chat'},m=>{if(G===g)chRecv(m&&m.payload)}).on('broadcast',{event:'rematch'},()=>{if(G===g&&g.finalWait&&g.final&&g.final.host&&!g.rmBusy){g.rmBusy=true;HPO_ON.call({action:'rematch',room:g.room}).then(r=>{if(r&&r.seq)tickOut(g,r.seq);if(r&&r.view&&G===g)enqueue(r.view)}).catch(e=>console.warn(e)).finally(()=>{g.rmBusy=false})}}).on('broadcast',{event:'tick'},m=>{const sq=+(m&&m.payload&&m.payload.s)||0,now=Date.now();if(G===g&&sq>g.qseq&&now-(g.tkT||0)>200){g.tkT=now;sync()}}).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
+  g.chan=sb.channel('room-'+o.room,{config:{private:true}}).on('broadcast',{event:'chat'},m=>{if(G===g)chRecv(m&&m.payload)}).on('broadcast',{event:'oya'},m=>{const i=m&&m.payload&&m.payload.i;if(G!==g||!Number.isInteger(i))return;g.oyaPeer=i;if(g.oyaOn)g.oyaOn(i)}).on('broadcast',{event:'rematch'},()=>{if(G===g&&g.finalWait&&g.final&&g.final.host&&!g.rmBusy){g.rmBusy=true;HPO_ON.call({action:'rematch',room:g.room}).then(r=>{if(r&&r.seq)tickOut(g,r.seq);if(r&&r.view&&G===g)enqueue(r.view)}).catch(e=>console.warn(e)).finally(()=>{g.rmBusy=false})}}).on('broadcast',{event:'tick'},m=>{const sq=+(m&&m.payload&&m.payload.s)||0,now=Date.now();if(G===g&&sq>g.qseq&&now-(g.tkT||0)>200){g.tkT=now;sync()}}).on('postgres_changes',{event:'*',schema:'public',table:'room_ticks',filter:'room_id=eq.'+o.room},p=>{const sq=p.new&&p.new.seq;if(!sq||sq>g.qseq)sync()}).subscribe(st=>{if(st==='SUBSCRIBED')sync()});
   g.poll=setInterval(()=>sync(),8000);await sync()}catch(e){onlineErr(e)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.online)sync()});
 
@@ -1468,10 +1470,13 @@ async function applyView(g,v){if(g!==G)return;
  const newRound=!prev||prev.round!==v.round||prev.phase==='waiting'||prev.phase==='over';
  if(newRound){SND.koi(false);g.last=[0,0];g.endDone=null;$('#modal').hidden=true;
   Object.assign(g,{hands:[[],[]],field:[],cap:[[],[]],koi:[0,0],lift:null,reveal:false,drawn:null,ended:false,deck:Array(48).fill(0),round:v.round,rounds:v.rounds,coins:v.coins.slice(),dealer:v.dealer,turn:-1});
-  /* first round of a new match only (a rematch: the loser starts; after a reload mid-round: no draw). With a clock running it plays by itself. */
+  /* first round of a new match only (a rematch: the loser starts; after a reload mid-round: no draw). Against a person both players pick (event 'oya' on the room's channel).
+     With a clock running they only pick if the server left enough time before it starts (tStart), otherwise it plays by itself. */
+  if(!window.HPO_OYA&&v.round===1){await oyaReady();if(g!==G)return}
   RU=ruIn(v.ru);const drew=v.round===1&&(v.match||1)===1&&v.hand.length===8&&v.oppCount===8&&!v.last&&!!window.HPO_OYA&&!(RU&&!RU.und);
   g.oyaHide=drew;busy=true;show();await wait(300);if(g!==G)return;
-  if(drew){await oyaDraw(g,g.room,!!v.timed);if(g!==G)return;g.oyaHide=false}
+  if(drew){const peer=v.bot?null:{send:i=>{try{g.chan.send({type:'broadcast',event:'oya',payload:{i}})}catch(e){}},on:f=>{g.oyaOn=f;if(g.oyaPeer!=null)f(g.oyaPeer)}};
+   await oyaDraw(g,g.room,!!v.timed&&!(v.tStart-v.now>=9000),peer,v.timed?4000:5000);g.oyaOn=null;if(g!==G)return;g.oyaHide=false}
   setFromView(g,v);if(v.result&&v.result.special){g.lift=null;g.reveal=false;g.hands[1]=Array.from({length:8},(_,i)=>({id:-1-i}))}
   g.dealing=true;show();await wait(1100);if(g!==G)return;
   if(v.arena&&v.round===1&&g.modeShown!==g.view){g.modeShown=g.view;const M=ARENA.mode(v.arena.mode,!!v.nin);await banner(M.k,`${M.n} Mode · ${M.short}`,drew?1300:2200);if(g!==G)return

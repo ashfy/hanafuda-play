@@ -1078,7 +1078,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v220';/* naikkan bersama V di sw.js */
+ const VER='v221';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1249,7 +1249,7 @@ function renderHitung(){const box=$('#hk');box.innerHTML='';document.documentEle
   track('score_counter',{rounds:o.r,coins:c,tl:o.tl||0,md:o.md,ru:hkPre(o.ru)});d.hidden=true;hkClockReset(N);hkBoard()};
   if(o.oya!==2||!window.HPO_OYA)return o.oya===2&&(o.oya=Math.random()<.5?0:1),go();
   const w=Math.random()<.5?0:1;d.hidden=true;let ok=true;
-  HPO_OYA.draw({seed:Math.random(),winner:w,names:[n0,n1],you:false,wait:0,face:c=>`cards/${c}.webp`,back:'cards/back.webp',play:n=>{try{HPO_SND.play(n)}catch(e){}},alive:()=>ok=location.hash==='#hitung'}).then(()=>{if(ok){o.oya=w;go()}})}}
+  HPO_OYA.draw({seed:Math.random(),winner:w,names:[n0,n1],you:false,both:true,wait:0,face:c=>`cards/${c}.webp`,back:'cards/back.webp',play:n=>{try{HPO_SND.play(n)}catch(e){}},alive:()=>ok=location.hash==='#hitung'}).then(()=>{if(ok){o.oya=w;go()}})}}
 /* tombol bar tengah: ikon SVG (karakter ⏸ jadi emoji di iPhone); ronde tanpa pemenang = Seri / No winner ("Draw" bisa disangka ambil kartu) */
 const HK_IC={play:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1l9 5-9 5z"/></svg>',pause:'<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>'};
 const hkNoWin=arm=>window.HPO_I18N&&HPO_I18N.get()==='en'?(arm?'Tap again':'No winner'):(arm?'Tekan lagi':'Seri');
