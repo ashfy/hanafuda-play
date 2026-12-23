@@ -1,5 +1,5 @@
 /* Hanafuda Play — halaman Developer: Perlu dicek (#cek), Catatan error (#galat), Pengumuman (#umumkan),
-   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru), Layar bergetar (#getar). Semua data dari rpc dev_* / announce_admin, yang
+   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru). Semua data dari rpc dev_* / announce_admin, yang
    memeriksa shop_admins lagi di server (supabase/migrations/20261223a_menu_developer.sql). */
 (function(){
 const ON=()=>window.HPO_ON,TH=()=>window.HPO_THEME,$=s=>document.querySelector(s);
@@ -15,7 +15,7 @@ const css=document.createElement('style');css.textContent=`
 .dvc .ops button,.dvc .ops a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid light-dark(#1c141030,#f3e9d840);background:none;color:inherit;font:inherit;font-weight:700;font-size:14px;text-decoration:none}.dvc .ops .pri{background:#b3262b;border-color:#b3262b;color:#fff}.dvc button:disabled{opacity:.5}
 .dvc ul{margin:8px 0 0;padding-left:18px}.dvc pre{white-space:pre-wrap;font-size:12px;margin:8px 0 0;opacity:.8}.dvc.dim{opacity:.6}
 .dvrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid light-dark(#1c141018,#ffffff20);font-size:14px}.dvrow>span:last-child{text-align:right;flex:none;max-width:55%}.dvrow small{display:block;opacity:.7;font-size:12.5px}.dvrow .win{color:light-dark(#1f7a4d,#6fd3a0);font-weight:700}.dvrow .lose{color:light-dark(#b3262b,#ff8a8a);font-weight:700}
-.dvp{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;padding:8px 12px;margin:0 0 8px;border-radius:14px;border:2px solid light-dark(#1c14101a,#ffffff1a);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit}.dvp>div{flex:1}.dvp.on{border-color:#b3262b}.dvgt{display:flex;justify-content:center;gap:48px;padding:44px 0 8px}.dvgt>div{position:relative;width:84px}.dvgt .y{width:150px;align-self:center;padding:12px 0;text-align:center;background:#fbf5e8;color:#b3262b;border:solid #b3262b;border-width:5px 0}.dvgt .y b{display:block;font:800 38px/1.1 serif}.dvgt .y small{color:#1c1410;font-weight:700}.dvgt img{display:block;width:84px;border-radius:8px}.dvgt .k{position:absolute;left:12px;top:-12px;box-shadow:0 2px 6px #0006}.dvp b,.dvp small{display:block}.dvp small{opacity:.7;font-size:13px}
+.dvp{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;padding:8px 12px;margin:0 0 8px;border-radius:14px;border:2px solid light-dark(#1c14101a,#ffffff1a);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit}.dvp>div{flex:1}.dvp b,.dvp small{display:block}.dvp small{opacity:.7;font-size:13px}
 .dvav{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e9b84c;color:#2a1a08;display:grid;place-items:center;font-weight:800;font-size:20px}
 .dvf textarea{width:100%;min-height:76px;padding:10px;border-radius:10px;border:2px solid light-dark(#1c141026,#f3e9d826);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit;margin:4px 0 0}
 .anlink .dvn{background:#e5312f;color:#fff;font:800 13px/22px system-ui,sans-serif;min-width:22px;padding:0 6px;border-radius:11px;text-align:center;font-style:normal;margin:0;opacity:1}.anlink .dvn[hidden]{display:none}`;
@@ -108,23 +108,7 @@ function detail(b,uid){scrollTo(0,0);return load(b,async()=>{const p=await rpc('
 function baru(b){b.innerHTML=`<p>Game dibuka seperti di HP pemain baru. <b>Progres, setelan, dan akunmu tidak disentuh.</b> Selesai? Ketuk <b>Keluar</b> di bawah layar, atau tutup app.</p><p class="small">Login Google, online, Ranked, dan Arena dimatikan selama mencoba. Statistik tidak dicatat.</p>${HPO_SIM.seeds.map(s=>`<button class="dvp" data-s="${s[0]}"><div><b>${s[1]}</b><small>${s[2]}</small></div><span aria-hidden="true">›</span></button>`).join('')}`;
  b.onclick=async e=>{const t=e.target.closest('[data-s]');if(!t)return;t.disabled=true;try{await ON().push()}catch(x){}HPO_SIM.enter(t.dataset.s)}}
 
-/* ---------- 6. Layar bergetar (uji, getar.js) ---------- */
-const GT=[['','Mati','Seperti yang dilihat pemain sekarang'],['pachi','Semua pachi','Bergetar setiap kartu dibanting ke pasangannya'],['yaku','Yaku saja','Bergetar lebih kuat saat kartu yang dibanting menjadikan yaku, punyamu atau punya lawan']];
-function getar(b){const S=window.HPO_GETAR,m=S.mode();
- b.innerHTML=`<p class="small">Hanya berlaku di akunmu, di perangkat ini, untuk semua duelmu. Pemain lain tidak melihat perubahan.</p>
- ${S.still()?'<p class="jlwarn">HP ini menyalakan “kurangi gerakan”, jadi layar tidak akan bergetar. Matikan dulu di setelan aksesibilitas HP.</p>':''}
- <div role="radiogroup" aria-label="Kapan layar bergetar">${GT.map(g=>`<button class="dvp${g[0]===m?' on':''}" role="radio" aria-checked="${g[0]===m}" data-g="${g[0]}"><div><b>${g[1]}</b><small>${g[2]}</small></div><span aria-hidden="true">${g[0]===m?'✓':''}</span></button>`).join('')}</div>
- <h3 class="sub">Coba di sini</h3><div class="dvgt"><div><img src="cards/1.webp" alt=""><img class="k" src="cards/0.webp" alt=""></div><div class="y"><b>三光</b><small>Sankō · 5 poin</small></div></div>
- <div class="pxbt dvgb"><button data-h="pachi">Banting biasa</button><button data-h="yaku">Banting jadi yaku</button></div>
- <div class="pxbt"><a class="btn pri big" href="#lawan-bot">Coba di duel lawan bot</a></div>`;
- b.onclick=e=>{const g=e.target.closest('[data-g]');if(g){S.set(g.dataset.g);getar(b);b.querySelector('[aria-checked="true"]').focus();return}
-  const h=e.target.closest('[data-h]');if(!h)return;const w=h.dataset.h,Y=w==='yaku',D=520,at=D*.9,N=window.HPO_SND,up='translate(0,-34px) scale(1.12)';
-  if(!S.still())b.querySelector('.dvgt .k').animate([{transform:'none'},{transform:up,offset:.6},{transform:up,offset:.78,easing:'cubic-bezier(.7,0,1,1)'},{transform:'translate(0,2px) scale(1.04,.93)',offset:.9},{transform:'none'}],D);
-  if(N)N.play('pachi',at/1000);if(m==='pachi'||m===w)S.run(b.closest('[data-view]'),m,at);
-  const y=b.querySelector('.dvgt .y');clearTimeout(y._t);y.style.visibility=Y?'hidden':'';if(!Y)return;
-  y._t=setTimeout(()=>{y.style.visibility='';if(N)N.playYaku(true,5);if(!S.still())y.animate([{opacity:0,transform:'scale(.5) rotate(-4deg)'},{opacity:1,transform:'scale(1.08) rotate(1deg)',offset:.6},{transform:'none'}],320)},1000)}}
-
-const PG={cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],getar:['#dvGetar',getar]};
+const PG={cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}

@@ -1095,7 +1095,7 @@ function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[da
    if(wasDeal){if(!a&&z!=='c')nd++;return}
    if(z==='l'&&a!=='l')fx.slam=1;else if(z==='f'&&(a==='h'||a==='d'||a==='o'||(!a&&srcNow[k]==='opp')))fx.lay=1});
   if(wasDeal)for(let j=0;j<Math.min(nd,24);j+=2)SND.play('deal',j*.04*SPD());
-  if(fx.slam){SND.play('pachi',SLAM.hit*SLAM.dur()/1000);if(window.HPO_GETAR)HPO_GETAR.slam(()=>slamYaku(G),SLAM.hit*SLAM.dur())}else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
+  if(fx.slam){SND.play('pachi',SLAM.hit*SLAM.dur()/1000);if(window.HPO_GETAR&&slamYaku(G))HPO_GETAR.shake(SLAM.hit*SLAM.dur())}else if(fx.lay)SND.play('pachiSoft',.4*SPD())}
  if(RM.matches||!G){for(const k in SRC)delete SRC[k];if(G)G.dealing=false;return}
  const pile=$('#pile').getBoundingClientRect(),ob=$('#opp .backs').getBoundingClientRect();let i=0,rv=0;
  document.querySelectorAll('#game [data-k]').forEach(e=>{const k=e.dataset.k;let r=prev.get(k),flip=false;
