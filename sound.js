@@ -39,7 +39,7 @@ function unlock(){const c=ac();if(!c)return;
  try{const b=c.createBuffer(1,1,22050),src=c.createBufferSource();src.buffer=b;src.connect(c.destination);src.start(0)}catch(e){}
  silentTag();if(bgmOn)startLoop()}
 ['touchstart','touchend','pointerdown','mousedown','keydown','click'].forEach(ev=>addEventListener(ev,unlock,{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){ctx.suspend();if(tag)tag.pause()}else{ctx.resume();if(tag)tag.play().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!ctx)return;if(document.hidden){ctx.suspend();if(tag)tag.pause()}else{const p=ctx.resume();if(p&&p.then)p.then(()=>{if(bgmOn)startLoop()},()=>{});if(tag)tag.play().catch(()=>{})}});
 
 /* ---------- building blocks ---------- */
 function env(g,t,a,peak,d){g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(0.0001,t+a+d)}
@@ -206,17 +206,23 @@ try{lastPick=sessionStorage.getItem('hpo-bgm-last')}catch(e){}
 let fileSrc=null;const fileBufs={};
 function loadFile(F){if(fileBufs[F.src])return fileBufs[F.src];
  return fileBufs[F.src]=fetch(F.src).then(r=>{if(!r.ok)throw new Error('bgm');return r.arrayBuffer()}).then(unlockBgm).then(ab=>new Promise((res,rej)=>{const p=ctx.decodeAudioData(ab,res,rej);if(p&&p.then)p.then(res,rej)})).catch(e=>{delete fileBufs[F.src];throw e})}
-function startFile(F,xfade){if(fileSrc&&!xfade)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||(fileSrc&&!xfade)||!!F.koi!==koiMode||(fileSrc&&fileSrc.F===F)||(firstKey&&!F.koi&&F!==FILES[firstKey]))return;if(!F.koi)firstKey=null;if(xfade)stopFile(2.5);
+function startFile(F,xfade,fi=1.2){if(fileSrc&&!xfade)return;loadFile(F).then(buf=>{if(!ctx||!bgmOn||!S.bgmOn||gapT||(fileSrc&&!xfade)||!!F.koi!==koiMode||(fileSrc&&fileSrc.F===F)||(firstKey&&!F.koi&&F!==FILES[firstKey]))return;if(!F.koi)firstKey=null;if(xfade)stopFile(2.5);
  const src=ctx.createBufferSource(),g=ctx.createGain();src.buffer=buf;src.loop=true;/* whole song repeats if only one track / timer is late */
- const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+1.2);src.connect(g);g.connect(mBgm);src.start(t,0);fileSrc={src,g,F};/* a decoded track is ~40MB: keep only the one playing */for(const k in fileBufs)if(k!==F.src)setTimeout(()=>{if(!fileSrc||fileSrc.F.src!==k)delete fileBufs[k]},4000);clearTimeout(nextTimer);if(!F.koi&&S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},Math.max(5,buf.duration-.8)*1000)}).catch(()=>{if(firstKey&&F===FILES[firstKey]){firstKey=null;if(bgmOn&&S.bgmOn&&!fileSrc)startLoop()}})}
-function stopFile(fd=.6){clearTimeout(nextTimer);if(!fileSrc)return;const{src,g}=fileSrc;fileSrc=null;try{const t=ctx.currentTime;g.gain.cancelScheduledValues(t);g.gain.setValueAtTime(g.gain.value||1,t);g.gain.exponentialRampToValueAtTime(.0001,t+fd);src.stop(t+fd+.1)}catch(e){}}
-function startLoop(){if(!ctx||ctx.state!=='running')return;if(koiMode){clearInterval(bgmTimer);bgmTimer=0;if(!fileSrc||!fileSrc.F.koi)startFile(YATTA,true);return}const rnd=S.bgmStyle==='random'||(!FILES[S.bgmStyle]&&!STYLES[S.bgmStyle]);const F=rnd?null:FILES[S.bgmStyle];if(rnd||F){if(fileSrc&&F&&fileSrc.F!==F)stopFile();if(!fileSrc)startFile(F||pickFile());return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
-function stopLoop(){clearInterval(bgmTimer);bgmTimer=0;stopFile()}
+ const t=ctx.currentTime;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(F.gain||1,t+fi);src.connect(g);g.connect(mBgm);src.start(t,0);fileSrc={src,g,F};/* a decoded track is ~40MB: keep only the one playing */for(const k in fileBufs)if(k!==F.src)setTimeout(()=>{if(!fileSrc||fileSrc.F.src!==k)delete fileBufs[k]},4000);clearTimeout(nextTimer);if(!F.koi&&S.bgmStyle==='random'&&Object.keys(FILES).length>1)nextTimer=setTimeout(()=>{if(bgmOn&&S.bgmOn&&ctx&&ctx.state==='running')startFile(pickFile(),true)},Math.max(5,buf.duration-.8)*1000)}).catch(()=>{if(firstKey&&F===FILES[firstKey]){firstKey=null;if(bgmOn&&S.bgmOn&&!fileSrc)startLoop()}})}
+/* smooth=true: even S-curve down to silence (song change); otherwise a quick drop */
+function stopFile(fd=.6,smooth){clearTimeout(nextTimer);if(!fileSrc)return;const{src,g}=fileSrc;fileSrc=null;try{const t=ctx.currentTime;const v=g.gain.value||1;g.gain.cancelScheduledValues(t);if(smooth)g.gain.setValueCurveAtTime(Float32Array.from({length:65},(_,i)=>v*(1+Math.cos(Math.PI*i/64))/2),t,fd);else{g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+fd)}src.stop(t+fd+.1)}catch(e){}}
+let gapT=0;/* song change running (fade + short silence): nothing may start until it ends */
+function startLoop(fi){if(!ctx||ctx.state!=='running'||gapT)return;if(koiMode){clearInterval(bgmTimer);bgmTimer=0;if(!fileSrc||!fileSrc.F.koi)startFile(YATTA,true,fi);return}const rnd=S.bgmStyle==='random'||(!FILES[S.bgmStyle]&&!STYLES[S.bgmStyle]);const F=rnd?null:FILES[S.bgmStyle];if(rnd||F){if(fileSrc&&F&&fileSrc.F!==F)stopFile();if(!fileSrc)startFile(F||pickFile(),false,fi);return}stopFile();if(bgmTimer)return;style=STYLES[S.bgmStyle];nextT=ctx.currentTime+.15;step=0;style.bar=0;style.init();bgmTimer=setInterval(sched,100)}
+function stopLoop(){clearTimeout(gapT);gapT=0;clearInterval(bgmTimer);bgmTimer=0;stopFile()}
 function fill(until){const E=60/style.bpm/2;while(nextT<until){const i=step%8,bar=Math.floor(step/8);style.bar=bar;style.step(i,bar%8,nextT,E);nextT+=E;step++}}
 function sched(){if(!ctx||!bgmOn||!S.bgmOn||S.bgm<=0){stopLoop();return}if(style!==STYLES[S.bgmStyle]){stopLoop();startLoop();return}fill(ctx.currentTime+.5)}
-/* Koi-Koi BGM: on = switch to Yatta (stays on for the rest of the round), off = round over, back to a normal track */
-function koiBgm(on){on=!!on;if(on===koiMode)return;koiMode=on;if(!bgmOn||!ctx||ctx.state!=='running')return;
- if(on){clearInterval(bgmTimer);bgmTimer=0;stopFile(.8);startFile(YATTA,true)}else{stopFile(1.2);startLoop()}}
+/* Koi-Koi BGM: on = Yatta for the rest of the round, off = round over, back to a normal track.
+   Both ways like an ordinary song change (Zaenal): old song fades 2 s, .5 s of silence, new song from its start */
+function koiBgm(on){on=!!on;if(on===koiMode)return;koiMode=on;if(!bgmOn||!S.bgmOn||S.bgm<=0||!ctx||ctx.state!=='running')return;
+ if(on)loadFile(YATTA).catch(()=>{});/* ready before the silence ends */
+ if(gapT)return;/* already between songs: startLoop picks the right one when the gap ends */
+ if(!fileSrc&&!bgmTimer)return startLoop();
+ clearInterval(bgmTimer);bgmTimer=0;stopFile(2,true);gapT=setTimeout(()=>{gapT=0;if(bgmOn&&S.bgmOn&&S.bgm>0)startLoop(.05)},2500)}
 function bgmFirst(k){firstKey=k&&FILES[k]&&S.bgmStyle==='random'?k:null;if(!firstKey||!fileSrc||fileSrc.F.koi)return;
  if(fileSrc.F===FILES[firstKey])firstKey=null;else if(bgmOn&&S.bgmOn)startFile(pickFile(),true)}
 function bgm(on){bgmOn=!!on;if(!bgmOn)koiMode=false;if(bgmOn){ac();if(ctx&&ctx.state==='running')startLoop()}else stopLoop()}
