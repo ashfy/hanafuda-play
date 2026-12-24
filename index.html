@@ -1100,7 +1100,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v224';/* naikkan bersama V di sw.js */
+ const VER='v225';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1243,6 +1243,8 @@ function hkLeave(){hkEndOff();hkWake(false);if(HKC)HKC.run=false;clearInterval(H
 addEventListener('hashchange',()=>{if(location.hash!=='#hitung')hkLeave()});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&location.hash==='#hitung'){const S=hkS();if(S&&!S.end)hkWake(true)}else if(HKC&&HKC.run){HKC.run=false;hkBoard()}});
 function hkClockReset(S){const T=HK_TL[S.tl||0];HKC=T?{bank:[T[0],T[0]],inc:T[1],turn:S.oya,run:false,last:0}:null}
+/* Koi-Koi = giliran pemain i selesai: pindah ke lawan; jam jalan lagi kalau tadi jalan sebelum lembar yaku dibuka */
+function hkPass(i){if(!HKC)return;if(HKC.turn===i){HKC.bank[i]+=HKC.inc;HKC.turn=1-i}if(HKC.was){HKC.run=true;HKC.last=performance.now()}HKC.was=false}
 function hkTick(){if(!HKC||!HKC.run)return;const now=performance.now();HKC.bank[HKC.turn]-=(now-HKC.last)/1000;HKC.last=now;
  if(HKC.bank[HKC.turn]<=0){const S=hkS();HKC.run=false;if(S&&!S.end){S.end={w:1-HKC.turn,why:'waktu'};hkSave(S);hkBoard();return hkEndFx(S,0)}return hkBoard()}
  [0,1].forEach(i=>{const e=$('#hkclk'+i);if(e){e.textContent=hkFmt(HKC.bank[i]);const c=e.closest('.clk');if(c&&!c.classList.contains('act'))c.classList.toggle('low',HKC.bank[i]<10)}})}
@@ -1288,7 +1290,7 @@ function hkBoard(){hkEndOff();const box=$('#hk'),S=hkS();if(!S)return renderHitu
   :`<button type="button" data-k="menu" aria-label="Menu">☰</button><div class="rd">Ronde ${S.log.length+1}/${S.rounds}${S.md?' · Shogun':''}<small>Oya: <span translate="no">${N[S.oya]}</span>${ru.tsuki?' · '+HK_MON[S.log.length%12]:''}</small></div>${HKC?`<button type="button" data-k="clk" class="ck">${HKC.run?HK_IC.pause+'<span>Jeda</span>':HK_IC.play+'<span>Mulai</span>'}</button>`:''}<button type="button" class="nw" data-k="draw" translate="no">${hkNoWin()}</button>`;
  box.innerHTML=half(1)+`<div class="mid">${mid}</div>`+half(0);
  box.onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k,i=+b.dataset.i;
-  if(k==='win'){if(HKC)HKC.run=false;const y=(S.yk||[])[i];HKD=y?JSON.parse(JSON.stringify(y)):hkNew(i);return hkSheet()}
+  if(k==='win'){if(HKC){HKC.was=HKC.run;HKC.run=false}const y=(S.yk||[])[i];HKD=y?JSON.parse(JSON.stringify(y)):hkNew(i);return hkSheet()}
   if(k==='koim'){S.koi=hkK(S);S.koi[i]=Math.max(0,S.koi[i]-1);hkSave(S);return hkBoard()}
   if(k==='turn'){if(HKC&&HKC.run&&HKC.turn===i){hkTick();HKC.bank[i]+=HKC.inc;HKC.turn=1-i}return hkBoard()}
   if(k==='clk'){if(HKC){HKC.run=!HKC.run;HKC.last=performance.now()}return hkBoard()}
@@ -1351,7 +1353,7 @@ function hkAsk(){const s=$('#hks'),S=hkS(),D=HKD;if(!S||!D)return;const c=hkCalc
  s.onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,S2=hkS();
   if(a==='back')return hkSheet();
   if(a==='stop')return hkStop(S2,D);
-  S2.koi=hkK(S2);S2.koi[i]=Math.min(9,S2.koi[i]+1);hkSave(S2);s.hidden=true;HKD=null;try{HPO_SND.play('koi')}catch(x){}hkBoard()}}
+  S2.koi=hkK(S2);S2.koi[i]=Math.min(9,S2.koi[i]+1);hkSave(S2);hkPass(i);s.hidden=true;HKD=null;try{HPO_SND.play('koi')}catch(x){}hkBoard()}}
 function hkMenu(){const m=$('#hkm'),S=hkS();if(!S)return;if(HKC&&HKC.run){HKC.run=false;hkBoard()}const N=S.names.map(esc),ru=hkRu(S),pre=hkPre(ru);
  m.querySelector('.fbox').innerHTML=`<h2>Skor</h2><p class="fnote" style="margin:0 0 8px">${S.md?'Shogun Mode':'Normal Mode'} · Aturan ${pre==='jp'?'Jepang':pre==='def'?'Default':'Kustom'}</p>${S.log.length?`<table><tbody>${S.log.map((r,i)=>`<tr><td>${i+1}</td><td>${r.w==null?`<span translate="no">${hkNoWin()}</span>`:`<span translate="no">${N[r.w]}</span>`}${r.y.length?`<small>${esc(r.y.join(', '))}${hkFx(r)>1?' · ×'+hkFx(r):''}</small>`:''}</td><td class="n">${r.w==null?'–':'+'+r.pay+'文'}</td></tr>`).join('')}</tbody></table>`:'<p class="fnote">Belum ada ronde.</p>'}
   <div class="mb">${S.log.length?'<button type="button" data-m="undo">↶ Batalkan ronde terakhir</button>':''}<button type="button" data-m="new">Pengaturan baru</button><button type="button" data-m="out">Keluar ke menu</button><button type="button" class="pri" data-m="x">Tutup</button></div><p class="fnote" style="margin-bottom:16px">Skor tersimpan di perangkat ini. Bisa dilanjutkan nanti.</p>`;
