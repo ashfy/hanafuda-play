@@ -1,4 +1,4 @@
-# Membuat halaman blog/ dan sitemap.xml dari artikel yang diterbitkan di Developer > Blog.
+# Membuat halaman blog/ dan sitemap.xml dari artikel yang diterbitkan di Developer > Blog (tabel blog_posts).
 name: Blog
 on:
   schedule:
