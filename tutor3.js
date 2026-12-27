@@ -7,6 +7,7 @@
    TRIAL=true: versi uji. Tidak menulis hpo-tut, koleksi, atau progres Story; hadiah hanya diperlihatkan.
    Rilis ke semua pemain: TRIAL=false, lalu arahkan #tutorial (index.html GAME) ke game.html#tutorbaru. */
 (function(){
+/* K.two (#tutorplus): only round 1 is played here ("samakan bunga"), then K.next() opens round 2, the guided round of game.html */
 const TRIAL=true,KEY='hpo-tut3',IDLE=10000;
 let K=null,T=null,run=0,iv=0,help=null;
 const EN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en'),L=(i,e)=>EN()?e:i;
@@ -21,7 +22,7 @@ const has=(i,p=0)=>K.G.cap[p].some(c=>c.id===i),left=s=>s[0].filter(i=>!has(i)).
 function aim(){if(T.r===2)return SETS[2];if(T.r===4)return T.set;if(T.r!==3)return null;if(T.set&&!left(T.set))return T.set;const ok=s=>s&&s!==SETS[1]&&left(s)&&!s[0].some(i=>has(i,1));
  if(!ok(T.set))T.set=SETS.filter(ok).sort((a,b)=>left(a)-left(b))[0]||null;return T.set}
 const STOP={};
-const log=(n,d)=>K.track(n,{r:T?T.r:0,...d});
+const log=(n,d)=>K.track(K.two?n.replace('tut3','tutp'):n,{r:T?T.r:0,...d});
 const ls={get:()=>{try{return Math.max(0,Math.min(5,+localStorage.getItem(KEY)||0))}catch(e){return 0}},set:v=>{try{v?localStorage.setItem(KEY,String(v)):localStorage.removeItem(KEY)}catch(e){}}};
 
 const CSS=`
@@ -139,8 +140,8 @@ async function deal(r,me,op,fd,dk,txt,cap){const t=T;K.busy=true;const g=K.G,use
  try{const h=$('#hand').getBoundingClientRect();if(h.bottom>innerHeight)scrollBy({top:h.bottom-innerHeight+8,behavior:'smooth'})}catch(e){}}
 
 /* ---------- round 1 ---------- */
-async function r1(){const g=K.G;say(L('Halo! Aku Sensei Tutor. Kita langsung main, ya.','Hi! I’m Sensei Tutor. Let’s play right away.'));
- await deal(1,[10,38,22,34,2],[],[9,36,20,32,4,16],null,L('Ronde 1 · Ambil kartu','Round 1 · Take cards'));
+async function r1(){const g=K.G;say(K.two?L('<b>Selamat datang di dojo!</b> Aku Sensei Tutor.','<b>Welcome to the dojo!</b> I’m Sensei Tutor.'):L('Halo! Aku Sensei Tutor. Kita langsung main, ya.','Hi! I’m Sensei Tutor. Let’s play right away.'));
+ await deal(1,[10,38,22,34,2],[],[9,36,20,32,4,16],null,K.two?L('Ronde 1 · Samakan bunga','Round 1 · Match the flowers'):L('Ronde 1 · Ambil kartu','Round 1 · Take cards'));
  await say(L('<b>Ambil kartu</b> sebanyak mungkin. Lihat aku dulu.','<b>Take cards</b>, as many as you can. Watch me first.'),L('Mulai','Start'));
  /* Sensei shows it with the player's own cards: same gesture the player makes next */
  T.only=10;mark(10,9,true);say(L('Ini <b>Sakura</b>. Di meja juga ada <b>Sakura</b>. Bunganya sama!','This is a <b>Cherry blossom</b>. There is one on the table too. Same flower!'));await wait(3000);
@@ -279,13 +280,13 @@ function frame(r){const B=document.body.classList;B.toggle('t3',r<5);B.toggle('t
  if(!$('#t3say')){$('#opp').insertAdjacentHTML('beforebegin','<div id="t3say" translate="no" role="status" aria-live="polite"></div>');$('#opp').insertAdjacentHTML('afterend','<div id="t3goal" translate="no" hidden></div>');$('#game .tools').insertAdjacentHTML('beforebegin','<div id="t3h" translate="no"></div>');document.body.insertAdjacentHTML('beforeend',`<div id="t3f" hidden aria-hidden="true">${HAND}</div>`);
   document.addEventListener('click',tap,true);iv=setInterval(place,150);
   $('#t3h').onclick=e=>{const b=e.target.closest('button');if(!b||!mine())return;if(b.dataset.t==='help')return T.open?doHelp(false):0;log('tut3_skip');const n=T.r+1;go(n)}}
- $('#t3h').innerHTML=`<b>${L('Ronde','Round')} ${r}/5</b>${r<5?`<button data-t="help">💡 ${L('Bantu','Help')}</button>`:''}<button data-t="skip"${r<5?'':' style="margin-left:auto"'}>${L('Lewati','Skip')}</button>`}
-async function go(r,from){run++;clearTimeout(help);const o=$('#t3ov');if(o)o.remove();if(window.HPO_OYA)HPO_OYA.hide();const kb=$('#kbar');if(kb)kb.hidden=true;document.body.classList.remove('kb');const skipAll=r>5;if(skipAll)r=5;
+ $('#t3h').innerHTML=`<b>${L('Ronde','Round')} ${r}/${K.two?2:5}</b>${r<5?`<button data-t="help">💡 ${L('Bantu','Help')}</button>`:''}<button data-t="skip"${r<5?'':' style="margin-left:auto"'}>${L('Lewati','Skip')}</button>`}
+async function go(r,from){if(K.two&&r>1){off();return K.next()}run++;clearTimeout(help);const o=$('#t3ov');if(o)o.remove();if(window.HPO_OYA)HPO_OYA.hide();const kb=$('#kbar');if(kb)kb.hidden=true;document.body.classList.remove('kb');const skipAll=r>5;if(skipAll)r=5;
  T=r===5?FREE():Object.assign(T0(),{r,h:null,f:null,fg:false,only:null,open:false,pile:false,set:null});K.G=K.newG(T);K.busy=true;frame(r);const t=T;
  try{if(skipAll){K.show();say('');return await fin(null)}
-  ls.set(r);log('tut3_round',{from:from||''});const res=await[r1,r2,r3,r4,r5][r-1]();ck(t);if(res==='again')return await go(5,'ulang');log('tut3_ok');
+  if(!K.two)ls.set(r);log('tut3_round',{from:from||''});const res=await[r1,r2,r3,r4,r5][r-1]();ck(t);if(res==='again')return await go(5,'ulang');log('tut3_ok');
   return r<5?await go(r+1):await fin(res)}catch(e){if(e!==STOP)throw e}}
-async function start(k){K=k;['jelas','senang','pikir','semangat'].forEach(n=>{new Image().src=`sensei/${n}.webp`});const r=ls.get();
+async function start(k){K=k;['jelas','senang','pikir','semangat'].forEach(n=>{new Image().src=`sensei/${n}.webp`});if(K.two)return go(1,'awal');const r=ls.get();
  if(r>1){T=r===5?FREE():Object.assign(T0(),{r,h:null,f:null,open:false});K.G=K.newG(T);K.busy=true;frame(r);K.show();const t=T;say('');
   const a=await K.modal(`<div translate="no"><h2>${L(`Lanjut dari ronde ${r}?`,`Continue from round ${r}?`)}</h2><p>${L('Terakhir kali kamu berhenti di sini.','You stopped here last time.')}</p><div class="row"><button data-act="new">${L('Dari awal','Start over')}</button><button data-act="go" class="pri">${L('Lanjut','Continue')}</button></div></div>`);
   if(t!==T||!mine())return;return go(a==='go'?r:1,a==='go'?'lanjut':'awal')}
