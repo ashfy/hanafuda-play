@@ -1,4 +1,5 @@
 # Membuat halaman blog/ dan sitemap.xml dari artikel yang diterbitkan di Developer > Blog (tabel blog_posts).
+# Jadwal ±15 menit; perubahan berkas di bawah "paths" juga langsung menjalankannya.
 name: Blog
 on:
   schedule:
