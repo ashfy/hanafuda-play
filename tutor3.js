@@ -7,7 +7,7 @@
    TRIAL=true: versi uji. Tidak menulis hpo-tut, koleksi, atau progres Story; hadiah hanya diperlihatkan.
    Rilis ke semua pemain: TRIAL=false, lalu arahkan #tutorial (index.html GAME) ke game.html#tutorbaru. */
 (function(){
-/* K.two (#tutorplus): only round 1 is played here ("samakan bunga"), then K.next() opens round 2, the guided round of game.html */
+/* K.two (#tutor, #tutorplus): only round 1 is played here ("samakan bunga"), then K.next() opens round 2, the guided round of game.html */
 const TRIAL=true,KEY='hpo-tut3',IDLE=10000;
 let K=null,T=null,run=0,iv=0,help=null;
 const EN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en'),L=(i,e)=>EN()?e:i;
