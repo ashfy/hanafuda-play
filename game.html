@@ -296,7 +296,7 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 #tcoach .hd i,.tcm .hd i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#b3262b;color:#fff;font:800 17px/1 "Shippori Mincho B1",serif;font-style:normal}
 #tcoach .tsen,.tcm .tsen{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #b3262b;object-fit:cover}.tsen.big{display:block;width:104px;height:104px;border-radius:50%;border:3px solid #b3262b;margin:0 auto 6px}
 #tyk{position:fixed;inset:0;z-index:62;background:rgba(24,4,7,.94);color:var(--washi);display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;overflow:auto}
-#tyk .cs{display:flex;align-items:center}#tyk figure{margin:0;width:86px;animation:tykj 1.6s cubic-bezier(.5,0,.2,1) both}#tyk figure img{width:100%;display:block;border-radius:6px;box-shadow:0 6px 18px #000a}#tyk figcaption{font-size:13px;font-weight:700;margin-top:5px}#tyk figure:nth-child(1){--x:-26px}#tyk figure:nth-child(3){--x:26px}
+#tyk .cs{display:flex;align-items:center}#tyk figure{margin:0;width:86px;animation:tykj 1.6s cubic-bezier(.5,0,.2,1) both}#tyk figure img{width:100%;display:block;border-radius:6px;box-shadow:0 6px 18px #000a}#tyk figcaption{font-size:13px;font-weight:700;margin-top:5px}#tyk h3{margin:0;font-size:17px;line-height:1.4;max-width:19em}#tyk figure{position:relative}#tyk .ok::before{content:'✓';position:absolute;z-index:1;right:-2px;top:-8px;width:26px;height:26px;border-radius:50%;background:#1f7a4d;color:#fff;font:800 16px/26px system-ui}#tyk figure:nth-child(1){--x:-26px}#tyk figure:nth-child(3){--x:26px}
 @keyframes tykj{0%{opacity:0;transform:translate(var(--x,0),60px)}30%,60%{opacity:1;transform:translate(var(--x,0),0)}100%{transform:none}}
 #tyk .ykst{font:800 56px/1 "Shippori Mincho B1",serif;color:#fff;background:#c8202f;border-radius:14px;padding:6px 18px;transform:rotate(-5deg);animation:tyks .4s cubic-bezier(.2,1.6,.4,1) 1.6s both}@keyframes tyks{from{opacity:0;transform:rotate(-5deg) scale(2.4)}}
 #tyk em{font:800 34px/1 "Shippori Mincho B1",serif;color:var(--gold);animation:tyko .4s 1.95s both}#tyk p{margin:0;font-size:17px;line-height:1.5;max-width:20em;animation:tyko .4s 2.3s both}#tyk p b{color:var(--hi)}#tyk button{min-height:50px;padding:0 28px;border:0;border-radius:13px;background:#b3262b;color:#fff;font:700 17px "Zen Kaku Gothic New",system-ui,sans-serif;animation:tyko .4s 2.6s both}@keyframes tyko{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){#tyk *{animation:none!important}}
@@ -1537,10 +1537,10 @@ renderHome();hh();
 /* TUTP: trial of the improved tutorial (game.html#tutorplus, Developer → Tutorial baru or link #latihan): the goal in one sentence,
    a short "what is a yaku" screen and Sensei's face. It never writes progress. Release = always true, minus the three trial guards (track, tutEnd). */
 const TUT_FACE={'m1.play':'senang','m3.drawn':'senang','m4.drawn':'senang',koi1:'senang',koi2:'senang','o3.draw':'pikir'};
-const TUT_GOAL={t:'Selamat datang di dojo!',b:'Aku Sensei Tutor. Kita main <b>satu ronde sungguhan</b>, kartunya sudah kuatur. Santai saja.<br><b>Tujuanmu: ambil kartu berbunga sama, kumpulkan jadi yaku.</b>',te:'Welcome to the dojo!',be:'I’m Sensei Tutor. We’ll play <b>one real round</b>, and I’ve arranged the cards. Relax.<br><b>Your goal: take cards with the same flower and collect them into yaku.</b>',btn:'Yaku itu apa?',btne:'What is a yaku?',face:'semangat'};
-/* cards slide together, the YAKU! stamp lands, then one definition */
+const TUT_GOAL={t:'Selamat datang di dojo!',b:'Aku Sensei Tutor. Kita main <b>satu ronde sungguhan</b>, kartunya sudah kuatur. Santai saja.<br><b>Tujuanmu: ambil kartu berbunga sama, kumpulkan jadi kombinasi berpoin.</b>',te:'Welcome to the dojo!',be:'I’m Sensei Tutor. We’ll play <b>one real round</b>, and I’ve arranged the cards. Relax.<br><b>Your goal: take cards with the same flower and collect sets that score points.</b>',btn:'Mulai',btne:'Start',face:'semangat'};
+/* shown right after the Boar is captured: the 3 cards to collect slide together, the YAKU! stamp lands, then one definition */
 function yakuIntro(){const e=TUT_EN(),n=e?['Boar','Deer','Butterfly']:['Babi hutan','Rusa','Kupu-kupu'],o=document.createElement('div');o.id='tyk';o.setAttribute('translate','no');o.setAttribute('role','dialog');
- o.innerHTML=`<div class="cs">${[24,36,20].map((i,k)=>`<figure><img src="${faceOf(DECK[i])}" alt=""><figcaption>${n[k]}</figcaption></figure>`).join('')}</div><div class="ykst">YAKU!</div><em>+5 ${e?'points':'poin'}</em><p>${e?'<b>Yaku</b> = a set of cards that scores points.<br><b>Most points wins!</b>':'<b>Yaku</b> = kombinasi kartu yang menghasilkan poin.<br><b>Poin terbanyak menang!</b>'}</p><button>${e?'Got it':'Mengerti'}</button>`;
+ o.innerHTML=`<h3>${e?'You have the Boar. Add 2 more cards:':'Kamu sudah dapat Babi hutan. Tambah 2 kartu lagi:'}</h3><div class="cs">${[24,36,20].map((i,k)=>`<figure class="${k?'':'ok'}"><img src="${faceOf(DECK[i])}" alt=""><figcaption>${n[k]}</figcaption></figure>`).join('')}</div><div class="ykst">YAKU!</div><em>+5 ${e?'points':'poin'}</em><p>${e?'<b>Yaku</b> = a set of cards that scores points.<br><b>Most points wins!</b>':'<b>Yaku</b> = kombinasi kartu yang menghasilkan poin.<br><b>Poin terbanyak menang!</b>'}</p><button>${e?'Let’s collect them':'Ayo kumpulkan'}</button>`;
  document.body.appendChild(o);SND.play('yaku',1.6);return new Promise(r=>{o.querySelector('button').onclick=()=>{o.remove();SND.play('open');r()}})}
 const TUT_EN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en');
 const TMC=(...ids)=>`<span class="tmc">${ids.map(i=>`<img src="${faceOf(DECK[i])}" alt="">`).join('')}</span>`;
@@ -1596,8 +1596,10 @@ function makeTut(){const T={n:[0,0],step:0,allow:null,cur:null,oi:0};
   return btn?new Promise(r=>{co.querySelector('[data-tn]').onclick=()=>{SND.play('open');T.hide();r()}}):Promise.resolve()};
  T.hide=()=>{co.hidden=true;sp.hidden=true;T.cur=null};
  T.at=async(ev,p)=>{if(ev==='turn')T.n[p]++;const k=(p?'o':'m')+T.n[p]+'.'+ev,s=TUT_STEPS[k];if(!s)return;
-  if(s.allow)T.allow=s.allow;else T.allow=null;show();return T.show(TUTP&&TUT_FACE[k]?{...s,face:TUT_FACE[k]}:s)};
- T.intro=async()=>{const g=G;for(const[i,s]of TUT_STEPS.intro.entries()){await T.show(TUTP&&!i?TUT_GOAL:s);if(TUTP&&!i&&g===G)await yakuIntro();if(g!==G)return}};
+  if(s.allow)T.allow=s.allow;else T.allow=null;show();if(!TUTP)return T.show(s);
+  /* the first captured card opens the question, the yaku screen answers it */
+  const y=k==='m1.play',g=G;await T.show({...s,face:TUT_FACE[k],...(y?{btn:'Untuk apa?',btne:'What for?'}:{})});if(y&&g===G)await yakuIntro()};
+ T.intro=async()=>{const g=G;for(const[i,s]of TUT_STEPS.intro.entries()){await T.show(TUTP&&!i?TUT_GOAL:s);if(g!==G)return}};
  T.okHand=c=>!!(T.allow&&T.allow.h===c.id);
  T.okField=c=>!!(T.allow&&T.allow.f===c.id);
  T.nope=c=>{const e=document.querySelector(`#game .card[data-id="${c.id}"]`);if(e&&e.animate)e.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:260});
@@ -1640,8 +1642,13 @@ window.__kkGo=async h=>{tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide()}catch(
  ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
  document.body.classList.remove('kb');$('#game').hidden=true;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
- if(window.HPO_THEME){HPO_THEME.reload();await HPO_THEME.ready();await Promise.race([warm(),new Promise(r=>setTimeout(r,8000))])}
- if(location.hash==='#'+h)hh();else location.hash=h};
+ /* Story has nothing to deal: its page stands ready under the loading screen, never an empty table */
+ const my=GEN,st=/^story/.test(h);if(st){GATE=Promise.resolve();ENTRY=h;goHome()}
+ if(window.HPO_THEME)try{HPO_THEME.reload();await HPO_THEME.ready();if(!st)await Promise.race([warm(),new Promise(r=>setTimeout(r,8000))])}catch(e){}
+ if(my!==GEN)return;/* a newer call took over */
+ if(location.hash==='#'+h)hh();else location.hash=h;
+ /* safety net: still an empty page after 6 s, so open it again */
+ if(st||/^tutor/.test(h))setTimeout(()=>{if(my===GEN&&!IDLE&&!G&&['#home','#game','#modal'].every(s=>$(s).hidden))hh()},6000)};
 Promise.all([CARDS,window.HPO_FONTS?HPO_FONTS():0]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{try{if(EMB)window.parent.postMessage({kk:'ready'},'*')}catch(e){}})));
 window.__kk={nearMiss,goalLeft,ladderFx,tutEnd,startTutor,arenaReward,DOJO,DECK,askKoi0,ratedHTML,modal,startMatch,endRound,coinFly,get G(){return G}};
 }
