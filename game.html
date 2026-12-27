@@ -294,6 +294,12 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 #tcoach{position:fixed;z-index:61;left:50%;transform:translateX(-50%);width:min(94vw,420px);background:var(--washi);color:var(--cink);border-radius:16px;padding:12px 14px;box-shadow:0 10px 30px #000a;font-size:15px;line-height:1.45}
 #tcoach .hd,.tcm .hd{display:flex;align-items:center;gap:8px;margin-bottom:2px}
 #tcoach .hd i,.tcm .hd i{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#b3262b;color:#fff;font:800 17px/1 "Shippori Mincho B1",serif;font-style:normal}
+#tcoach .tsen,.tcm .tsen{flex:none;width:54px;height:54px;border-radius:50%;border:2px solid #b3262b;object-fit:cover}.tsen.big{display:block;width:104px;height:104px;border-radius:50%;border:3px solid #b3262b;margin:0 auto 6px}
+#tyk{position:fixed;inset:0;z-index:62;background:rgba(24,4,7,.94);color:var(--washi);display:grid;place-content:center;justify-items:center;gap:14px;padding:20px;text-align:center;overflow:auto}
+#tyk .cs{display:flex;align-items:center}#tyk figure{margin:0;width:86px;animation:tykj 1.6s cubic-bezier(.5,0,.2,1) both}#tyk figure img{width:100%;display:block;border-radius:6px;box-shadow:0 6px 18px #000a}#tyk figcaption{font-size:13px;font-weight:700;margin-top:5px}#tyk figure:nth-child(1){--x:-26px}#tyk figure:nth-child(3){--x:26px}
+@keyframes tykj{0%{opacity:0;transform:translate(var(--x,0),60px)}30%,60%{opacity:1;transform:translate(var(--x,0),0)}100%{transform:none}}
+#tyk .ykst{font:800 56px/1 "Shippori Mincho B1",serif;color:#fff;background:#c8202f;border-radius:14px;padding:6px 18px;transform:rotate(-5deg);animation:tyks .4s cubic-bezier(.2,1.6,.4,1) 1.6s both}@keyframes tyks{from{opacity:0;transform:rotate(-5deg) scale(2.4)}}
+#tyk em{font:800 34px/1 "Shippori Mincho B1",serif;color:var(--gold);animation:tyko .4s 1.95s both}#tyk p{margin:0;font-size:17px;line-height:1.5;max-width:20em;animation:tyko .4s 2.3s both}#tyk p b{color:var(--hi)}#tyk button{min-height:50px;padding:0 28px;border:0;border-radius:13px;background:#b3262b;color:#fff;font:700 17px "Zen Kaku Gothic New",system-ui,sans-serif;animation:tyko .4s 2.6s both}@keyframes tyko{from{opacity:0;transform:translateY(10px)}}@media (prefers-reduced-motion:reduce){#tyk *{animation:none!important}}
 #tcoach h3,.tcm h3{margin:0;font:800 17px "Shippori Mincho B1",serif;color:#b3262b}
 #tcoach .hd span,.tcm .hd span{margin-left:auto;font-size:11px;opacity:.55;white-space:nowrap}
 #tcoach p{margin:4px 0}
@@ -1522,12 +1528,20 @@ async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,wh
  if(v.timed){const rd=g.round;setTimeout(()=>{if(G===g&&g.view&&g.view.phase==='roundEnd'&&g.round===rd)sendAct({action:'timeout'})},27000)}}
 
 /* inside the app, a match starts only once the app's loading screen is gone ('shown'); 4 s at most */
-let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
+let TUTP=false;let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
 addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.kk==='shown'&&window.__kkOpen)window.__kkOpen()});newGate();
-const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='tutor'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor,EMB&&!window.__kkWarm?480:0);return}if(h==='tutorbaru'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor3,EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
+const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}TUTP=h==='tutorplus';if(h==='tutor'||TUTP){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor,EMB&&!window.__kkWarm?480:0);return}if(h==='tutorbaru'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor3,EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 /* ---------- tutorial: one guided round against Sensei Tutor, with a fixed deal ---------- */
+/* TUTP: trial of the improved tutorial (game.html#tutorplus, Developer → Tutorial baru or link #latihan): the goal in one sentence,
+   a short "what is a yaku" screen and Sensei's face. It never writes progress. Release = always true, minus the three trial guards (track, tutEnd). */
+const TUT_FACE={'m1.play':'senang','m3.drawn':'senang','m4.drawn':'senang',koi1:'senang',koi2:'senang','o3.draw':'pikir'};
+const TUT_GOAL={t:'Selamat datang di dojo!',b:'Aku Sensei Tutor. Kita main <b>satu ronde sungguhan</b>, kartunya sudah kuatur. Santai saja.<br><b>Tujuanmu: ambil kartu berbunga sama, kumpulkan jadi yaku.</b>',te:'Welcome to the dojo!',be:'I’m Sensei Tutor. We’ll play <b>one real round</b>, and I’ve arranged the cards. Relax.<br><b>Your goal: take cards with the same flower and collect them into yaku.</b>',btn:'Yaku itu apa?',btne:'What is a yaku?',face:'semangat'};
+/* cards slide together, the YAKU! stamp lands, then one definition */
+function yakuIntro(){const e=TUT_EN(),n=e?['Boar','Deer','Butterfly']:['Babi hutan','Rusa','Kupu-kupu'],o=document.createElement('div');o.id='tyk';o.setAttribute('translate','no');o.setAttribute('role','dialog');
+ o.innerHTML=`<div class="cs">${[24,36,20].map((i,k)=>`<figure><img src="${faceOf(DECK[i])}" alt=""><figcaption>${n[k]}</figcaption></figure>`).join('')}</div><div class="ykst">YAKU!</div><em>+5 ${e?'points':'poin'}</em><p>${e?'<b>Yaku</b> = a set of cards that scores points.<br><b>Most points wins!</b>':'<b>Yaku</b> = kombinasi kartu yang menghasilkan poin.<br><b>Poin terbanyak menang!</b>'}</p><button>${e?'Got it':'Mengerti'}</button>`;
+ document.body.appendChild(o);SND.play('yaku',1.6);return new Promise(r=>{o.querySelector('button').onclick=()=>{o.remove();SND.play('open');r()}})}
 const TUT_EN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en');
 const TMC=(...ids)=>`<span class="tmc">${ids.map(i=>`<img src="${faceOf(DECK[i])}" alt="">`).join('')}</span>`;
 const TUT_STEPS={
@@ -1562,6 +1576,7 @@ const TUT_TOTAL=TUT_STEPS.intro.length+Object.keys(TUT_STEPS).length-1;
 function tutDeck(){const me=[24,38,22,47,13,30,6,41],op=[10,14,18,29,43,46,7,27],fd=[26,36,37,20,2,9,17,34],dr=[35,11,45,3,39,15,12],used=new Set([...me,...op,...fd,...dr]);
  const rest=[0,5,40,44,28,16,32,21,33,25,42,1,4,8,19,23,31].filter(i=>!used.has(i));DECK.forEach(c=>{if(!used.has(c.id)&&!rest.includes(c.id))rest.push(c.id)});
  return [...me,...op,...fd,...rest,...dr.slice().reverse()].map(i=>DECK[i])}
+const tutSeal=n=>TUTP?`<img class="tsen" src="sensei/${n||'jelas'}.webp" alt="">`:'<i>学</i>';
 const TUT_OPP=[29,18,46,47,13];
 function makeTut(){const T={n:[0,0],step:0,allow:null,cur:null,oi:0};
  const sp=$('#tspot'),co=$('#tcoach');
@@ -1575,32 +1590,32 @@ function makeTut(){const T={n:[0,0],step:0,allow:null,cur:null,oi:0};
   const ch=co.offsetHeight,below=H-r.bottom-p-12,above=r.top-p-12;
   if(below>=ch+8)co.style.top=Math.round(r.bottom+p+12)+'px';else if(above>=ch+8)co.style.top=Math.round(r.top-p-12-ch)+'px';else co.style.bottom='10px'};
  T.show=s=>{T.cur=s;T.step++;const btn=s.btn?txt(s,'btn'):(s.tap?null:(TUT_EN()?'Next':'Lanjut'));
-  co.innerHTML=`<div class="hd"><i>学</i><h3>${txt(s,'t')}</h3><span>${Math.min(T.step,TUT_TOTAL)}/${TUT_TOTAL}</span></div><p>${txt(s,'b')}</p>${s.tap?`<div class="tap">${txt(s,'tap')}</div>`:''}${btn?`<div class="row"><button class="pri" data-tn>${btn}</button></div>`:''}<div class="bar"><i style="width:${Math.min(100,T.step/TUT_TOTAL*100)}%"></i></div>`;
+  co.innerHTML=`<div class="hd">${tutSeal(s.face)}<h3>${txt(s,'t')}</h3><span>${Math.min(T.step,TUT_TOTAL)}/${TUT_TOTAL}</span></div><p>${txt(s,'b')}</p>${s.tap?`<div class="tap">${txt(s,'tap')}</div>`:''}${btn?`<div class="row"><button class="pri" data-tn>${btn}</button></div>`:''}<div class="bar"><i style="width:${Math.min(100,T.step/TUT_TOTAL*100)}%"></i></div>`;
   co.hidden=false;const target=s.sel&&s.sel.length&&document.querySelector(s.sel[0]);if(target&&target.scrollIntoView)target.scrollIntoView({block:'nearest'});
   T.place();setTimeout(T.place,80);setTimeout(T.place,600);
   return btn?new Promise(r=>{co.querySelector('[data-tn]').onclick=()=>{SND.play('open');T.hide();r()}}):Promise.resolve()};
  T.hide=()=>{co.hidden=true;sp.hidden=true;T.cur=null};
  T.at=async(ev,p)=>{if(ev==='turn')T.n[p]++;const k=(p?'o':'m')+T.n[p]+'.'+ev,s=TUT_STEPS[k];if(!s)return;
-  if(s.allow)T.allow=s.allow;else T.allow=null;show();return T.show(s)};
- T.intro=async()=>{for(const s of TUT_STEPS.intro)await T.show(s)};
+  if(s.allow)T.allow=s.allow;else T.allow=null;show();return T.show(TUTP&&TUT_FACE[k]?{...s,face:TUT_FACE[k]}:s)};
+ T.intro=async()=>{const g=G;for(const[i,s]of TUT_STEPS.intro.entries()){await T.show(TUTP&&!i?TUT_GOAL:s);if(TUTP&&!i&&g===G)await yakuIntro();if(g!==G)return}};
  T.okHand=c=>!!(T.allow&&T.allow.h===c.id);
  T.okField=c=>!!(T.allow&&T.allow.f===c.id);
  T.nope=c=>{const e=document.querySelector(`#game .card[data-id="${c.id}"]`);if(e&&e.animate)e.animate([{transform:'translateX(-5px)'},{transform:'translateX(5px)'},{transform:'none'}],{duration:260});
-  const s=T.cur,m=s&&s.no&&s.no[c.id];if(m){const pe=co.querySelector('p');if(pe)pe.innerHTML=TUT_EN()?m[1]:m[0];T.place()}};
+  const s=T.cur,m=s&&s.no&&s.no[c.id];if(TUTP){const im=co.querySelector('.tsen');if(im)im.src='sensei/pikir.webp'}if(m){const pe=co.querySelector('p');if(pe)pe.innerHTML=TUT_EN()?m[1]:m[0];T.place()}};
  T.paint=()=>{const a=T.allow;if(!a)return;document.querySelectorAll('#hand .card,#field .card').forEach(e=>{const id=+e.dataset.id,z=e.dataset.z;
   const on=(z==='h'&&a.h===id)||(z==='f'&&a.f===id);e.classList.toggle('ton',on);e.classList.toggle('toff',z==='h'?!on&&a.h!=null:a.f!=null&&!on);
   const tg=e.querySelector('.ttag');if(on&&!tg)e.insertAdjacentHTML('beforeend',`<span class="ttag" translate="no">${TUT_EN()?'Tap here':'Ketuk di sini'}</span>`);else if(!on&&tg)tg.remove()})};
  T.aiMove=()=>{const id=TUT_OPP[T.oi++],c=G.hands[1].find(x=>x.id===id)||G.hands[1][0];return [c,null]};
  T.koi=async()=>{const g=G,k=g.koi[0]?'koi2':'koi1',s=TUT_STEPS[k];T.allow=null;T.hide();T.step++;const tot=g.last[0],w=s.want;
-  const a=await modal(`<div class="tcm" translate="no"><div class="hd"><i>学</i><h3>${txt(s,'t')}</h3><span>${Math.min(T.step,TUT_TOTAL)}/${TUT_TOTAL}</span></div><p>${txt(s,'b')}</p></div><h2>Stop atau Koi-Koi?</h2>${ycards(g.cap[0])}${sumBox(tot,[],tot)}<div class="row"><button data-act="stop" class="pri${w==='stop'?' tgo':''}"${w==='stop'?'':' disabled'}>Stop &amp; ambil poin</button><button data-act="koi" class="${w==='koi'?'pri tgo':''}"${w==='koi'?'':' disabled'}>Koi-Koi!</button></div>`);
+  const a=await modal(`<div class="tcm" translate="no"><div class="hd">${tutSeal(TUT_FACE[k])}<h3>${txt(s,'t')}</h3><span>${Math.min(T.step,TUT_TOTAL)}/${TUT_TOTAL}</span></div><p>${txt(s,'b')}</p></div><h2>Stop atau Koi-Koi?</h2>${ycards(g.cap[0])}${sumBox(tot,[],tot)}<div class="row"><button data-act="stop" class="pri${w==='stop'?' tgo':''}"${w==='stop'?'':' disabled'}>Stop &amp; ambil poin</button><button data-act="koi" class="${w==='koi'?'pri tgo':''}"${w==='koi'?'':' disabled'}>Koi-Koi!</button></div>`);
   return a==='stop'};
  addEventListener('resize',()=>T.place());addEventListener('scroll',()=>T.place(),true);
  return T}
-function tutOff(){if(window.HPO_T3)HPO_T3.off();const a=$('#tspot'),b=$('#tcoach');if(a)a.hidden=true;if(b)b.hidden=true}
-function startTutor(){RU=null;tutOff();SND.bgm(true);track('tutorial_start',{mode:'live'});setBack();
+function tutOff(){const y=$('#tyk');if(y)y.remove();if(window.HPO_T3)HPO_T3.off();const a=$('#tspot'),b=$('#tcoach');if(a)a.hidden=true;if(b)b.hidden=true}
+function startTutor(){RU=null;tutOff();SND.bgm(true);if(TUTP)['jelas','senang','pikir','semangat'].forEach(n=>{new Image().src=`sensei/${n}.webp`});track(TUTP?'tutp_start':'tutorial_start',{mode:'live'});setBack();
  G={tb:null,ai:{s:'Sensei Tutor',short:'Sensei Tutor',n:'Tutorial',d:0,koi:0},lvl:-2,mj:0,rounds:1,round:0,coins:[30,30],start:30,dealer:0,lostRound:false,tut:makeTut()};
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);nextRound()}
-/* new tutorial, 5 rounds (tutor3.js, loaded only when opened): Developer → Tutorial baru, or the unlisted link #latihan */
+/* new tutorial, 5 rounds (tutor3.js, loaded only when opened): Developer → Tutorial baru; not released, Zaenal prefers the old one */
 async function startTutor3(){RU=null;tutOff();const g0=GEN;
  if(!window.HPO_T3)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tutor3.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('tutor3.js'))};document.head.appendChild(s)})}catch(e){if(g0===GEN)EMB?toMenu():goHome();return}
  if(g0!==GEN||ENTRY!=='tutorbaru')return;SND.bgm(true);setBack();if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);
@@ -1610,12 +1625,12 @@ async function startTutor3(){RU=null;tutOff();const g0=GEN;
 async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow=null;show();const pay=score(g.cap[0]);
  await banner('勝',`Kamu menang ronde latihan · ${pay}文`,1200);if(g!==G)return;
  await coinFly(1,0,pay,false,g.coins.slice());if(g!==G)return;g.coins=[g.coins[0]+pay,g.coins[1]-pay];show();await wait(300);if(g!==G)return;
- let first=true;try{first=!JSON.parse(localStorage.getItem('hpo-tut'));localStorage.setItem('hpo-tut','1')}catch(e){}
+ let first=true;if(TUTP){first=false;track('tutp_done',{mode:'live'})}else try{first=!JSON.parse(localStorage.getItem('hpo-tut'));localStorage.setItem('hpo-tut','1')}catch(e){}
  if(first)track('tutorial_done',{mode:'live'});SND.play('win');
  /* first time only: the crane of Dojo Pinus, so Sensei Matsuo later gives the other 3 (the 48 stay the same; skipping the tutorial = 4 there) */
  const gift=first&&!story.cards.includes(0)&&!dojoDone(0);
  if(gift){story.cards.push(0);save();const N=story.cards.length;if(window.HPO_REWARD){await wait(500);if(g!==G)return;await HPO_REWARD.show([{imgs:['themes/washi/c/0.webp'],tag:['🎁 HADIAH PERTAMA','🎁 FIRST REWARD'],t:['Kartu Ukiyo-e pertamamu','Your first Ukiyo-e card'],s:[`Bangau Pinus · ${N}/48`,`Pine Crane · ${N}/48`]}]);if(g!==G)return}}
- const a=await modal(`<div class="tend"><div class="seal">学</div><h2>Kamu menang ronde latihan!</h2><p class="tbig">+${pay}文</p></div>${gift?`<div class="tgot"><img src="themes/washi/c/0.webp" alt=""><div><b>${chL('Bangau Pinus masuk koleksimu','The Pine Crane joins your collection')}</b>${chL(`${story.cards.length}/48 kartu Ukiyo-e. Kalahkan Sensei Matsuo untuk 3 kartu Januari sisanya.`,`${story.cards.length}/48 Ukiyo-e cards. Beat Sensei Matsuo for the other 3 January cards.`)}</div></div>`:`<p><b>Yang sudah kamu pelajari:</b></p><ul class="tlist"><li>Tangan, meja, tumpukan, dan kartu tangkapan</li><li>Menangkap = kartu bulan yang sama</li><li>Memilih saat ada dua kartu cocok, dan kartu tanpa pasangan ditaruh di meja</li><li>Yaku: Inoshikachō dan Tane</li><li>Stop atau Koi-Koi</li></ul>`}<p class="note">Tips: skor 7 poin ke atas dikali 2. Kalau lawan sudah Koi-Koi lalu kamu Stop, poinmu juga dikali 2. Daftar semua yaku ada di tombol Yaku di atas meja.</p><div class="row col"><button data-act="story" class="pri${gift?' puls':''}">${gift?chL('Lawan Dojo 1','Take on Dojo 1'):'Mulai Story'}</button><button data-act="again">Ulangi tutorial</button><button data-act="kuis">Kuis kartu &amp; yaku</button><button data-act="menu">Menu</button></div>`);
+ const a=await modal(`<div class="tend">${TUTP?'<img class="tsen big" src="sensei/senang.webp" alt="">':'<div class="seal">学</div>'}<h2>Kamu menang ronde latihan!</h2><p class="tbig">+${pay}文</p></div>${gift?`<div class="tgot"><img src="themes/washi/c/0.webp" alt=""><div><b>${chL('Bangau Pinus masuk koleksimu','The Pine Crane joins your collection')}</b>${chL(`${story.cards.length}/48 kartu Ukiyo-e. Kalahkan Sensei Matsuo untuk 3 kartu Januari sisanya.`,`${story.cards.length}/48 Ukiyo-e cards. Beat Sensei Matsuo for the other 3 January cards.`)}</div></div>`:`<p><b>Yang sudah kamu pelajari:</b></p><ul class="tlist"><li>Tangan, meja, tumpukan, dan kartu tangkapan</li><li>Menangkap = kartu bulan yang sama</li><li>Memilih saat ada dua kartu cocok, dan kartu tanpa pasangan ditaruh di meja</li><li>Yaku: Inoshikachō dan Tane</li><li>Stop atau Koi-Koi</li></ul>`}<p class="note">Tips: skor 7 poin ke atas dikali 2. Kalau lawan sudah Koi-Koi lalu kamu Stop, poinmu juga dikali 2. Daftar semua yaku ada di tombol Yaku di atas meja.</p><div class="row col"><button data-act="story" class="pri${gift?' puls':''}">${gift?chL('Lawan Dojo 1','Take on Dojo 1'):'Mulai Story'}</button><button data-act="again">Ulangi tutorial</button><button data-act="kuis">Kuis kartu &amp; yaku</button><button data-act="menu">Menu</button></div>`);
  if(g!==G)return;if(a==='again')return startTutor();
  const to=a==='story'?'storygo':a==='kuis'?'kuis':'menu';if(EMB)toMenu(to);else if(to==='storygo'){goHome();openDojo(curDojo())}else goHome()}
 
