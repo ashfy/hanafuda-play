@@ -97,13 +97,13 @@ const BOX=l=>`<section class="box"><h2>${T[l].cta}</h2><p>${T[l].ctap}</p><a cla
    dan menjadi link sendiri setelah artikel itu terbit (known: daftar artikel yang dianggap ada, bawaannya all) */
 function article(p,l,all,known){const live=new Set(['id','en'].flatMap(g=>[index(g),...(known||all||[]).filter(x=>has(x,g)).map(x=>path(x,g))]));
  const links=h=>h.replace(/<a href="(\/blog\/[^"]*)">([\s\S]*?)<\/a>/g,(m,u,x)=>live.has(u.replace(/[?#].*$/,'').replace(/\/?$/,'/'))?m:x);
- const t=T[l],h=l==='en'?p.te:p.ti,desc=l==='en'?p.de:p.di,body=l==='en'?p.be:p.bi,u=SITE+path(p,l),img=/^https:/.test(p.cover||'')?p.cover:SITE+'/og.png',pub=p.pub||p.upd;
+ const t=T[l],h=l==='en'?p.te:p.ti,desc=l==='en'?p.de:p.di,body=l==='en'?p.be:p.bi,u=SITE+path(p,l),img=/^https:/.test(p.cover||'')?p.cover:SITE+'/og-hanafudaplay.png',pub=p.pub||p.upd;
  const more=(all||[]).filter(x=>x.id!==p.id&&has(x,l)).slice(0,4),two=has(p,'en'),d1=date(pub,l),d2=date(p.upd,l);
  return shell(l,{path:path(p,l),article:1,title:`${h} — Hanafuda Play`,h,desc,img,rev:rev(p),alt:two?{id:path(p,'id'),en:path(p,'en')}:null,other:l==='en'?path(p,'id'):two?path(p,'en'):index('en'),
   ld:[{'@context':'https://schema.org','@type':'BlogPosting',headline:h,description:desc,image:img,datePublished:pub,dateModified:p.upd,inLanguage:l,mainEntityOfPage:u,author:{'@type':'Organization',name:'Hanafuda Play',url:SITE+'/'},publisher:{'@type':'Organization',name:'Hanafuda Play',logo:{'@type':'ImageObject',url:SITE+'/hana-512.png'}}},
    {'@context':'https://schema.org','@type':'BreadcrumbList',itemListElement:[['Hanafuda Play Online','/'],[t.blog,index(l)],[h,path(p,l)]].map(([name,q],i)=>({'@type':'ListItem',position:i+1,name,item:SITE+q}))}],
   body:`<article>\n<h1>${esc(h)}</h1>\n<p class="meta"><time datetime="${esc(pub)}">${d1}</time>${d2!==d1?` · ${t.upd} ${d2}`:''} · ${mins(body)} ${t.min}</p>\n${cover(p,l)}\n${links(render(body,l))}\n</article>${/\[main[^\n]*\]\s*$/.test(body)?'':'\n'+BOX(l)}${more.length?`\n<section class="more"><h2>${t.more}</h2><div class="list">${more.map(x=>card(x,l)).join('\n')}</div></section>`:''}`})}
 function list(all,l){const t=T[l],P=all.filter(p=>has(p,l));
- return shell(l,{path:index(l),title:t.title,desc:t.desc,img:SITE+'/og.png',noindex:!P.length,alt:{id:index('id'),en:index('en')},other:index(l==='en'?'id':'en'),
+ return shell(l,{path:index(l),title:t.title,desc:t.desc,img:SITE+'/og-hanafudaplay.png',noindex:!P.length,alt:{id:index('id'),en:index('en')},other:index(l==='en'?'id':'en'),
   body:`<h1>${t.blog}</h1>\n<p class="lead">${t.lead}</p>\n${P.length?`<div class="list">${P.map(p=>card(p,l)).join('\n')}</div>`:`<p>${t.none}</p>`}\n${BOX(l)}`})}
 return{SITE,esc,render,article,list,cover,cards,cname,path,index,has,rev,slug,anchor}});
