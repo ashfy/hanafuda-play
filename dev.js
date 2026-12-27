@@ -119,7 +119,13 @@ function tutorbaru(b){b.innerHTML=`<p><b>Tutorial 2 ronde:</b> ronde 1 menyamaka
  const s=b.querySelector('[data-st]');return load(s,async()=>{const r=await rpc('dev_tut3',{p_days:30}),W=['Ambil kartu','Buat yaku','Stop','Koi-Koi','Main sendiri'];
   s.innerHTML=r.n?`<p><b>${N(r.done)} dari ${N(r.n)}</b> pemain sampai layar akhir.</p>`+r.r.map(x=>`<div class="dvrow"><span><b>Ronde ${x.r}</b> · ${W[x.r-1]}<small>${N(x.in)} masuk · ${N(x.ok)} tamat · ${N(x.skip)} lewati · ${N(x.help)} dibantu</small></span><span class="${x.stop?'lose':''}">${N(x.stop)} berhenti</span></div>`).join(''):'<p>Belum ada yang mencoba. Akunmu sendiri tidak dihitung.</p>'})}
 
-const PG={tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
+/* ---------- 8. Taruh kartu (game.html TARUH) ---------- */
+function taruh(b){const on=()=>{try{return localStorage.getItem('hpo-taruh')==='1'}catch(e){return false}};
+ const draw=()=>{b.innerHTML=`<p>Pilih kartu yang <b>tidak punya pasangan</b>, lalu kotak kuning “Taruh di sini” menyala di meja. Ketuk kotak itu untuk menaruh kartu. Ketuk kartu dua kali tetap bisa.</p><div class="jlrow pxs"><div class="jlnm"><b>Kotak “Taruh di sini”</b><small>Hanya di HP ini dan akunmu. Pemain lain belum melihatnya.</small></div><button type="button" class="jlsw${on()?' on':''}" role="switch" aria-checked="${on()}" aria-label="Kotak Taruh di sini" data-tr></button></div><div class="dvc"><div class="ops" style="margin-top:0"><button class="pri" data-go>▶ Coba di Main bebas</button></div><small style="margin-top:8px">Selama menyala, kotak muncul di semua mode, kecuali tutorial.</small></div>`};draw();
+ const set=v=>{try{v?localStorage.setItem('hpo-taruh','1'):localStorage.removeItem('hpo-taruh')}catch(e){}};
+ b.onclick=e=>{if(e.target.closest('[data-tr]')){set(!on());draw()}else if(e.target.closest('[data-go]')){set(true);location.hash='lawan-bot'}}}
+
+const PG={taruh:['#dvTaruh',taruh],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}

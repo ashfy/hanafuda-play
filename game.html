@@ -196,6 +196,10 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 .card img{image-rendering:auto}.card .fback{position:absolute;inset:0;transform:scaleX(-1);pointer-events:none}.card .fback img{width:100%;height:100%;object-fit:cover;border-radius:5px}
 .card.match{box-shadow:0 0 0 3px #ffd21f,0 0 10px #ffd21f80}
 .card.land{position:absolute;left:24%;top:18%;z-index:2;box-shadow:0 0 0 2px var(--hi),0 8px 16px #0007}
+/* "Taruh di sini" (TARUH): the free spot that takes a hand card without a match */
+.lay{width:var(--cw);aspect-ratio:976/1600;flex:none;display:grid;place-items:center;padding:0;border:2px dashed #ffd21f;border-radius:8px;background:#ffd21f26;color:#fff;font:800 calc(var(--cw)*.28)/1.25 "Zen Kaku Gothic New",system-ui,sans-serif;text-align:center;text-shadow:0 1px 2px #000a;cursor:pointer;position:relative;touch-action:manipulation}
+.lay::after{content:'';position:absolute;inset:-3px;border-radius:8px;box-shadow:0 0 14px 2px #ffd21fd0;animation:blink .9s ease-in-out infinite alternate;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.lay::after{opacity:1}}
 @keyframes pulse{to{box-shadow:0 0 0 3px var(--hi),0 0 6px var(--hi)}}
 #msg{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .sc div.turn{box-shadow:0 0 0 2px var(--gold),0 0 12px #e9b84c55}
@@ -1044,6 +1048,14 @@ function avUpd(){const g=G;if(!g)return;[['#scM',0],['#scO',1]].forEach(([q,p])=
 async function oppPhoto(g,v){if(v.bot||g.oppAv!==undefined||(g.oppAvN||0)>2)return;g.oppAv=null;g.oppAvN=(g.oppAvN||0)+1;
  try{const sb=await HPO_ON.client(),{data,error}=await sb.from('rooms').select('host,guest').eq('id',g.room).maybeSingle();if(error)throw error;const id=data&&(v.host?data.guest:data.host);if(!id)throw 0;
   const r=await sb.rpc('profile_get',{p_uid:id});if(r.error)throw r.error;g.oppId2=id;g.oppAv=HPO_ON.avShow(r.data&&r.data.avatar);if(g===G)avUpd()}catch(e){g.oppAv=undefined}}
+/* Trial, admins only (Developer → Taruh kartu, #taruh; localStorage hpo-taruh): a hand card without a match lights up a
+   "Taruh di sini" box on the table; tapping it plays the card, exactly like the second tap on the hand card.
+   Release to everyone: make TARUH return true. Never in the tutorials (they lock taps themselves). */
+const TARUH=()=>{try{return localStorage.getItem('hpo-taruh')==='1'&&!!window.HPO_THEME&&HPO_THEME.isAdmin()}catch(e){return false}};
+const canLay=g=>!!g&&!g.tut&&!!g.sel&&g.turn===0&&!busy&&!g.choose&&!g.field.some(x=>x.m===g.sel.m)&&TARUH();
+function layBox(g){if(!canLay(g))return;const T=document.querySelector('#game .table'),h=T.offsetHeight,b=document.createElement('button');b.type='button';b.className='lay';b.dataset.lay='1';b.textContent='Taruh di sini';$('#field').appendChild(b);
+ /* full rows: a new row would push the hand down under the player's finger, so use the free spot under the deck */
+ if(T.offsetHeight>h)$('#deck').appendChild(b)}
 function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
  $('#rd').textContent=g.tut?chL('Ronde 2/2','Round 2/2'):(g.round?`${g.round}月 · ${MON[(g.round-1)%12]} · ${g.rounds?g.round+'/'+g.rounds:'ronde '+g.round}`:'')+(g.online&&g.view&&g.view.arena&&g.view.arena.mode==='emperor'&&g.round?` · 皇 Stop (−${empCut(g.koi[0]+g.koi[1])})`.replace('(−0)','(0)'):'')+(uj?' · UJI artwork lawan':'');
  const e2=isE2(g),shu=p=>g.online&&g.view&&g.view.nin?`<span class="shu" role="img" aria-label="${chL('Sisa shuriken','Shuriken left')}: ${g.view.nin.left[p]}">${[0,1,2].map(i=>`<svg viewBox="0 0 24 24" class="${i<g.view.nin.left[p]?'':'x'}"><path fill-rule="evenodd" d="M12 .5 15.4 8.6 23.5 12 15.4 15.4 12 23.5 8.6 15.4 .5 12 8.6 8.6ZM12 10.3a1.7 1.7 0 1 0 0 3.4 1.7 1.7 0 0 0 0-3.4Z"/></svg>`).join('')}</span>`:'',tag=p=>`${g.dealer===p&&!g.oyaHide?' <i class="oya">親</i>':''}${g.koi[p]?` <em data-koi="${p}" role="button">Koi ×${g.koi[p]}${e2?` · ${score(g.cap[p])*(g.koi[p]+1)*(g.koi[1-p]?2:1)} poin`:''}</em>`:''}`;
@@ -1057,7 +1069,7 @@ function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
  const hm=g.choose?g.choose.m:g.sel?g.sel.m:-1,lt=g.land?g.land.on:[];
  const btn=(c,z,cls)=>`<button class="card${cls}" data-z="${z}" data-id="${c.id}" data-k="${c.id}" aria-label="${z==='h'&&g.hideHand?'Kartu tertutup':label(c)}">${z==='h'&&g.hideHand?BACK:art(c)}</button>`;
  $('#field').innerHTML=g.field.map(c=>`<div class="slot">${btn(c,'f',(c.m===hm||lt.includes(c)?' match':''))}${g.land&&lt[0]===c?btn(g.land.c,'l',' land'):''}</div>`).join('')+(g.land&&!lt.length?'':'');
- $('#deck').innerHTML=`<div class="pile" id="pile">${g.deck.length?BACK:''}<span>${g.deck.length}</span></div>${g.drawn?btn(g.drawn,'d',' sel'):''}`;
+ $('#deck').innerHTML=`<div class="pile" id="pile">${g.deck.length?BACK:''}<span>${g.deck.length}</span></div>${g.drawn?btn(g.drawn,'d',' sel'):''}`;layBox(g);
  const my=g.turn===0&&!busy;
  const H=g.hands[0],n=H.length,hw=Math.min(92,Math.max(62,innerWidth*.21)),W=Math.min(innerWidth,560)-48,step=n>1?Math.min(hw+6,(W-hw)/(n-1)):0,mid=(n-1)/2;
  $('#hand').innerHTML=H.map((c,i)=>{const d=i-mid,sel=g.sel===c||!!(g.lift&&g.lift.has(c.id)),tf=sel?'translateY(-22px)':`rotate(${(d*3).toFixed(1)}deg) translateY(${(d*d*1.4).toFixed(1)}px)`;
@@ -1124,13 +1136,13 @@ function show(){const prev=new Map(),pz=new Map();document.querySelectorAll('[da
 
 function onHand(c){const g=G;if(busy||g.turn!==0||g.choose)return;if(g.tut&&!g.tut.okHand(c))return g.tut.nope(c);const ms=g.field.filter(x=>x.m===c.m);
  if(g.sel===c){if(ms.length===2){setMsg('Ada dua pasangan — ketuk kartu meja yang ingin kamu ambil.');return}return playAct(c,null)}
- g.sel=c;setMsg(ms.length===0?'Tidak ada pasangan. Ketuk lagi untuk menaruhnya di meja.':ms.length===2?'Dua kartu cocok — ketuk kartu meja yang ingin kamu ambil.':ms.length===3?'Tiga kartu sebulan! Ketuk lagi untuk mengambil semuanya.':'Ketuk lagi, atau ketuk kartu meja ber-border kuning, untuk mengambil.');show();if(g.tut)g.tut.at('sel',0)}
+ g.sel=c;setMsg(ms.length===0?canLay(g)?'Tidak ada pasangan. Ketuk kotak “Taruh di sini” di meja.':'Tidak ada pasangan. Ketuk lagi untuk menaruhnya di meja.':ms.length===2?'Dua kartu cocok — ketuk kartu meja yang ingin kamu ambil.':ms.length===3?'Tiga kartu sebulan! Ketuk lagi untuk mengambil semuanya.':'Ketuk lagi, atau ketuk kartu meja ber-border kuning, untuk mengambil.');show();if(g.tut)g.tut.at('sel',0)}
 function onField(c){const g=G;if(g.choose){if(c.m===g.choose.m){const r=g.choose.r;g.choose=null;r(c)}return}
  if(busy||g.turn!==0||!g.sel||c.m!==g.sel.m)return;if(g.tut&&!g.tut.okField(c))return g.tut.nope(c);playAct(g.sel,c)}
 document.addEventListener('click',e=>{if(!G||!$('#modal').hidden)return;const k=e.target.closest('[data-koi]');if(k){showKoi(+k.dataset.koi);return}const cp=e.target.closest('[data-cap]');if(cp)showPile(+cp.dataset.cap)});
 document.addEventListener('pointerdown',()=>{if(G&&G.hideHand)G.fast=true});
 function unsel(){const g=G;if(!g||!g.sel||busy||g.choose||g.tut&&!g.tut.free)return;g.sel=null;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show()}
-document.addEventListener('click',e=>{if(!G||!$('#modal').hidden||!$('#kbar').hidden)return;const b=e.target.closest('.card');
+document.addEventListener('click',e=>{if(!G||!$('#modal').hidden||!$('#kbar').hidden)return;if(e.target.closest('[data-lay]')){if(canLay(G))onHand(G.sel);return}const b=e.target.closest('.card');
  if(!b||b.dataset.z==='d'||b.dataset.z==='l'||(b.dataset.z==='f'&&!G.choose&&G.sel&&DECK[+b.dataset.id].m!==G.sel.m)){if(!e.target.closest('header,[data-cap],[data-koi]'))unsel();return}const c=DECK[+b.dataset.id];if(b.dataset.z==='h')onHand(c);else if(b.dataset.z==='f')onField(c)});
 $('#ladder').onclick=e=>{const b=e.target.closest('.dj');if(b&&!b.disabled){if(b.hasAttribute('data-kai'))openKaisar();else openDojo(+b.dataset.l)}};
 $('#bFree').onclick=openFree;$('#bSite').onclick=e=>{e.preventDefault();toMenu()};$('#bRules').onclick=showHelp;$('#bHelp').onclick=showHelp;$('#bSet').onclick=openSet;applySet();
