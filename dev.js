@@ -1,5 +1,5 @@
 /* Hanafuda Play — halaman Developer: Perlu dicek (#cek), Catatan error (#galat), Pengumuman (#umumkan),
-   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru). Semua data dari rpc dev_* / announce_admin, yang
+   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru), Blog (#blogdev, editornya di blogedit.js). Semua data dari rpc dev_* / announce_admin, yang
    memeriksa shop_admins lagi di server (supabase/migrations/20261223a_menu_developer.sql). */
 (function(){
 const ON=()=>window.HPO_ON,TH=()=>window.HPO_THEME,$=s=>document.querySelector(s);
@@ -108,7 +108,11 @@ function detail(b,uid){scrollTo(0,0);return load(b,async()=>{const p=await rpc('
 function baru(b){b.innerHTML=`<p>Game dibuka seperti di HP pemain baru. <b>Progres, setelan, dan akunmu tidak disentuh.</b> Selesai? Ketuk <b>Keluar</b> di bawah layar, atau tutup app.</p><p class="small">Login Google, online, Ranked, dan Arena dimatikan selama mencoba. Statistik tidak dicatat.</p>${HPO_SIM.seeds.map(s=>`<button class="dvp" data-s="${s[0]}"><div><b>${s[1]}</b><small>${s[2]}</small></div><span aria-hidden="true">›</span></button>`).join('')}`;
  b.onclick=async e=>{const t=e.target.closest('[data-s]');if(!t)return;t.disabled=true;try{await ON().push()}catch(x){}HPO_SIM.enter(t.dataset.s)}}
 
-const PG={cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru]};
+/* ---------- 6. Blog ---------- */
+const js=u=>new Promise((r,x)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>{s.remove();x(new Error('editor tidak termuat, cek koneksi'))};document.head.appendChild(s)});
+function blog(b){return load(b,async()=>{if(!window.HPO_BLOG)await js('blogmd.js');if(!window.HPO_BLOGED)await js('blogedit.js');await HPO_BLOGED(b,{rpc,sure,fail,load,at})})}
+
+const PG={cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}
