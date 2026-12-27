@@ -16,6 +16,12 @@ const EMPTY={id:null,si:'',se:'',ti:'',te:'',di:'',de:'',bi:'',be:'',cover:'',li
 const same=(a,b)=>KEYS.every(k=>(a[k]||'')===(b[k]||''));
 const readL=()=>{try{return JSON.parse(localStorage.getItem(LS))}catch(e){return null}},writeL=v=>{try{v?localStorage.setItem(LS,JSON.stringify(v)):localStorage.removeItem(LS)}catch(e){}};
 
+/* Kembali (geser di iPhone, tombol Android, tautan ← di atas) dari editor = ke daftar artikel, bukan keluar halaman.
+   Editor punya langkah riwayat sendiri dengan alamat yang sama; LEAVE = fungsi kembali ke daftar selama editor terbuka. */
+let LEAVE=null,BT=null;const inEd=()=>!!(history.state&&history.state.bged),bk=()=>document.querySelector('[data-view="blogdev"] a.back');
+addEventListener('popstate',()=>{if(LEAVE)LEAVE()});
+document.addEventListener('click',e=>{if(LEAVE&&e.target.closest('[data-view="blogdev"] a.back')){e.preventDefault();LEAVE();if(inEd())history.back()}},true);
+
 window.HPO_BLOGED=function(b,H){
  const{rpc,sure,fail,load,at}=H;let L=[],x=null,base=null,tab='id',msg='',bad=0,tmr=0;
  const call=async(act,p)=>{const r=await rpc('blog_admin',{p_act:act,p:p||{}});L=r.list;return r};
@@ -23,7 +29,7 @@ window.HPO_BLOGED=function(b,H){
  const keep=()=>{clearTimeout(tmr);tmr=setTimeout(()=>writeL(dirty()?{x,upd:base.upd,t:Date.now()}:null),400)};
 
  /* ---- daftar ---- */
- function list(){x=null;const loc=readL(),mine=loc&&loc.x;
+ function list(){x=null;LEAVE=null;if(BT!=null&&bk())bk().textContent=BT;BT=null;const loc=readL(),mine=loc&&loc.x;
   b.innerHTML=`<p class="small">Artikel muncul di <a href="/blog/" target="_blank" rel="noopener">hanafudaplay.com/blog</a> dan bisa ditemukan Google. Setelah diterbitkan, halamannya siap dalam 15 menit sampai 1 jam.</p>
   <div class="pxbt"><button data-b="new">+ Artikel baru</button></div>${msg?`<p class="small${bad?' err':''}" role="status">${esc(msg)}</p>`:''}
   ${mine&&!mine.id?`<div class="dvc"><b>✏️ ${esc(mine.ti||'Tanpa judul')}</b><small>Belum disimpan, hanya ada di perangkat ini · ${at(loc.t)}</small><div class="ops"><button class="pri" data-b="cont">Lanjutkan</button><button data-b="drop">Buang</button></div></div>`:''}
@@ -34,7 +40,9 @@ window.HPO_BLOGED=function(b,H){
   const s=b.querySelector(`[data-st="${a.id}"]`);if(s)s.textContent=(ok?'🟢 Tampil di situs':old?'⏳ Tampil, perubahan terbaru sedang dibuat':'⏳ Diterbitkan, halamannya sedang dibuat')+(a.te?'':' · tanpa versi Inggris')})}
 
  /* ---- editor ---- */
- function edit(a,t,note){base={...EMPTY,...a};x={...base};tab=t||'id';const loc=readL();msg=note||'';
+ const toList=()=>{list();if(inEd())history.back()};
+ const leave=()=>{clearTimeout(tmr);if(dirty()){writeL({x,upd:base.upd,t:Date.now()});msg='Perubahan belum disimpan ke server, tapi aman di perangkat ini.'}list()};
+ function edit(a,t,note){if(!inEd())history.pushState({bged:1},'');if(!LEAVE&&bk()){BT=bk().textContent;bk().textContent='← Daftar artikel'}LEAVE=leave;base={...EMPTY,...a};x={...base};tab=t||'id';const loc=readL();msg=note||'';
   if(loc&&loc.x&&(loc.x.id||null)===(base.id||null)&&!same(loc.x,base)){x={...x,...Object.fromEntries(KEYS.map(k=>[k,loc.x[k]||'']))};msg='Tulisanmu yang belum disimpan dikembalikan.'+(base.upd&&loc.upd!==base.upd?' Perhatian: artikel ini sempat disimpan dari tempat lain sesudahnya.':'')}
   draw();scrollTo(0,0)}
  function draw(){const en=tab==='en',pv=tab==='pi'||tab==='pe',k=en?'e':'i';
@@ -95,7 +103,7 @@ window.HPO_BLOGED=function(b,H){
   const k=t.dataset.b,c=t.closest('.dvc'),a=c&&L.find(y=>y.id===+c.dataset.i);if(!k)return;
   if(k==='new'){const l=readL();if(l&&l.x&&!l.x.id&&!sure(t,'Buang tulisan yang belum disimpan?'))return;if(l&&l.x&&!l.x.id)writeL(null);return edit(EMPTY)}
   if(k==='cont')return edit(EMPTY);if(k==='edit')return edit(a);if(k==='read')return edit(a,'pi');
-  if(k==='back'){clearTimeout(tmr);if(dirty()){writeL({x,upd:base.upd,t:Date.now()});msg='Perubahan belum disimpan ke server, tapi aman di perangkat ini.'}return list()}
+  if(k==='back'){leave();if(inEd())history.back();return}
   if(k==='drop'){if(!sure(t,'Yakin buang?'))return;writeL(null);return list()}
   if(k==='cvk'){const v=await pick(5,/^cards:/.test(x.cover)?B.cards(x.cover):[],'Pilih sampai 5 kartu untuk sampul');if(v){x.cover=v.length?'cards:'+v.join(','):'';keep();draw()}return}
   if(k==='cvg'){t.disabled=true;say('Mengunggah foto…');try{const u=await photo();if(u){x.cover=u;keep();msg='✓ Sampul diganti. Jangan lupa simpan.';draw()}else say('')}catch(y){say('Gagal: '+y.message,1)}t.disabled=false;return}
@@ -105,7 +113,7 @@ window.HPO_BLOGED=function(b,H){
    if(k==='del'||k==='off'){await call(k,{id:a.id});const l=readL();if(k==='del'&&l&&l.x&&l.x.id===a.id)writeL(null);msg=k==='del'?'✓ Dihapus.':'✓ Ditarik. Halamannya hilang dari situs dalam 15 menit sampai 1 jam.';return list()}
    if(k==='pub'){const l=readL();if(l&&l.x&&l.x.id===a.id){edit(a,'id');msg='Ada perubahan yang belum disimpan. Periksa dulu, lalu terbitkan dari sini.';return draw()}await call('save',{...a,live:true});msg='✓ Diterbitkan. Halamannya siap dalam 15 menit sampai 1 jam.';return list()}
    if(k==='save0'||k==='save1'){clearTimeout(tmr);x.si=slugify(x.si||x.ti);x.se=slugify(x.se||x.te);const was=base.live,r=await call('save',{...x,live:k==='save1'});writeL(null);
-    if(k==='save1'){msg=was?'✓ Tersimpan. Situs ikut berubah dalam 15 menit sampai 1 jam.':'✓ Diterbitkan. Halamannya siap dalam 15 menit sampai 1 jam.';return list()}
+    if(k==='save1'){msg=was?'✓ Tersimpan. Situs ikut berubah dalam 15 menit sampai 1 jam.':'✓ Diterbitkan. Halamannya siap dalam 15 menit sampai 1 jam.';return toList()}
     edit(L.find(y=>y.id===r.id),tab,'✓ Draf tersimpan. Belum tampil di situs.')}
   }catch(y){if(c)fail(t,y);else{writeL({x,upd:base.upd,t:Date.now()});msg='Gagal: '+(y.message||y);bad=1;draw()}}};
  return load(b,async()=>{await call('list');list()})};
