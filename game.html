@@ -1600,7 +1600,7 @@ function tutOff(){if(window.HPO_T3)HPO_T3.off();const a=$('#tspot'),b=$('#tcoach
 function startTutor(){RU=null;tutOff();SND.bgm(true);track('tutorial_start',{mode:'live'});setBack();
  G={tb:null,ai:{s:'Sensei Tutor',short:'Sensei Tutor',n:'Tutorial',d:0,koi:0},lvl:-2,mj:0,rounds:1,round:0,coins:[30,30],start:30,dealer:0,lostRound:false,tut:makeTut()};
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);nextRound()}
-/* new tutorial, 4 rounds (tutor3.js, loaded only when opened): Developer → Tutorial baru, or the unlisted link #latihan */
+/* new tutorial, 5 rounds (tutor3.js, loaded only when opened): Developer → Tutorial baru, or the unlisted link #latihan */
 async function startTutor3(){RU=null;tutOff();const g0=GEN;
  if(!window.HPO_T3)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tutor3.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('tutor3.js'))};document.head.appendChild(s)})}catch(e){if(g0===GEN)EMB?toMenu():goHome();return}
  if(g0!==GEN||ENTRY!=='tutorbaru')return;SND.bgm(true);setBack();if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);
