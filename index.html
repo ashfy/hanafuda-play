@@ -843,7 +843,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <p class="lead">Hanya terlihat di akunmu. Tempat mencoba fitur yang belum rilis.</p>
     <a class="anlink" href="#cek"><b>🔔 Perlu dicek</b><em class="dvn" data-dbdg hidden></em><small>Laporan foto, laporan chat, dan order bermasalah</small><i>›</i></a>
     <a class="anlink" href="#pemainbaru"><b>🧪 Coba sebagai pemain baru</b><small>Tutorial, hadiah pertama, dan pop-up, tanpa menyentuh progresmu</small><i>›</i></a>
-    <a class="anlink" href="#tutorbaru"><b>🎓 Tutorial baru</b><small>Versi uji 3 ronde: coba, salin link untuk teman, lihat pemain berhenti di ronde berapa</small><i>›</i></a>
+    <a class="anlink" href="#tutorbaru"><b>🎓 Tutorial baru</b><small>Versi uji 4 ronde: coba, salin link untuk teman, lihat pemain berhenti di ronde berapa</small><i>›</i></a>
     <a class="anlink" href="#umumkan"><b>📣 Pengumuman</b><small>Pesan singkat di menu semua pemain, Indonesia & Inggris</small><i>›</i></a>
     <a class="anlink" href="#blogdev"><b>✍️ Blog</b><small>Tulis, baca draf, dan terbitkan artikel supaya ditemukan di Google</small><i>›</i></a>
     <a class="anlink" href="#cari"><b>🔎 Cari pemain</b><small>Profil, progres, riwayat duel, barang, dan perangkat satu pemain</small><i>›</i></a>
@@ -1116,7 +1116,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v230';/* naikkan bersama V di sw.js */
+ const VER='v231';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';

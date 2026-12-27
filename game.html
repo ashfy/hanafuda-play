@@ -887,7 +887,7 @@ async function askKoi0(g,tot){
   if(g!==G)return true;if(a!=='look')return a==='stop';
   const b=await koiBar(tot);if(g!==G)return true;if(b!=='back')return b==='stop'}}
 
-async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return tutEnd(w);busy=true;g.ended=true;g.sel=null;g.choose=null;show();let pts=0,pay=0,body='',notes=[],mults=[];
+async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tut.end?g.tut.end(w):tutEnd(w);busy=true;g.ended=true;g.sel=null;g.choose=null;show();let pts=0,pay=0,body='',notes=[],mults=[];
  const d0=g.dealer;let oya6=false;if(w===null&&RU&&RU.draw6){w=g.dealer;special='Seri — Oya dapat 6 poin';g.instCards=[];oya6=true}
  if(w!==null){
   if(special){pts=6;body=`<ul class="yl"><li><span>${special}</span><b>6 poin</b></li></ul>${cg(g.instCards||[],'big')}`}
@@ -1052,7 +1052,7 @@ function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
  const my=g.turn===0&&!busy;
  const H=g.hands[0],n=H.length,hw=Math.min(92,Math.max(62,innerWidth*.21)),W=Math.min(innerWidth,560)-48,step=n>1?Math.min(hw+6,(W-hw)/(n-1)):0,mid=(n-1)/2;
  $('#hand').innerHTML=H.map((c,i)=>{const d=i-mid,sel=g.sel===c||!!(g.lift&&g.lift.has(c.id)),tf=sel?'translateY(-22px)':`rotate(${(d*3).toFixed(1)}deg) translateY(${(d*d*1.4).toFixed(1)}px)`;
-  return btn(c,'h',(sel?' sel':'')+(my&&!sel&&!g.tut&&g.field.some(x=>x.m===c.m)?' hint':'')).replace('<button ',`<button style="margin-left:${i?(step-hw).toFixed(1):0}px;transform:${tf};z-index:${sel?20:i+1};position:relative" `)}).join('');
+  return btn(c,'h',(sel?' sel':'')+(my&&!sel&&(!g.tut||g.tut.free)&&g.field.some(x=>x.m===c.m)?' hint':'')).replace('<button ',`<button style="margin-left:${i?(step-hw).toFixed(1):0}px;transform:${tf};z-index:${sel?20:i+1};position:relative" `)}).join('');
  $('#msg').textContent=g.msg||'';if(g.tut)g.tut.paint()}
 
 /* FLIP: every card keeps its data-k; it slides from where it was to where it is now */
@@ -1120,7 +1120,7 @@ function onField(c){const g=G;if(g.choose){if(c.m===g.choose.m){const r=g.choose
  if(busy||g.turn!==0||!g.sel||c.m!==g.sel.m)return;if(g.tut&&!g.tut.okField(c))return g.tut.nope(c);playAct(g.sel,c)}
 document.addEventListener('click',e=>{if(!G||!$('#modal').hidden)return;const k=e.target.closest('[data-koi]');if(k){showKoi(+k.dataset.koi);return}const cp=e.target.closest('[data-cap]');if(cp)showPile(+cp.dataset.cap)});
 document.addEventListener('pointerdown',()=>{if(G&&G.hideHand)G.fast=true});
-function unsel(){const g=G;if(!g||!g.sel||busy||g.choose||g.tut)return;g.sel=null;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show()}
+function unsel(){const g=G;if(!g||!g.sel||busy||g.choose||g.tut&&!g.tut.free)return;g.sel=null;setMsg('Giliranmu — ketuk satu kartu di tanganmu.');show()}
 document.addEventListener('click',e=>{if(!G||!$('#modal').hidden||!$('#kbar').hidden)return;const b=e.target.closest('.card');
  if(!b||b.dataset.z==='d'||b.dataset.z==='l'||(b.dataset.z==='f'&&!G.choose&&G.sel&&DECK[+b.dataset.id].m!==G.sel.m)){if(!e.target.closest('header,[data-cap],[data-koi]'))unsel();return}const c=DECK[+b.dataset.id];if(b.dataset.z==='h')onHand(c);else if(b.dataset.z==='f')onField(c)});
 $('#ladder').onclick=e=>{const b=e.target.closest('.dj');if(b&&!b.disabled){if(b.hasAttribute('data-kai'))openKaisar();else openDojo(+b.dataset.l)}};
@@ -1600,12 +1600,12 @@ function tutOff(){if(window.HPO_T3)HPO_T3.off();const a=$('#tspot'),b=$('#tcoach
 function startTutor(){RU=null;tutOff();SND.bgm(true);track('tutorial_start',{mode:'live'});setBack();
  G={tb:null,ai:{s:'Sensei Tutor',short:'Sensei Tutor',n:'Tutorial',d:0,koi:0},lvl:-2,mj:0,rounds:1,round:0,coins:[30,30],start:30,dealer:0,lostRound:false,tut:makeTut()};
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);nextRound()}
-/* new tutorial, 3 rounds (tutor3.js, loaded only when opened): Developer → Tutorial baru, or the unlisted link #latihan */
+/* new tutorial, 4 rounds (tutor3.js, loaded only when opened): Developer → Tutorial baru, or the unlisted link #latihan */
 async function startTutor3(){RU=null;tutOff();const g0=GEN;
  if(!window.HPO_T3)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tutor3.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('tutor3.js'))};document.head.appendChild(s)})}catch(e){if(g0===GEN)EMB?toMenu():goHome();return}
  if(g0!==GEN||ENTRY!=='tutorbaru')return;SND.bgm(true);setBack();if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);
- HPO_T3.start({get G(){return G},set G(v){G=v},get busy(){return busy},set busy(v){busy=v},EMB,DECK,SRC,SND,story,save,dojoDone,track,wait,show,resolve,banner,modal,askChoose,askKoi0,yaku,score,worth,val,formers,ycards,helpBox,aiMove,toMenu,goHome,openDojo,curDojo,
+ HPO_T3.start({get G(){return G},set G(v){G=v},get busy(){return busy},set busy(v){busy=v},EMB,DECK,SRC,SND,story,save,dojoDone,track,wait,show,resolve,banner,modal,askChoose,askKoi0,yaku,score,worth,val,formers,ycards,helpBox,aiMove,toMenu,goHome,openDojo,curDojo,loop,oyaReady,oyaDraw,coinFly,shuffle,instant,DOJO,
   newG:tut=>({tb:null,ai:{s:'Sensei',short:'Sensei',n:'Tutorial',d:.45,koi:0},lvl:-2,mj:0,rounds:1,round:1,coins:[30,30],start:30,dealer:0,turn:0,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,hideHand:false,lift:null,reveal:false,msg:'',tut})})}
 async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow=null;show();const pay=score(g.cap[0]);
  await banner('勝',`Kamu menang ronde latihan · ${pay}文`,1200);if(g!==G)return;
