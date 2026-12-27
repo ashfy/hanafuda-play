@@ -1,6 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url><loc>https://hanafudaplay.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://hanafudaplay.com/blog/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://hanafudaplay.com/blog/cara-main-hanafuda-koi-koi/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/cara-main-hanafuda-koi-koi/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/how-to-play-hanafuda-koi-koi/"/></url>
+  <url><loc>https://hanafudaplay.com/blog/daftar-yaku-hanafuda/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/daftar-yaku-hanafuda/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/hanafuda-yaku-list/"/></url>
+  <url><loc>https://hanafudaplay.com/blog/arti-48-kartu-hanafuda/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/arti-48-kartu-hanafuda/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/hanafuda-card-meanings/"/></url>
+  <url><loc>https://hanafudaplay.com/blog/cara-menghitung-skor-koi-koi/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/cara-menghitung-skor-koi-koi/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/how-to-score-koi-koi/"/></url>
+  <url><loc>https://hanafudaplay.com/blog/en/</loc><lastmod>2026-12-27</lastmod></url>
+  <url><loc>https://hanafudaplay.com/blog/en/how-to-play-hanafuda-koi-koi/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/cara-main-hanafuda-koi-koi/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/how-to-play-hanafuda-koi-koi/"/></url>
+  <url><loc>https://hanafudaplay.com/blog/en/hanafuda-yaku-list/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/daftar-yaku-hanafuda/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/hanafuda-yaku-list/"/></url>
+  <url><loc>https://hanafudaplay.com/blog/en/hanafuda-card-meanings/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/arti-48-kartu-hanafuda/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/hanafuda-card-meanings/"/></url>
+  <url><loc>https://hanafudaplay.com/blog/en/how-to-score-koi-koi/</loc><lastmod>2026-12-27</lastmod><xhtml:link rel="alternate" hreflang="id" href="https://hanafudaplay.com/blog/cara-menghitung-skor-koi-koi/"/><xhtml:link rel="alternate" hreflang="en" href="https://hanafudaplay.com/blog/en/how-to-score-koi-koi/"/></url>
   <url><loc>https://hanafudaplay.com/terms.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
   <url><loc>https://hanafudaplay.com/privacy.html</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
 </urlset>
