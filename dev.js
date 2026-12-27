@@ -108,11 +108,18 @@ function detail(b,uid){scrollTo(0,0);return load(b,async()=>{const p=await rpc('
 function baru(b){b.innerHTML=`<p>Game dibuka seperti di HP pemain baru. <b>Progres, setelan, dan akunmu tidak disentuh.</b> Selesai? Ketuk <b>Keluar</b> di bawah layar, atau tutup app.</p><p class="small">Login Google, online, Ranked, dan Arena dimatikan selama mencoba. Statistik tidak dicatat.</p>${HPO_SIM.seeds.map(s=>`<button class="dvp" data-s="${s[0]}"><div><b>${s[1]}</b><small>${s[2]}</small></div><span aria-hidden="true">›</span></button>`).join('')}`;
  b.onclick=async e=>{const t=e.target.closest('[data-s]');if(!t)return;t.disabled=true;try{await ON().push()}catch(x){}HPO_SIM.enter(t.dataset.s)}}
 
-/* ---------- 6. Blog ---------- */
+/* ---------- 7. Blog ---------- */
 const js=u=>new Promise((r,x)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>{s.remove();x(new Error('editor tidak termuat, cek koneksi'))};document.head.appendChild(s)});
 function blog(b){return load(b,async()=>{if(!window.HPO_BLOG)await js('blogmd.js');if(!window.HPO_BLOGED)await js('blogedit.js');await HPO_BLOGED(b,{rpc,sure,fail,load,at})})}
 
-const PG={cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
+/* ---------- 6. Tutorial baru (tutor3.js) ---------- */
+const T3URL='https://hanafudaplay.com/#latihan';
+function tutorbaru(b){b.innerHTML=`<p>3 ronde lawan Sensei. <b>Pemain lain masih memakai tutorial lama.</b> Progres dan koleksimu tidak berubah.</p><div class="dvc"><div class="ops" style="margin-top:0"><a class="pri" href="#latihan">▶ Coba sekarang</a><button data-cp>Salin link untuk teman</button></div><small style="margin-top:8px">${T3URL}</small><small>Siapa pun yang punya link ini bisa mencoba, tanpa login. Link ini tidak ada di menu.</small></div><h3 class="sub">Berhenti di ronde berapa? (30 hari)</h3><div data-st></div>`;
+ b.onclick=async e=>{const t=e.target.closest('[data-cp]');if(!t)return;try{await navigator.clipboard.writeText(T3URL);t.textContent='Tersalin ✓'}catch(x){t.textContent='Gagal, salin link di bawah'}};
+ const s=b.querySelector('[data-st]');return load(s,async()=>{const r=await rpc('dev_tut3',{p_days:30}),W=['Ambil kartu','Buat yaku','Main sendiri'];
+  s.innerHTML=r.n?`<p><b>${N(r.done)} dari ${N(r.n)}</b> pemain sampai layar akhir.</p>`+r.r.map(x=>`<div class="dvrow"><span><b>Ronde ${x.r}</b> · ${W[x.r-1]}<small>${N(x.in)} masuk · ${N(x.ok)} tamat · ${N(x.skip)} lewati · ${N(x.help)} dibantu</small></span><span class="${x.stop?'lose':''}">${N(x.stop)} berhenti</span></div>`).join(''):'<p>Belum ada yang mencoba. Akunmu sendiri tidak dihitung.</p>'})}
+
+const PG={tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}

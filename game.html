@@ -433,7 +433,9 @@ function artOld(c){if(ART[c.id])return ART[c.id];const M=DEF[c.m];
 /* card back: the classic black one, or a motif won by beating a sensei (backs/N.webp) */
 const backSel=()=>{let n=0;try{n=+JSON.parse(localStorage.getItem('hpo-back'))||0}catch(e){}if(n<1||n>12)return 0;try{const st=JSON.parse(localStorage.getItem('kk-story'))||{};return((st.m||{})[n-1]||[])[3]>0?n:0}catch(e){return 0}};
 let BACK='';const setBack=()=>{const n=backSel();BACK=`<img src="${n?`backs/${n}.webp`:'cards/back.webp'}" alt="" draggable="false">`};setBack();
-const FACE=id=>window.HPO_THEME?HPO_THEME.face(id):`cards/${id}.webp`;
+/* the new tutorial (tutor3.js) always uses the classic cards: its rings mark the flower on that artwork */
+const KLS=()=>!!(G&&G.tut&&G.tut.classic);
+const FACE=id=>window.HPO_THEME&&!KLS()?HPO_THEME.face(id):`cards/${id}.webp`;
 /* test mode (theme.js uji): against the AI, a card wears its owner's art. The AI's cards (its hand, what it
    plays or draws, its captures) show artwork; yours and the untouched table cards stay classic. */
 const UJI=()=>!!(G&&!G.online&&window.HPO_THEME&&HPO_THEME.uji&&HPO_THEME.uji());
@@ -446,8 +448,8 @@ function trackOwn(g){if(!g.own||(g.hands[0].length===8&&g.hands[1].length===8&&!
    plain deck (theme or classic). Test mode (AI only) flips it: the AI wears every artwork, you stay classic. */
 const OWN=()=>!!(G&&window.HPO_THEME&&HPO_THEME.baseFace);
 const ownerOf=c=>G&&G.own?G.own[c.id]:undefined;
-const isArt=c=>{if(!OWN())return false;const o=ownerOf(c);return UJI()?o===1&&!/^cards\//.test(HPO_THEME.oppFace(c.id)):o===0?HPO_THEME.wears(c.id):o===1&&G.online&&HPO_THEME.hasOppOnline(c.id)};
-const faceOf=c=>{if(!OWN())return FACE(c.id);const o=ownerOf(c);if(UJI())return o===1?HPO_THEME.oppFace(c.id):`cards/${c.id}.webp`;return o===1?(G.online?HPO_THEME.oppOnline(c.id):HPO_THEME.baseFace(c.id)):FACE(c.id)};
+const isArt=c=>{if(!OWN()||KLS())return false;const o=ownerOf(c);return UJI()?o===1&&!/^cards\//.test(HPO_THEME.oppFace(c.id)):o===0?HPO_THEME.wears(c.id):o===1&&G.online&&HPO_THEME.hasOppOnline(c.id)};
+const faceOf=c=>{if(!OWN()||KLS())return FACE(c.id);const o=ownerOf(c);if(UJI())return o===1?HPO_THEME.oppFace(c.id):`cards/${c.id}.webp`;return o===1?(G.online?HPO_THEME.oppOnline(c.id):HPO_THEME.baseFace(c.id)):FACE(c.id)};
 function art(c){return `<img src="${faceOf(c)}" alt="" draggable="false" decoding="async">`}
 /* Preload every face of the current theme plus the chosen back, and keep them in an off-screen box so
    the browser keeps them decoded: the first deal then paints at once instead of popping in. Runs again
@@ -1125,10 +1127,10 @@ $('#ladder').onclick=e=>{const b=e.target.closest('.dj');if(b&&!b.disabled){if(b
 $('#bFree').onclick=openFree;$('#bSite').onclick=e=>{e.preventDefault();toMenu()};$('#bRules').onclick=showHelp;$('#bHelp').onclick=showHelp;$('#bSet').onclick=openSet;applySet();
 $('#bBack').onclick=async()=>{const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHTML,c:mo.onclick},on=G&&G.online&&G.view&&!['over','left','waiting'].includes(G.view.phase),rk=on&&G.view.ranked;
  const a=await modal(on?`<h2>Menyerah?</h2><p>${rk?'Kamu akan dihitung <b>kalah</b> dan ratingmu turun.':`Pertandingan selesai dan ${G.ai.s} dihitung menang.`}</p><div class="row"><button data-act="stay" class="pri">Lanjut main</button><button data-act="quit">Menyerah</button></div>`:`<h2>Keluar dari pertandingan?</h2><p>Pertandingan ini tidak akan disimpan.</p><div class="row"><button data-act="stay">Lanjut main</button><button data-act="quit" class="pri">Keluar</button></div>`,true);
- if(a==='quit'){if(on)track('online_quit',{kind:G.view.ranked?'ranked':G.view.arena?'arena':'teman',round:G.view.round||0,dur:Date.now()-(G.t0||Date.now())});else if(G&&!G.online&&!G.ended)track(G.tut?'tutorial_quit':'match_quit',{mode:G.lvl<0?'bebas':G.lvl===KAI?'kaisar':'story',dojo:G.lvl,round:G.round||0,dur:Date.now()-(G.t0||Date.now())});
- if(on){busy=true;sendAct({action:'leave'})}else if(G&&G.online){sendAct({action:'leave'});stopOnline();toMenu()}else if(EMB&&(ENTRY.startsWith('bebas')||ENTRY==='tutor')){tutOff();toMenu()}else{tutOff();goHome()}}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
+ if(a==='quit'){if(on)track('online_quit',{kind:G.view.ranked?'ranked':G.view.arena?'arena':'teman',round:G.view.round||0,dur:Date.now()-(G.t0||Date.now())});else if(G&&G.tut&&G.tut.quit)G.tut.quit();else if(G&&!G.online&&!G.ended)track(G.tut?'tutorial_quit':'match_quit',{mode:G.lvl<0?'bebas':G.lvl===KAI?'kaisar':'story',dojo:G.lvl,round:G.round||0,dur:Date.now()-(G.t0||Date.now())});
+ if(on){busy=true;sendAct({action:'leave'})}else if(G&&G.online){sendAct({action:'leave'});stopOnline();toMenu()}else if(EMB&&(ENTRY.startsWith('bebas')||ENTRY.startsWith('tutor'))){tutOff();toMenu()}else{tutOff();goHome()}}else if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}};
 /* ---------- online match (server is the referee; this only shows its views) ---------- */
-const playAct=(c,t)=>G&&G.online?onlinePlay(c,t):doTurn(0,c,t);
+const playAct=(c,t)=>G&&G.online?onlinePlay(c,t):G&&G.tut&&G.tut.play?G.tut.play(c,t):doTurn(0,c,t);
 function onlineErr(e){const m=(e&&e.message)||String(e);console.warn(m);const b=$('#banner');b.innerHTML=`<div><b>!</b><span>${m.replace(/[<>&]/g,'')}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on')}
 /* after my move the opponent's screen hears it straight away over the room channel (a broadcast is quicker than the database tick, which stays as the fallback) */
 function tickOut(g,seq){try{if(g&&g.chan&&seq)g.chan.send({type:'broadcast',event:'tick',payload:{s:seq}})}catch(e){}}
@@ -1522,7 +1524,7 @@ async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,wh
 /* inside the app, a match starts only once the app's loading screen is gone ('shown'); 4 s at most */
 let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
 addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.kk==='shown'&&window.__kkOpen)window.__kkOpen()});newGate();
-const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='tutor'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor,EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
+const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}if(h==='tutor'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor,EMB&&!window.__kkWarm?480:0);return}if(h==='tutorbaru'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(startTutor3,EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 /* ---------- tutorial: one guided round against Sensei Tutor, with a fixed deal ---------- */
@@ -1594,10 +1596,17 @@ function makeTut(){const T={n:[0,0],step:0,allow:null,cur:null,oi:0};
   return a==='stop'};
  addEventListener('resize',()=>T.place());addEventListener('scroll',()=>T.place(),true);
  return T}
-function tutOff(){const a=$('#tspot'),b=$('#tcoach');if(a)a.hidden=true;if(b)b.hidden=true}
+function tutOff(){if(window.HPO_T3)HPO_T3.off();const a=$('#tspot'),b=$('#tcoach');if(a)a.hidden=true;if(b)b.hidden=true}
 function startTutor(){RU=null;tutOff();SND.bgm(true);track('tutorial_start',{mode:'live'});setBack();
  G={tb:null,ai:{s:'Sensei Tutor',short:'Sensei Tutor',n:'Tutorial',d:0,koi:0},lvl:-2,mj:0,rounds:1,round:0,coins:[30,30],start:30,dealer:0,lostRound:false,tut:makeTut()};
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);nextRound()}
+/* new tutorial, 3 rounds (tutor3.js, loaded only when opened): Developer → Tutorial baru, or the unlisted link #latihan */
+async function startTutor3(){RU=null;tutOff();const g0=GEN;
+ if(!window.HPO_T3)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tutor3.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('tutor3.js'))};document.head.appendChild(s)})}catch(e){if(g0===GEN)EMB?toMenu():goHome();return}
+ if(g0!==GEN||ENTRY!=='tutorbaru')return;SND.bgm(true);setBack();if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);
+ $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);
+ HPO_T3.start({get G(){return G},set G(v){G=v},get busy(){return busy},set busy(v){busy=v},EMB,DECK,SRC,SND,story,save,dojoDone,track,wait,show,resolve,banner,modal,askChoose,askKoi0,yaku,score,worth,val,formers,ycards,helpBox,aiMove,toMenu,goHome,openDojo,curDojo,
+  newG:tut=>({tb:null,ai:{s:'Sensei',short:'Sensei',n:'Tutorial',d:.45,koi:0},lvl:-2,mj:0,rounds:1,round:1,coins:[30,30],start:30,dealer:0,turn:0,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,hideHand:false,lift:null,reveal:false,msg:'',tut})})}
 async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow=null;show();const pay=score(g.cap[0]);
  await banner('勝',`Kamu menang ronde latihan · ${pay}文`,1200);if(g!==G)return;
  await coinFly(1,0,pay,false,g.coins.slice());if(g!==G)return;g.coins=[g.coins[0]+pay,g.coins[1]-pay];show();await wait(300);if(g!==G)return;
