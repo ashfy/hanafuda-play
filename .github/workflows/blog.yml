@@ -1,0 +1,34 @@
+# Membuat halaman blog/ dan sitemap.xml dari artikel yang diterbitkan di Developer > Blog.
+name: Blog
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['blogmd.js', 'tools/blog-build.mjs', '.github/workflows/blog.yml']
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: blog
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/blog-build.mjs
+      - name: Simpan kalau ada perubahan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git add -A blog sitemap.xml
+          if git diff --cached --quiet; then echo "Tidak ada perubahan"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Blog: perbarui halaman artikel"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          # push dengan GITHUB_TOKEN tidak memicu GitHub Pages, jadi diminta langsung
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
