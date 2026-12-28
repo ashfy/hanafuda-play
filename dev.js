@@ -1,5 +1,5 @@
 /* Hanafuda Play — halaman Developer: Perlu dicek (#cek), Catatan error (#galat), Pengumuman (#umumkan),
-   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru), Blog (#blogdev, editornya di blogedit.js), Uji bayar QRIS (#ujibayar), Uji bayar dolar (#ujidolar). Semua data dari rpc dev_* / announce_admin, yang
+   Cari pemain (#cari), Reset progres (#resetprogres), Coba sebagai pemain baru (#pemainbaru), Blog (#blogdev, editornya di blogedit.js), Uji bayar QRIS (#ujibayar), Uji bayar dolar (#ujidolar). Semua data dari rpc dev_* / announce_admin, yang
    memeriksa shop_admins lagi di server (supabase/migrations/20261223a_menu_developer.sql). */
 (function(){
 const ON=()=>window.HPO_ON,TH=()=>window.HPO_THEME,$=s=>document.querySelector(s);
@@ -21,7 +21,7 @@ const css=document.createElement('style');css.textContent=`
 .dvav{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e9b84c;color:#2a1a08;display:grid;place-items:center;font-weight:800;font-size:20px}
 .dvf textarea{width:100%;min-height:76px;padding:10px;border-radius:10px;border:2px solid light-dark(#1c141026,#f3e9d826);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit;margin:4px 0 0}
 .ubs{width:100%;min-height:48px;margin:4px 0 12px;padding:0 10px;border-radius:12px;border:2px solid light-dark(#1c141026,#f3e9d826);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit}
-.anlink .dvn{background:#e5312f;color:#fff;font:800 13px/22px system-ui,sans-serif;min-width:22px;padding:0 6px;border-radius:11px;text-align:center;font-style:normal;margin:0;opacity:1}.anlink .dvn[hidden]{display:none}`;
+.dvg .dvn{background:#e5312f;color:#fff;font:800 13px/22px system-ui,sans-serif;min-width:22px;padding:0 6px;border-radius:11px;text-align:center;font-style:normal;margin:0;opacity:1}.dvg .dvn[hidden]{display:none}`;
 document.head.appendChild(css);
 const load=async(b,fn)=>{b.innerHTML='<p class="small">Memuat…</p>';try{await fn()}catch(e){b.innerHTML=`<p class="small err">Gagal memuat: ${esc(e.message||e)}</p>`}};
 /* tombol dua ketuk untuk langkah yang tidak bisa ditarik */
@@ -111,6 +111,34 @@ function detail(b,uid){scrollTo(0,0);return load(b,async()=>{const p=await rpc('
 function baru(b){b.innerHTML=`<p>Game dibuka seperti di HP pemain baru. <b>Progres, setelan, dan akunmu tidak disentuh.</b> Selesai? Ketuk <b>Keluar</b> di bawah layar, atau tutup app.</p><p class="small">Login Google, online, Ranked, dan Arena dimatikan selama mencoba. Statistik tidak dicatat.</p>${HPO_SIM.seeds.map(s=>`<button class="dvp" data-s="${s[0]}"><div><b>${s[1]}</b><small>${s[2]}</small></div><span aria-hidden="true">›</span></button>`).join('')}`;
  b.onclick=async e=>{const t=e.target.closest('[data-s]');if(!t)return;t.disabled=true;try{await ON().push()}catch(x){}HPO_SIM.enter(t.dataset.s)}}
 
+/* ---------- Reset progres (akun sendiri; 20261228e_reset_progres.sql) ----------
+   Setiap reset dicadangkan dulu di server (dev_backup). keys = isi cloud save; tanpa keys = tabel di server. */
+const TIER=t=>((window.ARENA&&ARENA.TIERS[t])||{n:'Kasu'}).n,ARM={ninja:'Ninja',samurai:'Samurai',emperor2:'Shogun',emperor:'Emperor',matsuri:'Matsuri'};
+const arS=L=>L&&L.length?L.map(a=>`${ARM[a.mode]||a.mode}: ${TIER(a.tier)}, ${a.wins} menang ${a.losses} kalah`).join(' · '):'';
+const sum=o=>Object.values(o||{}).reduce((a,x)=>a+(+x||0),0);
+const RK=[
+ ['story','📖','Story & Istana Kaisar',['kk-story','kk-prog','hpo-back'],'Dojo, kartu Ukiyo-e, dan motif belakang mulai dari nol',d=>{const s=d['kk-story'];if(!s)return'';const n=Object.values(s.m||{}).filter(x=>x[3]>0).length,k=(s.k||[]).filter(x=>x>0).length;return `${n}/12 dojo · ${new Set(s.cards||[]).size}/48 kartu · Istana ${k}/7`}],
+ ['ranked','🏅','Ranked',null,'Rating kembali ke 1000 dan 5 laga penempatan diulang',d=>d?`Rating ${d.rating} · ${d.wins} menang ${d.losses} kalah`:''],
+ ['arena','🏟️','Seasonal Arena',null,'Tangga musim bulan ini kembali ke Kasu',arS],
+ ['uji','⚔️','Arena uji',null,'Semua tangga uji developer kembali ke Kasu',arS],
+ ['tutorial','🎓','Tutorial',['hpo-tut','hpo-tut-skip'],'Dianggap belum pernah tamat. Ajakan di menu muncul lagi kalau Story juga kosong',d=>d['hpo-tut']?'Sudah tamat':''],
+ ['stats','📈','Statistik & yaku',['kk-stats','kk-yaku'],'Hitungan menang, kalah, dan yaku',d=>{const s=d['kk-stats'];return s||d['kk-yaku']?`${(s||{}).w||0} menang ${(s||{}).l||0} kalah · ${sum(d['kk-yaku'])} yaku`:''}],
+ ['teman','🤝','Rekor lawan teman',['hpo-h2h'],'Angka menang – kalah di daftar teman',d=>{const n=Object.keys(d['hpo-h2h']||{}).length;return n?`${n} teman`:''}]];
+const lsGet=ks=>{const o={};ks.forEach(k=>{try{const v=JSON.parse(localStorage.getItem(k));if(v!=null)o[k]=v}catch(e){}});return o};
+/* ambil dulu progres terbaru dari cloud, supaya cadangannya lengkap */
+const fresh=async()=>{await ON().pull();const s=ON().sync();if(s.state==='err')throw new Error(s.err||'cloud save tidak terbaca')};
+function resetp(b,msg){return load(b,async()=>{await fresh();const R=await rpc('dev_resets').catch(e=>{throw/dev_resets/.test(e.message)?new Error('SQL Reset progres belum dijalankan di Supabase.'):e}),now=k=>k[3]?lsGet(k[3]):R[k[0]],K=id=>RK.find(k=>k[0]===id);
+ b.innerHTML=`<p>Hanya untuk <b>akunmu sendiri</b>. Skin dan tema tidak ikut terhapus. Setiap reset dicadangkan dulu dan bisa dikembalikan.</p>${msg?`<p role="status"><b>${esc(msg)}</b></p>`:''}`+
+ RK.map(k=>{const t=k[5](now(k));return `<div class="dvc"><b>${k[1]} ${k[2]}</b><small>${k[4]}</small><small><b>Sekarang:</b> ${esc(t||'kosong')}</small><div class="ops"><button data-r="${k[0]}"${t?'':' disabled'}>Reset</button></div></div>`}).join('')+
+ (R.backups.length?`<h3 class="sub">Cadangan</h3>${R.backups.map(c=>{const k=K(c.kind);return `<div class="dvc"><b>${k[1]} ${k[2]}</b><small>${at(c.at)} · ${esc(k[5](c.data)||'kosong')}</small><div class="ops"><button data-c="${c.id}">Kembalikan</button></div></div>`}).join('')}`:'');
+ b.onclick=async e=>{const t=e.target.closest('button');if(!t||t.disabled)return;const c=t.dataset.c&&R.backups.find(x=>x.id===+t.dataset.c),k=K(c?c.kind:t.dataset.r);if(!k)return;
+  if(!sure(t,c?`Yakin? ${k[2]} sekarang akan diganti`:`Yakin reset ${k[2]}?`))return;b.querySelectorAll('button').forEach(x=>x.disabled=true);t.textContent='Memproses…';
+  try{if(k[3])await fresh();const d=k[3]?lsGet(k[3]):null;
+   if(c)await rpc('dev_restore',{p_id:c.id,p_data:d});else await rpc('dev_reset',{p_kind:k[0],p_data:d});
+   if(k[3])await ON().reset(k[3],c?c.data:null);
+   await resetp(b,c?`${k[2]} dikembalikan.`:`${k[2]} sudah direset.`);scrollTo(0,0)}
+  catch(x){b.querySelectorAll('button').forEach(y=>y.disabled=false);delete t.dataset.sure;fail(t,x)}}})}
+
 /* ---------- 7. Blog ---------- */
 const js=u=>new Promise((r,x)=>{const s=document.createElement('script');s.src=u;s.onload=r;s.onerror=()=>{s.remove();x(new Error('editor tidak termuat, cek koneksi'))};document.head.appendChild(s)});
 function blog(b){return load(b,async()=>{if(!window.HPO_BLOG)await js('blogmd.js');if(!window.HPO_BLOGED)await js('blogedit.js');await HPO_BLOGED(b,{rpc,sure,fail,load,at})})}
@@ -156,7 +184,7 @@ function ujidolar(b){const T=TH(),P=window.HPO_PAY,open=T.usdOpen();
 /* tombol Kembali di browser bisa menampilkan halaman lama dari memori: gambar ulang supaya tombol dan status benar */
 addEventListener('pageshow',e=>{if(e.persisted&&location.hash==='#ujidolar')page('ujidolar')});
 
-const PG={ujibayar:['#dvBayar',ujibayar],ujidolar:['#dvDolar',ujidolar],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
+const PG={resetprogres:['#dvReset',resetp],ujibayar:['#dvBayar',ujibayar],ujidolar:['#dvDolar',ujidolar],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}

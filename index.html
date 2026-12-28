@@ -303,6 +303,8 @@ a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .dots{display:flex;gap:6px;margin:0 0 14px}.dots span{flex:1;height:6px;border-radius:3px;background:light-dark(#1c141020,#f3e9d820)}.dots span.on{background:var(--seal)}
 .big-num{font:800 56px/1 "Shippori Mincho B1",serif;color:var(--seal)}
 h3.sub{font-size:24px;margin:34px 0 12px}
+.dvmenu h3{font-size:14px;font-weight:800;letter-spacing:.04em;opacity:.75;margin:26px 4px 8px}.dvg{border-radius:14px;overflow:hidden;background:light-dark(#1c14100d,#f3e9d814);border:2px solid light-dark(#1c14101f,#f3e9d826)}
+.dvg a{display:flex;align-items:center;gap:12px;min-height:60px;padding:9px 14px;color:inherit;text-decoration:none}.dvg a+a{border-top:1px solid light-dark(#1c14101f,#f3e9d826)}.dvg a:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}.dvg span{flex:none;width:26px;text-align:center;font-size:21px}.dvg div{flex:1;min-width:0}.dvg b,.dvg small{display:block}.dvg b{font-size:16.5px}.dvg small{opacity:.75;font-size:13.5px;line-height:1.35}.dvg i{font-style:normal;font-size:24px;opacity:.6}
 .anlink{display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap;padding:14px 16px;margin:6px 0 4px;border-radius:14px;background:light-dark(#1c14100d,#f3e9d814);border:2px solid light-dark(#1c14101f,#f3e9d826);color:inherit;text-decoration:none}.anlink b{font-size:17px}.anlink small{flex:1 1 100%;opacity:.75;order:3}.anlink i{margin-left:auto;font-style:normal;font-size:24px;opacity:.6}
 .ants{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin:8px 0 12px}.ant{padding:12px;border-radius:12px;background:light-dark(#1c14100b,#f3e9d812);display:flex;flex-direction:column;gap:2px}.ant b{font-size:24px;line-height:1.1}.ant span{font-size:13px;font-weight:700}.ant small{font-size:12px;opacity:.7}
 .anl{margin:6px 0 10px}.anl svg{width:100%;height:auto;display:block;overflow:visible}.anax{stroke:currentColor;opacity:.25}.anax.dash{stroke-dasharray:3 4;opacity:.18}.antx{font:600 9px system-ui,sans-serif;fill:currentColor;opacity:.6}.anl figcaption{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;margin-top:4px}.anl figcaption i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -841,22 +843,40 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="back" href="#profil">← Profil</a>
     <h2>Developer</h2>
     <p class="lead">Hanya terlihat di akunmu. Tempat mencoba fitur yang belum rilis.</p>
-    <a class="anlink" href="#cek"><b>🔔 Perlu dicek</b><em class="dvn" data-dbdg hidden></em><small>Laporan foto, laporan chat, dan order bermasalah</small><i>›</i></a>
-    <a class="anlink" href="#pemainbaru"><b>🧪 Coba sebagai pemain baru</b><small>Tutorial, hadiah pertama, dan pop-up, tanpa menyentuh progresmu</small><i>›</i></a>
-    <a class="anlink" href="#tutorbaru"><b>🎓 Tutorial baru</b><small>Tutorial 2 ronde sudah dipakai semua pemain. Coba tanpa mengubah progres. Versi 5 ronde juga masih ada</small><i>›</i></a>
-    <a class="anlink" href="#umumkan"><b>📣 Pengumuman</b><small>Pesan singkat di menu semua pemain, Indonesia & Inggris</small><i>›</i></a>
-    <a class="anlink" href="#blogdev"><b>✍️ Blog</b><small>Tulis, baca draf, dan terbitkan artikel supaya ditemukan di Google</small><i>›</i></a>
-    <a class="anlink" href="#cari"><b>🔎 Cari pemain</b><small>Profil, progres, riwayat duel, barang, dan perangkat satu pemain</small><i>›</i></a>
-    <a class="anlink" href="#galat"><b>🐞 Catatan error</b><small>Error di HP pemain, lengkap dengan jenis HP dan versi app</small><i>›</i></a>
-    <a class="anlink" href="#jualan"><b>🛒 Dashboard Toko</b><small>Penjualan skin & tema: pendapatan, harga & promo, label, tampil/sembunyi, order, beri manual</small><i>›</i></a>
-    <a class="anlink" href="#ujibayar"><b>💳 Uji bayar QRIS</b><small>Coba beli skin lewat WijayaPay Sandbox. Pemain belum melihat ini</small><i>›</i></a>
-    <a class="anlink" href="#ujidolar"><b>💵 Uji bayar dolar</b><small>Coba beli paket lewat Polar Sandbox, untuk pembeli luar negeri. Pemain belum melihat ini</small><i>›</i></a>
-    <a class="anlink" href="#analitik"><b>📊 Dashboard analitik</b><small>Pemain, retensi, duel, Arena, Story, pendapatan, pengunjung situs, sumber, perangkat, kecepatan</small><i>›</i></a>
-    <a class="anlink" href="#pixel"><b>🎯 Pixel & CAPI</b><small>Meta Pixel, Conversions API, kirim IPv6, uji koneksi</small><i>›</i></a>
-    <a class="anlink" href="#foto"><b>🖼 Foto profil</b><small>Foto yang diupload pemain: laporan, hapus, blokir upload</small><i>›</i></a>
-    <a class="anlink" href="#developer" data-rwdemo><b>🎁 Coba animasi hadiah</b><small>Contoh semua jenis hadiah: kartu Ukiyo-e, tema, motif belakang, gelar, skin Arena</small><i>›</i></a>
-    <a class="anlink" href="#ujiarena"><b>⚔️ Arena uji</b><small>Coba Ninja, Samurai, Shogun, Matsuri lawan bot kapan saja, dengan tangga uji sendiri</small><i>›</i></a>
-    <a class="anlink" href="#temakartu"><b>🎴 Tema kartu</b><small>Lihat & pakai semua tema, termasuk yang belum rilis, dan panel admin tema</small><i>›</i></a>
+    <div class="dvmenu" translate="no">
+    <h3>Pantau</h3>
+    <div class="dvg">
+      <a href="#cek"><span>🔔</span><div><b>Perlu dicek</b><small>Laporan foto & chat, order bermasalah</small></div><em class="dvn" data-dbdg hidden></em><i>›</i></a>
+      <a href="#analitik"><span>📊</span><div><b>Dashboard analitik</b><small>Pemain, retensi, duel, sumber, kecepatan</small></div><i>›</i></a>
+      <a href="#galat"><span>🐞</span><div><b>Catatan error</b><small>Error di HP pemain, jenis HP, versi app</small></div><i>›</i></a>
+    </div>
+    <h3>Pemain</h3>
+    <div class="dvg">
+      <a href="#cari"><span>🔎</span><div><b>Cari pemain</b><small>Profil, progres, riwayat duel, barang</small></div><i>›</i></a>
+      <a href="#foto"><span>🖼</span><div><b>Foto profil</b><small>Laporan, hapus, blokir upload</small></div><i>›</i></a>
+      <a href="#umumkan"><span>📣</span><div><b>Pengumuman</b><small>Pesan di menu semua pemain</small></div><i>›</i></a>
+    </div>
+    <h3>Toko & pembayaran</h3>
+    <div class="dvg">
+      <a href="#jualan"><span>🛒</span><div><b>Dashboard Toko</b><small>Pendapatan, harga, promo, order, beri manual</small></div><i>›</i></a>
+      <a href="#ujibayar"><span>💳</span><div><b>Uji bayar QRIS</b><small>Coba beli skin lewat WijayaPay</small></div><i>›</i></a>
+      <a href="#ujidolar"><span>💵</span><div><b>Uji bayar dolar</b><small>Coba beli paket lewat Polar</small></div><i>›</i></a>
+    </div>
+    <h3>Promosi</h3>
+    <div class="dvg">
+      <a href="#blogdev"><span>✍️</span><div><b>Blog</b><small>Tulis, baca draf, terbitkan artikel</small></div><i>›</i></a>
+      <a href="#pixel"><span>🎯</span><div><b>Pixel & CAPI</b><small>Meta Pixel, Conversions API, IPv6</small></div><i>›</i></a>
+    </div>
+    <h3>Uji coba game</h3>
+    <div class="dvg">
+      <a href="#resetprogres"><span>♻️</span><div><b>Reset progres</b><small>Story, Ranked, Seasonal Arena, dll. Akunmu saja</small></div><i>›</i></a>
+      <a href="#pemainbaru"><span>🧪</span><div><b>Coba sebagai pemain baru</b><small>Mulai dari nol tanpa menyentuh progresmu</small></div><i>›</i></a>
+      <a href="#ujiarena"><span>⚔️</span><div><b>Arena uji</b><small>Semua mode musiman lawan bot, kapan saja</small></div><i>›</i></a>
+      <a href="#tutorbaru"><span>🎓</span><div><b>Tutorial</b><small>Coba tutorial tanpa mengubah progres</small></div><i>›</i></a>
+      <a href="#temakartu"><span>🎴</span><div><b>Tema kartu</b><small>Semua tema, termasuk yang belum rilis</small></div><i>›</i></a>
+      <a href="#developer" data-rwdemo><span>🎁</span><div><b>Animasi hadiah</b><small>Contoh semua jenis hadiah</small></div><i>›</i></a>
+    </div>
+    </div>
   </div></section>
 </div>
 <div data-view="cek" hidden>
@@ -871,6 +891,13 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="back" href="#developer">← Developer</a>
     <h2>Coba sebagai pemain baru</h2>
     <div id="dvBaru" translate="no"></div>
+  </div></section>
+</div>
+<div data-view="resetprogres" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Reset progres</h2>
+    <div id="dvReset" translate="no"></div>
   </div></section>
 </div>
 <div data-view="tutorbaru" hidden>
@@ -1132,7 +1159,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v258';/* naikkan bersama V di sw.js */
+ const VER='v259';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -2336,7 +2363,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['ujibayar','ujidolar','tutorbaru','latihan','latihan5','cek','galat','umumkan','cari','pemainbaru','blogdev','ujiarena','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={latihan:'game.html#tutorplus',latihan5:'game.html#tutorbaru',tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={developer:()=>window.HPO_DEV&&HPO_DEV.count(true),...Object.fromEntries(['cek','galat','umumkan','cari','pemainbaru','blogdev','tutorbaru','ujibayar','ujidolar'].map(v=>[v,()=>window.HPO_DEV&&HPO_DEV.page(v)])),foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(window.HPO_PAY&&HPO_PAY.last())dolarBack();else if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['resetprogres','ujibayar','ujidolar','tutorbaru','latihan','latihan5','cek','galat','umumkan','cari','pemainbaru','blogdev','ujiarena','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={latihan:'game.html#tutorplus',latihan5:'game.html#tutorbaru',tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','main-online':'game.html#online'},R={developer:()=>window.HPO_DEV&&HPO_DEV.count(true),...Object.fromEntries(['cek','galat','umumkan','cari','pemainbaru','blogdev','tutorbaru','resetprogres','ujibayar','ujidolar'].map(v=>[v,()=>window.HPO_DEV&&HPO_DEV.page(v)])),foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(window.HPO_PAY&&HPO_PAY.last())dolarBack();else if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
@@ -2445,7 +2472,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',cek:'Perlu dicek',galat:'Catatan error',umumkan:'Pengumuman',blogdev:'Blog (editor)',cari:'Cari pemain',pemainbaru:'Pemain baru',tutorbaru:'Tutorial baru',ujiarena:'Arena uji',temakartu:'Tema kartu',analitik:'Analitik',jualan:'Dashboard Toko',ujibayar:'Uji bayar QRIS',ujidolar:'Uji bayar dolar',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',cek:'Perlu dicek',galat:'Catatan error',umumkan:'Pengumuman',blogdev:'Blog (editor)',cari:'Cari pemain',pemainbaru:'Pemain baru',resetprogres:'Reset progres',tutorbaru:'Tutorial baru',ujiarena:'Arena uji',temakartu:'Tema kartu',analitik:'Analitik',jualan:'Dashboard Toko',ujibayar:'Uji bayar QRIS',ujidolar:'Uji bayar dolar',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){RT.h=location.hash;RT.t=Date.now();const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>{openOnlineDlg(jm[1].toUpperCase());if(ls.get('hpo-name','')){const b=document.querySelector('#odlg [data-o=go]');if(b)b.click()}},0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];

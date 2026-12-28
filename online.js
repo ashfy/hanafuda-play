@@ -58,10 +58,14 @@ async function loginGoogle(ret){
 async function logout(){await push(true).catch(()=>{});const c=await base();await c.auth.signOut({scope:'local'});USER=null;setSync('off');emit()}
 
 /* ---------- cloud save: merge so nothing is lost ---------- */
-const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set','hpo-back','hpo-theme','hpo-h2h'];
+const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set','hpo-back','hpo-theme','hpo-h2h','hpo-rst'];
 const snap=()=>{const o={};KEYS.forEach(k=>{const v=J(k,null);if(v!=null)o[k]=v});return o};
 const maxMap=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
-function merge(L,C){const o={...C,...L};
+/* hpo-rst = {key: time of its last reset or restore} (Developer → Reset progres): the side with the older time is dropped
+   instead of merged, so another phone cannot bring the old progress back */
+function merge(L,C){const ra=L['hpo-rst']||{},rb=C['hpo-rst']||{};L={...L};C={...C};
+ for(const k of new Set([...Object.keys(ra),...Object.keys(rb)])){const x=ra[k]||0,y=rb[k]||0;if(x<y)delete L[k];else if(y<x)delete C[k]}
+ const o={...C,...L};if(L['hpo-rst']||C['hpo-rst'])o['hpo-rst']=maxMap(ra,rb);
  if(L['kk-prog']||C['kk-prog']){const a=L['kk-prog']||{},b=C['kk-prog']||{};o['kk-prog']={...b,...a,u:Math.max(a.u||0,b.u||0),st:maxMap(b.st,a.st)}}
  if(L['kk-story']||C['kk-story']){const a=L['kk-story']||{},b=C['kk-story']||{},mm=(x,y)=>{const r={};for(const k of new Set([...Object.keys(x||{}),...Object.keys(y||{})]))r[k]=[0,1,2,3].map(j=>Math.max(((x||{})[k]||[])[j]||0,((y||{})[k]||[])[j]||0));return r};
   o['kk-story']={v:2,m:mm(a.m,b.m),b:mm(a.b,b.b),cards:[...new Set([...(a.cards||[]),...(b.cards||[])])],k:[0,1,2,3,4,5,6].map(j=>Math.max((a.k||[])[j]||0,(b.k||[])[j]||0)),...(a.kr||b.kr?{kr:Math.min(a.kr||b.kr,b.kr||a.kr)}:{})}}
@@ -86,6 +90,10 @@ async function send(M){const body=JSON.stringify(M);if(body===lastSent)return;co
 async function push(force){if(!USER)return;const M=snap();const body=JSON.stringify(M);if(!force&&body===lastSent)return;
  try{if(force)lastSent='';await send(M);setSync('ok')}catch(e){setSync('err',e.message||String(e))}}
 
+/* replace some saved keys for good (vals: the new values, none = empty), on this device and in the cloud */
+async function reset(keys,vals){const r=J('hpo-rst',null)||{};keys.forEach(k=>{JS(k,(vals||{})[k]??null);r[k]=Math.max(Date.now(),(r[k]||0)+1)});JS('hpo-rst',r);
+ await push(true);if(SYNC.state==='err')throw new Error('Cloud save: '+SYNC.err)}
+
 async function boot(){
  const q=new URLSearchParams(location.search),hasCode=q.has('code'),errc=q.get('error_code')||q.get('error');
  if(!isTop||!(hasCode||errc||USER))return;
@@ -100,7 +108,7 @@ async function boot(){
 function clean(){let h='';try{h=sessionStorage.getItem('hpo-ret')||'';sessionStorage.removeItem('hpo-ret')}catch(e){}
  if(location.search){history.replaceState(null,'',BASE+(h||location.hash||''));if(h)dispatchEvent(new HashChangeEvent('hashchange'))}}
 
-window.HPO_ON={setAv,avShow,avHide,avIsUp,client,call,shop,loginGoogle,logout,pull,push,
+window.HPO_ON={setAv,avShow,avHide,avIsUp,client,call,shop,loginGoogle,logout,pull,push,reset,
  user:()=>profileOf(USER),sync:()=>SYNC,on:f=>{listeners.push(f);return()=>{listeners=listeners.filter(x=>x!==f)}}};
 /* the Supabase library is only fetched after the page is shown, unless we are returning from a Google sign-in */
 const bootSoon=()=>{const q=location.search;if(/[?&](code|error|error_code)=/.test(q))return boot();(window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>boot(),{timeout:1500})};
