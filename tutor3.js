@@ -156,7 +156,20 @@ async function r1(){const g=K.G;say(K.two?L('<b>Selamat datang di dojo!</b> Aku 
  [c,x]=await ask({mark:{h:2,f:null},guide:true,txt:L('<b>Pinus</b> tidak ada di meja? Taruh saja di meja.','No <b>Pine</b> on the table? Just put it down there.')});
  await lay(0,c,null);
  await K.banner('合格',L(`Ronde 1 selesai · ${g.cap[0].length} kartu terkumpul`,`Round 1 done · ${g.cap[0].length} cards taken`),1700);ck(T);
+ if(K.trial)return more();
  await happy(L('Ingat: <b>bunga sama, ambil!</b>','Remember: <b>same flower, take it!</b>'),L('Ronde 2','Round 2'))}
+
+/* extra practice after round 1 (trial for now, K.trial): as often as the player likes, 4 new flowers each time, no example first.
+   The first set leaves out the flowers of round 1; the lightning card (43) hardly shows its willow, so it stays out. */
+async function more(){const t=T,g=K.G;let old=[0,2,5,8,9];
+ for(let n=0;;n++){const b1=`<button data-act="more"${n?' class="k"':''}>${L('Coba bunga lain','Try another flower match')}</button><p>${L('Bunganya baru, kamu cari sendiri.','New flowers, and you find the matches.')}</p>`,b2=`<button data-act="go"${n?'':' class="k"'}>${L('Lanjut ke ronde 2','Go to round 2')}</button><p>${L('Main satu ronde sungguhan.','Play one real round.')}</p>`;
+  say(L('Ingat: <b>bunga sama, ambil!</b>','Remember: <b>same flower, take it!</b>'),null,'','senang');
+  const a=await K.modal(`<div translate="no"><img class="t3face" src="sensei/${n?'senang':'semangat'}.webp" alt=""><h2 style="text-align:center">${n?L('Semua cocok!','All matched!'):L('Mau coba lagi?','Want to try again?')}</h2></div><div class="t3c" translate="no">${n?b2+b1:b1+b2}</div>`);ck(t);if(a!=='more')return;
+  log('tut3_more',{n:n+1});const mo=K.shuffle([...Array(12).keys()].filter(m=>!old.includes(m))),pick=mo.slice(0,4),rest=K.shuffle([...Array(12).keys()].filter(m=>!pick.includes(m))).slice(0,2);old=pick;
+  const two=pick.map(m=>K.shuffle([0,1,2,3].map(i=>m*4+i).filter(i=>i!==43)));
+  await deal(1,two.map(c=>c[0]),[],K.shuffle([...two.map(c=>c[1]),...rest.map(m=>m*4+2)]),null,L('Coba bunga lain','Try another flower match'));
+  for(let i=0;i<4;i++){const[c,x]=await ask({txt:i?L(`Cocok! Cari lagi, tinggal <b>${4-i}</b>.`,`A match! Find <b>${4-i}</b> more.`):L('Cari sendiri. <b>Bunga mana yang sama?</b>','Find it yourself. <b>Which flowers are the same?</b>')});await lay(0,c,x);K.SND.vib(20)}
+  await K.banner('合格',L('4 pasang bunga cocok!','4 flower pairs matched!'),1500);ck(t)}}
 
 /* ---------- round 2 ---------- */
 function ov(html){const o=document.createElement('div');o.id='t3ov';o.setAttribute('translate','no');o.innerHTML=html;document.body.appendChild(o);const t=T;return new Promise((r,j)=>{o.onclick=e=>{if(!e.target.closest('button'))return;o.remove();K.SND.play('open');t===T&&mine()?r():j(STOP)}})}
