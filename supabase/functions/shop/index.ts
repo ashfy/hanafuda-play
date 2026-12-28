@@ -1,6 +1,7 @@
 // Hanafuda Play Online — card themes: who owns which theme, the keys that
 // unlock the encrypted full-quality card art, and a small admin panel.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
+import { isWp, WP_ON, WP_PREFIX, WP_PROD, wpApply, wpCreate } from "../_shared/wijaya.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = {
@@ -102,6 +103,8 @@ async function mtStatus(orderId: string) {
   const r = await fetch(`${MT_API}/v2/${encodeURIComponent(orderId)}/status`, { headers: { Authorization: MT_AUTH, Accept: "application/json" } });
   return await r.json() as Record<string, unknown>;
 }
+/* WijayaPay QRIS: shop admins only (Developer → Uji bayar QRIS) until this is true */
+const WP_PUBLIC = false;
 /* apply a verified Midtrans status to our order: unlock on payment, take back on refund */
 async function applyStatus(orderId: string, st: Record<string, unknown>) {
   const { data: o } = await db.from("shop_orders").select("*").eq("order_id", orderId).maybeSingle();
@@ -183,14 +186,26 @@ Deno.serve(async (req) => {
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });
       if (b.cur === "usd") return json({ error: "usd_soon" });
-      if (!MT_KEY) return json({ error: "soon" });
+      const wp = b.gw === "wijaya";
+      if (wp && !WP_PUBLIC && !(await isAdmin(uid))) return json({ error: "forbidden" }, 403);
+      if (wp ? !WP_ON : !MT_KEY) return json({ error: "soon" });
+      const wpTest = wp && !WP_PROD; // a Sandbox test may "buy" the same thing again
       const th = String(b.theme || "");
       if (!validProduct(th) || FREE.includes(th) || th === STORY_THEME || REWARD_ARTS.includes(th)) return json({ error: "theme" });
       const own = (await ownedOf(uid)).map((o) => o.theme);
-      if (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t))) return json({ error: "owned" });
+      if (!wpTest && (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t)))) return json({ error: "owned" });
       await catLoad(true);
       if (CAT[th]?.hidden) return json({ error: "hidden" });
       const amount = priceOf(th);
+      if (wp) {
+        const ref = `${WP_PREFIX}${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+        const ins = await db.from("shop_orders").insert({ order_id: ref, user_id: uid, theme: th, cur: "idr", amount, pay_type: "qris", items: unlocks(th) });
+        if (ins.error) return json({ error: "gateway" });
+        const c = await wpCreate(ref, amount);
+        await db.from("shop_orders").update(c.bill ? { raw: { bill: c.bill }, updated_at: new Date().toISOString() } : { status: "error", raw: { err: c.err }, updated_at: new Date().toISOString() }).eq("order_id", ref);
+        if (!c.bill) return json({ error: "gateway", ...((await isAdmin(uid)) ? { detail: c.err } : {}) });
+        return json({ order_id: ref, name: nameOf(th), amount, test: wpTest, ...c.bill });
+      }
       const orderId = `HPO-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
       const name = nameOf(th);
       const email = String(cl.email || (cl.user_metadata as Record<string, unknown>)?.email || "");
@@ -213,13 +228,15 @@ Deno.serve(async (req) => {
     }
     if (act === "confirm") {
       /* the buyer is back from the payment page: ask Midtrans directly instead of waiting for the notification */
-      if (!uid || anon || !MT_KEY) return json({ status: "unknown" });
-      let q = db.from("shop_orders").select("order_id,status,theme").eq("user_id", uid);
+      if (!uid || anon) return json({ status: "unknown" });
+      let q = db.from("shop_orders").select("*").eq("user_id", uid);
       q = b.order_id ? q.eq("order_id", String(b.order_id)) : q.eq("status", "pending").gt("created_at", new Date(Date.now() - 864e5).toISOString());
       const { data: list } = await q.order("created_at", { ascending: false }).limit(5);
       const out: Record<string, unknown>[] = [];
       for (const o of list || []) {
         if (o.status === "paid") { out.push({ order_id: o.order_id, status: "paid", theme: o.theme }); continue; }
+        if (isWp(o.order_id)) { out.push({ order_id: o.order_id, ...(await wpApply(db, o, itemsOf(o))) }); continue; }
+        if (!MT_KEY) { out.push({ order_id: o.order_id, status: o.status, theme: o.theme }); continue; }
         const st = await mtStatus(o.order_id);
         if (String(st.status_code) === "404") { out.push({ order_id: o.order_id, status: "pending" }); continue; }
         out.push({ order_id: o.order_id, ...(await applyStatus(o.order_id, st)) });
@@ -408,9 +425,13 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
     if (act === "recheck") {
-      /* ask Midtrans again about one order (any buyer) */
-      if (!MT_KEY) return json({ error: "soon" });
+      /* ask the payment gateway again about one order (any buyer) */
       const id = String(b.order_id || "");
+      if (isWp(id)) {
+        const { data: o } = await db.from("shop_orders").select("*").eq("order_id", id).maybeSingle();
+        return json(o ? await wpApply(db, o, itemsOf(o)) : { error: "notfound" });
+      }
+      if (!MT_KEY) return json({ error: "soon" });
       const st = await mtStatus(id);
       if (String(st.status_code) === "404") return json({ status: "pending", note: "Belum ada transaksi di Midtrans" });
       return json(await applyStatus(id, st));
