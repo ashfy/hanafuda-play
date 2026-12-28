@@ -1206,12 +1206,14 @@ function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
  const f=p.querySelector('form');if(f){const inp=f.querySelector('input'),cc=f.querySelector('.cpc');chKbBind(inp);inp.oninput=()=>{const n=40-inp.value.length;cc.textContent=n;cc.hidden=n>15;cc.classList.toggle('lo',n<=8);chTyping()}}if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(s&&chSend({t:'x',s})){i.value=''}};
  const v=p.querySelector('.cpv');if(v)chMicBind(v)}
 /* trial (body.cpt): the last 5 messages of this match, kept in memory only, shown as bubbles over the opponent's hand while the chat panel is open */
-function chNote(m,mine){const g=G;if(!chTrial()||!g)return;(g.chHs=g.chHs||[]).push({m,mine});if(g.chHs.length>5)g.chHs.shift();if(!$('#chatP').hidden)chHist()}
-function chHist(){const g=G;if(!chTrial()||!g)return;let b=$('#chatHs');
- if(!b){b=document.createElement('div');b.id='chatHs';$('#chatP').after(b);b.addEventListener('mousedown',e=>e.preventDefault())}/* right after #chatP: CSS shows it only while the panel is open */
+function chNote(m,mine){const g=G;if(!chTrial()||!g)return;(g.chHs=g.chHs||[]).push({m,mine});if(g.chHs.length>5)g.chHs.shift();if(!$('#chatP').hidden)chHist(0,true)}
+/* nw: how many of the opponent's messages were unread (they get a dot); add: the last bubble just came in */
+function chHist(nw,add){const g=G;if(!chTrial()||!g)return;let b=$('#chatHs');
+ if(!b){b=document.createElement('div');b.id='chatHs';$('#chatP').after(b);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('scroll',()=>b.classList.toggle('more',b.scrollTop>4),{passive:true})}/* right after #chatP: CSS shows it only while the panel is open */
  const L=(g.chHs||[]).filter(x=>x.mine||!g.chBlock);
- b.innerHTML=L.map((x,i)=>{const m=x.m;return`<div class="${x.mine?'me':'op'}${m.t==='e'?' em':''}">${m.t==='v'?`<button type="button" class="cvp" data-hv="${i}" aria-label="${chL('Putar voice note','Play voice note')}">${CH.IC.play}</button><span>0:0${Math.max(1,Math.round(m.d))}</span>`:`<span>${esc(m.t==='e'?CH.E[m.i]:m.t==='q'?chL(...CH.Q[m.i]):m.s)}</span>`}</div>`}).join('');
- b.onclick=e=>{const t=e.target.closest('[data-hv]');if(t)chHistPlay(t,L[+t.dataset.hv].m)};chHistPos();b.scrollTop=9999}
+ const nu=new Set(L.filter(x=>!x.mine).slice(nw?-nw:Infinity));
+ b.innerHTML=L.map((x,i)=>{const m=x.m;return`<div class="${x.mine?'me':'op'}${m.t==='e'?' em':''}${nu.has(x)?' nw':''}${add&&i===L.length-1?' in':''}${i&&L[i-1].mine===x.mine?' sm':''}">${m.t==='v'?`<button type="button" class="cvp" data-hv="${i}" aria-label="${chL('Putar voice note','Play voice note')}">${CH.IC.play}</button><span>0:0${Math.max(1,Math.round(m.d))}</span>`:`<span>${esc(m.t==='e'?CH.E[m.i]:m.t==='q'?chL(...CH.Q[m.i]):m.s)}</span>`}</div>`}).join('');
+ b.onclick=e=>{const t=e.target.closest('[data-hv]');if(t)chHistPlay(t,L[+t.dataset.hv].m)};chHistPos();b.scrollTop=9999;b.classList.toggle('more',b.scrollTop>4)}
 /* the bubbles fill the space over the opponent's hand: from the header down to their name bar; older ones scroll */
 function chHistPos(){const b=$('#chatHs'),o=$('#scO'),h=$('#game header');if(!b||!o||!h)return;const r=o.getBoundingClientRect(),t=Math.max(4,h.getBoundingClientRect().bottom+2);
  b.style.top=t+'px';b.style.height=Math.max(60,r.top-3-t)+'px';b.style.left=r.left+'px';b.style.width=r.width+'px'}
@@ -1220,7 +1222,7 @@ $('#chatP').addEventListener('mousedown',e=>{if(chTrial()&&!e.target.closest('in
 let CHA=null;
 function chHistPlay(t,m){const same=CHA&&CHA.t===t;if(CHA)CHA.stop();if(same)return;let url;try{const s=atob(m.a),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);url=URL.createObjectURL(new Blob([u],{type:m.m}))}catch(e){return}
  const au=new Audio(url),me=CHA={t,stop(){au.pause();URL.revokeObjectURL(url);t.innerHTML=CH.IC.play;if(CHA===me)CHA=null}};au.onended=me.stop;t.innerHTML=CH.IC.stop;au.play().catch(me.stop)}
-function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;chHist();chPanelPos();CH.unread=0;chBadge()}else p.hidden=true}
+function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;chHist(CH.unread);chPanelPos();CH.unread=0;chBadge()}else p.hidden=true}
 /* panel sits right under the chat button, over your hand */
 function chPanelPos(){const p=$('#chatP');if(!p||p.hidden||p.classList.contains('typing'))return;const r=$('#chatB').getBoundingClientRect(),vw=document.documentElement.clientWidth;
  if(chTrial())chHistPos();
@@ -1233,7 +1235,7 @@ function chKbTop(last){const p=$('#chatP');if(!p||p.hidden||!p.classList.contain
  try{if(EMB&&window.parent.visualViewport){w=window.parent;ft=window.frameElement.getBoundingClientRect().top}}catch(e){w=window;ft=0}
  const vv=w.visualViewport,H=w.innerHeight,h=vv?vv.height:H,ot=vv?vv.offsetTop:0,up=Math.max(H,innerHeight)-h>120;
  if(!up&&!last)return;const b=up?ot+h-ft:innerHeight*.5;
- if(window.HPO_CP)HPO_CP.dbg([H,innerHeight,h,ot,ft].map(Math.round).join('/')+(up?'':' ?'));
+ if(window.HPO_CP&&!up)HPO_CP.dbg([H,innerHeight,h,ot,ft].map(Math.round).join('/')+' ?');
  chHistPos();
  p.style.top=Math.max((up?ot-ft:0)+8,b-p.offsetHeight-8)+'px';p.classList.remove('wait')}
 try{if(EMB&&window.parent.visualViewport)['resize','scroll'].forEach(n=>window.parent.visualViewport.addEventListener(n,()=>{if(chTrial())chKbTop()}))}catch(e){}
