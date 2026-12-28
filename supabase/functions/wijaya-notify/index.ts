@@ -17,7 +17,15 @@ Deno.serve(async (req) => {
     if (!isWp(ref)) return out({ status: true });
     const { data: o, error } = await db.from("shop_orders").select("*").eq("order_id", ref).maybeSingle();
     if (error) throw error;
-    if (o) await wpApply(db, o, o.items?.length ? o.items : [o.theme]);
+    if (o) {
+      const apply = async () => (await wpApply(db, o, o.items?.length ? o.items : [o.theme])).status;
+      // their status API can lag a few seconds behind, and a webhook is not sent twice: look again before giving up
+      const want = ({ paid: "paid", refunded: "refunded" } as Record<string, string>)[String(n.status)];
+      if (await apply() !== want && want) {
+        const again = (async () => { for (const s of [2, 4, 8, 15]) { await new Promise((r) => setTimeout(r, s * 1000)); try { if (await apply() === want) return; } catch { /* next try */ } } console.error("wijaya-notify", ref, "belum", want); })();
+        (globalThis as Record<string, any>).EdgeRuntime?.waitUntil(again);
+      }
+    }
     return out({ status: true });
   } catch (e) {
     console.error("wijaya-notify", (e as Error).message);

@@ -235,6 +235,7 @@ Deno.serve(async (req) => {
       const out: Record<string, unknown>[] = [];
       for (const o of list || []) {
         if (o.status === "paid") { out.push({ order_id: o.order_id, status: "paid", theme: o.theme }); continue; }
+        if (isWp(o.order_id) && b.soft === true) { out.push({ order_id: o.order_id, status: o.status, theme: o.theme }); continue; } // the webhook keeps this up to date
         if (isWp(o.order_id)) { out.push({ order_id: o.order_id, ...(await wpApply(db, o, itemsOf(o))) }); continue; }
         if (!MT_KEY) { out.push({ order_id: o.order_id, status: o.status, theme: o.theme }); continue; }
         const st = await mtStatus(o.order_id);

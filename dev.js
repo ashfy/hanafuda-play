@@ -1,5 +1,5 @@
 /* Hanafuda Play — halaman Developer: Perlu dicek (#cek), Catatan error (#galat), Pengumuman (#umumkan),
-   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru), Blog (#blogdev, editornya di blogedit.js). Semua data dari rpc dev_* / announce_admin, yang
+   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru), Blog (#blogdev, editornya di blogedit.js), Uji bayar QRIS (#ujibayar). Semua data dari rpc dev_* / announce_admin, yang
    memeriksa shop_admins lagi di server (supabase/migrations/20261223a_menu_developer.sql). */
 (function(){
 const ON=()=>window.HPO_ON,TH=()=>window.HPO_THEME,$=s=>document.querySelector(s);
@@ -18,6 +18,7 @@ const css=document.createElement('style');css.textContent=`
 .dvp{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;text-align:left;padding:8px 12px;margin:0 0 8px;border-radius:14px;border:2px solid light-dark(#1c14101a,#ffffff1a);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit}.dvp>div{flex:1}.dvp b,.dvp small{display:block}.dvp small{opacity:.7;font-size:13px}
 .dvav{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#e9b84c;color:#2a1a08;display:grid;place-items:center;font-weight:800;font-size:20px}
 .dvf textarea{width:100%;min-height:76px;padding:10px;border-radius:10px;border:2px solid light-dark(#1c141026,#f3e9d826);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit;margin:4px 0 0}
+.ubs{width:100%;min-height:48px;margin:4px 0 12px;padding:0 10px;border-radius:12px;border:2px solid light-dark(#1c141026,#f3e9d826);background:light-dark(#fff,#2a1d1a);color:inherit;font:inherit}
 .anlink .dvn{background:#e5312f;color:#fff;font:800 13px/22px system-ui,sans-serif;min-width:22px;padding:0 6px;border-radius:11px;text-align:center;font-style:normal;margin:0;opacity:1}.anlink .dvn[hidden]{display:none}`;
 document.head.appendChild(css);
 const load=async(b,fn)=>{b.innerHTML='<p class="small">Memuat…</p>';try{await fn()}catch(e){b.innerHTML=`<p class="small err">Gagal memuat: ${esc(e.message||e)}</p>`}};
@@ -33,7 +34,7 @@ async function count(force){const T=TH();if(!T||!T.isAdmin()||!ON()||!ON().user(
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')count()});
 
 /* ---------- 1. Perlu dicek ---------- */
-const WHY={error:['Order gagal dibuat','Midtrans menolak saat checkout. Pemain belum membayar.'],undelivered:['Sudah lunas, barang belum masuk','Beri barangnya lewat Dashboard Toko › Beri.'],pending:['Belum lunas lebih dari 1 jam','Bisa jadi batal bayar, atau kabar dari Midtrans terlewat. Cek ulang dulu.']};
+const WHY={error:['Order gagal dibuat','Penyedia pembayaran menolak saat checkout. Pemain belum membayar.'],undelivered:['Sudah lunas, barang belum masuk','Beri barangnya lewat Dashboard Toko › Beri.'],pending:['Belum lunas lebih dari 1 jam','Bisa jadi batal bayar, atau kabar dari penyedia pembayaran terlewat. Cek ulang dulu.']};
 function cek(b){return load(b,async()=>{const r=await rpc('dev_inbox',{p_full:true});n=r.n;tn=Date.now();badge();
  b.innerHTML=(r.n?'':'<p>Semua beres. Tidak ada yang perlu dicek 👍</p>')+
  (r.photo?`<div class="dvc"><b>🖼 ${r.photo} foto profil dilaporkan</b><small>Putuskan: aman, hapus, atau blokir upload.</small><div class="ops"><a class="pri" href="#foto">Tinjau foto</a></div></div>`:'')+
@@ -89,7 +90,7 @@ function cari(b){if(who){const u=who;who=null;return detail(b,u)}
  b.onclick=e=>{const t=e.target.closest('[data-p]');if(t)detail(b,t.dataset.p)};
  b.querySelector('form').onsubmit=e=>{e.preventDefault();q=b.querySelector('input').value.trim();run()};return run()}
 const RES={win:'Menang',lose:'Kalah',draw:'Seri'},MODE={story:'Story',kaisar:'Istana Kaisar',bebas:'Main bebas',teman:'Lawan teman',ranked:'Ranked',arena:'Arena'},
- RWHY={timeout:'waktu habis',resign:'menyerah',left:'keluar'},OST={paid:'lunas',pending:'belum dibayar',refunded:'dikembalikan',error:'gagal dibuat',expire:'kedaluwarsa',cancel:'batal',deny:'ditolak'},SRC={midtrans:'dibeli',admin:'diberi admin',arena:'hadiah Arena'};
+ RWHY={timeout:'waktu habis',resign:'menyerah',left:'keluar'},OST={paid:'lunas',pending:'belum dibayar',refunded:'dikembalikan',error:'gagal dibuat',expire:'kedaluwarsa',cancel:'batal',deny:'ditolak'},SRC={midtrans:'dibeli',wijayapay:'dibeli',admin:'diberi admin',arena:'hadiah Arena'};
 const row=(a,b)=>`<div class="dvrow"><span>${a}</span><span>${b}</span></div>`;
 function detail(b,uid){scrollTo(0,0);return load(b,async()=>{const p=await rpc('dev_player',{p_uid:uid});if(!p){b.innerHTML='<p>Pemain ini tidak punya profil (tamu atau sudah dihapus).</p><div class="pxbt"><button class="alt" data-x>← Daftar pemain</button></div>';b.onclick=e=>{if(e.target.closest('[data-x]'))cari(b)};return}
  const s=p.save||{},S=s.story||{},m=S.m||{},K=Array.isArray(S.k)?S.k:[],dj=[...Array(12).keys()].filter(i=>((m[i]||[])[3]||0)>0).length,stars=Object.values(m).flat().reduce((a,x)=>a+(+x||0),0),f=s.stats||{},R=p.rank,A=p.arena,T=(window.ARENA&&ARENA.TIERS)||[],rep=p.reports;
@@ -119,7 +120,16 @@ function tutorbaru(b){b.innerHTML=`<p><b>Tutorial 2 ronde:</b> ronde 1 menyamaka
  const s=b.querySelector('[data-st]');return load(s,async()=>{const r=await rpc('dev_tut3',{p_days:30}),W=['Ambil kartu','Buat yaku','Stop','Koi-Koi','Main sendiri'];
   s.innerHTML=r.n?`<p><b>${N(r.done)} dari ${N(r.n)}</b> pemain sampai layar akhir.</p>`+r.r.map(x=>`<div class="dvrow"><span><b>Ronde ${x.r}</b> · ${W[x.r-1]}<small>${N(x.in)} masuk · ${N(x.ok)} tamat · ${N(x.skip)} lewati · ${N(x.help)} dibantu</small></span><span class="${x.stop?'lose':''}">${N(x.stop)} berhenti</span></div>`).join(''):'<p>Belum ada yang mencoba. Akunmu sendiri tidak dihitung.</p>'})}
 
-const PG={tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
+/* ---------- uji bayar QRIS (WijayaPay Sandbox) ---------- */
+function ujibayar(b){const T=TH(),o=(id,n)=>`<option value="${esc(id)}">${esc(n)}</option>`,sell=T.ARTS.filter(a=>!a.reward);
+ b.innerHTML=`<p>QR muncul di sini, bukan di halaman lain. <b>Mode uji: bukan uang asli.</b> Pemain belum bisa memakai ini.</p>
+<label class="small" for="ubP">Barang</label><select id="ubP" class="ubs">${sell.map(a=>o(a.id,'Skin '+T.artName(a.id))).join('')}${T.PACKS.map(p=>o(p.id,p.n)).join('')}${T.LIST.filter(t=>!T.FREE.includes(t.id)&&t.id!==T.STORY_THEME).map(t=>o(t.id,'Tema '+T.name(t))).join('')}</select>
+<div class="dvc"><div class="ops" style="margin:0"><button class="pri" data-go>Beli dengan QRIS (uji)</button></div></div>
+<h3 class="sub">Cara uji</h3><ol><li>Ketuk Beli, lalu <b>Salin ID transaksi</b>.</li><li>Buka dashboard WijayaPay dalam mode <b>Sandbox</b> → <b>Payment Simulator</b>. Tempel ID, lalu ketuk Bayar.</li><li>Kembali ke sini. Animasi hadiah muncul dalam beberapa detik.</li></ol>
+<p class="small">Order uji ada di <a href="#jualan">Dashboard Toko</a> › Order, kalau order akunmu ikut ditampilkan. Nomornya berawalan HPT-.</p>`;
+ b.onclick=e=>{if(e.target.closest('[data-go]'))window.HPO_PAY.open($('#ubP').value,{onPaid:p=>{T.refresh().catch(()=>{});if(typeof payReward==='function'&&window.HPO_REWARD){HPO_PAY.close();payReward(p,T.LIST.find(x=>x.id===p.theme),T.PACKS.find(x=>x.id===p.theme))}}})}}
+
+const PG={ujibayar:['#dvBayar',ujibayar],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}
