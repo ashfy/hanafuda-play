@@ -1,4 +1,4 @@
-// Polar (card payments in dollars, for buyers outside Indonesia): products, hosted checkout, order status, webhook check.
+// Polar (card payments in dollars, for buyers outside Indonesia): products, hosted checkout, order status.
 // Used by polar (checkout, confirm) and polar-notify (webhook). Docs: https://polar.sh/docs
 // Sandbox and production are separate worlds with separate tokens. POLAR_PROD=true switches to production;
 // the order prefix (HPQ-… = Sandbox test, HPP-… = real money) keeps a test order from ever being taken for a real one.
@@ -45,54 +45,23 @@ async function productId(id: string): Promise<string> {
   else if (!p.prices?.some((x: J) => x.amount_type === "fixed" && x.price_currency === "usd" && x.price_amount === u.cents)) p = await call("PATCH", `/products/${p.id}`, { prices });
   return PRODUCT[id] = p.id;
 }
-let SECRET = "", SECRET_AT = 0;
-async function hook(create: boolean): Promise<string> {
-  const all = (await call("GET", "/webhooks/endpoints?limit=100")).items as J[];
-  let e = all.find((x) => x.url === HOOK);
-  if (!e && create) e = await call("POST", "/webhooks/endpoints", { name: "Hanafuda Play", url: HOOK, format: "raw", events: EVENTS });
+let HOOKED = false;
+async function hook() {
+  const e = ((await call("GET", "/webhooks/endpoints?limit=100")).items as J[]).find((x) => x.url === HOOK);
+  if (!e) await call("POST", "/webhooks/endpoints", { name: "Hanafuda Play", url: HOOK, format: "raw", events: EVENTS });
   // Polar switches an endpoint off after ten failed deliveries in a row
-  else if (e && create && !e.enabled) e = await call("PATCH", `/webhooks/endpoints/${e.id}`, { enabled: true });
-  if (e && !e.secret) e = await call("GET", `/webhooks/endpoints/${e.id}`);
-  SECRET_AT = Date.now();
-  if (!e?.secret) console.error("polar hook", JSON.stringify({ n: all.length, found: !!e, secret: typeof e?.secret, std: e?.uses_standard_webhook_signature }));
-  return SECRET = String(e?.secret || "");
+  else if (!e.enabled) await call("PATCH", `/webhooks/endpoints/${e.id}`, { enabled: true });
+  HOOKED = true;
 }
 
 export type Bill = { checkout: string; url: string; expired: string };
 export async function plCreate(ref: string, id: string, back: string): Promise<{ bill?: Bill; err?: string }> {
   try {
-    if (!SECRET) await hook(true);
+    if (!HOOKED) await hook();
     const c = await call("POST", "/checkouts/", { products: [await productId(id)], currency: "usd", allow_discount_codes: false, metadata: { order_id: ref }, success_url: back, return_url: back });
     if (!/^https:\/\//.test(String(c.url)) || c.currency !== "usd" || c.net_amount !== USD[id].cents) return { err: "jawaban checkout tidak cocok" };
     return { bill: { checkout: c.id, url: c.url, expired: c.expires_at } };
   } catch (e) { delete PRODUCT[id]; return { err: clean((e as Error).message) }; }
-}
-
-const HMAC = { name: "HMAC", hash: "SHA-256" };
-const unb64 = (s: string) => { try { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); } catch { return null; } };
-async function signed(body: string, h: Headers, secret: string) {
-  const id = h.get("webhook-id"), ts = Number(h.get("webhook-timestamp")), msg = new TextEncoder().encode(`${id}.${ts}.${body}`);
-  if (!id || !secret || !(Math.abs(Date.now() / 1000 - ts) < 300)) return false;
-  // like Polar's own SDK: the key is the whole secret as text (Polar's scheme) or its decoded base64 (Standard Webhooks)
-  for (const key of [new TextEncoder().encode(secret), unb64(secret.replace(/^whsec_/, ""))]) {
-    if (!key?.length) continue;
-    const k = await crypto.subtle.importKey("raw", key, HMAC, false, ["verify"]);
-    for (const s of (h.get("webhook-signature") || "").split(" ")) {
-      const sig = s.startsWith("v1,") ? unb64(s.slice(3)) : null;
-      if (sig && await crypto.subtle.verify("HMAC", k, sig, msg)) return true;
-    }
-  }
-  return false;
-}
-/* the secret is read from Polar, again at most once a minute when it does not fit (it may have been reset) */
-export async function plVerify(body: string, h: Headers): Promise<boolean> {
-  if (SECRET && await signed(body, h, SECRET)) return true;
-  if (!h.get("webhook-signature") || Date.now() - SECRET_AT < 60000) return false;
-  await hook(false);
-  if (await signed(body, h, SECRET)) return true;
-  // the shape of the secret only, never the secret
-  console.error("polar-notify signature", JSON.stringify({ len: SECRET.length, whsec: SECRET.startsWith("whsec_"), b64: !!unb64(SECRET.replace(/^whsec_/, "")), v1: (h.get("webhook-signature") || "").startsWith("v1,"), age: Math.round(Date.now() / 1000 - Number(h.get("webhook-timestamp"))) }));
-  return false;
 }
 
 /* the truth about one checkout, asked with our own token; null = Polar gave no usable answer */
