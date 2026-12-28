@@ -1081,10 +1081,10 @@ async function oppPhoto(g,v){if(v.bot||g.oppAv!==undefined||(g.oppAvN||0)>2)retu
  try{const sb=await HPO_ON.client(),{data,error}=await sb.from('rooms').select('host,guest').eq('id',g.room).maybeSingle();if(error)throw error;const id=data&&(v.host?data.guest:data.host);if(!id)throw 0;
   const r=await sb.rpc('profile_get',{p_uid:id});if(r.error)throw r.error;g.oppId2=id;g.oppAv=HPO_ON.avShow(r.data&&r.data.avatar);if(g===G)avUpd()}catch(e){g.oppAv=undefined}}
 /* A hand card without a match lights up a "Taruh di sini" box on the table; tapping it plays the card, exactly like the
-   second tap on the hand card. On by default, off in Pengaturan (HPO_SET place). Never in the tutorials (they lock taps themselves). */
+   second tap on the hand card. On by default, off in Pengaturan (HPO_SET place). In a tutorial only where it asks for it (tut.lay, tutor3.js). */
 const TARUH=()=>SETS.get().place!==false;
 SETS.on(()=>{if(G&&G.sel&&!!document.querySelector('.lay')!==canLay(G))render()});
-const canLay=g=>!!g&&!g.tut&&!!g.sel&&g.turn===0&&!busy&&!g.choose&&!g.field.some(x=>x.m===g.sel.m)&&TARUH();
+const canLay=g=>!!g&&(!g.tut||!!g.tut.lay)&&!!g.sel&&g.turn===0&&!busy&&!g.choose&&!g.field.some(x=>x.m===g.sel.m)&&TARUH();
 function layBox(g){if(!canLay(g))return;const T=document.querySelector('#game .table'),h=T.offsetHeight,b=document.createElement('button');b.type='button';b.className='lay';b.dataset.lay='1';b.textContent='Taruh di sini';$('#field').appendChild(b);
  /* full rows: a new row would push the hand down under the player's finger, so use the free spot under the deck */
  if(T.offsetHeight>h)$('#deck').appendChild(b)}
@@ -1709,7 +1709,7 @@ async function startTutor3(two){RU=null;tutOff();const g0=GEN;if(two&&!TUTT)trac
  if(!window.HPO_T3)try{await new Promise((ok,no)=>{const s=document.createElement('script');s.src='tutor3.js';s.onload=ok;s.onerror=()=>{s.remove();no(new Error('tutor3.js'))};document.head.appendChild(s)})}catch(e){if(g0===GEN)two?startTutor():EMB?toMenu():goHome();return}
  if(g0!==GEN||ENTRY!==(!two?'tutorbaru':TUTT?'tutorplus':'tutor'))return;SND.bgm(true);setBack();if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Tutorial';scrollTo(0,0);
- HPO_T3.start({two:!!two,next:startTutor,get G(){return G},set G(v){G=v},get busy(){return busy},set busy(v){busy=v},EMB,DECK,SRC,SND,story,save,dojoDone,track,wait,show,resolve,banner,modal,askChoose,askKoi0,yaku,score,worth,val,formers,ycards,helpBox,aiMove,toMenu,goHome,openDojo,curDojo,loop,oyaReady,oyaDraw,coinFly,shuffle,instant,DOJO,
+ HPO_T3.start({two:!!two,place:TARUH,next:startTutor,get G(){return G},set G(v){G=v},get busy(){return busy},set busy(v){busy=v},EMB,DECK,SRC,SND,story,save,dojoDone,track,wait,show,resolve,banner,modal,askChoose,askKoi0,yaku,score,worth,val,formers,ycards,helpBox,aiMove,toMenu,goHome,openDojo,curDojo,loop,oyaReady,oyaDraw,coinFly,shuffle,instant,DOJO,
   newG:tut=>({tb:null,ai:{s:'Sensei',short:'Sensei',n:'Tutorial',d:.45,koi:0},lvl:-2,mj:0,rounds:1,round:1,coins:[30,30],start:30,dealer:0,turn:0,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,hideHand:false,lift:null,reveal:false,msg:'',tut})})}
 async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow=null;show();const pay=score(g.cap[0]);
  await banner('勝',`Kamu menang ronde latihan · ${pay}文`,1200);if(g!==G)return;

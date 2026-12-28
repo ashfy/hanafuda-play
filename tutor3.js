@@ -68,10 +68,10 @@ const next=()=>L('Lanjut','Next');
 function mark(h,f,finger){T.h=h;T.f=f;T.fg=!!finger;paint();place()}
 const clear=()=>{T.h=T.f=null;T.fg=false;T.pile=false;paint();place()};
 const cardEl=(id,z)=>$(`#game .card[data-id="${id}"][data-z="${z}"]`);
-function target(){const g=K.G;if(T.pile)return $('#pile');if(!T.fg||T.h==null)return null;
+function target(){const g=K.G;if(T.pile)return $('#pile');if(!T.fg||T.h==null)return null;if(g.sel&&g.sel.id===T.h&&T.f==null&&$('.lay'))return $('.lay');
  return g.sel&&g.sel.id===T.h&&T.f!=null?cardEl(T.f,'f'):cardEl(T.h,'h')}
 function place(){const f=$('#t3f');if(!f)return;const e=mine()&&target();if(!e){f.hidden=true;return}
- const r=e.getBoundingClientRect();f.style.left=r.left+r.width*.5+'px';f.style.top=Math.min(innerHeight-40,r.top+r.height*.52)+'px';f.hidden=false}
+ const r=e.getBoundingClientRect();f.style.left=r.left+r.width*.5+'px';f.style.top=Math.min(innerHeight-40,r.top+r.height*(e.classList.contains('lay')?.78:.52))+'px';f.hidden=false}
 function paint(){if(!mine()||T.r===5)return;const g=K.G;
  document.querySelectorAll('#game .t3ring').forEach(e=>e.remove());document.querySelectorAll('#game .t3on').forEach(e=>e.classList.remove('t3on'));
  [[T.h,'h'],[T.f,'f']].forEach(([id,z])=>{if(id==null)return;const e=cardEl(id,z);if(!e)return;e.classList.add('t3on');if(T.f==null)return;const r=RING[id];e.insertAdjacentHTML('beforeend',`<span class="t3ring" style="--w:${r[2]}%;width:${r[2]}%;left:${r[0]}%;top:${r[1]}%"></span>`)});
@@ -91,11 +91,13 @@ function best(){const g=K.G,cap=g.cap[0];let b=null,s0=-1e9;
  for(const c of g.hands[0])for(const x of pairs(c)){let s=K.worth(cap,[c,x])+K.val(x)*.2;const am=aim();if(am&&[c.id,x.id].some(i=>am[0].includes(i)))s+=100;if(s>s0){s0=s;b={h:c.id,f:x.id}}}
  if(b)return b;const l=g.hands[0].slice().sort((a,z)=>K.val(a)-K.val(z))[0];return l?{h:l.id,f:null}:null}
 function why(b){const s=aim();return s&&b.f!=null&&[b.h,b.f].some(i=>s[0].includes(i))?L(` Ini untuk yaku <b>${s[1]}</b>.`,` It helps the <b>${s[2]}</b> yaku.`):''}
+/* the "Taruh di sini" box of game.html; a player who turned it off taps the card once more instead */
+const box=()=>K.place()?L('kotak <b>Taruh di sini</b>','the <b>Place here</b> box'):L('kartu itu <b>sekali lagi</b>','the card <b>once more</b>');
 function doHelp(auto){if(!mine()||!T.open)return;const g=K.G;log('tut3_help',{auto:auto?1:0});
  if(g.choose){say(L('Dua kartu di meja cocok. Ketuk salah satu yang menyala.','Two table cards match. Tap one of the glowing cards.'));return}
  if(T.pile){place();return}
  const b=T.goalCard?T.goalCard():best();if(!b)return;g.sel=null;K.show();mark(b.h,b.f,true);const c=D(b.h);
- say(b.f==null?L(`Tidak ada bunga yang sama. Taruh ${fl(c)} di meja: ketuk dua kali.`,`No matching flower. Put ${fl(c)} on the table: tap it twice.`):L(`Ketuk ${fl(c)} di tanganmu, lalu ${fl(c)} di meja.${T.r>2?why(b):''}`,`Tap ${fl(c)} in your hand, then ${fl(c)} on the table.${T.r>2?why(b):''}`))}
+ say(b.f==null?L(`Tidak ada bunga yang sama. Ketuk ${fl(c)}, lalu ${box()}.`,`No matching flower. Tap ${fl(c)}, then ${box()}.`):L(`Ketuk ${fl(c)} di tanganmu, lalu ${fl(c)} di meja.${T.r>2?why(b):''}`,`Tap ${fl(c)} in your hand, then ${fl(c)} on the table.${T.r>2?why(b):''}`))}
 const idle=()=>{clearTimeout(help);if(mine()&&T.open)help=setTimeout(()=>{if(mine()&&T.open&&!document.hidden&&$('#modal').hidden)doHelp(true);else idle()},IDLE)};
 
 /* ---------- one player card: opens the hand and waits for a finished choice ---------- */
@@ -109,13 +111,13 @@ const T0=()=>({okHand:c=>{if(!T.open)return false;const g=K.G;if(T.only!=null&&T
  okField:()=>true,nope:()=>{},hide:()=>{},paint,
  at:ev=>{if(ev!=='sel'||!T.open)return;const c=K.G.sel,m=pairs(c);idle();
   if(T.h!==c.id){T.h=c.id;T.fg=false}
-  if(!m.length){T.f=null;T.fg=T.fg||T.r===1;paint();place();say(L('Tidak ada yang sama. Ketuk <b>sekali lagi</b> untuk menaruhnya di meja.','No match. Tap it <b>once more</b> to put it on the table.'));return}
+  if(!m.length){T.f=null;T.fg=T.fg||T.r===1;paint();place();say(L(`Tidak ada yang sama. Ketuk ${box()}.`,`No match. Tap ${box()}.`));return}
   if(m.length===1)T.f=m[0].id;else if(!m.some(x=>x.id===T.f))T.f=null;paint();place();
   say(m.length===1?L(`Sekarang ketuk ${fl(c)} di meja.`,`Now tap ${fl(c)} on the table.`):m.length===2?L(`Dua ${fl(c)} di meja. Pilih satu yang mau kamu ambil.`,`Two ${fl(c)} cards on the table. Choose the one you want.`):L(`Tiga ${fl(c)} di meja. Ambil semuanya! Ketuk salah satu.`,`Three ${fl(c)} cards. Take them all! Tap one.`))},
  play:(c,x)=>{if(T.open&&T.done){const d=T.done;T.done=null;d(c,x)}},
- quit:()=>log('tut3_quit'),classic:true});
+ quit:()=>log('tut3_quit'),classic:true,lay:true});
 /* round 5: game.html plays it exactly like a normal match; only the end comes back here */
-const FREE=()=>({r:5,free:true,classic:true,open:false,h:null,f:null,okHand:()=>true,okField:()=>true,nope:()=>{},hide:()=>{},paint:()=>{},at:()=>{},allow:null,
+const FREE=()=>({r:5,free:true,classic:true,lay:true,open:false,h:null,f:null,okHand:()=>true,okField:()=>true,nope:()=>{},hide:()=>{},paint:()=>{},at:()=>{},allow:null,
  aiMove:()=>K.aiMove(),koi:()=>K.askKoi0(K.G,K.G.last[0]),end:()=>{},quit:()=>log('tut3_quit')});
 /* taps the game itself ignores: wrong flower, table before hand, the deck */
 function tap(e){if(!mine()||!T.open||!$('#modal').hidden)return;const g=K.G;
