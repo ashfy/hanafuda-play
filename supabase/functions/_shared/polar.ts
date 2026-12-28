@@ -47,11 +47,14 @@ async function productId(id: string): Promise<string> {
 }
 let SECRET = "", SECRET_AT = 0;
 async function hook(create: boolean): Promise<string> {
-  let e = ((await call("GET", "/webhooks/endpoints?limit=100")).items as J[]).find((x) => x.url === HOOK);
+  const all = (await call("GET", "/webhooks/endpoints?limit=100")).items as J[];
+  let e = all.find((x) => x.url === HOOK);
   if (!e && create) e = await call("POST", "/webhooks/endpoints", { name: "Hanafuda Play", url: HOOK, format: "raw", events: EVENTS });
   // Polar switches an endpoint off after ten failed deliveries in a row
   else if (e && create && !e.enabled) e = await call("PATCH", `/webhooks/endpoints/${e.id}`, { enabled: true });
+  if (e && !e.secret) e = await call("GET", `/webhooks/endpoints/${e.id}`);
   SECRET_AT = Date.now();
+  if (!e?.secret) console.error("polar hook", JSON.stringify({ n: all.length, found: !!e, secret: typeof e?.secret, std: e?.uses_standard_webhook_signature }));
   return SECRET = String(e?.secret || "");
 }
 
