@@ -30,14 +30,16 @@ const css=document.createElement('style');css.textContent=`
 .cpt .chatp .cpr{padding-top:0}.cpt .chatp .cpb{clear:both}
 #cpDbg{font:600 11px system-ui;opacity:.6;margin-top:5px}`;
 document.head.appendChild(css);
+/* emotes: 😭 😝 replace 🙏 🎉 (Zaenal 28 Des) */
+const EMO=['👍','😂','😱','😤','😭','😝'],EMO0=['👍','😂','😱','😤','🙏','🎉'];
 let A=null,tm=[];
 const later=(f,ms)=>{const g=A&&A.g;tm.push(setTimeout(()=>{if(A&&A.g===g&&A.live(g))f()},ms))};
 window.HPO_CP={
  /* api: g (match), live, show, recv */
- on(api){tm.forEach(clearTimeout);tm=[];A=api;B.classList.add('cpt');api.show(true);later(()=>A.recv({t:'q',i:2}),5000)},
+ on(api){tm.forEach(clearTimeout);tm=[];A=api;B.classList.add('cpt');api.emo(EMO);api.show(true);later(()=>A.recv({t:'q',i:2}),5000)},
  /* your message: the bot answers */
  sent(){later(()=>A.recv({t:'e',i:Math.floor(Math.random()*6)}),1800)},
  /* only when the keyboard could not be measured: the numbers, readable on a screenshot */
  dbg(s){const p=document.querySelector('#chatP');let d=document.querySelector('#cpDbg');if(!d){d=document.createElement('div');d.id='cpDbg';d.setAttribute('translate','no');p.appendChild(d)}d.textContent='uji '+s},
- off(){tm.forEach(clearTimeout);tm=[];A=null;B.classList.remove('cpt')}};
+ off(){tm.forEach(clearTimeout);tm=[];if(A)A.emo(EMO0);A=null;B.classList.remove('cpt')}};
 })();
