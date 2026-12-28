@@ -1,15 +1,19 @@
 /* Developer → Tombol chat (#tombolchat): meja uji chat duel lawan bot (posisi A dipilih Zaenal 28 Des 2026).
    Yang diuji sekarang (semua di game.html, hanya saat body.cpt): kotak chat menempel di atas keyboard (chKbTop)
-   dan riwayat 5 pesan terakhir di panel chat (chNote, chHist).
+   dan riwayat 5 pesan terakhir berbentuk bubble di atas bar nama lawan (chNote, chHist, chHistPos).
    Dimuat hanya oleh game.html#bebaschat. Duel online sungguhan tidak memakai berkas ini. */
 (function(){
 const B=document.body;
 const css=document.createElement('style');css.textContent=`
 /* invisible while iOS brings the keyboard up, then it appears right above it */
 .cpt .chatp.typing.wait{opacity:0}
-.chh{display:flex;flex-direction:column;gap:4px;margin-bottom:8px;overflow-y:auto;overscroll-behavior:contain}.chh[hidden]{display:none}
-.chh div{flex:none;display:flex;align-items:center;gap:7px;font:600 14px/1.3 system-ui;overflow-wrap:anywhere}.chh small{flex:none;max-width:38%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 12px system-ui;color:#ffb3a8}.chh .me small{color:#ffd66b}
-.chh .cvp{flex:none;position:relative;width:28px;height:28px}.chh .cvp::after{content:'';position:absolute;inset:-4px -10px}
+#chatHs{position:fixed;z-index:8;box-sizing:border-box;padding:4px 8px;display:flex;flex-direction:column;gap:4px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#chatHs:empty,#chatP[hidden]+#chatHs{display:none}#chatHs::-webkit-scrollbar{display:none}
+#chatHs div{flex:none;max-width:74%;display:flex;align-items:center;gap:7px;padding:5px 12px;border-radius:16px;font:700 14px/1.3 system-ui;overflow-wrap:anywhere;color:#1c1410;box-shadow:0 2px 8px #0007}
+#chatHs div:first-child{margin-top:auto}#chatHs .op{align-self:flex-start;background:#fbf5e8;border-bottom-left-radius:5px}#chatHs .me{align-self:flex-end;background:#ffd66b;border-bottom-right-radius:5px}
+#chatHs .em{font-size:20px;line-height:1.1}#chatHs .cvp{flex:none;position:relative;width:26px;height:26px}#chatHs .cvp::after{content:'';position:absolute;inset:-6px -12px}
+/* while the history is up, the short-lived balloons in the same spot would double it */
+#chatP:not([hidden])~#chatL .cb:not(.sys){visibility:hidden}
 #cpDbg{font:600 11px system-ui;opacity:.6;margin-top:5px}`;
 document.head.appendChild(css);
 let A=null,tm=[];
