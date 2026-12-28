@@ -572,7 +572,7 @@ const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','S
 const TQ=[];function track(name,data){const ev={name,t:Date.now(),...data};TQ.push(ev);if(TQ.length>200)TQ.shift();try{if(typeof window.KK_TRACK==='function')window.KK_TRACK(ev);if(window.parent!==window&&typeof window.parent.KK_TRACK==='function')window.parent.KK_TRACK(ev)}catch(e){}}
 window.KK_EVENTS=TQ;
 /* ---------- embedded in Hanafuda Play Online ---------- */
-const EMB=window.parent!==window;let ENTRY='';
+const EMB=window.parent!==window;let ENTRY='',UJC=false;
 /* sound & settings: audio lives in the parent page when embedded (it already has the user's tap) */
 /* use the parent's engine when it is already playing (desktop/Android); otherwise (e.g. iOS, where a tap in this frame
    may not unlock the parent's audio) fall back to this frame's own engine */
@@ -590,7 +590,7 @@ function openSet(){const p=$('#setp');SND.panel($('#spBody'));p.hidden=false;SND
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sp2]');if(b){$('#setp').hidden=true;if(b.dataset.sp2==='quit')$('#bBack').click();return}
  if(e.target.id==='setp'){$('#setp').hidden=true;return}
  const bt=e.target.closest('button');if(bt&&!bt.classList.contains('card')&&!bt.closest('#setp'))SND.play('tap')},true);
-function toMenu(to){tutOff();to=to||'menu';SND.bgm(false);try{window.parent.postMessage({kk:'menu',to},'*')}catch(e){}try{window.parent.location.hash=to}catch(e){}}
+function toMenu(to){tutOff();to=to||(UJC?'tombolchat':'menu');SND.bgm(false);try{window.parent.postMessage({kk:'menu',to},'*')}catch(e){}try{window.parent.location.hash=to}catch(e){}}
 if(EMB)document.documentElement.classList.add('emb');
 /* ---------- state ---------- */
 let G=null,busy=false,prog={u:0,st:{}},stats={w:0,l:0,d:0},story=null;
@@ -704,7 +704,7 @@ async function openFree(){let lv=1,r=6,c=30;const L=FL;
  const seg=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v[0]==='l')lv=+v.slice(1);else if(v[0]==='c')c=+v.slice(1);else r=+v.slice(1);m.querySelector('.box').innerHTML=draw()};m.addEventListener('click',seg,true);
  const a=await p;m.removeEventListener('click',seg,true);if(a!=='go'&&EMB&&ENTRY.startsWith('bebas')&&!G)return toMenu();if(a==='go')startMatch({...FREE,d:L[lv][1],koi:L[lv][2],r,c:coinsFor(r),s:'Lawan ('+L[lv][0]+')',n:'Main bebas'},-1)}
 
-function startMatch(d,i,j=0){chatShow(false);RU=i<0?d.ru||null:null;SND.bgm(true,i===KAI&&j===KE?'hanabi':null);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
+function startMatch(d,i,j=0){chatShow(false);RU=i<0?d.ru||null:null;SND.bgm(true,i===KAI&&j===KE?'hanabi':null);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};if(UJC&&window.HPO_CP){G.chT=true;HPO_CP.on({g:G,live:x=>G===x,show:chatShow,toast:chToast,recv:chRecv})}$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
 /* the sensei says a few words before the match starts */
 async function senseiSay(d,line,btn){await modal(`<div class="intro"><img src="${d.img}" alt=""><div class="bub"><b>${d.s}</b><p>“${line}”</p></div></div><div class="row"><button data-act="go" class="pri">${btn}</button></div>`,true)}
 function senseiIntro(d){SND.play('koi',.5);return senseiSay(d,d.qs,'Mulai bertanding')}
@@ -918,7 +918,7 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tu
   if(w===1)g.lostRound=true;pay=Math.min(pts,g.coins[1-w]);if(pay<pts)notes.push(`${w?'Koinmu':'Koin '+g.ai.s} hanya tersisa ${pay}文.`);g.dealer=w}
  if(RU&&RU.alt)g.dealer=1-d0;
  const who=w===0?'Kamu':g.ai.s;
- if(w===0&&!oya6){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
+ if(w===0&&!oya6&&!UJC){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
  g.c0=g.coins.slice();const nc=g.coins.slice();if(w!==null&&pay){nc[w]+=pay;nc[1-w]-=pay}
  const fin0=nc[0]<=0||nc[1]<=0||g.round>=g.rounds,matchWon=fin0&&nc[0]>nc[1];
  // the round banner is skipped on a final round you win: the match-end banner follows right after
@@ -934,7 +934,7 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tu
  const diff=g.coins[0]-g.coins[1],won=diff>0,i=g.lvl,bk=g.coins[1]<=0,lost=g.coins[0]<=0;
  track('match_end',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,mj:g.mj,dur:Date.now()-(g.t0||Date.now()),result:won?'win':diff<0?'lose':'draw',coinsYou:g.coins[0],coinsAi:g.coins[1],rounds:g.round,bankrupt:bk||lost});
  const why=bk?`${g.ai.s} bangkrut!`:lost?'Koinmu habis.':`Ronde selesai.`;
- if(i<0){stats[won?'w':diff<0?'l':'d']++;save();
+ if(i<0){if(!UJC){stats[won?'w':diff<0?'l':'d']++;save()}
   await victory(won?'win':diff<0?'lose':'draw',won?'Kamu menang!':diff<0?'Lawan menang':'Seri',why,g.coins[0]);if(g!==G)return;
   const a=await modalLook(`<h2>${won?'Kamu menang!':diff<0?'Lawan menang':'Imbang'}</h2><p>${why} Koin akhir: Kamu <b>${g.coins[0]}文</b> · Lawan <b>${g.coins[1]}文</b></p><div class="row"><button data-act="home">Menu</button><button data-act="again" class="pri">Main lagi</button></div><!--SHARE--><!--LOOK-->`,'Meja terakhir pertandingan ini.',[]);
   return a==='again'?startMatch(g.ai,-1):(EMB?toMenu():goHome())}
@@ -1196,7 +1196,7 @@ const CHB=()=>true;
 function chTyping(){const g=G;if(!g||!g.online||!g.chan||!chFull())return;const now=Date.now();if(now-(CH.typ||0)<2500)return;CH.typ=now;try{g.chan.send({type:'broadcast',event:'chat',payload:{t:'typ'}})}catch(e){}}
 const chMuted=()=>!!(window.HPO_SET&&HPO_SET.get().chatOff);
 /* strangers (Ranked/Arena) only get emotes and quick lines; typing and voice notes are for friend rooms */
-const chFull=()=>!!(G&&G.online&&G.view&&!G.view.ranked&&!G.view.arena);
+const chFull=()=>!!(G&&G.chT)||!!(G&&G.online&&G.view&&!G.view.ranked&&!G.view.arena);
 function chatShow(on){const b=$('#chatB');if(!b)return;b.hidden=!on;$('#chatH').hidden=!on;chMuteIc();if(!on){$('#chatP').hidden=true;chRecStop(true);$('#chatL').innerHTML='';CH.unread=0;chBadge()}}
 function chMuteIc(){const h=$('#chatH'),m=chMuted();h.classList.toggle('on',m);h.setAttribute('aria-pressed',m);h.setAttribute('aria-label',m?chL('Tampilkan chat','Show chat'):chL('Sembunyikan & bisukan chat','Hide & mute chat'));h.innerHTML=m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 7.6C4.3 9.2 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.8-1"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg>'}
 function chBadge(){const c=$('#chatB .cnt');c.hidden=!CH.unread;$('#chatB').classList.toggle('new',!!CH.unread);c.textContent=CH.unread>9?'9+':CH.unread}
@@ -1208,6 +1208,8 @@ function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
 function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;chPanelPos();CH.unread=0;chBadge()}else p.hidden=true}
 /* panel sits right under the chat button, over your hand */
 function chPanelPos(){const p=$('#chatP');if(!p||p.hidden||p.classList.contains('typing'))return;const r=$('#chatB').getBoundingClientRect(),vw=document.documentElement.clientWidth;
+ if(document.body.classList.contains('cpt')){/* trial positions (chatpos.js): left buttons keep the full width, bottom ones open the panel above */
+  p.classList.add('below');const h=p.offsetHeight;if($('#chatD').classList.contains('cp-e')){p.style.right='8px';p.style.top=$('#scO').getBoundingClientRect().bottom+8+'px';return}/* E: clear of the balloons */p.style.right=(r.left<vw/2?8:Math.max(8,vw-r.right))+'px';p.style.top=(r.bottom+8+h>innerHeight-8?Math.max(8,r.top-8-h):r.bottom+8)+'px';return}
  p.classList.add('below');p.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-p.offsetHeight-8))+'px';p.style.right=Math.max(8,vw-r.right)+'px'}
 /* typing without the screen jumping up: the input is focused while the panel waits at the top of the screen (iOS only scrolls when the focused box would end up under the keyboard), then the panel drops to sit just above the keyboard */
 function chKbPos(){const p=$('#chatP'),vv=window.visualViewport;if(!p||p.hidden||!p.classList.contains('typing'))return;
@@ -1218,13 +1220,14 @@ function chKbBind(inp){inp.addEventListener('touchend',e=>{if(document.activeEle
  inp.addEventListener('blur',()=>{const p=$('#chatP');p.classList.remove('typing');chPanelPos()})}
 if(window.visualViewport){visualViewport.addEventListener('resize',chKbPos);visualViewport.addEventListener('scroll',chKbPos)}
 addEventListener('resize',chPanelPos);addEventListener('scroll',chPanelPos,{passive:true});
-function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
+function chSend(msg){const g=G;if(!g||!(g.chT||g.online&&g.chan))return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
  if(!chFull()&&(msg.t==='x'||msg.t==='v'))return false;CH.last=now;
- try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
+ if(!g.chT)try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
  chShowMsg(msg,true);if(msg.t!=='v')$('#chatP').hidden=true;
+ if(g.chT){HPO_CP.sent();return true}
  track('chat_send',{t:{e:'emote',q:'quick',x:'text',v:'voice'}[msg.t],kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'});
  return true}
-function chRecv(p){const g=G;if(!g||!g.online||!p||g.chBlock)return;if(p.t==='typ'){if(!chMuted()&&CHB())chLog('<span class="dots"><i></i><i></i><i></i></span>','typ',3200,false);return}const m={};
+function chRecv(p){const g=G;if(!g||!(g.online||g.chT)||!p||g.chBlock)return;if(p.t==='typ'){if(!chMuted()&&CHB())chLog('<span class="dots"><i></i><i></i><i></i></span>','typ',3200,false);return}const m={};
  if(p.t==='e'&&CH.E[p.i|0])m.t='e',m.i=p.i|0;else if(p.t==='q'&&CH.Q[p.i|0])m.t='q',m.i=p.i|0;
  else if(p.t==='x'&&typeof p.s==='string'&&chFull())m.t='x',m.s=p.s.slice(0,40);
  else if(p.t==='v'&&typeof p.a==='string'&&p.a.length<400000&&chFull())m.t='v',m.a=p.a,m.m=String(p.m||'audio/mp4').slice(0,40),m.d=Math.min(6,+p.d||0);else return;
@@ -1564,9 +1567,11 @@ async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,wh
  if(v.timed){const rd=g.round;setTimeout(()=>{if(G===g&&g.view&&g.view.phase==='roundEnd'&&g.round===rd)sendAct({action:'timeout'})},27000)}}
 
 /* inside the app, a match starts only once the app's loading screen is gone ('shown'); 4 s at most */
-let TUTT=false;let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
+let TUTT=false;/* UJC: trial table for the chat button position (#bebaschat, chatpos.js); no stats are written */let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
 addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.kk==='shown'&&window.__kkOpen)window.__kkOpen()});newGate();
-const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}TUTT=h==='tutorplus';if(h==='tutor'||TUTT){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(true),EMB&&!window.__kkWarm?480:0);return}if(h==='tutorbaru'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(),EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
+const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){UJC=false;if(window.HPO_CP)HPO_CP.off();startOnline();return}TUTT=h==='tutorplus';UJC=h==='bebaschat';if(window.HPO_CP)HPO_CP.off();
+ if(UJC){$('#home').hidden=true;$('#game').hidden=true;const g0=GEN;if(!window.HPO_CP)await new Promise(r=>{const s=document.createElement('script');s.src='chatpos.js';s.onload=s.onerror=r;document.head.appendChild(s)});if(g0===GEN&&UJC)startMatch(Object.assign(freeAI(0,12,50,0),{n:'Uji chat',ru:ruIn({und:0})}),-1);return}
+ if(h==='tutor'||TUTT){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(true),EMB&&!window.__kkWarm?480:0);return}if(h==='tutorbaru'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(),EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 /* ---------- tutorial: one guided round against Sensei Tutor, with a fixed deal ---------- */

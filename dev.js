@@ -119,7 +119,10 @@ function tutorbaru(b){b.innerHTML=`<p><b>Tutorial 2 ronde:</b> ronde 1 menyamaka
  const s=b.querySelector('[data-st]');return load(s,async()=>{const r=await rpc('dev_tut3',{p_days:30}),W=['Ambil kartu','Buat yaku','Stop','Koi-Koi','Main sendiri'];
   s.innerHTML=r.n?`<p><b>${N(r.done)} dari ${N(r.n)}</b> pemain sampai layar akhir.</p>`+r.r.map(x=>`<div class="dvrow"><span><b>Ronde ${x.r}</b> · ${W[x.r-1]}<small>${N(x.in)} masuk · ${N(x.ok)} tamat · ${N(x.skip)} lewati · ${N(x.help)} dibantu</small></span><span class="${x.stop?'lose':''}">${N(x.stop)} berhenti</span></div>`).join(''):'<p>Belum ada yang mencoba. Akunmu sendiri tidak dihitung.</p>'})}
 
-const PG={tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
+/* ---------- 7. Posisi tombol chat duel (chatpos.js) ---------- */
+function tombolchat(b){b.innerHTML=`<p>Meja uji lawan bot. Ketuk huruf <b>A–E</b> di atas meja untuk memindahkan tombol chat, lalu coba kirim pesan. Bot akan membalas. Statistikmu tidak berubah.</p><div class="dvc"><div class="ops" style="margin-top:0"><a class="pri" href="#ujichat">▶ Coba sekarang</a></div></div>${[['A','Kanan, di bawah namamu','Posisi sekarang'],['B','Kiri, di bawah namamu',''],['C','Pojok kanan bawah','Posisi lama'],['D','Pojok kiri bawah',''],['E','Kanan atas, di samping kartu lawan','']].map(x=>`<div class="dvrow"><span><b>${x[0]}</b> · ${x[1]}</span><span>${x[2]}</span></div>`).join('')}<p class="small">Pemain lain tetap melihat posisi A sampai kamu memilih.</p>`}
+
+const PG={tombolchat:['#dvChat',tombolchat],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}
