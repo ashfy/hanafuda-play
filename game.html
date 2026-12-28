@@ -560,6 +560,8 @@ const DOJO=[
  {k:'柳',n:'Dojo Willow',s:'Sensei Yanagi',t:'Nelayan sungai',fav:'all',koi:.35,qs:'Hujan turun, sungai meluap. Hanya yang sabar yang pulang membawa ikan besar.',q:'Sungai mengalir pelan. Ikan besar datang pada yang sabar.',qw:'Jalamu lebih lebar dari jalaku.',ql:'Kamu menarik jala terlalu cepat.',qk:'Arus masih deras. Koi-Koi.'},
  {k:'桐',n:'Dojo Paulownia',s:'Grandmaster Kiri',t:'Panglima terakhir',fav:'all',koi:.45,qs:'Sebelas sensei sudah kamu kalahkan. Aku yang terakhir. Tunjukkan seluruh ilmumu!',q:'Kamu sudah sampai puncak. Tunjukkan semua yang kamu pelajari.',qw:'Kipas perangku turun. Kamulah Master Hanafuda.',ql:'Belum saatnya. Kembalilah lebih kuat.',qk:'Panglima tidak mundur. Koi-Koi!'}];
 const MURID=[['Taro','Jiro','Saburo'],['Kiku','Hana','Momo'],['Kenta','Ryo','Daichi'],['Mai','Rin','Aoi'],['Goro','Shin','Isamu'],['Tsubaki','Yuri','Nana'],['Sora','Kaito','Riku'],['Yoru','Kage','Mitsuki'],['Kiyo','Masa','Nobu'],['Akane','Momiji','Chika'],['Kawa','Ume','Funa'],['Hayato','Takeshi','Raiden']];
+/* English name for text that skips i18n.js (the reward scene is translate=no) */
+const trEn=s=>window.HPO_I18N?HPO_I18N.tr(s):s;
 const TITLES=['Pemula','Murid Pinus','Murid Plum','Pendekar Sakura','Pendekar Wisteria','Penantang Iris','Penantang Peony','Ahli Hagi','Ahli Susuki','Ahli Krisan','Master Maple','Master Willow','Master Hanafuda'];
 DOJO.forEach((d,i)=>{d.img=`sensei/${i+1}.webp`;
  const base=.1+i*.075,tier=Math.floor(i/3),rM=[3,3,6,6][tier],rS=[3,6,6,12][tier];
@@ -977,8 +979,8 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tu
  {const RW=[],en=MEN(),MEN_=['January','February','March','April','May','June','July','August','September','October','November','December'];
   if(cards.length)RW.push({imgs:cards.map(c=>`themes/washi/c/${c}.webp`),t:[`${cards.length} kartu Ukiyo-e`,`${cards.length} Ukiyo-e cards`],s:[`Bulan ${MON[i]} masuk koleksimu · ${story.cards.length}/48`,`${MEN_[i]} joins your collection · ${story.cards.length}/48`]});
   if(cards.length&&story.cards.length>=48)RW.push({imgs:[0,8,28,40,44].map(c=>`themes/washi/c/${c}.webp`),big:true,tag:['🎁 TEMA TERBUKA','🎁 THEME UNLOCKED'],t:['Tema Ukiyo-e terbuka!','Ukiyo-e theme unlocked!'],s:['48 kartu lengkap. Pakai di Koleksi › Tema & skin.','All 48 cards. Use it in Collection › Themes & skins.']});
-  if(newBack)RW.push({imgs:[`backs/${newBack}.webp`],t:['Motif belakang kartu baru','New card back'],s:[`${D.n} · langsung dipakai, bisa diganti di Koleksi.`,`${D.n} · in use now, change it in Collection.`]});
-  if(titleNew)RW.push({seal:'称',t:[`Gelar baru: ${titleNew}`,`New title: ${titleNew}`],s:['Tampil di profilmu.','Shown on your profile.']});
+  if(newBack)RW.push({imgs:[`backs/${newBack}.webp`],t:['Motif belakang kartu baru','New card back'],s:[`${D.n} · langsung dipakai, bisa diganti di Koleksi.`,`${trEn(D.n)} · in use now, change it in Collection.`]});
+  if(titleNew)RW.push({seal:'称',t:[`Gelar baru: ${titleNew}`,`New title: ${trEn(titleNew)}`],s:['Tampil di profilmu.','Shown on your profile.']});
   if(RW.length&&window.HPO_REWARD){await HPO_REWARD.show(RW);if(g!==G)return}}
  const line=boss&&!won?D.ql:'',near=diff<0?nearMiss(g):'';
  const nextAct=won&&j===3&&i<11?`<button data-act="nextd" class="pri">Ke ${DOJO[i+1].n}</button>`:`<button data-act="list" class="pri">Kembali ke dojo</button>`;
