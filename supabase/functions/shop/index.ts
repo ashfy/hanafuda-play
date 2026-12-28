@@ -26,13 +26,11 @@ const byCode = async (code: string) => {
   const { data: p } = await db.from("profiles").select("name").eq("id", data.user_id).maybeSingle();
   return { uid: data.user_id as string, code: data.pid as string, name: (p?.name as string) || "Pemain" };
 };
-/* ---------- Midtrans (Snap redirect) ---------- */
+/* ---------- Midtrans: checkout is off; only the status of old orders is still read ---------- */
 const MT_KEY = Deno.env.get("MIDTRANS_SERVER_KEY") || "";
 const MT_PROD = (Deno.env.get("MIDTRANS_PROD") || "false").toLowerCase() === "true";
-const SNAP = MT_PROD ? "https://app.midtrans.com/snap/v1/transactions" : "https://app.sandbox.midtrans.com/snap/v1/transactions";
 const MT_API = MT_PROD ? "https://api.midtrans.com" : "https://api.sandbox.midtrans.com";
 const MT_AUTH = "Basic " + btoa(MT_KEY + ":");
-const SITE = "https://hanafudaplay.com/";
 /* prices live on the server so the browser cannot change them: [one theme, all themes] */
 const PRICE_IDR = [49000, 249000];
 /* card artworks, sold one by one or in packs: product ids "art:<set>-<card>" and "pack:<set>-<name>" */
@@ -103,8 +101,11 @@ async function mtStatus(orderId: string) {
   const r = await fetch(`${MT_API}/v2/${encodeURIComponent(orderId)}/status`, { headers: { Authorization: MT_AUTH, Accept: "application/json" } });
   return await r.json() as Record<string, unknown>;
 }
-/* WijayaPay QRIS: shop admins only (Developer → Uji bayar QRIS) until this is true */
-const WP_PUBLIC = false;
+/* WijayaPay QRIS opens for every player at this moment (Zaenal, 28 Dec 2026); before that shop admins only (#ujibayar).
+   The secret WIJAYAPAY_OPEN overrides it without a deploy: "off" = closed, "on" = open now, or another ISO time.
+   Players never get a Sandbox bill: that would unlock things for free. */
+const WP_OPEN = (Deno.env.get("WIJAYAPAY_OPEN") || "2026-12-29T10:00:00+07:00").trim();
+const wpPublic = () => WP_PROD && (WP_OPEN.toLowerCase() === "on" || Date.now() >= Date.parse(WP_OPEN));
 /* apply a verified Midtrans status to our order: unlock on payment, take back on refund */
 async function applyStatus(orderId: string, st: Record<string, unknown>) {
   const { data: o } = await db.from("shop_orders").select("*").eq("order_id", orderId).maybeSingle();
@@ -186,10 +187,9 @@ Deno.serve(async (req) => {
     if (act === "checkout") {
       if (!uid || anon) return json({ error: "login" });
       if (b.cur === "usd") return json({ error: "usd_soon" });
-      const wp = b.gw === "wijaya";
-      if (wp && !WP_PUBLIC && !(await isAdmin(uid))) return json({ error: "forbidden" }, 403);
-      if (wp ? !WP_ON : !MT_KEY) return json({ error: "soon" });
-      const wpTest = wp && !WP_PROD; // a Sandbox test may "buy" the same thing again
+      // the only way to buy: Midtrans (Sandbox, so anyone could "pay" for free) was switched off on 28 Dec 2026
+      if (b.gw !== "wijaya" || !WP_ON || !(wpPublic() || await isAdmin(uid))) return json({ error: "soon" });
+      const wpTest = !WP_PROD; // a Sandbox test may "buy" the same thing again
       const th = String(b.theme || "");
       if (!validProduct(th) || FREE.includes(th) || th === STORY_THEME || REWARD_ARTS.includes(th)) return json({ error: "theme" });
       const own = (await ownedOf(uid)).map((o) => o.theme);
@@ -197,34 +197,20 @@ Deno.serve(async (req) => {
       await catLoad(true);
       if (CAT[th]?.hidden) return json({ error: "hidden" });
       const amount = priceOf(th);
-      if (wp) {
-        const ref = `${WP_PREFIX}${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-        const ins = await db.from("shop_orders").insert({ order_id: ref, user_id: uid, theme: th, cur: "idr", amount, pay_type: "qris", items: unlocks(th) });
-        if (ins.error) return json({ error: "gateway" });
-        const c = await wpCreate(ref, amount);
-        await db.from("shop_orders").update(c.bill ? { raw: { bill: c.bill }, updated_at: new Date().toISOString() } : { status: "error", raw: { err: c.err }, updated_at: new Date().toISOString() }).eq("order_id", ref);
-        if (!c.bill) return json({ error: "gateway", ...((await isAdmin(uid)) ? { detail: c.err } : {}) });
-        return json({ order_id: ref, name: nameOf(th), amount, test: wpTest, ...c.bill });
+      if (!wpTest) {
+        // closing the QR and opening it again shows the same bill, as long as there is time left to pay it
+        const { data: pend } = await db.from("shop_orders").select("order_id,theme,amount,raw").eq("user_id", uid).eq("status", "pending").like("order_id", `${WP_PREFIX}%`).gt("created_at", new Date(Date.now() - 36e5).toISOString()).order("created_at", { ascending: false }).limit(20);
+        const old = (pend || []).find((o) => o.theme === th && o.amount === amount && o.raw?.bill?.qr && Date.parse(String(o.raw.bill.expired).replace(" ", "T") + "+07:00") - Date.now() > 10 * 60000);
+        if (old) return json({ order_id: old.order_id, name: nameOf(th), amount, test: false, ...old.raw.bill });
+        if ((pend || []).length >= 10) return json({ error: "many" });
       }
-      const orderId = `HPO-${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
-      const name = nameOf(th);
-      const email = String(cl.email || (cl.user_metadata as Record<string, unknown>)?.email || "");
-      const fname = String((cl.user_metadata as Record<string, unknown>)?.full_name || "Pemain").slice(0, 40);
-      const body = {
-        transaction_details: { order_id: orderId, gross_amount: amount },
-        item_details: [{ id: th === "*" ? "all-themes" : th.replace(":", "-"), price: amount, quantity: 1, name: name.slice(0, 50) }],
-        customer_details: { first_name: fname, ...(email ? { email } : {}) },
-        callbacks: { finish: `${SITE}#toko` },
-        expiry: { unit: "hours", duration: 24 },
-      };
-      await db.from("shop_orders").insert({ order_id: orderId, user_id: uid, theme: th, cur: "idr", amount, items: unlocks(th) });
-      const r = await fetch(SNAP, { method: "POST", headers: { Authorization: MT_AUTH, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || !j.redirect_url) {
-        await db.from("shop_orders").update({ status: "error", raw: j, updated_at: new Date().toISOString() }).eq("order_id", orderId);
-        return json({ error: "gateway", detail: (j.error_messages || []).join("; ") });
-      }
-      return json({ url: j.redirect_url, order_id: orderId });
+      const ref = `${WP_PREFIX}${Date.now().toString(36).toUpperCase()}-${crypto.randomUUID().slice(0, 6).toUpperCase()}`;
+      const ins = await db.from("shop_orders").insert({ order_id: ref, user_id: uid, theme: th, cur: "idr", amount, pay_type: "qris", items: unlocks(th) });
+      if (ins.error) return json({ error: "gateway" });
+      const c = await wpCreate(ref, amount);
+      await db.from("shop_orders").update(c.bill ? { raw: { bill: c.bill }, updated_at: new Date().toISOString() } : { status: "error", raw: { err: c.err }, updated_at: new Date().toISOString() }).eq("order_id", ref);
+      if (!c.bill) return json({ error: "gateway", ...((await isAdmin(uid)) ? { detail: c.err } : {}) });
+      return json({ order_id: ref, name: nameOf(th), amount, test: wpTest, ...c.bill });
     }
     if (act === "confirm") {
       /* the buyer is back from the payment page: ask Midtrans directly instead of waiting for the notification */
@@ -295,7 +281,7 @@ Deno.serve(async (req) => {
         for (const p of (await db.from("players").select("user_id,pid").in("user_id", part)).data || []) codes[p.user_id] = p.pid;
       }
       return json({
-        sandbox: !MT_PROD, days,
+        sandbox: !WP_PROD, open: wpPublic(), days,
         sum: { rp: inR.reduce((a, o) => a + o.amount, 0), paid: inR.length, buyers: buyers.size, fresh: [...buyers].filter((u) => firstBuy[u] >= since).length, pending: ords.filter((o) => o.status === "pending" && Date.parse(o.created_at) >= since).length, prp: inP.reduce((a, o) => a + o.amount, 0), ppaid: inP.length, all: paid.reduce((a, o) => a + o.amount, 0) },
         daily: Object.entries(daily).map(([d, rp]) => ({ d, rp })), products,
         items: ITEMS,

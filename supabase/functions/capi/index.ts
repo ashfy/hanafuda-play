@@ -7,7 +7,7 @@ import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const GRAPH = "https://graph.facebook.com/v25.0";
 const SITE = "https://hanafudaplay.com/";
-const MT_PROD = (Deno.env.get("MIDTRANS_PROD") || "false").toLowerCase() === "true";
+const PAY_PROD = (Deno.env.get("WIJAYAPAY_PROD") || "false").toLowerCase() === "true";
 const ORIGINS = ["https://hanafudaplay.com", "https://www.hanafudaplay.com"];
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -32,7 +32,7 @@ async function cfg(fresh = false): Promise<Cfg> {
 }
 const view = (c: Cfg) => ({
   pixel_id: c.pixel_id, has_token: !!c.token, test_code: c.test_code, pixel_on: c.pixel_on, capi_on: c.capi_on,
-  ipv6: c.ipv6, skip_eu: c.skip_eu, last_ok: c.last_ok, last_err: c.last_err, last_err_at: c.last_err_at, sandbox: !MT_PROD,
+  ipv6: c.ipv6, skip_eu: c.skip_eu, last_ok: c.last_ok, last_err: c.last_err, last_err_at: c.last_err_at, sandbox: !PAY_PROD,
 });
 
 /* ---------- visitor address ---------- */
@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
         // amount and status come from our own order table, never from the browser
         const { data: o } = await db.from("shop_orders").select("order_id,status,amount,theme,paid_at").eq("order_id", String(b.order || "")).maybeSingle();
         if (!o || o.status !== "paid") return json({ error: "order" }, 400);
-        if (!MT_PROD && !c.test_code) return json({ sandbox: true }); // a sandbox order is not a real sale
+        if (!String(o.order_id).startsWith("HPW-") && !c.test_code) return json({ sandbox: true }); // a sandbox order is not a real sale
         time = Math.floor(Date.parse(o.paid_at || "") / 1000) || time;
         if (Date.now() / 1000 - time > 6 * 86400) return json({ old: true });
         eid = o.order_id;

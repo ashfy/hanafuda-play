@@ -1,6 +1,6 @@
 /* Hanafuda Play — bayar QRIS (WijayaPay) tanpa pindah halaman: HPO_PAY.open(idProduk,{onPaid}).
    Harga, tagihan, dan status selalu dari server (edge function shop: checkout gw:'wijaya', confirm).
-   Sekarang hanya dibuka dari Developer → Uji bayar QRIS (#ujibayar); server menolak selain admin (WP_PUBLIC di shop). */
+   Dipakai tombol Beli (thBuy) dan Developer → Uji bayar QRIS. Server menjawab 'soon' ke pemain sebelum jam buka (WP_OPEN di shop). */
 (function(){
 const EN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en'),L=(i,e)=>EN()?e:i;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -23,13 +23,13 @@ let run=0,el;
 function box(){if(!el){el=document.createElement('div');el.className='bq';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('translate','no');document.body.appendChild(el)}el.hidden=false;return el}
 function view(h){box().innerHTML=`<div class="bqb"><button class="bqx" data-x aria-label="${L('Tutup','Close')}">×</button>${h}</div>`}
 function close(){run++;if(el)el.hidden=true}
-const ERR={owned:['Sudah milikmu.','You already own this.'],login:['Masuk dengan Google dulu.','Sign in with Google first.'],hidden:['Barang ini sedang tidak dijual.','This item is not on sale right now.'],soon:['Pembayaran belum aktif.','Payments are not active yet.'],forbidden:['Belum dibuka untuk umum.','Not open to the public yet.']};
+const ERR={owned:['Sudah milikmu.','You already own this.'],login:['Masuk dengan Google dulu.','Sign in with Google first.'],hidden:['Barang ini sedang tidak dijual.','This item is not on sale right now.'],soon:['Pembelian sedang ditutup sebentar. Kami sedang memasang pembayaran QRIS. Coba lagi nanti, ya.','Purchases are closed for a moment while we set up QRIS payments. Please try again later.'],many:['Terlalu banyak QR yang belum dibayar. Coba lagi satu jam lagi.','Too many unpaid QR codes. Please try again in an hour.']};
 async function open(theme,o={}){const me=++run;let bill;
  view(`<p style="padding:40px 0">${L('Menyiapkan QR…','Preparing the QR…')}</p>`);el.onclick=e=>{if(e.target.closest('[data-x]'))close()};
  try{[bill]=await Promise.all([shop({action:'checkout',gw:'wijaya',theme,cur:'idr'}),qrLib()]);if(!bill.qr)throw new Error('gateway')}
- catch(e){if(me!==run)return;const m=ERR[e.message];view(`<h3>${L('Belum bisa membayar','Payment unavailable')}</h3><p>${m?L(...m):L('QR gagal dibuat. Belum ada tagihan yang masuk. Coba lagi sebentar lagi.','The QR could not be made. You have not been charged. Please try again shortly.')}</p><button class="b" data-re>${L('Coba lagi','Try again')}</button>`);
+ catch(e){if(me!==run)return;const m=ERR[e.message];view(`<h3>${L('Belum bisa membayar','Payment unavailable')}</h3><p>${m?L(...m):L('QR gagal dibuat. Belum ada tagihan yang masuk. Coba lagi sebentar lagi.','The QR could not be made. You have not been charged. Please try again shortly.')}</p>${m?`<button class="b" data-x>${L('Tutup','Close')}</button>`:`<button class="b" data-re>${L('Coba lagi','Try again')}</button>`}`);
   el.onclick=e=>{if(e.target.closest('[data-re]'))open(theme,o);else if(e.target.closest('[data-x]'))close()};return}
- if(me!==run)return;
+ if(me!==run)return;if(o.name)bill.name=o.name;
  const end=Date.parse(bill.expired.replace(' ','T')+'+07:00')||Date.now()+36e5;
  view(`<h3>${esc(bill.name)}</h3>${bill.test?`<span class="uji">${L('MODE UJI · bukan uang asli','TEST MODE · no real money')}</span>`:''}<div class="rp">${rp(bill.total)}</div>
 <canvas class="qr" role="img" aria-label="QRIS"></canvas>

@@ -1009,7 +1009,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     </div>
     <div data-tp="mine" hidden><div id="tmine"></div></div>
     <details class="thow"><summary>Cara membeli &amp; syarat</summary>
-    <ol class="tsteps"><li>Ketuk skin atau tema untuk melihatnya lebih dekat.</li><li>Ketuk <b>Beli</b>, lalu masuk dengan Google.</li><li>Bayar lewat QRIS, GoPay, atau Virtual Account bank.</li><li>Barang terbuka otomatis di akunmu. Skin langsung dipakai; tema bisa dipilih kapan saja.</li></ol>
+    <ol class="tsteps"><li>Ketuk skin atau tema untuk melihatnya lebih dekat.</li><li>Ketuk <b>Beli</b>, lalu masuk dengan Google.</li><li>Scan QRIS dengan aplikasi bank atau e-wallet apa pun.</li><li>Barang terbuka otomatis di akunmu. Skin langsung dipakai; tema bisa dipilih kapan saja.</li></ol>
     <p class="small">Sekali bayar, bukan langganan. Harga sudah termasuk biaya. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a> · <a href="privacy.html">Kebijakan privasi</a></p></details>
   </div></section>
   <div id="asheet" class="asheet" hidden><div class="asbox"><button class="asx" aria-label="Tutup">×</button><div class="asbody"></div></div></div>
@@ -1124,7 +1124,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v252';/* naikkan bersama V di sw.js */
+ const VER='v253';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1443,7 +1443,7 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
   else show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
   if(bad&&!pend){show('bad','Pembayaran dibatalkan atau kedaluwarsa. Tidak ada tagihan yang masuk.');return}
   if(!os.length){if(box)box.hidden=true;return}
-  show('','Menunggu pembayaran selesai… Untuk QRIS atau Virtual Account, selesaikan pembayaran di aplikasimu. Halaman ini akan memperbarui sendiri.');
+  show('','Menunggu pembayaran selesai… Selesaikan pembayaran QRIS di aplikasimu. Halaman ini akan memperbarui sendiri.');
   await new Promise(res=>setTimeout(res,i<4?3000:8000))}
  show('','Pembayaranmu belum terkonfirmasi. Kalau sudah membayar, tema akan terbuka otomatis setelah dikonfirmasi. Buka lagi Toko nanti untuk memeriksa.')}
 const TH=window.HPO_THEME,MK='松梅桜藤菖牡萩芒菊紅柳桐';
@@ -1500,13 +1500,10 @@ ${u?'':'<p class="tnote">Masuk dengan Google dulu supaya tema tersimpan di akunm
 /* buy one theme ('*' = all): sign in first, then the server starts the payment */
 async function thBuy(theme,btn,msg){
  if(!(window.HPO_ON&&HPO_ON.user())){if(window.HPO_ON)HPO_ON.loginGoogle(location.hash||'#toko');return}
- btn.disabled=true;
- try{const r=await TH.shop({action:'checkout',theme,cur:TH.cur()});if(r&&r.url){if(window.HPO_PX)await Promise.race([HPO_PX.send('InitiateCheckout',{item:theme}),new Promise(z=>setTimeout(z,600))]).catch(()=>{});location.href=r.url;return}}
- catch(err){const me=window.HPO_FR&&HPO_FR.me(),code=me&&pidFmt(me.pid);msg.hidden=false;
-  const M={usd_soon:'Pembayaran dalam dolar segera hadir. Untuk sekarang, ganti ke rupiah (IDR).',owned:'Sudah milikmu.',login:'Masuk dengan Google dulu.',gateway:'Halaman pembayaran gagal dibuat. Coba lagi sebentar lagi.'};
-  if(M[err.message]){msg.hidden=false;msg.textContent=M[err.message];btn.disabled=false;return}
-  msg.innerHTML=err.message==='soon'?`Pembayaran otomatis segera hadir. Sementara itu, dukung lewat halaman <a href="#dukung">Dukung</a> dan tulis Profil ID-mu${code?` <b>${esc(code)}</b>`:''} di pesan donasi. Tema akan dibuka untukmu secara manual.`:'Gagal: '+esc(err.message)}
- btn.disabled=false}
+ if(TH.cur()==='usd'){msg.hidden=false;msg.textContent='Pembayaran dalam dolar segera hadir. Untuk sekarang, ganti ke rupiah (IDR).';return}
+ const en=LEN(),t=TH.LIST.find(x=>x.id===theme),pk=TH.PACKS.find(x=>x.id===theme);
+ HPO_PAY.open(theme,{name:theme==='*'?L('Semua tema','All themes'):pk?(en&&pk.e||pk.n):t?L('Tema ','')+TH.name(t)+(en?' theme':''):L('Skin ','')+TH.artName(theme,en)+(en?' skin':''),
+  onBill:()=>{if(window.HPO_PX)HPO_PX.send('InitiateCheckout',{item:theme})},onPaid:p=>{HPO_PAY.close();payCheck(p.order_id,2)}})}
 function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.every(t=>TH.owns(t.id)),act=TH.active();
  $('#tcur').innerHTML=`Harga dalam ${c==='idr'?'rupiah':'dolar AS'}. <button class="lnk" data-cur>${c==='idr'?'Pakai dolar (USD)':'Pakai rupiah (IDR)'}</button>`;
  const fan=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*9}deg;--y:${Math.abs(i-2)*7}px">`).join('');
@@ -1668,7 +1665,7 @@ ${sw('pixel_on','Meta Pixel','Event dikirim dari browser pemain')}${sw('capi_on'
 <div class="pxbt"><button id="pxSave">Simpan</button><button class="alt" id="pxTest">Kirim event uji</button></div>
 <p class="small${bad?' err':''}" id="pxMsg" role="status">${esc(msg||'')}</p>
 <p class="small">Alamatmu sekarang: <b translate="no">${esc(r.ip||'tidak terbaca')}</b> (${v6?'IPv6 ✓':'jaringanmu tidak memakai IPv6'})<br>CAPI terakhir berhasil: ${r.last_ok?jlDate(r.last_ok):'belum pernah'}${r.last_err?`<br>Error terakhir (${jlDate(r.last_err_at)}): ${esc(r.last_err)}`:''}</p>
-<h3 class="sub">Event yang dikirim</h3><p class="small">PageView · ViewContent (buka Toko) · CompleteRegistration (akun Google baru) · InitiateCheckout · Purchase · TutorialDone · StartMatch.${r.sandbox?' Purchase baru dikirim setelah Midtrans Production, atau saat Kode uji terisi.':''} Purchase butuh CAPI aktif.</p>
+<h3 class="sub">Event yang dikirim</h3><p class="small">PageView · ViewContent (buka Toko) · CompleteRegistration (akun Google baru) · InitiateCheckout · Purchase · TutorialDone · StartMatch.${r.sandbox?' Purchase baru dikirim setelah WijayaPay Production, atau saat Kode uji terisi.':''} Purchase butuh CAPI aktif.</p>
 ${r.has_token?'<button class="lnk" id="pxDel">Hapus token</button>':''}`;
  const say=(m,e)=>{const p=$('#pxMsg');p.textContent=m;p.classList.toggle('err',!!e)};
  const form=()=>({pixel_id:$('#pxId').value.trim(),token:$('#pxTok').value.trim(),test_code:$('#pxTc').value.trim(),pixel_on:r.pixel_on,capi_on:r.capi_on,ipv6:r.ipv6,skip_eu:r.skip_eu});
