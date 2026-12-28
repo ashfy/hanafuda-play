@@ -68,20 +68,28 @@ export async function plCreate(ref: string, id: string, back: string): Promise<{
 const HMAC = { name: "HMAC", hash: "SHA-256" };
 const unb64 = (s: string) => { try { return Uint8Array.from(atob(s), (c) => c.charCodeAt(0)); } catch { return null; } };
 async function signed(body: string, h: Headers, secret: string) {
-  const id = h.get("webhook-id"), ts = Number(h.get("webhook-timestamp")), key = unb64(secret.replace(/^whsec_/, ""));
-  if (!id || !key?.length || !(Math.abs(Date.now() / 1000 - ts) < 300)) return false;
-  const k = await crypto.subtle.importKey("raw", key, HMAC, false, ["verify"]), msg = new TextEncoder().encode(`${id}.${ts}.${body}`);
-  for (const s of (h.get("webhook-signature") || "").split(" ")) {
-    const sig = s.startsWith("v1,") ? unb64(s.slice(3)) : null;
-    if (sig && await crypto.subtle.verify("HMAC", k, sig, msg)) return true;
+  const id = h.get("webhook-id"), ts = Number(h.get("webhook-timestamp")), msg = new TextEncoder().encode(`${id}.${ts}.${body}`);
+  if (!id || !secret || !(Math.abs(Date.now() / 1000 - ts) < 300)) return false;
+  // like Polar's own SDK: the key is the whole secret as text (Polar's scheme) or its decoded base64 (Standard Webhooks)
+  for (const key of [new TextEncoder().encode(secret), unb64(secret.replace(/^whsec_/, ""))]) {
+    if (!key?.length) continue;
+    const k = await crypto.subtle.importKey("raw", key, HMAC, false, ["verify"]);
+    for (const s of (h.get("webhook-signature") || "").split(" ")) {
+      const sig = s.startsWith("v1,") ? unb64(s.slice(3)) : null;
+      if (sig && await crypto.subtle.verify("HMAC", k, sig, msg)) return true;
+    }
   }
   return false;
 }
-/* Standard Webhooks signature; the secret is read from Polar, again at most once a minute when it does not fit (it may have been reset) */
+/* the secret is read from Polar, again at most once a minute when it does not fit (it may have been reset) */
 export async function plVerify(body: string, h: Headers): Promise<boolean> {
   if (SECRET && await signed(body, h, SECRET)) return true;
   if (!h.get("webhook-signature") || Date.now() - SECRET_AT < 60000) return false;
-  return !!(await hook(false)) && await signed(body, h, SECRET);
+  await hook(false);
+  if (await signed(body, h, SECRET)) return true;
+  // the shape of the secret only, never the secret
+  console.error("polar-notify signature", JSON.stringify({ len: SECRET.length, whsec: SECRET.startsWith("whsec_"), b64: !!unb64(SECRET.replace(/^whsec_/, "")), v1: (h.get("webhook-signature") || "").startsWith("v1,"), age: Math.round(Date.now() / 1000 - Number(h.get("webhook-timestamp"))) }));
+  return false;
 }
 
 /* the truth about one checkout, asked with our own token; null = Polar gave no usable answer */
