@@ -1,5 +1,5 @@
 /* Hanafuda Play — halaman Developer: Perlu dicek (#cek), Catatan error (#galat), Pengumuman (#umumkan),
-   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru), Blog (#blogdev, editornya di blogedit.js), Uji bayar QRIS (#ujibayar). Semua data dari rpc dev_* / announce_admin, yang
+   Cari pemain (#cari), Coba sebagai pemain baru (#pemainbaru), Blog (#blogdev, editornya di blogedit.js), Uji bayar QRIS (#ujibayar), Uji bayar dolar (#ujidolar). Semua data dari rpc dev_* / announce_admin, yang
    memeriksa shop_admins lagi di server (supabase/migrations/20261223a_menu_developer.sql). */
 (function(){
 const ON=()=>window.HPO_ON,TH=()=>window.HPO_THEME,$=s=>document.querySelector(s);
@@ -129,7 +129,33 @@ function ujibayar(b){const T=TH(),o=(id,n)=>`<option value="${esc(id)}">${esc(n)
 <p class="small">Order uji ada di <a href="#jualan">Dashboard Toko</a> › Order, kalau order akunmu ikut ditampilkan. Berawalan HPT- = uji, HPW- = uang asli.</p>`;
  b.onclick=e=>{if(e.target.closest('[data-go]'))window.HPO_PAY.open($('#ubP').value,{onPaid:p=>{T.refresh().catch(()=>{});if(typeof payReward==='function'&&window.HPO_REWARD){HPO_PAY.close();payReward(p,T.LIST.find(x=>x.id===p.theme),T.PACKS.find(x=>x.id===p.theme))}}})}}
 
-const PG={ujibayar:['#dvBayar',ujibayar],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
+/* ---------- uji bayar dolar (Polar): halaman bayar milik Polar, kembali ke #ujidolar, order terakhir diingat di HP ini ---------- */
+const USD=[['pack:ka2-isc','Paket Ino-Shika-Chō · $5'],['pack:ka1-goko','Paket Gokō · $6'],['pack:ka2-tane','Paket Tane · $9']],DK='hpo-dolar';
+const polar=async a=>{const c=await ON().client();const{data,error}=await c.functions.invoke('polar',{body:a});if(error)throw new Error(error.message);if(data.error)throw new Error({not_configured:'Token Polar belum dipasang di Supabase (POLAR_SANDBOX_TOKEN).',soon:'Khusus developer.',owned:'Paket ini sudah milikmu.'}[data.error]||data.detail||data.error);return data};
+const last=()=>{try{return localStorage.getItem(DK)}catch(e){return null}},keep=v=>{try{v?localStorage.setItem(DK,v):localStorage.removeItem(DK)}catch(e){}};
+let dRun=0;
+function ujidolar(b){const T=TH();
+ b.innerHTML=`<p>Untuk pembeli di luar Indonesia. Kamu dibawa ke halaman bayar Polar, lalu kembali ke sini. Pemain belum melihat ini. <b>Order berawalan HPQ- = uji, bukan uang asli.</b></p>
+<div class="dvc" data-st role="status" hidden></div>
+<label class="small" for="udP">Barang</label><select id="udP" class="ubs">${USD.map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select>
+<div class="dvc"><div class="ops" style="margin:0"><button class="pri" data-go>Bayar dengan kartu</button></div></div>
+<h3 class="sub">Cara uji</h3><ol><li>Ketuk Bayar.</li><li>Isi email apa saja, kartu <b>4242 4242 4242 4242</b>, tanggal yang belum lewat, CVC bebas. Jangan pakai kartu asli.</li><li>Setelah lunas, kamu kembali ke sini dan animasi hadiah muncul.</li></ol><p class="small">Pajak bisa ditambahkan Polar di atas harga, tergantung negara pembeli.</p>`;
+ const st=b.querySelector('[data-st]'),say=(h,re)=>{st.hidden=false;st.innerHTML=h+(re?'<div class="ops"><button data-re>Periksa lagi</button><button data-no>Lupakan order ini</button></div>':'')};
+ const watch=async()=>{const id=last(),me=++dRun;if(!id)return;say(`Memeriksa order <b>${esc(id)}</b>…`);
+  for(let i=0;i<10;i++){let r;try{r=await polar({action:'confirm',order_id:id})}catch(e){r={err:e.message}}
+   if(me!==dRun||location.hash!=='#ujidolar')return;
+   if(r.status==='paid'){keep();say(`✓ Order <b>${esc(id)}</b> lunas. Barang sudah terbuka.`);await T.refresh().catch(()=>{});if(typeof payReward==='function')payReward(r,null,T.PACKS.find(x=>x.id===r.theme));return}
+   if(r.status&&r.status!=='pending'){keep();const w={refunded:'sudah dikembalikan uangnya',expire:'kedaluwarsa, tidak ada tagihan',failure:'gagal, tidak ada tagihan',amount_mismatch:'dibayar dengan jumlah yang berbeda, barang tidak dibuka',error:'gagal dibuat, tidak ada tagihan',unknown:'tidak ditemukan di akun ini'}[r.status]||r.status;say(`Order <b>${esc(id)}</b> ${esc(w)}.`);return}
+   if(i<9)await new Promise(z=>setTimeout(z,3000))}
+  if(me===dRun)say(`Order <b>${esc(id)}</b> belum dibayar, atau belum terkonfirmasi.`,true)};
+ b.onclick=async e=>{if(e.target.closest('[data-re]'))return watch();if(e.target.closest('[data-no]')){keep();st.hidden=true;return}
+  const g=e.target.closest('[data-go]');if(!g||g.disabled)return;dRun++;st.hidden=true;g.disabled=true;g.textContent='Membuka halaman bayar…';
+  try{const r=await polar({action:'checkout',theme:$('#udP').value});keep(r.order_id);location.href=r.url}catch(x){g.disabled=false;g.textContent='Bayar dengan kartu';say('Belum bisa membayar: '+esc(x.message))}};
+ watch()}
+/* tombol Kembali di browser bisa menampilkan halaman lama dari memori: gambar ulang supaya tombol dan status benar */
+addEventListener('pageshow',e=>{if(e.persisted&&location.hash==='#ujidolar')page('ujidolar')});
+
+const PG={ujibayar:['#dvBayar',ujibayar],ujidolar:['#dvDolar',ujidolar],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
 function page(v){const[s,fn]=PG[v],b=$(s),T=TH();b.onclick=null;const say=t=>{b.innerHTML=`<p class="small">${t}</p>`};
  if(!T||!ON()||!ON().user())return say('Masuk dengan Google dulu.');
  if(T.isAdmin())return fn(b);say('Memeriksa akses…');T.refresh().catch(()=>{}).then(()=>{if(location.hash==='#'+v)T.isAdmin()?fn(b):say('Halaman ini khusus developer.')})}
