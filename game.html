@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="id"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com https://connect.facebook.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://*.googleusercontent.com https://kqlqewzwdbbupbewpbye.supabase.co https://*.facebook.com; media-src 'self' data: blob: https://kqlqewzwdbbupbewpbye.supabase.co; connect-src 'self' https://kqlqewzwdbbupbewpbye.supabase.co wss://kqlqewzwdbbupbewpbye.supabase.co https://api6.ipify.org https://*.facebook.com https://connect.facebook.net; frame-src 'self'; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=overlays-content">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Koi-Koi">
 <title>Koi-Koi Hanafuda</title>
@@ -219,9 +219,9 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 <section class="side" id="me"></section>
 <p id="msg" aria-live="polite"></p>
 <div id="scM" class="sc"></div>
+<div id="chatD" class="chatd"><button type="button" id="chatH" class="chath" hidden></button><button type="button" id="chatB" class="chatb" hidden aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="cnt" hidden></span></button></div>
 <section id="hand" aria-label="Kartu di tanganmu"></section>
-<button type="button" id="chatB" class="chatb" hidden aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="cnt" hidden></span></button>
-<button type="button" id="chatH" class="chath" hidden></button><div id="chatP" class="chatp" hidden translate="no"></div><div id="chatL" translate="no"></div>
+<div id="chatP" class="chatp" hidden translate="no"></div><div id="chatL" translate="no"></div>
 </main>
 <div id="ninT" hidden translate="no" aria-hidden="true"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="21"/><circle class="p" cx="24" cy="24" r="21" pathLength="100"/></svg><b></b></div><div id="ninV" hidden></div>
 <div id="tspot" hidden></div><div id="tcoach" hidden translate="no" role="dialog" aria-live="polite"></div>
@@ -368,6 +368,15 @@ body.nohint .card.hint::after{display:none}
 body.kb .app{padding-bottom:150px}
 /* online: the chat controls sit above the Stop / Koi-Koi bar, never on its buttons */
 body.kb .chatb,body.kb .chath{bottom:calc(var(--kbh,110px) + 10px)}body.kb .chatp{bottom:calc(var(--kbh,110px) + 58px)}
+/* chat buttons live in the gap right under your name bar, on the right; the hand comes later in the page, so a lifted (selected) card is always drawn over them and gets the tap */
+.chatd{position:relative;height:0}
+/* the empty strip above your hand lets taps through to the chat buttons; the cards themselves still take every tap */
+#hand{pointer-events:none}#hand>*{pointer-events:auto}
+.chatd .chatb,.chatd .chath,body.kb .chatd .chatb,body.kb .chatd .chath{position:absolute;z-index:auto;top:3px;bottom:auto;width:34px;height:34px}
+.chatd .chatb{right:calc(14px + env(safe-area-inset-right))}.chatd .chath{right:calc(54px + env(safe-area-inset-right))}
+.chatd .chatb svg{width:18px;height:18px}.chatd .chath svg{width:17px;height:17px}
+/* the panel opens under the buttons (placed by chPanelPos); while typing it rides just above the keyboard */
+.chatp.below,body.kb .chatp.below{bottom:auto}
 .threat{background:#b3262b14;border-radius:10px;padding:8px 10px;margin:10px 0}
 .threat b{display:block;font-size:14px;margin-bottom:2px}
 .threat li{font-size:14px;margin:2px 0}.threat ul{margin:0;padding-left:18px}
@@ -1194,9 +1203,21 @@ function chBadge(){const c=$('#chatB .cnt');c.hidden=!CH.unread;$('#chatB').clas
 function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
  p.innerHTML=`<div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
  <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="40" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><span class="cpc" hidden>40</span><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}</div>${G&&G.view&&!G.view.bot?`<div class="cpk"><button type="button" data-rep="1"${G.chBlock?' disabled':''}>${G.chBlock?chL('✓ Dilaporkan · chat lawan dibisukan','✓ Reported · opponent muted'):chL('⚑ Laporkan & bisukan lawan','⚑ Report & mute opponent')}</button></div>`:''}`;
- const f=p.querySelector('form');if(f){const inp=f.querySelector('input'),cc=f.querySelector('.cpc');inp.oninput=()=>{const n=40-inp.value.length;cc.textContent=n;cc.hidden=n>15;cc.classList.toggle('lo',n<=8);chTyping()}}if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(s&&chSend({t:'x',s})){i.value=''}};
+ const f=p.querySelector('form');if(f){const inp=f.querySelector('input'),cc=f.querySelector('.cpc');chKbBind(inp);inp.oninput=()=>{const n=40-inp.value.length;cc.textContent=n;cc.hidden=n>15;cc.classList.toggle('lo',n<=8);chTyping()}}if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(s&&chSend({t:'x',s})){i.value=''}};
  const v=p.querySelector('.cpv');if(v)chMicBind(v)}
-function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;CH.unread=0;chBadge()}else p.hidden=true}
+function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;chPanelPos();CH.unread=0;chBadge()}else p.hidden=true}
+/* panel sits right under the chat button, over your hand */
+function chPanelPos(){const p=$('#chatP');if(!p||p.hidden||p.classList.contains('typing'))return;const r=$('#chatB').getBoundingClientRect(),vw=document.documentElement.clientWidth;
+ p.classList.add('below');p.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-p.offsetHeight-8))+'px';p.style.right=Math.max(8,vw-r.right)+'px'}
+/* typing without the screen jumping up: the input is focused while the panel waits at the top of the screen (iOS only scrolls when the focused box would end up under the keyboard), then the panel drops to sit just above the keyboard */
+function chKbPos(){const p=$('#chatP'),vv=window.visualViewport;if(!p||p.hidden||!p.classList.contains('typing'))return;
+ const h=vv?vv.height:innerHeight,ot=vv?vv.offsetTop:0;if(h>innerHeight*.85)return;/* keyboard not up yet */
+ p.style.top=Math.max(ot+8,ot+h-p.offsetHeight-8)+'px'}
+function chKbOpen(inp){const p=$('#chatP');p.classList.add('typing','below');p.style.top='calc(env(safe-area-inset-top) + 8px)';try{inp.focus({preventScroll:true})}catch(e){inp.focus()}setTimeout(chKbPos,350)}
+function chKbBind(inp){inp.addEventListener('touchend',e=>{if(document.activeElement===inp)return;e.preventDefault();chKbOpen(inp)},{passive:false});
+ inp.addEventListener('blur',()=>{const p=$('#chatP');p.classList.remove('typing');chPanelPos()})}
+if(window.visualViewport){visualViewport.addEventListener('resize',chKbPos);visualViewport.addEventListener('scroll',chKbPos)}
+addEventListener('resize',chPanelPos);addEventListener('scroll',chPanelPos,{passive:true});
 function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
  if(!chFull()&&(msg.t==='x'||msg.t==='v'))return false;CH.last=now;
  try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
@@ -1274,7 +1295,7 @@ async function chReport(b){const g=G;if(!g||!g.online||g.chBlock)return;if(!b.da
  try{const sb=await HPO_ON.client();await sb.rpc('chat_report',{p_room:g.room,p_lines:(g.chRx||[]).map(x=>String(x).slice(0,60))})}catch(e){console.warn(e)}
  /* an uploaded profile photo is reported and hidden with it */
  if(HPO_ON.avIsUp(g.oppAv)){const u=g.oppAv;HPO_ON.avHide(u);g.oppAv=null;avUpd();try{const sb=await HPO_ON.client();await sb.rpc('avatar_report',{p_uid:g.oppId2})}catch(e){console.warn(e)}}track('chat_report',{kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'})}
-document.addEventListener('pointerdown',e=>{const p=$('#chatP');if(p&&!p.hidden&&!e.target.closest('#chatP,#chatB'))p.hidden=true},true);
+document.addEventListener('pointerdown',e=>{const p=$('#chatP');if(p&&!p.hidden&&!e.target.closest('#chatP,#chatB')){p.hidden=true;p.classList.remove('typing');if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#chatP'))document.activeElement.blur()}},true);
 /* ---------- share a result picture (final screens): score, opponent, best yaku of the match with its cards ---------- */
 function noteBest(g,w){if(!g||w!==0||!g.cap||!g.cap[0])return;const cs=g.cap[0];for(const y of yaku(cs)){if(!g.best||y[2]>g.best.p)g.best={n:y[0],k:y[3],p:y[2],ids:formers(cs,y[0]).map(c=>c.id).slice(0,8)}}}
 const imgLoad=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
