@@ -3,17 +3,16 @@
 // when the endpoint is made. It isn't needed either: the body only says which of our orders to look at (an id nobody can guess),
 // and the status is always read again from Polar with our own token before anything is unlocked or taken back.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
-import { PL_ON, plApply } from "../_shared/polar.ts";
+import { isPl, plApply } from "../_shared/polar.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const out = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { "Content-Type": "application/json" } });
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") return out({ ok: true });
-  if (!PL_ON) return out({ error: "not_configured" }, 500);
   try {
     const n = await req.json().catch(() => ({})) as Record<string, any>, ref = String(n?.data?.metadata?.order_id || "");
-    if (!["order.paid", "order.refunded"].includes(n?.type) || !ref) return out({ ok: true });
+    if (!["order.paid", "order.refunded"].includes(n?.type) || !isPl(ref)) return out({ ok: true });
     const { data: o, error } = await db.from("shop_orders").select("*").eq("order_id", ref).maybeSingle();
     if (error) throw error;
     if (!o) return out({ ok: true });

@@ -120,13 +120,13 @@ Deno.serve(async (req) => {
       if (/^[A-Za-z0-9:*_-]{1,60}$/.test(String(b.item || ""))) { cd.content_ids = [String(b.item)]; cd.content_type = "product"; }
       if (name === "Purchase") {
         // amount and status come from our own order table, never from the browser
-        const { data: o } = await db.from("shop_orders").select("order_id,status,amount,theme,paid_at").eq("order_id", String(b.order || "")).maybeSingle();
+        const { data: o } = await db.from("shop_orders").select("order_id,status,cur,amount,theme,paid_at").eq("order_id", String(b.order || "")).maybeSingle();
         if (!o || o.status !== "paid") return json({ error: "order" }, 400);
-        if (!String(o.order_id).startsWith("HPW-") && !c.test_code) return json({ sandbox: true }); // a sandbox order is not a real sale
+        if ((!/^HP[WP]-/.test(o.order_id) || !o.amount) && !c.test_code) return json({ sandbox: true }); // a sandbox or 100% off test order is not a real sale
         time = Math.floor(Date.parse(o.paid_at || "") / 1000) || time;
         if (Date.now() / 1000 - time > 6 * 86400) return json({ old: true });
         eid = o.order_id;
-        Object.assign(cd, { value: o.amount, currency: "IDR", content_ids: [o.theme], content_type: "product" });
+        Object.assign(cd, { value: o.cur === "usd" ? o.amount / 100 : o.amount, currency: o.cur === "usd" ? "USD" : "IDR", content_ids: [o.theme], content_type: "product" });
       }
       const ud: Record<string, unknown> = { client_user_agent: ua };
       if (ip) ud.client_ip_address = ip;

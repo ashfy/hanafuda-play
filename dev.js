@@ -8,6 +8,8 @@ const at=t=>t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',ho
 const day=t=>t?new Date(t).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Jakarta'}):'';
 const wib=t=>t?new Date(t).toLocaleDateString('sv-SE',{timeZone:'Asia/Jakarta'}):'';
 const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID'),N=n=>(+n||0).toLocaleString('id-ID');
+/* order HPP-/HPQ- (Polar) disimpan dalam sen dolar, yang lain rupiah */
+const uang=o=>/^HP[PQ]-/.test(o.id)?'$'+((+o.rp||0)/100).toFixed(2):rp(o.rp);
 const rpc=async(fn,a)=>{const c=await ON().client();const{data,error}=await c.rpc(fn,a||{});if(error)throw new Error(error.message);return data};
 const item=id=>{const T=TH();if(id==='*')return'Semua tema';try{if(/^art:/.test(id))return T.artName(id)||id;const t=T.LIST.find(x=>x.id===id);if(t)return T.name(t);const p=(T.PACKS||[]).find&&T.PACKS.find(x=>x.id===id);if(p)return p.n||id}catch(e){}return id};
 const css=document.createElement('style');css.textContent=`
@@ -39,7 +41,7 @@ function cek(b){return load(b,async()=>{const r=await rpc('dev_inbox',{p_full:tr
  b.innerHTML=(r.n?'':'<p>Semua beres. Tidak ada yang perlu dicek 👍</p>')+
  (r.photo?`<div class="dvc"><b>🖼 ${r.photo} foto profil dilaporkan</b><small>Putuskan: aman, hapus, atau blokir upload.</small><div class="ops"><a class="pri" href="#foto">Tinjau foto</a></div></div>`:'')+
  r.chats.map(c=>`<div class="dvc" data-k="chat" data-r="${c.id}"><b>💬 Chat ${esc(c.who)} dilaporkan</b><small>Oleh ${esc(c.by)} · ${at(c.at)}${c.total>1?` · total ${c.total} laporan`:''}</small>${(c.lines||[]).length?`<ul>${c.lines.map(l=>`<li>${esc(typeof l==='string'?l:JSON.stringify(l))}</li>`).join('')}</ul>`:'<small>Tidak ada teks yang tersimpan.</small>'}<div class="ops">${c.pid?`<button data-p="${esc(c.uid)}">Lihat pemain</button>`:''}<button class="pri" data-ok>Sudah dicek</button></div></div>`).join('')+
- r.orders.map(o=>{const w=WHY[o.why];return `<div class="dvc" data-k="order" data-r="${esc(o.id)}"><b>🛒 ${w[0]}</b><small>${esc(item(o.p))} · ${rp(o.rp)} · ${esc(o.who)} · ${at(o.at)}</small><small>${esc(o.id)}</small><small>${w[1]}</small><div class="ops">${o.why==='undelivered'?'<a href="#jualan">Dashboard Toko</a>':o.why==='pending'?'<button data-re>Cek ulang</button>':''}<button data-p="${esc(o.uid)}">Lihat pemain</button><button class="pri" data-ok>Sudah dicek</button></div></div>`}).join('');
+ r.orders.map(o=>{const w=WHY[o.why];return `<div class="dvc" data-k="order" data-r="${esc(o.id)}"><b>🛒 ${w[0]}</b><small>${esc(item(o.p))} · ${uang(o)} · ${esc(o.who)} · ${at(o.at)}</small><small>${esc(o.id)}</small><small>${w[1]}</small><div class="ops">${o.why==='undelivered'?'<a href="#jualan">Dashboard Toko</a>':o.why==='pending'?'<button data-re>Cek ulang</button>':''}<button data-p="${esc(o.uid)}">Lihat pemain</button><button class="pri" data-ok>Sudah dicek</button></div></div>`}).join('');
  b.onclick=async e=>{const t=e.target.closest('button');if(!t)return;const c=t.closest('.dvc');
   if(t.dataset.p)return open(t.dataset.p);
   t.disabled=true;
@@ -100,7 +102,7 @@ function detail(b,uid){scrollTo(0,0);return load(b,async()=>{const p=await rpc('
  <h3 class="sub">Progres</h3>${row('Tutorial',s.tut?'tamat':'belum')}${row('Story',`${dj}/12 dojo · ${stars} ★`)}${dj>=12?row('Istana Kaisar',`${K.filter(x=>x>0).length}/7 duel`):''}${row('Kartu Ukiyo-e',`${(S.cards||[]).length}/48`)}${row('Main bebas',`${f.w||0} menang · ${f.l||0} kalah · ${f.d||0} seri`)}
  ${row('Ranked',R?`${N(R.rating)} · puncak ${N(R.peak)}<small>${R.w} menang · ${R.l} kalah · ${R.d} seri${R.placement>0?` · sisa ${R.placement} penempatan`:''}</small>`:'belum main')}${row('Arena bulan ini',A?`${esc((T[A.tier]||{}).n||'Tier '+(A.tier+1))}<small>${A.w} menang · ${A.l} kalah</small>`:'belum main')}${row('Tersimpan di akun',at(s.at))}
  <h3 class="sub">Riwayat duel</h3>${p.duels.length?p.duels.map(d=>row(`${esc(MODE[d.k]||d.k)}${d.k==='story'&&d.dojo!=null?` · Dojo ${+d.dojo+1}, lawan ${(+d.mj||0)+1}`:d.k==='kaisar'?` · duel ${(+d.mj||0)+1}`:d.md?' · '+esc(d.md==='emperor2'?'shogun':d.md):''}${d.o||d.bot?`<small>vs ${d.bot?'bot':esc(d.o)}</small>`:''}`,`<span class="${esc(d.r)}">${RES[d.r]||esc(d.r||'?')}</span>${d.d!=null?` (${d.d>0?'+':''}${d.d})`:''}<small>${RWHY[d.why]?RWHY[d.why]+' · ':''}${at(d.at)}</small>`)).join(''):'<p class="small">Belum ada duel tercatat.</p>'}
- <h3 class="sub">Barang & order</h3>${p.owned.map(o=>row(esc(item(o.t)),`${esc(SRC[o.s]||o.s||'')}<small>${day(o.at)}</small>`)).join('')}${p.orders.map(o=>row(`${esc(item(o.p))} · ${rp(o.rp)}<small>${esc(o.id)}</small>`,`${esc(OST[o.st]||o.st)}<small>${at(o.at)}</small>`)).join('')}${p.owned.length||p.orders.length?'':'<p class="small">Tidak ada.</p>'}
+ <h3 class="sub">Barang & order</h3>${p.owned.map(o=>row(esc(item(o.t)),`${esc(SRC[o.s]||o.s||'')}<small>${day(o.at)}</small>`)).join('')}${p.orders.map(o=>row(`${esc(item(o.p))} · ${uang(o)}<small>${esc(o.id)}</small>`,`${esc(OST[o.st]||o.st)}<small>${at(o.at)}</small>`)).join('')}${p.owned.length||p.orders.length?'':'<p class="small">Tidak ada.</p>'}
  <h3 class="sub">Perangkat & error</h3>${p.dev.map(d=>row(esc([d.md||(d.dev==='hp'?'HP':d.dev==='pc'?'PC':d.dev),d.os,d.br,d.pwa?'app':''].filter(Boolean).join(' · ')),`${d.v?esc(d.v):''}<small>${at(d.at)}</small>`)).join('')||'<p class="small">Belum tercatat.</p>'}${p.errs.map(x=>row('⚠ '+esc(x.m),`${esc(x.v||'')}<small>${at(x.at)}</small>`)).join('')}
  <div class="pxbt"><button class="alt" data-x>← Daftar pemain</button></div>`;
  b.onclick=e=>{if(e.target.closest('[data-x]'))cari(b)}})}
@@ -129,28 +131,27 @@ function ujibayar(b){const T=TH(),o=(id,n)=>`<option value="${esc(id)}">${esc(n)
 <p class="small">Order uji ada di <a href="#jualan">Dashboard Toko</a> › Order, kalau order akunmu ikut ditampilkan. Berawalan HPT- = uji, HPW- = uang asli.</p>`;
  b.onclick=e=>{if(e.target.closest('[data-go]'))window.HPO_PAY.open($('#ubP').value,{onPaid:p=>{T.refresh().catch(()=>{});if(typeof payReward==='function'&&window.HPO_REWARD){HPO_PAY.close();payReward(p,T.LIST.find(x=>x.id===p.theme),T.PACKS.find(x=>x.id===p.theme))}}})}}
 
-/* ---------- uji bayar dolar (Polar): halaman bayar milik Polar, kembali ke #ujidolar, order terakhir diingat di HP ini ---------- */
-const USD=[['pack:ka2-isc','Paket Ino-Shika-Chō · $5'],['pack:ka1-goko','Paket Gokō · $6'],['pack:ka2-tane','Paket Tane · $9']],DK='hpo-dolar';
-const polar=async a=>{const c=await ON().client();const{data,error}=await c.functions.invoke('polar',{body:a});if(error)throw new Error(error.message);if(data.error)throw new Error({not_configured:'Token Polar belum dipasang di Supabase (POLAR_SANDBOX_TOKEN).',soon:'Khusus developer.',owned:'Paket ini sudah milikmu.'}[data.error]||data.detail||data.error);return data};
-const last=()=>{try{return localStorage.getItem(DK)}catch(e){return null}},keep=v=>{try{v?localStorage.setItem(DK,v):localStorage.removeItem(DK)}catch(e){}};
+/* ---------- uji bayar dolar (Polar): Sandbox, atau akun asli dengan diskon 100% ---------- */
+const USD=[['pack:ka2-isc','Paket Ino-Shika-Chō · $8'],['pack:ka1-goko','Paket Gokō · $12'],['pack:ka2-tane','Paket Tane · $19']];
 let dRun=0;
-function ujidolar(b){const T=TH();
- b.innerHTML=`<p>Untuk pembeli di luar Indonesia. Kamu dibawa ke halaman bayar Polar, lalu kembali ke sini. Pemain belum melihat ini. <b>Order berawalan HPQ- = uji, bukan uang asli.</b></p>
+function ujidolar(b){const T=TH(),P=window.HPO_PAY,open=T.usdOpen();
+ b.innerHTML=`<p>Untuk pembeli di luar Indonesia. Kamu dibawa ke halaman bayar Polar, lalu kembali ke sini.</p>
 <div class="dvc" data-st role="status" hidden></div>
 <label class="small" for="udP">Barang</label><select id="udP" class="ubs">${USD.map(([i,n])=>`<option value="${i}">${n}</option>`).join('')}</select>
-<div class="dvc"><div class="ops" style="margin:0"><button class="pri" data-go>Bayar dengan kartu</button></div></div>
-<h3 class="sub">Cara uji</h3><ol><li>Ketuk Bayar.</li><li>Isi email apa saja, kartu <b>4242 4242 4242 4242</b>, tanggal yang belum lewat, CVC bebas. Jangan pakai kartu asli.</li><li>Setelah lunas, kamu kembali ke sini dan animasi hadiah muncul.</li></ol><p class="small">Pajak bisa ditambahkan Polar di atas harga, tergantung negara pembeli.</p>`;
+<div class="dvc"><b>1. Kartu uji (Polar Sandbox)</b><small>Email bebas, kartu <b>4242 4242 4242 4242</b>, <b>12/30</b>, CVC <b>123</b>. Negara United States, New York, kode pos <b>10001</b>. Order berawalan HPQ-.</small><div class="ops"><button class="pri" data-go="test">Bayar dengan kartu uji</button></div></div>
+<div class="dvc"><b>2. Uji gratis di akun Polar asli</b><small>Diskon 100%, total harus <b>$0</b>. Jangan isi kartu, jangan lanjut kalau totalnya bukan $0. Order berawalan HPP-. ${open?'Token akun asli sudah terpasang.':'Perlu POLAR_TOKEN di Supabase.'}</small><div class="ops"><button data-go="free">Uji gratis $0</button></div></div>
+<p class="small">Dolar di Toko terbuka untuk pemain kalau secret <b>POLAR_OPEN</b> = on. Jangan pernah membeli dengan kartu aslimu sendiri di akun asli: Polar bisa memblokir akun.</p>`;
  const st=b.querySelector('[data-st]'),say=(h,re)=>{st.hidden=false;st.innerHTML=h+(re?'<div class="ops"><button data-re>Periksa lagi</button><button data-no>Lupakan order ini</button></div>':'')};
- const watch=async()=>{const id=last(),me=++dRun;if(!id)return;say(`Memeriksa order <b>${esc(id)}</b>…`);
-  for(let i=0;i<10;i++){let r;try{r=await polar({action:'confirm',order_id:id})}catch(e){r={err:e.message}}
+ const watch=async()=>{const id=P.last(),me=++dRun;if(!id)return;say(`Memeriksa order <b>${esc(id)}</b>…`);
+  for(let i=0;i<10;i++){let r;try{r=await P.polar({action:'confirm',order_id:id})}catch(e){r={}}
    if(me!==dRun||location.hash!=='#ujidolar')return;
-   if(r.status==='paid'){keep();say(`✓ Order <b>${esc(id)}</b> lunas. Barang sudah terbuka.`);await T.refresh().catch(()=>{});if(typeof payReward==='function')payReward(r,null,T.PACKS.find(x=>x.id===r.theme));return}
-   if(r.status&&r.status!=='pending'){keep();const w={refunded:'sudah dikembalikan uangnya',expire:'kedaluwarsa, tidak ada tagihan',failure:'gagal, tidak ada tagihan',amount_mismatch:'dibayar dengan jumlah yang berbeda, barang tidak dibuka',error:'gagal dibuat, tidak ada tagihan',unknown:'tidak ditemukan di akun ini'}[r.status]||r.status;say(`Order <b>${esc(id)}</b> ${esc(w)}.`);return}
+   if(r.status==='paid'){P.keep();say(`✓ Order <b>${esc(id)}</b> lunas. Barang sudah terbuka.`);await T.refresh().catch(()=>{});if(typeof payReward==='function')payReward(r,null,T.PACKS.find(x=>x.id===r.theme));return}
+   if(r.status&&r.status!=='pending'){P.keep();const w={refunded:'sudah dikembalikan uangnya',expire:'kedaluwarsa, tidak ada tagihan',failure:'gagal, tidak ada tagihan',amount_mismatch:'dibayar dengan jumlah yang berbeda, barang tidak dibuka',error:'gagal dibuat, tidak ada tagihan',unknown:'tidak ditemukan di akun ini'}[r.status]||r.status;say(`Order <b>${esc(id)}</b> ${esc(w)}.`);return}
    if(i<9)await new Promise(z=>setTimeout(z,3000))}
   if(me===dRun)say(`Order <b>${esc(id)}</b> belum dibayar, atau belum terkonfirmasi.`,true)};
- b.onclick=async e=>{if(e.target.closest('[data-re]'))return watch();if(e.target.closest('[data-no]')){keep();st.hidden=true;return}
-  const g=e.target.closest('[data-go]');if(!g||g.disabled)return;dRun++;st.hidden=true;g.disabled=true;g.textContent='Membuka halaman bayar…';
-  try{const r=await polar({action:'checkout',theme:$('#udP').value});keep(r.order_id);location.href=r.url}catch(x){g.disabled=false;g.textContent='Bayar dengan kartu';say('Belum bisa membayar: '+esc(x.message))}};
+ b.onclick=async e=>{if(e.target.closest('[data-re]'))return watch();if(e.target.closest('[data-no]')){P.keep();st.hidden=true;return}
+  const g=e.target.closest('[data-go]');if(!g||g.disabled)return;const m=g.dataset.go,t=g.textContent;dRun++;st.hidden=true;g.disabled=true;g.textContent='Membuka halaman bayar…';
+  try{await P.dollar($('#udP').value,m)}catch(x){g.disabled=false;g.textContent=t;say('Belum bisa membayar: '+esc(x.message==='not_configured'?`token Polar belum dipasang di Supabase (${m==='test'?'POLAR_SANDBOX_TOKEN':'POLAR_TOKEN'}).`:x.detail||P.dollarErr(x)))}};
  watch()}
 /* tombol Kembali di browser bisa menampilkan halaman lama dari memori: gambar ulang supaya tombol dan status benar */
 addEventListener('pageshow',e=>{if(e.persisted&&location.hash==='#ujidolar')page('ujidolar')});

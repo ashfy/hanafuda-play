@@ -2,6 +2,7 @@
 // unlock the encrypted full-quality card art, and a small admin panel.
 import { createClient } from "npm:@supabase/supabase-js@2.45.4";
 import { isWp, WP_ON, WP_PREFIX, WP_PROD, wpApply, wpCreate } from "../_shared/wijaya.ts";
+import { isPl, plApply, plOn, plPublic, USD } from "../_shared/polar.ts";
 
 const db = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, { auth: { persistSession: false } });
 const CORS = {
@@ -81,6 +82,8 @@ const normalPrice = (p: string) => CAT[p]?.price ?? basePrice(p);
 const priceOf = (p: string) => saleOn(CAT[p]) ? CAT[p].sale! : normalPrice(p);
 /* what the shop page needs: only products that differ from the defaults in the code */
 const catPublic = () => Object.fromEntries(Object.values(CAT).map((c) => [c.id, { p: normalPrice(c.id), s: saleOn(c) ? c.sale : null, to: saleOn(c) ? c.sale_to : null, l: c.label || "", h: c.hidden, b: c.banner, pin: c.pin }]));
+/* prices in cents of what can be bought in dollars right now (Polar, edge function "polar"); empty = dollars are closed for this player */
+const usdPublic = (admin: boolean) => plPublic() || (admin && plOn(true)) ? Object.fromEntries(Object.entries(USD).map(([k, v]) => [k, v.cents])) : {};
 const dynPublic = () => ITEMS.map((i) => ({ id: i.id, k: i.kind, set: i.set, sn: i.set_name, cid: i.cid, cards: i.cards, n: i.n, e: i.e, idr: i.price, v: i.ver, th: i.th || "" }));
 const SELL = () => [...Object.keys(PACKS), ...ARTS.filter((a) => !REWARD_ARTS.includes(a)), ...THEMES.filter((t) => !FREE.includes(t) && t !== STORY_THEME), "*"];
 const kindOf = (p: string) => PACKS[p] ? "pack" : p.startsWith("art:") ? "art" : "theme";
@@ -161,7 +164,7 @@ Deno.serve(async (req) => {
     const act = String(b.action || "");
     await catLoad();
     if (act === "mine") {
-      if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true, cat: catPublic(), dyn: dynPublic() });
+      if (!uid || anon) return json({ owned: [...FREE], arts: [], keys: await keysOf(FREE), admin: false, guest: true, cat: catPublic(), dyn: dynPublic(), usd: usdPublic(false) });
       const own = await ownedOf(uid), all = own.some((o) => o.theme === "*"), admin = await isAdmin(uid);
       const story = await storyOf(uid);
       if (story.kaisar && !own.some((o) => o.theme === KAISAR_ART)) {
@@ -174,7 +177,7 @@ Deno.serve(async (req) => {
       if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
       // themes won in Arena (Hikari in Matsuri): usable even though the other themes are hidden from players
       const reward = own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme);
-      return json({ owned: list, arts, all, keys, admin, story, reward, cat: catPublic(), dyn: dynPublic() });
+      return json({ owned: list, arts, all, keys, admin, story, reward, cat: catPublic(), dyn: dynPublic(), usd: usdPublic(admin) });
     }
     if (act === "kaisar") {
       // keys of the washi groups the player has reached in the palace: duel j wears groups 0..j (admin: all)
@@ -223,6 +226,7 @@ Deno.serve(async (req) => {
         if (o.status === "paid") { out.push({ order_id: o.order_id, status: "paid", theme: o.theme }); continue; }
         if (isWp(o.order_id) && b.soft === true) { out.push({ order_id: o.order_id, status: o.status, theme: o.theme }); continue; } // the webhook keeps this up to date
         if (isWp(o.order_id)) { out.push({ order_id: o.order_id, ...(await wpApply(db, o, itemsOf(o))) }); continue; }
+        if (isPl(o.order_id)) { out.push({ order_id: o.order_id, ...(b.soft === true ? { status: o.status, theme: o.theme } : await plApply(db, o)) }); continue; }
         if (!MT_KEY) { out.push({ order_id: o.order_id, status: o.status, theme: o.theme }); continue; }
         const st = await mtStatus(o.order_id);
         if (String(st.status_code) === "404") { out.push({ order_id: o.order_id, status: "pending" }); continue; }
@@ -256,11 +260,14 @@ Deno.serve(async (req) => {
       const admins = new Set(((await db.from("shop_admins").select("user_id")).data || []).map((r) => r.user_id as string));
       const all: Record<string, any>[] = [];
       for (let from = 0; ; from += 1000) {
-        const { data } = await db.from("shop_orders").select("order_id,user_id,theme,amount,status,pay_type,created_at,paid_at,items").order("created_at", { ascending: false }).range(from, from + 999);
+        const { data } = await db.from("shop_orders").select("order_id,user_id,theme,cur,amount,status,pay_type,created_at,paid_at,items").order("created_at", { ascending: false }).range(from, from + 999);
         all.push(...(data || []));
         if (!data || data.length < 1000) break;
       }
       const ords = b.me ? all : all.filter((o) => !admins.has(o.user_id));
+      // rupiah and dollars are never added up: amount is in rupiah, or in cents when cur is "usd" (HPQ- = Polar Sandbox, not money)
+      const rp = (o: Record<string, any>) => o.cur === "usd" ? 0 : o.amount, usd = (o: Record<string, any>) => o.cur === "usd" && !o.order_id.startsWith("HPQ-") ? o.amount : 0;
+      const tot = (l: Record<string, any>[], f: (o: Record<string, any>) => number) => l.reduce((a, o) => a + f(o), 0);
       const at = (o: Record<string, any>) => Date.parse(o.paid_at || o.created_at);
       const paid = ords.filter((o) => o.status === "paid"), inR = paid.filter((o) => at(o) >= since), inP = days ? paid.filter((o) => at(o) >= prev && at(o) < since) : [];
       const firstBuy: Record<string, number> = {};
@@ -269,10 +276,10 @@ Deno.serve(async (req) => {
       const wib = (t: number) => new Date(t + 7 * 36e5).toISOString().slice(0, 10);
       const nd = Math.min(days || 90, 90), daily: Record<string, number> = {};
       for (let i = nd - 1; i >= 0; i--) daily[wib(now - i * 864e5)] = 0;
-      for (const o of paid) { const k = wib(at(o)); if (k in daily) daily[k] += o.amount; }
-      const sold: Record<string, { n: number; rp: number; nr: number; rr: number }> = {};
-      for (const o of paid) { const s = sold[o.theme] ||= { n: 0, rp: 0, nr: 0, rr: 0 }; s.n++; s.rp += o.amount; if (at(o) >= since) { s.nr++; s.rr += o.amount; } }
-      const products = SELL().map((id) => ({ id, kind: kindOf(id), name: nameOf(id), base: basePrice(id), price: normalPrice(id), now: priceOf(id), cat: CAT[id] || null, ...(sold[id] || { n: 0, rp: 0, nr: 0, rr: 0 }) }));
+      for (const o of paid) { const k = wib(at(o)); if (k in daily) daily[k] += rp(o); }
+      const sold: Record<string, { n: number; rp: number; usd: number; nr: number; rr: number; ru: number }> = {};
+      for (const o of paid) { const s = sold[o.theme] ||= { n: 0, rp: 0, usd: 0, nr: 0, rr: 0, ru: 0 }; s.n++; s.rp += rp(o); s.usd += usd(o); if (at(o) >= since) { s.nr++; s.rr += rp(o); s.ru += usd(o); } }
+      const products = SELL().map((id) => ({ id, kind: kindOf(id), name: nameOf(id), base: basePrice(id), price: normalPrice(id), now: priceOf(id), cat: CAT[id] || null, ...(sold[id] || { n: 0, rp: 0, usd: 0, nr: 0, rr: 0, ru: 0 }) }));
       const last = ords.slice(0, 300), ids = [...new Set(last.map((o) => o.user_id))];
       const names: Record<string, string> = {}, codes: Record<string, string> = {};
       for (let i = 0; i < ids.length; i += 150) {
@@ -282,10 +289,10 @@ Deno.serve(async (req) => {
       }
       return json({
         sandbox: !WP_PROD, open: wpPublic(), days,
-        sum: { rp: inR.reduce((a, o) => a + o.amount, 0), paid: inR.length, buyers: buyers.size, fresh: [...buyers].filter((u) => firstBuy[u] >= since).length, pending: ords.filter((o) => o.status === "pending" && Date.parse(o.created_at) >= since).length, prp: inP.reduce((a, o) => a + o.amount, 0), ppaid: inP.length, all: paid.reduce((a, o) => a + o.amount, 0) },
+        sum: { rp: tot(inR, rp), usd: tot(inR, usd), paid: inR.length, buyers: buyers.size, fresh: [...buyers].filter((u) => firstBuy[u] >= since).length, pending: ords.filter((o) => o.status === "pending" && Date.parse(o.created_at) >= since).length, prp: tot(inP, rp), ppaid: inP.length, all: tot(paid, rp), allusd: tot(paid, usd) },
         daily: Object.entries(daily).map(([d, rp]) => ({ d, rp })), products,
         items: ITEMS,
-        orders: last.map((o) => ({ id: o.order_id, p: o.theme, name: nameOf(o.theme), rp: o.amount, st: o.status, pay: o.pay_type, at: o.created_at, paid: o.paid_at, who: names[o.user_id] || "Pemain", pid: codes[o.user_id] || "", adm: admins.has(o.user_id) })),
+        orders: last.map((o) => ({ id: o.order_id, p: o.theme, name: nameOf(o.theme), rp: o.amount, cur: o.cur, st: o.status, pay: o.pay_type, at: o.created_at, paid: o.paid_at, who: names[o.user_id] || "Pemain", pid: codes[o.user_id] || "", adm: admins.has(o.user_id) })),
       });
     }
     if (act === "cat_set") {
@@ -414,9 +421,9 @@ Deno.serve(async (req) => {
     if (act === "recheck") {
       /* ask the payment gateway again about one order (any buyer) */
       const id = String(b.order_id || "");
-      if (isWp(id)) {
+      if (isWp(id) || isPl(id)) {
         const { data: o } = await db.from("shop_orders").select("*").eq("order_id", id).maybeSingle();
-        return json(o ? await wpApply(db, o, itemsOf(o)) : { error: "notfound" });
+        return json(!o ? { error: "notfound" } : isPl(id) ? await plApply(db, o) : await wpApply(db, o, itemsOf(o)));
       }
       if (!MT_KEY) return json({ error: "soon" });
       const st = await mtStatus(id);

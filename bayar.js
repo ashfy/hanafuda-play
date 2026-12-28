@@ -1,6 +1,6 @@
 /* Hanafuda Play — bayar QRIS (WijayaPay) tanpa pindah halaman: HPO_PAY.open(idProduk,{onPaid}).
    Harga, tagihan, dan status selalu dari server (edge function shop: checkout gw:'wijaya', confirm).
-   Dipakai tombol Beli (thBuy) dan Developer → Uji bayar QRIS. Server menjawab 'soon' ke pemain sebelum jam buka (WP_OPEN di shop). */
+   Dipakai tombol Beli (thBuy) dan Developer → Uji bayar QRIS. Dolar lewat Polar: HPO_PAY.dollar. Server menjawab 'soon' ke pemain sebelum jam buka (WP_OPEN di shop). */
 (function(){
 const EN=()=>!!(window.HPO_I18N&&HPO_I18N.get()==='en'),L=(i,e)=>EN()?e:i;
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
@@ -55,5 +55,13 @@ ${bill.test?`<button class="b alt" data-cp="${esc(bill.trx)}">Salin ID transaksi
  const tick=setInterval(()=>{if(me!==run||over)return clearInterval(tick);const s=Math.max(0,Math.round((end-Date.now())/1000)),t=el.querySelector('[data-t]');if(t)t.textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
   if(!s){clearInterval(tick);check(false).then(()=>{if(me===run&&!over)done('expire')})}},1000);
  for(let i=1;me===run&&!over;i++){await new Promise(z=>setTimeout(z,3000));if(me!==run||over)break;if(document.visibilityState==='visible')await check(i%6!==0)}}
-window.HPO_PAY={open,close};
+/* dolar (Polar): halaman bayar milik Polar, jadi pembeli pindah halaman lalu kembali ke Toko. Order terakhir diingat di
+   perangkat ini (2 jam) supaya hasilnya bisa diperiksa saat kembali; kalau tidak kembali, webhook tetap membuka barangnya. */
+const DK='hpo-dolar',keep=id=>{try{id?localStorage.setItem(DK,JSON.stringify({id,t:Date.now()})):localStorage.removeItem(DK)}catch(e){}};
+const last=()=>{try{const v=JSON.parse(localStorage.getItem(DK));return v&&Date.now()-v.t<72e5?v.id:null}catch(e){return null}};
+async function polar(body){const c=await HPO_ON.client();const{data,error}=await c.functions.invoke('polar',{body});if(error)throw new Error('server');if(data.error){const e=new Error(data.error);e.detail=data.detail;throw e}return data}
+async function dollar(theme,mode){const r=await polar({action:'checkout',theme,mode});keep(r.order_id);location.href=r.url;return r}
+const DERR={owned:ERR.owned,login:ERR.login,hidden:ERR.hidden,soon:['Pembayaran dalam dolar belum dibuka.','Payments in dollars are not open yet.'],many:['Terlalu banyak pembayaran yang belum selesai. Coba lagi satu jam lagi.','Too many unfinished payments. Please try again in an hour.']};
+const dollarErr=e=>{const m=DERR[e.message];return m?L(...m):L('Halaman bayar gagal dibuka. Belum ada tagihan yang masuk. Coba lagi sebentar lagi.','The payment page could not be opened. You have not been charged. Please try again shortly.')};
+window.HPO_PAY={open,close,polar,dollar,dollarErr,last,keep};
 })();

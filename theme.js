@@ -61,6 +61,8 @@ const tz=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||''}c
 const local=/^Asia\/(Jakarta|Pontianak|Makassar|Jayapura)$/.test(tz)||/^id\b/i.test(navigator.language||'');
 const cur=()=>J('hpo-cur',null)||(local?'idr':'usd');
 const setCur=c=>JS('hpo-cur',c);
+/* dollars (card, through Polar): the server sends the prices in cents, only for what can be bought right now; empty = closed */
+const usd=id=>{const c=(mine.usd||{})[id];return c?'$'+(c%100?(c/100).toFixed(2):c/100):''},usdOpen=()=>Object.keys(mine.usd||{}).length>0,dol=()=>cur()==='usd'&&usdOpen();
 const money=(c,v)=>c==='idr'?'Rp'+v.toLocaleString('id-ID'):'$'+v;
 const price=(i,id)=>cur()==='idr'?money('idr',pr(id||(i?'*':'')).now):money(cur(),PRICE[cur()][i]);
 const owns=id=>mine.owned.includes(id)&&!!mine.keys[id];
@@ -78,7 +80,7 @@ async function shop(body){if(!window.HPO_ON)throw new Error('offline');return HP
 async function refresh(){
  /* guests get the free themes too (the shop answers a guest sign-in with them) */
  if(!user()&&mine.owned.some(t=>!FREE.includes(t))){mine=EMPTY;JS('hpo-themes',null)}
- const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[],cat:r.cat||{},dyn:r.dyn||[]};applyDyn(mine.dyn);JS('hpo-themes',mine);return mine}
+ const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[],cat:r.cat||{},dyn:r.dyn||[],usd:r.usd||{}};applyDyn(mine.dyn);JS('hpo-themes',mine);return mine}
 /* decrypt a theme once per page; result: 48 object URLs */
 const URLS={},LOADING={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -201,6 +203,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){MAT=null;SHOW=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn)}
-window.HPO_THEME={KAISAR_THEME,kaisarOwned,thOf,isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={KAISAR_THEME,kaisarOwned,thOf,isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,usd,usdOpen,dol,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();
