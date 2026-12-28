@@ -377,6 +377,29 @@ body.kb .chatb,body.kb .chath{bottom:calc(var(--kbh,110px) + 10px)}body.kb .chat
 .chatd .chatb svg{width:18px;height:18px}.chatd .chath svg{width:17px;height:17px}
 /* the panel opens under the buttons (placed by chPanelPos); while typing it rides just above the keyboard */
 .chatp.below,body.kb .chatp.below{bottom:auto}
+/* invisible while iOS brings the keyboard up, then it appears right above it */
+.chatp.typing.wait{opacity:0}
+#chatHs{position:fixed;z-index:8;box-sizing:border-box;padding:6px 8px 3px;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;transition:opacity .2s,transform .2s,visibility .2s}
+#chatHs:empty{display:none}#chatHs::-webkit-scrollbar{display:none}
+#chatP[hidden]+#chatHs,#chatP:not(.hs)+#chatHs{opacity:0;transform:translateY(8px);visibility:hidden;pointer-events:none}
+/* older messages above: soft edge instead of a cut */
+#chatHs.more{-webkit-mask-image:linear-gradient(transparent,#000 26px);mask-image:linear-gradient(transparent,#000 26px)}
+/* the opponent's cards step back while you read */
+#opp .backs{transition:opacity .2s}#game:has(#chatP.hs:not([hidden])+#chatHs:not(:empty)) #opp .backs{opacity:.28}
+#chatHs div{flex:none;position:relative;max-width:74%;display:flex;align-items:center;gap:7px;margin-top:7px;padding:6px 14px 7px;border-radius:19px;font:800 15px/1.25 system-ui;overflow-wrap:anywhere;color:#1c1410;box-shadow:0 3px 10px #0006}
+#chatHs div.sm{margin-top:3px}#chatHs div:first-child{margin-top:auto}#chatHs .op{align-self:flex-start;background:var(--washi);border-bottom-left-radius:6px}#chatHs .me{align-self:flex-end;background:#ffd66b;border-bottom-right-radius:6px}
+#chatHs .em{font-size:23px;line-height:1.1;padding:4px 13px}#chatHs .cvp{flex:none;position:relative;width:26px;height:26px}#chatHs .cvp::after{content:'';position:absolute;inset:-6px -12px}
+/* not read yet */
+#chatHs .nw::after{content:'';position:absolute;right:-13px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:#ffd66b}
+#chatHs .in{animation:cbPop .38s cubic-bezier(.18,1.6,.4,1)}
+@media (prefers-reduced-motion:reduce){#chatHs,#opp .backs{transition:none}#chatHs .in{animation:none}}
+/* while the history is up, the short-lived balloons in the same spot would double it */
+#chatP.hs:not([hidden])~#chatL .cb:not(.sys){visibility:hidden}
+/* clock button: pinned left of the emotes, which scroll beside it */
+.chatp .chhb{float:left;position:relative;width:34px;height:34px;margin-right:7px;padding:0;border-radius:50%;border:1px solid #fbf5e84d;background:none;color:#fbf5e8;display:grid;place-items:center;cursor:pointer}
+.chatp .chhb svg{width:20px;height:20px}.chatp .chhb.on{background:#fbf5e8;color:#1c1410}.chatp .chhb:disabled{opacity:.35}
+.chatp .chhb span{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;border-radius:9px;background:#ffd66b;color:#2a0a0c;font:800 11px/17px system-ui;text-align:center;box-sizing:border-box;padding:0 3px}.chatp .chhb span[hidden]{display:none}
+.chatp .cpb{clear:both}
 .threat{background:#b3262b14;border-radius:10px;padding:8px 10px;margin:10px 0}
 .threat b{display:block;font-size:14px;margin-bottom:2px}
 .threat li{font-size:14px;margin:2px 0}.threat ul{margin:0;padding-left:18px}
@@ -572,7 +595,7 @@ const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','S
 const TQ=[];function track(name,data){const ev={name,t:Date.now(),...data};TQ.push(ev);if(TQ.length>200)TQ.shift();try{if(typeof window.KK_TRACK==='function')window.KK_TRACK(ev);if(window.parent!==window&&typeof window.parent.KK_TRACK==='function')window.parent.KK_TRACK(ev)}catch(e){}}
 window.KK_EVENTS=TQ;
 /* ---------- embedded in Hanafuda Play Online ---------- */
-const EMB=window.parent!==window;let ENTRY='',UJC=false;
+const EMB=window.parent!==window;let ENTRY='';
 /* sound & settings: audio lives in the parent page when embedded (it already has the user's tap) */
 /* use the parent's engine when it is already playing (desktop/Android); otherwise (e.g. iOS, where a tap in this frame
    may not unlock the parent's audio) fall back to this frame's own engine */
@@ -590,7 +613,7 @@ function openSet(){const p=$('#setp');SND.panel($('#spBody'));p.hidden=false;SND
 document.addEventListener('click',e=>{const b=e.target.closest('[data-sp2]');if(b){$('#setp').hidden=true;if(b.dataset.sp2==='quit')$('#bBack').click();return}
  if(e.target.id==='setp'){$('#setp').hidden=true;return}
  const bt=e.target.closest('button');if(bt&&!bt.classList.contains('card')&&!bt.closest('#setp'))SND.play('tap')},true);
-function toMenu(to){tutOff();to=to||(UJC?'tombolchat':'menu');SND.bgm(false);try{window.parent.postMessage({kk:'menu',to},'*')}catch(e){}try{window.parent.location.hash=to}catch(e){}}
+function toMenu(to){tutOff();to=to||'menu';SND.bgm(false);try{window.parent.postMessage({kk:'menu',to},'*')}catch(e){}try{window.parent.location.hash=to}catch(e){}}
 if(EMB)document.documentElement.classList.add('emb');
 /* ---------- state ---------- */
 let G=null,busy=false,prog={u:0,st:{}},stats={w:0,l:0,d:0},story=null;
@@ -704,7 +727,7 @@ async function openFree(){let lv=1,r=6,c=30;const L=FL;
  const seg=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v[0]==='l')lv=+v.slice(1);else if(v[0]==='c')c=+v.slice(1);else r=+v.slice(1);m.querySelector('.box').innerHTML=draw()};m.addEventListener('click',seg,true);
  const a=await p;m.removeEventListener('click',seg,true);if(a!=='go'&&EMB&&ENTRY.startsWith('bebas')&&!G)return toMenu();if(a==='go')startMatch({...FREE,d:L[lv][1],koi:L[lv][2],r,c:coinsFor(r),s:'Lawan ('+L[lv][0]+')',n:'Main bebas'},-1)}
 
-function startMatch(d,i,j=0){chatShow(false);RU=i<0?d.ru||null:null;SND.bgm(true,i===KAI&&j===KE?'hanabi':null);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};if(UJC&&window.HPO_CP){G.chT=true;HPO_CP.on({g:G,live:x=>G===x,show:chatShow,recv:chRecv,emo:l=>CH.E=l})}$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
+function startMatch(d,i,j=0){chatShow(false);RU=i<0?d.ru||null:null;SND.bgm(true,i===KAI&&j===KE?'hanabi':null);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
 /* the sensei says a few words before the match starts */
 async function senseiSay(d,line,btn){await modal(`<div class="intro"><img src="${d.img}" alt=""><div class="bub"><b>${d.s}</b><p>“${line}”</p></div></div><div class="row"><button data-act="go" class="pri">${btn}</button></div>`,true)}
 function senseiIntro(d){SND.play('koi',.5);return senseiSay(d,d.qs,'Mulai bertanding')}
@@ -918,7 +941,7 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tu
   if(w===1)g.lostRound=true;pay=Math.min(pts,g.coins[1-w]);if(pay<pts)notes.push(`${w?'Koinmu':'Koin '+g.ai.s} hanya tersisa ${pay}文.`);g.dealer=w}
  if(RU&&RU.alt)g.dealer=1-d0;
  const who=w===0?'Kamu':g.ai.s;
- if(w===0&&!oya6&&!UJC){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
+ if(w===0&&!oya6){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
  g.c0=g.coins.slice();const nc=g.coins.slice();if(w!==null&&pay){nc[w]+=pay;nc[1-w]-=pay}
  const fin0=nc[0]<=0||nc[1]<=0||g.round>=g.rounds,matchWon=fin0&&nc[0]>nc[1];
  // the round banner is skipped on a final round you win: the match-end banner follows right after
@@ -934,7 +957,7 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tu
  const diff=g.coins[0]-g.coins[1],won=diff>0,i=g.lvl,bk=g.coins[1]<=0,lost=g.coins[0]<=0;
  track('match_end',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,mj:g.mj,dur:Date.now()-(g.t0||Date.now()),result:won?'win':diff<0?'lose':'draw',coinsYou:g.coins[0],coinsAi:g.coins[1],rounds:g.round,bankrupt:bk||lost});
  const why=bk?`${g.ai.s} bangkrut!`:lost?'Koinmu habis.':`Ronde selesai.`;
- if(i<0){if(!UJC){stats[won?'w':diff<0?'l':'d']++;save()}
+ if(i<0){stats[won?'w':diff<0?'l':'d']++;save();
   await victory(won?'win':diff<0?'lose':'draw',won?'Kamu menang!':diff<0?'Lawan menang':'Seri',why,g.coins[0]);if(g!==G)return;
   const a=await modalLook(`<h2>${won?'Kamu menang!':diff<0?'Lawan menang':'Imbang'}</h2><p>${why} Koin akhir: Kamu <b>${g.coins[0]}文</b> · Lawan <b>${g.coins[1]}文</b></p><div class="row"><button data-act="home">Menu</button><button data-act="again" class="pri">Main lagi</button></div><!--SHARE--><!--LOOK-->`,'Meja terakhir pertandingan ini.',[]);
   return a==='again'?startMatch(g.ai,-1):(EMB?toMenu():goHome())}
@@ -1182,7 +1205,7 @@ async function startOnline(){RU=null;SND.bgm(true);if(window.HPO_THEME&&HPO_THEM
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.online)sync()});
 
 /* ---------- in-match chat (online only): emotes, quick lines, short text, 5 s voice notes; sent peer to peer over the room's realtime channel, nothing is stored ---------- */
-const CH={E:['👍','😂','😱','😤','🙏','🎉'],
+const CH={E:['👍','😂','😱','😤','😭','😝'],
  Q:[['Terlalu gampang 😂','Too easy 😂'],['Dadah 👋','Bye bye 👋'],['Hoki doang 😏','Just lucky 😏'],['Ampun 😭','Have mercy 😭'],['Sekali lagi!','One more!'],['GG 🙇','GG 🙇']],
  IC:{chat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg>',
  send:'<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 20 21 12 3 4v6l12 2-12 2z"/></svg>',
@@ -1196,23 +1219,23 @@ const CHB=()=>true;
 function chTyping(){const g=G;if(!g||!g.online||!g.chan||!chFull())return;const now=Date.now();if(now-(CH.typ||0)<2500)return;CH.typ=now;try{g.chan.send({type:'broadcast',event:'chat',payload:{t:'typ'}})}catch(e){}}
 const chMuted=()=>!!(window.HPO_SET&&HPO_SET.get().chatOff);
 /* strangers (Ranked/Arena) only get emotes and quick lines; typing and voice notes are for friend rooms */
-const chFull=()=>!!(G&&G.chT)||!!(G&&G.online&&G.view&&!G.view.ranked&&!G.view.arena);
+const chFull=()=>!!(G&&G.online&&G.view&&!G.view.ranked&&!G.view.arena);
 function chatShow(on){const b=$('#chatB');if(!b)return;b.hidden=!on;$('#chatH').hidden=!on;chMuteIc();if(!on){$('#chatP').hidden=true;chRecStop(true);$('#chatL').innerHTML='';CH.unread=0;chBadge()}}
 function chMuteIc(){const h=$('#chatH'),m=chMuted();h.classList.toggle('on',m);h.setAttribute('aria-pressed',m);h.setAttribute('aria-label',m?chL('Tampilkan chat','Show chat'):chL('Sembunyikan & bisukan chat','Hide & mute chat'));h.innerHTML=m?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0 1 12 6c5 0 9 6 9 6a16 16 0 0 1-3 3.4M6.6 7.6C4.3 9.2 3 12 3 12s4 6 9 6c1.4 0 2.7-.4 3.8-1"/></svg>':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12s4-6 9-6 9 6 9 6-4 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg>'}
 function chBadge(){const c=$('#chatB .cnt');c.hidden=!CH.unread;$('#chatB').classList.toggle('new',!!CH.unread);c.textContent=CH.unread>9?'9+':CH.unread}
 function chPanel(){const p=$('#chatP'),full=chFull(),m=chMuted();
- p.innerHTML=`${chTrial()?`<button type="button" class="chhb" data-hs="1" aria-label="${chL('Riwayat chat','Chat history')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 2"/></svg><span hidden></span></button>`:''}<div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
+ p.innerHTML=`<button type="button" class="chhb" data-hs="1" aria-label="${chL('Riwayat chat','Chat history')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9L4 8.5M4 4v4.5h4.5M12 8v4.5l3 2"/></svg><span hidden></span></button><div class="cpr">${CH.E.map((e,i)=>`<button type="button" class="ce" data-ce="${i}" aria-label="Emote ${i+1}">${e}</button>`).join('')}${CH.Q.map((q,i)=>`<button type="button" data-cq="${i}">${esc(chL(q[0],q[1]))}</button>`).join('')}</div>
  <div class="cpb">${full?`<form class="cpi" autocomplete="off"><input maxlength="40" placeholder="${chL('Ketik pesan…','Type a message…')}" enterkeyhint="send"><span class="cpc" hidden>40</span><button type="submit" class="cps" aria-label="${chL('Kirim','Send')}">${CH.IC.send}</button><button type="button" class="cpv" aria-label="${chL('Tahan untuk voice note','Hold for a voice note')}">${CH.IC.mic}</button></form>`:`<span class="cpn">${chL('Ranked & Arena: emote dan pesan cepat saja','Ranked & Arena: emotes and quick lines only')}</span>`}</div>${G&&G.view&&!G.view.bot?`<div class="cpk"><button type="button" data-rep="1"${G.chBlock?' disabled':''}>${G.chBlock?chL('✓ Dilaporkan · chat lawan dibisukan','✓ Reported · opponent muted'):chL('⚑ Laporkan & bisukan lawan','⚑ Report & mute opponent')}</button></div>`:''}`;
  const f=p.querySelector('form');if(f){const inp=f.querySelector('input'),cc=f.querySelector('.cpc');chKbBind(inp);inp.oninput=()=>{const n=40-inp.value.length;cc.textContent=n;cc.hidden=n>15;cc.classList.toggle('lo',n<=8);chTyping()}}if(f)f.onsubmit=e=>{e.preventDefault();const i=f.querySelector('input'),s=i.value.replace(/\s+/g,' ').trim().slice(0,40);if(s&&chSend({t:'x',s})){i.value=''}};
  const v=p.querySelector('.cpv');if(v)chMicBind(v)}
-/* trial (body.cpt): the last 5 messages of this match, kept in memory only, shown as bubbles over the opponent's hand (clock button in the chat panel) */
-function chNote(m,mine){const g=G;if(!chTrial()||!g)return;const p=$('#chatP');(g.chHs=g.chHs||[]).push({m,mine,t:Date.now(),u:!mine&&p.hidden});if(g.chHs.length>5)g.chHs.shift();if(!p.hidden&&p.classList.contains('hs'))chHist(true);chHsBtn()}
+/* the last 5 messages of this match, kept in memory only, shown as bubbles over the opponent's hand (clock button in the chat panel) */
+function chNote(m,mine){const g=G;if(!g)return;const p=$('#chatP');(g.chHs=g.chHs||[]).push({m,mine,t:Date.now(),u:!mine&&p.hidden});if(g.chHs.length>5)g.chHs.shift();if(!p.hidden&&p.classList.contains('hs'))chHist(true);chHsBtn()}
 /* the chat button only opens the panel, balloons keep floating; the clock button in the panel opens the history. Its number: messages whose balloon was already gone when the panel opened */
 function chHsBtn(){const g=G,b=$('#chatP .chhb');if(!b||!g)return;const L=(g.chHs||[]).filter(x=>x.mine||!g.chBlock),n=L.filter(x=>x.u).length,c=b.querySelector('span'),on=$('#chatP').classList.contains('hs');b.disabled=!L.length;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);c.hidden=!n;c.textContent=n}
 function chHsOpen(){const g=G;$('#chatP').classList.remove('hs');if(g&&g.chHs)g.chHs.forEach(x=>{if(Date.now()-x.t<(x.m.t==='v'?9000:4000))x.u=false});chHsBtn()}
 function chHsToggle(){const p=$('#chatP');if(p.classList.toggle('hs')){chHist();G.chHs.forEach(x=>x.u=false)}chHsBtn()}
 /* add: the last bubble just came in; missed messages (u) get a dot */
-function chHist(add){const g=G;if(!chTrial()||!g)return;let b=$('#chatHs');
+function chHist(add){const g=G;if(!g)return;let b=$('#chatHs');
  if(!b){b=document.createElement('div');b.id='chatHs';$('#chatP').after(b);b.addEventListener('mousedown',e=>e.preventDefault());b.addEventListener('scroll',()=>b.classList.toggle('more',b.scrollTop>4),{passive:true})}/* right after #chatP: CSS shows it only while the panel is open with class hs */
  const L=(g.chHs||[]).filter(x=>x.mine||!g.chBlock);
  b.innerHTML=L.map((x,i)=>{const m=x.m;return`<div class="${x.mine?'me':'op'}${m.t==='e'?' em':''}${x.u?' nw':''}${add&&i===L.length-1?' in':''}${i&&L[i-1].mine===x.mine?' sm':''}">${m.t==='v'?`<button type="button" class="cvp" data-hv="${i}" aria-label="${chL('Putar voice note','Play voice note')}">${CH.IC.play}</button><span>0:0${Math.max(1,Math.round(m.d))}</span>`:`<span>${esc(m.t==='e'?CH.E[m.i]:m.t==='q'?chL(...CH.Q[m.i]):m.s)}</span>`}</div>`}).join('');
@@ -1221,48 +1244,43 @@ function chHist(add){const g=G;if(!chTrial()||!g)return;let b=$('#chatHs');
 function chHistPos(){const b=$('#chatHs'),o=$('#scO'),h=$('#game header');if(!b||!o||!h)return;const r=o.getBoundingClientRect(),t=Math.max(4,h.getBoundingClientRect().bottom+2);
  b.style.top=t+'px';b.style.height=Math.max(60,r.top-3-t)+'px';b.style.left=r.left+'px';b.style.width=r.width+'px'}
 /* a tap on a panel button must not take the focus from the text box: the panel would move away before the tap lands */
-$('#chatP').addEventListener('mousedown',e=>{if(chTrial()&&!e.target.closest('input'))e.preventDefault()});
+$('#chatP').addEventListener('mousedown',e=>{if(!e.target.closest('input'))e.preventDefault()});
 let CHA=null;
 function chHistPlay(t,m){const same=CHA&&CHA.t===t;if(CHA)CHA.stop();if(same)return;let url;try{const s=atob(m.a),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);url=URL.createObjectURL(new Blob([u],{type:m.m}))}catch(e){return}
  const au=new Audio(url),me=CHA={t,stop(){au.pause();URL.revokeObjectURL(url);t.innerHTML=CH.IC.play;if(CHA===me)CHA=null}};au.onended=me.stop;t.innerHTML=CH.IC.stop;au.play().catch(me.stop)}
-function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;if(chTrial())chHsOpen();chPanelPos();CH.unread=0;chBadge()}else p.hidden=true}
+function chToggle(){const p=$('#chatP');if(p.hidden){chPanel();p.hidden=false;chHsOpen();chPanelPos();CH.unread=0;chBadge()}else p.hidden=true}
 /* panel sits right under the chat button, over your hand */
 function chPanelPos(){const p=$('#chatP');if(!p||p.hidden||p.classList.contains('typing'))return;const r=$('#chatB').getBoundingClientRect(),vw=document.documentElement.clientWidth;
- if(chTrial())chHistPos();
+ chHistPos();
  p.classList.add('below');p.style.top=Math.max(8,Math.min(r.bottom+8,innerHeight-p.offsetHeight-8))+'px';p.style.right=Math.max(8,vw-r.right)+'px'}
 /* typing without the screen jumping up: the input is focused while the panel waits at the top of the screen (iOS only scrolls when the focused box would end up under the keyboard), then the panel drops to sit just above the keyboard */
-/* trial (body.cpt, chatpos.js): the game runs in an iframe, and an iframe's own visualViewport never shrinks for the iPhone keyboard; only the app page's does, so measure there.
-   No keyboard reported after a moment (last): settle in the middle of the screen rather than stay at the top */
-const chTrial=()=>document.body.classList.contains('cpt');
+/* the game runs in an iframe, and an iframe's own visualViewport never shrinks for the iPhone keyboard; only the app page's does, so measure there.
+   No keyboard reported after a moment (last): the browser shrank the page itself (sit at its bottom), or nothing is known (middle of the screen) */
+let KBH=0;/* page height before the keyboard */
 function chKbTop(last){const p=$('#chatP');if(!p||p.hidden||!p.classList.contains('typing'))return;let w=window,ft=0;
  try{if(EMB&&window.parent.visualViewport){w=window.parent;ft=window.frameElement.getBoundingClientRect().top}}catch(e){w=window;ft=0}
  const vv=w.visualViewport,H=w.innerHeight,h=vv?vv.height:H,ot=vv?vv.offsetTop:0,up=Math.max(H,innerHeight)-h>120;
- if(!up&&!last)return;const b=up?ot+h-ft:innerHeight*.5;
- if(window.HPO_CP&&!up)HPO_CP.dbg([H,innerHeight,h,ot,ft].map(Math.round).join('/')+' ?');
+ if(!up&&!last)return;const b=up?ot+h-ft:innerHeight<KBH-120?innerHeight:innerHeight*.5;
  chHistPos();
  p.style.top=Math.max((up?ot-ft:0)+8,b-p.offsetHeight-8)+'px';p.classList.remove('wait')}
-try{if(EMB&&window.parent.visualViewport)['resize','scroll'].forEach(n=>window.parent.visualViewport.addEventListener(n,()=>{if(chTrial())chKbTop()}))}catch(e){}
-function chKbPos(){if(chTrial())return chKbTop();const p=$('#chatP'),vv=window.visualViewport;if(!p||p.hidden||!p.classList.contains('typing'))return;
- const h=vv?vv.height:innerHeight,ot=vv?vv.offsetTop:0;if(h>innerHeight*.85)return;/* keyboard not up yet */
- p.style.top=Math.max(ot+8,ot+h-p.offsetHeight-8)+'px'}
-function chKbOpen(inp){const p=$('#chatP');p.classList.add('typing','below');if(chTrial()){p.classList.add('wait');setTimeout(()=>chKbTop(p.classList.contains('wait')),900)}p.style.top='calc(env(safe-area-inset-top) + 8px)';try{inp.focus({preventScroll:true})}catch(e){inp.focus()}setTimeout(chKbPos,350)}
+try{if(EMB&&window.parent.visualViewport)['resize','scroll'].forEach(n=>window.parent.visualViewport.addEventListener(n,()=>chKbTop()))}catch(e){}
+function chKbOpen(inp){const p=$('#chatP');p.classList.add('typing','below');KBH=innerHeight;p.classList.add('wait');setTimeout(()=>chKbTop(p.classList.contains('wait')),900);p.style.top='calc(env(safe-area-inset-top) + 8px)';try{inp.focus({preventScroll:true})}catch(e){inp.focus()}setTimeout(()=>chKbTop(),350)}
 function chKbBind(inp){inp.addEventListener('touchend',e=>{if(document.activeElement===inp)return;e.preventDefault();chKbOpen(inp)},{passive:false});
  inp.addEventListener('blur',()=>{const p=$('#chatP');p.classList.remove('typing','wait');chPanelPos()})}
-if(window.visualViewport){visualViewport.addEventListener('resize',chKbPos);visualViewport.addEventListener('scroll',chKbPos)}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>chKbTop());visualViewport.addEventListener('scroll',()=>chKbTop())}
 addEventListener('resize',chPanelPos);addEventListener('scroll',chPanelPos,{passive:true});
-function chSend(msg){const g=G;if(!g||!(g.chT||g.online&&g.chan))return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
+function chSend(msg){const g=G;if(!g||!g.online||!g.chan)return false;const now=Date.now();if(now-CH.last<2000){chToast(chL('Tunggu sebentar…','Wait a moment…'));return false}
  if(!chFull()&&(msg.t==='x'||msg.t==='v'))return false;CH.last=now;
- if(!g.chT)try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
+ try{g.chan.send({type:'broadcast',event:'chat',payload:msg})}catch(e){console.warn(e)}
  chNote(msg,true);chShowMsg(msg,true);if(msg.t!=='v')$('#chatP').hidden=true;
- if(g.chT){HPO_CP.sent();return true}
  track('chat_send',{t:{e:'emote',q:'quick',x:'text',v:'voice'}[msg.t],kind:g.view&&g.view.ranked?'ranked':g.view&&g.view.arena?'arena':'teman'});
  return true}
-function chRecv(p){const g=G;if(!g||!(g.online||g.chT)||!p||g.chBlock)return;if(p.t==='typ'){if(!chMuted()&&CHB())chLog('<span class="dots"><i></i><i></i><i></i></span>','typ',3200,false);return}const m={};
+function chRecv(p){const g=G;if(!g||!g.online||!p||g.chBlock)return;if(p.t==='typ'){if(!chMuted()&&CHB())chLog('<span class="dots"><i></i><i></i><i></i></span>','typ',3200,false);return}const m={};
  if(p.t==='e'&&CH.E[p.i|0])m.t='e',m.i=p.i|0;else if(p.t==='q'&&CH.Q[p.i|0])m.t='q',m.i=p.i|0;
  else if(p.t==='x'&&typeof p.s==='string'&&chFull())m.t='x',m.s=p.s.slice(0,40);
  else if(p.t==='v'&&typeof p.a==='string'&&p.a.length<400000&&chFull())m.t='v',m.a=p.a,m.m=String(p.m||'audio/mp4').slice(0,40),m.d=Math.min(6,+p.d||0);else return;
  (g.chRx=g.chRx||[]).push(m.t==='e'?CH.E[m.i]:m.t==='q'?CH.Q[m.i][0]:m.t==='x'?m.s:'[voice note]');if(g.chRx.length>8)g.chRx.shift();
- if(chTrial()&&chMuted())return;chNote(m,false);if($('#chatP').hidden){CH.unread++;chBadge()}if(chMuted())return;SND.play('tap');chShowMsg(m,false)}
+ if(chMuted())return;chNote(m,false);if($('#chatP').hidden){CH.unread++;chBadge()}SND.play('tap');chShowMsg(m,false)}
 /* each message pops up as a cream speech balloon over the sender's name bar (opponent: top-left of their bar, you: top-right of yours), newest replaces the last */
 function chLog(html,cls,ms,mine){const L=$('#chatL'),anc=$(mine?'#scM':'#scO');if(!anc)return null;const B=CHB(),side=mine?'me':'op';
  if(!B)L.querySelectorAll('.cb.'+side).forEach(x=>x.remove());
@@ -1597,11 +1615,9 @@ async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,wh
  if(v.timed){const rd=g.round;setTimeout(()=>{if(G===g&&g.view&&g.view.phase==='roundEnd'&&g.round===rd)sendAct({action:'timeout'})},27000)}}
 
 /* inside the app, a match starts only once the app's loading screen is gone ('shown'); 4 s at most */
-let TUTT=false;/* UJC: trial table for the chat button position (#bebaschat, chatpos.js); no stats are written */let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
+let TUTT=false;let GATE=Promise.resolve();const newGate=()=>{if(!EMB)return;GATE=new Promise(r=>{window.__kkOpen=r;setTimeout(r,4000)})};
 addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.kk==='shown'&&window.__kkOpen)window.__kkOpen()});newGate();
-const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){UJC=false;if(window.HPO_CP)HPO_CP.off();startOnline();return}TUTT=h==='tutorplus';UJC=h==='bebaschat';if(window.HPO_CP)HPO_CP.off();
- if(UJC){$('#home').hidden=true;$('#game').hidden=true;const g0=GEN;if(!window.HPO_CP)await new Promise(r=>{const s=document.createElement('script');s.src='chatpos.js';s.onload=s.onerror=r;document.head.appendChild(s)});if(g0===GEN&&UJC)startMatch(Object.assign(freeAI(0,12,50,0),{n:'Uji chat',ru:ruIn({und:0})}),-1);return}
- if(h==='tutor'||TUTT){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(true),EMB&&!window.__kkWarm?480:0);return}if(h==='tutorbaru'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(),EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
+const hh=async()=>{await GATE;const h=location.hash.slice(1);ENTRY=h;if(h==='online'){startOnline();return}TUTT=h==='tutorplus';if(h==='tutor'||TUTT){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(true),EMB&&!window.__kkWarm?480:0);return}if(h==='tutorbaru'){$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startTutor3(),EMB&&!window.__kkWarm?480:0);return}if(h==='bebasgo'){let o={};try{o=JSON.parse(localStorage.getItem('kk-free'))||{}}catch(e){}const lv=[0,1,2].includes(o.lv)?o.lv:1,r=[3,6,12].includes(o.r)?o.r:6,c=Number.isInteger(o.cc)&&o.cc>=5&&o.cc<=500?o.cc:coinsFor(r);$('#home').hidden=true;$('#game').hidden=true;setTimeout(()=>startMatch(Object.assign(freeAI(lv,r,c,[1,2,3].includes(o.tl)?o.tl:0),{ru:ruIn(o.ru),e2:!!o.md}),-1),EMB&&!window.__kkWarm?480:0)}
  else if(h==='bebas'){goHome();if(EMB){$('#home').hidden=true}openFree()}else if(h==='story')goHome();else if(h==='storygo'){goHome();openDojo(curDojo())}};addEventListener('hashchange',hh);
 renderHome();hh();
 /* ---------- tutorial: one guided round against Sensei Tutor, with a fixed deal ---------- */
