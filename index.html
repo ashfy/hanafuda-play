@@ -1159,7 +1159,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v259';/* naikkan bersama V di sw.js */
+ const VER='v260';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1181,7 +1181,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
   if(host)src=/google|bing|yahoo|duckduckgo|yandex|ecosia|baidu/.test(host)?'pencarian':/facebook|fb\.|instagram|tiktok|twitter|x\.com|t\.co|whatsapp|wa\.me|youtube|youtu\.be|reddit|threads|discord|telegram|t\.me|line\.me|pinterest/.test(host)?'sosmed':'situs lain';
   KK_TRACK({name:'visit',t:Date.now(),src,host,pwa:pwa()?1:0})}
  addEventListener('appinstalled',()=>KK_TRACK({name:'app_installed',t:Date.now()}));
- {let ne=0;const er=(m,src,x)=>{if(++ne>5)return;KK_TRACK({name:'error',t:Date.now(),m:String(m||'?').slice(0,160),src:String(src||'').replace(/^.*\//,'').slice(0,60),st:String(x&&x.stack||'').split(location.origin).join('').slice(0,500)})};addEventListener('error',e=>{if(e.message)er(e.message,e.filename+':'+e.lineno,e.error)});addEventListener('unhandledrejection',e=>er(e.reason&&(e.reason.message||e.reason),'',e.reason))}
+ {let ne=0,nx=0;const er=(m,file,line,x)=>{const o=window.HPO_ERRX&&HPO_ERRX(m,file,line,x)?1:0;if(o?++nx>3:++ne>5)return;const src=file||line?String(file||'')+':'+(line||0):'';KK_TRACK({name:'error',t:Date.now(),m:String(m||'?').slice(0,160),src:src.replace(/^.*\//,'').slice(0,60),st:String(x&&x.stack||'').split(location.origin).join('').slice(0,500),x:o})};addEventListener('error',e=>{if(e.message)er(e.message,e.filename,e.lineno,e.error)});addEventListener('unhandledrejection',e=>er(e.reason&&(e.reason.message||e.reason),'',0,e.reason))}
  /* load speed: once per page load, after the loading screen is gone */
  let lcp=0;try{new PerformanceObserver(l=>{const a=l.getEntries();if(a.length)lcp=a[a.length-1].startTime}).observe({type:'largest-contentful-paint',buffered:true})}catch(e){}
  addEventListener('load',()=>setTimeout(()=>{try{const n=performance.getEntriesByType('navigation')[0]||{},f=performance.getEntriesByName('first-contentful-paint')[0],r=Math.round;
@@ -2004,8 +2004,8 @@ async function renderAna(){const b=$('#anBody');if(!TH||!window.HPO_ON||!HPO_ON.
  ${anBars((ST.dojo||[]).map((n,i)=>({k:`${i+1}. ${DOJOS[i]||'Dojo'}`,n})))}<details class="and"><summary>Dari simpanan akun Google (semua waktu)</summary>${anBars((ST.saves||[]).map((n,i)=>({k:`${i+1}. ${DOJOS[i]||'Dojo'}`,n})))}</details>
  <h3 class="sub">6 · Pendapatan</h3>${anTiles([anTile('Pendapatan',rb(RV.rp||0),`${anN(RV.paid)} order lunas`),anTile('Total semua waktu',rb(RV.all||0)),...(RV.allusd?[anTile('Pendapatan dolar',jlUsd(RV.usd),`semua waktu ${jlUsd(RV.allusd)}`)]:[]),anTile('Order menunggu',anN(RV.pending),'belum dibayar'),anTile('Pendukung',anN(RV.sup),'punya barang Toko')])}
  ${anLine(D,[{l:'Pendapatan',k:'rp'}],v=>rb(v))}<h4 class="anh">Barang terlaris</h4>${anBars(RV.top)}<h4 class="anh">Metode bayar</h4>${anObj(RV.pay,k=>k.toUpperCase())}
- <h3 class="sub">7 · Kesehatan</h3>${anTiles([anTile('Room sedang main',anN(HL.playing),'10 menit terakhir'),anTile('Room menunggu',anN(HL.waiting)),anTile('Error di browser',anN(HL.errn),'di rentang ini')])}
- <h4 class="anh">Akhir duel Ranked & Arena</h4>${anObj(HL.reasons,k=>AN_RS[k]||k)}<h4 class="anh">Error terbanyak</h4>${(HL.errors||[]).length?`<ul class="anerr">${HL.errors.map(e=>`<li><b>${anN(e.n)}×</b> ${esc(e.m||'?')}</li>`).join('')}</ul>`:'<p class="small">Tidak ada error tercatat 👍</p>'}
+ <h3 class="sub">7 · Kesehatan</h3>${anTiles([anTile('Room sedang main',anN(HL.playing),'10 menit terakhir'),anTile('Room menunggu',anN(HL.waiting)),anTile('Error game',anN(HL.errn),HL.errx?`+ ${anN(HL.errx)} dari luar game, tidak dihitung`:'di rentang ini')])}
+ <h4 class="anh">Akhir duel Ranked & Arena</h4>${anObj(HL.reasons,k=>AN_RS[k]||k)}<h4 class="anh">Error terbanyak</h4>${(HL.errors||[]).length?`<ul class="anerr">${HL.errors.map(e=>`<li><b>${anN(e.n)}×</b> ${esc(e.m||'?')}</li>`).join('')}</ul>`:'<p class="small">Tidak ada error game 👍</p>'}
  <h3 class="sub">8 · Pengunjung situs</h3>${anTiles([anTile('Pengunjung unik',anN(W.vis)),anTile('Kunjungan (sesi)',anN(W.ses)),anTile('Halaman dibuka',anN(W.pv)),anTile('Hari ini',anN(td.vis),`${anN(td.ses)} sesi`)])}
  ${anLine(D,[{l:'Pengunjung',k:'vis'},{l:'Sesi',k:'ses'},{l:'Halaman',k:'pv'}])}<h4 class="anh">Halaman terpopuler</h4>${anBars(W.views,k=>VNAME[k]||k)}
  <h3 class="sub">9 · Sumber & negara</h3>${anObj(W.src,k=>AN_SRC[k]||k)}<h4 class="anh">Situs perujuk</h4>${anBars(W.hosts)}<h4 class="anh">Negara (dari zona waktu perangkat)</h4>${anObj(tzAgg)}<h4 class="anh">Bahasa perangkat</h4>${anBars(W.lang,k=>({id:'Indonesia',en:'Inggris',ms:'Melayu',ja:'Jepang'})[k]||k)}

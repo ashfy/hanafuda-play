@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v259' /* naikkan juga VER di index.html (dipakai Catatan error) */
+const V='hpo-v260' /* naikkan juga VER di index.html (dipakai Catatan error) */
 /* Gambar, mp3 & file terenkripsi (.bin tema/skin/BGM, juga skin & Matsuri di storage Supabase) TIDAK ikut V:
    cache-nya tetap antar rilis, jadi pemain tidak unduh ulang tiap update atau tiap buka app.
    WAJIB naikkan IV kalau ada file gambar/mp3/.bin yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu).
@@ -24,7 +24,7 @@ self.addEventListener('activate',e=>{
 });
 
 const cacheFirst=async(req,name,exact)=>{
-  const c=await caches.open(name);const hit=await c.match(req,{ignoreSearch:!exact});if(hit)return hit;
+  const c=await caches.open(name);const hit=await c.match(req,{ignoreSearch:!exact});if(hit&&!(hit.type==='opaque'&&req.mode==='cors'))return hit; /* a copy saved without CORS cannot answer a CORS request */
   let res;try{res=await fetch(req)}catch(e){await new Promise(r=>setTimeout(r,300));res=await fetch(req)}
   if(!res.ok&&res.type!=='opaque'){try{const again=await fetch(req,{cache:'reload'});if(again.ok)res=again}catch(e){}}
   if(res.ok||res.type==='opaque')c.put(req,res.clone());return res;

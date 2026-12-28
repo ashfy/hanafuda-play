@@ -50,13 +50,13 @@ function cek(b){return load(b,async()=>{const r=await rpc('dev_inbox',{p_full:tr
   catch(x){fail(t,x)}}})}
 
 /* ---------- 3. Catatan error ---------- */
-let gd=30,gall=false;
-function galat(b){return load(b,async()=>{const L=await rpc('dev_errors',{p_days:gd}),S=L.filter(x=>gall||!x.acked),hid=L.length-L.filter(x=>!x.acked).length;
- b.innerHTML=`<div class="jlchips">${[7,30,90].map(d=>`<button data-d="${d}" class="${d===gd?'on':''}">${d} hari</button>`).join('')}${hid?`<button data-all class="${gall?'on':''}">Yang beres (${hid})</button>`:''}</div><p class="small">“Beres” menyembunyikan error sampai muncul lagi.</p>`+
+let gd=30,gall=false,gext=false;
+function galat(b){return load(b,async()=>{const L=await rpc('dev_errors',{p_days:gd}),G=L.filter(x=>!x.ext),E=L.filter(x=>x.ext),P=gext?E:G,S=P.filter(x=>gall||!x.acked),hid=P.filter(x=>x.acked).length;
+ b.innerHTML=`<div class="jlchips">${[7,30,90].map(d=>`<button data-d="${d}" class="${d===gd?'on':''}">${d} hari</button>`).join('')}${hid?`<button data-all class="${gall?'on':''}">Yang beres (${hid})</button>`:''}${E.length||gext?`<button data-ext class="${gext?'on':''}">Dari luar game (${E.length})</button>`:''}</div>${gext?'<p class="small">Dari browser atau ekstensi pengunjung, bukan kode game. Tidak dihitung di dashboard.</p>':''}<p class="small">“Beres” menyembunyikan error sampai muncul lagi.</p>`+
  (S.length?S.map(x=>`<div class="dvc${x.acked?' dim':''}" data-r="${esc(x.ref)}"><b>${esc(x.m)}</b><small>${N(x.n)}× · ${N(x.vis)} perangkat · terakhir ${at(x.last)}${x.mine?' · hanya di perangkatmu':''}${x.back&&!x.acked?' · ⚠ muncul lagi':''}</small>
  <small>📱 ${esc((x.dv||[]).join(', ')||'tidak diketahui')}</small><small>Versi app: ${esc((x.v||[]).join(', ')||'belum tercatat')}${(x.pg||[]).length?` · Halaman: ${esc(x.pg.join(', '))}`:''}</small>${x.src?`<small>Lokasi: ${esc(x.src)}</small>`:''}${x.st?`<details><summary>Rincian kode</summary><pre>${esc(x.st)}</pre></details>`:''}
- <div class="ops"><button data-cp>Salin</button>${x.acked?'':'<button class="pri" data-ok>Beres</button>'}</div></div>`).join(''):'<p>Tidak ada error 👍</p>');
- b.onclick=async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.d){gd=+t.dataset.d;return galat(b)}if('all' in t.dataset){gall=!gall;return galat(b)}
+ <div class="ops"><button data-cp>Salin</button>${x.acked?'':'<button class="pri" data-ok>Beres</button>'}</div></div>`).join(''):`<p>Tidak ada error ${gext?'dari luar':'game'} 👍</p>`);
+ b.onclick=async e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.d){gd=+t.dataset.d;return galat(b)}if('ext' in t.dataset){gext=!gext;gall=false;return galat(b)}if('all' in t.dataset){gall=!gall;return galat(b)}
   const c=t.closest('.dvc'),x=c&&L.find(y=>y.ref===c.dataset.r);if(!x)return;
   if('cp' in t.dataset){const s=[x.m,`${x.n}x, terakhir ${at(x.last)}`,'Perangkat: '+(x.dv||[]).join(', '),'Versi: '+(x.v||[]).join(', '),'Halaman: '+(x.pg||[]).join(', '),'Lokasi: '+(x.src||'-'),x.st||''].join('\n');try{await navigator.clipboard.writeText(s);t.textContent='Tersalin ✓'}catch(y){t.textContent='Gagal menyalin'}return}
   t.disabled=true;try{await rpc('dev_ack_set',{p_kind:'error',p_ref:x.ref});galat(b)}catch(y){fail(t,y)}}})}

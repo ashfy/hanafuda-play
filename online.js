@@ -4,7 +4,9 @@
 const SB_URL='https://kqlqewzwdbbupbewpbye.supabase.co',SB_KEY='sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03';
 const BASE=location.origin+location.pathname.replace(/[^/]*$/,'');
 let lib=null,cl=null,clP=null;
-function load(){return lib||(lib=new Promise((res,rej)=>{if(window.supabase)return res(window.supabase);const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=()=>res(window.supabase);s.onerror=()=>{lib=null;rej(new Error('Gagal memuat koneksi online. Periksa internetmu.'))};document.head.appendChild(s)}))}
+function load(){return lib||(lib=new Promise((res,rej)=>{if(window.supabase)return res(window.supabase);/* with CORS first, so an error inside the library keeps its details (HPO_ERRX in sim.js); if that fails, the plain way */
+ const go=cors=>{const s=document.createElement('script');if(cors)s.crossOrigin='anonymous';s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js';s.onload=()=>{if(!cors)window.HPO_LIBRAW=1;res(window.supabase)};
+  s.onerror=()=>{s.remove();if(cors)return go(false);lib=null;rej(new Error('Gagal memuat koneksi online. Periksa internetmu.'))};document.head.appendChild(s)};go(true)}))}
 /* ?tab=1 on the page keeps the guest login per browser tab (for testing two players in one browser) */
 try{if(/[?&]tab=1/.test(location.search))sessionStorage.setItem('hpo-tab','1')}catch(e){}
 const tabOnly=()=>{try{return sessionStorage.getItem('hpo-tab')==='1'}catch(e){return false}};

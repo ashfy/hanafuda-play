@@ -41,3 +41,17 @@ if(on&&window.parent===window)addEventListener('DOMContentLoaded',()=>{const c=d
  document.head.appendChild(c);const d=document.createElement('div');d.id='simbar';d.setAttribute('translate','no');d.innerHTML='<b>🧪 Pemain baru</b><button data-s="r">Ulangi</button><button data-s="x" class="x">Keluar</button>';
  d.onclick=e=>{const b=e.target.closest('[data-s]');if(b)b.dataset.s==='x'?exit():enter(S.getItem(F))};document.body.appendChild(d)});
 })();
+
+/* Is this error from outside the game? (a script the visitor's browser or an extension puts in the page.)
+   Used by the error log in index.html and game.html; when unsure the answer is false, so a game bug is never hidden.
+   - "Script error." without details = a script from another site. Our own library is loaded with CORS (online.js), so its errors keep their details;
+     HPO_LIBRAW = it had to be loaded without CORS, then we cannot tell.
+   - an address of an extension or of another site.
+   - the page itself, line 1-15: index.html and game.html have no script there (keep it so). */
+window.HPO_ERRX=(m,file,line,x)=>{try{
+ const ext=/^(chrome|moz|safari|safari-web|ms-browser)-extension:|^webkit-masked-url:|^user-script:/i,f=String(file||''),st=String(x&&x.stack||'');
+ if(/^Script error\.?$/i.test(String(m||''))&&!x)return !window.HPO_LIBRAW;
+ if(f?ext.test(f):ext.test((st.match(/[a-z-]+:\/\/[^\s)]+|user-script:\S*/i)||[''])[0]))return true;
+ if(/^https?:/.test(f)){const u=new URL(f);if(u.origin!==location.origin)return !/^(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com)$/.test(u.hostname);
+  if(u.pathname===location.pathname&&line>0&&line<16)return true}
+ return false}catch(e){return false}};
