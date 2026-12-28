@@ -122,11 +122,11 @@ function tutorbaru(b){b.innerHTML=`<p><b>Tutorial 2 ronde:</b> ronde 1 menyamaka
 
 /* ---------- uji bayar QRIS (WijayaPay Sandbox) ---------- */
 function ujibayar(b){const T=TH(),o=(id,n)=>`<option value="${esc(id)}">${esc(n)}</option>`,sell=T.ARTS.filter(a=>!a.reward);
- b.innerHTML=`<p>QR muncul di sini, bukan di halaman lain. <b>Mode uji: bukan uang asli.</b> Pemain belum bisa memakai ini.</p>
+ b.innerHTML=`<p>QR muncul di sini, bukan di halaman lain. Pemain belum bisa memakai ini. <b>QR berlabel MODE UJI = bukan uang asli. QR tanpa label = uang asli.</b></p>
 <label class="small" for="ubP">Barang</label><select id="ubP" class="ubs">${sell.map(a=>o(a.id,'Skin '+T.artName(a.id))).join('')}${T.PACKS.map(p=>o(p.id,p.n)).join('')}${T.LIST.filter(t=>!T.FREE.includes(t.id)&&t.id!==T.STORY_THEME).map(t=>o(t.id,'Tema '+T.name(t))).join('')}</select>
-<div class="dvc"><div class="ops" style="margin:0"><button class="pri" data-go>Beli dengan QRIS (uji)</button></div></div>
-<h3 class="sub">Cara uji</h3><ol><li>Ketuk Beli, lalu <b>Salin ID transaksi</b>.</li><li>Buka dashboard WijayaPay dalam mode <b>Sandbox</b> → <b>Payment Simulator</b>. Tempel ID, lalu ketuk Bayar.</li><li>Kembali ke sini. Animasi hadiah muncul dalam beberapa detik.</li></ol>
-<p class="small">Order uji ada di <a href="#jualan">Dashboard Toko</a> › Order, kalau order akunmu ikut ditampilkan. Nomornya berawalan HPT-.</p>`;
+<div class="dvc"><div class="ops" style="margin:0"><button class="pri" data-go>Beli dengan QRIS</button></div></div>
+<h3 class="sub">Cara bayar QR berlabel MODE UJI</h3><ol><li>Ketuk Beli, lalu <b>Salin ID transaksi</b>.</li><li>Buka dashboard WijayaPay dalam mode <b>Sandbox</b> → <b>Payment Simulator</b>. Tempel ID, lalu ketuk Bayar.</li><li>Kembali ke sini. Animasi hadiah muncul dalam beberapa detik.</li></ol>
+<p class="small">Order uji ada di <a href="#jualan">Dashboard Toko</a> › Order, kalau order akunmu ikut ditampilkan. Berawalan HPT- = uji, HPW- = uang asli.</p>`;
  b.onclick=e=>{if(e.target.closest('[data-go]'))window.HPO_PAY.open($('#ubP').value,{onPaid:p=>{T.refresh().catch(()=>{});if(typeof payReward==='function'&&window.HPO_REWARD){HPO_PAY.close();payReward(p,T.LIST.find(x=>x.id===p.theme),T.PACKS.find(x=>x.id===p.theme))}}})}}
 
 const PG={ujibayar:['#dvBayar',ujibayar],tutorbaru:['#dvTut',tutorbaru],cek:['#dvCek',cek],galat:['#dvGalat',galat],umumkan:['#dvUmum',umumkan],cari:['#dvCari',cari],pemainbaru:['#dvBaru',baru],blogdev:['#dvBlog',blog]};
