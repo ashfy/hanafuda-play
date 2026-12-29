@@ -669,10 +669,10 @@ function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD
  b.innerHTML=`<div><b>${big}</b>${row}<span>${small}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');return wait(ms).then(()=>b.classList.remove('on'))}
 
 /* adegan 3D (yaku3d.js): tepat saat kartu pemain mengambil dan yaku-nya jadi, kalau poinnya cukup untuk menghabiskan koin lawan.
-   Sebelum pilihan Stop/Koi-Koi, bukan saat perhitungan. Baru untuk akun developer yang menyalakan saklar di #yaku3d; berkasnya
-   hanya dimuat untuk mereka. Mengembalikan true kalau adegannya benar-benar tampil. */
+   Sebelum pilihan Stop/Koi-Koi, bukan saat perhitungan. Untuk semua pemain (Zaenal 29 Des); saklar mati ada di
+   Pengaturan (y3d). Dilewati di HP yang tidak sanggup. Mengembalikan true kalau adegannya benar-benar tampil. */
 let Y3L=null;
-const y3dOn=()=>{try{return localStorage.getItem('hpo-y3d')==='1'&&!!window.HPO_THEME&&HPO_THEME.isAdmin()}catch(e){return false}};
+const y3dOn=()=>{try{return SETS.get().y3d!==false&&!(window.HPO_Y3D&&HPO_Y3D.why())}catch(e){return false}};
 /* poin kalau Stop sekarang, menurut aturan mode ini */
 function stopPts(g,cap){const b=score(cap);if(!b)return 0;const a=g.online&&g.view&&g.view.arena,k=g.koi[1]?2:1;
  if(isE2(g))return b*(g.koi[0]+1)*k;
@@ -682,7 +682,7 @@ async function y3dScene(g,cap,hero,got){try{if(!y3dOn()||g.tut||g!==G||g.coins[1
  /* tempat kartu di layar sekarang (atau sesaat sebelumnya), awal aba-abanya */
  const src=document.querySelector(`#game [data-k="${hero.id}"]`),from=src?src.getBoundingClientRect():PRV.get(String(hero.id));
  await y3dLoad();
- if(g!==G||!window.HPO_Y3D||!HPO_Y3D.on())return false;
+ if(g!==G||!window.HPO_Y3D||!y3dOn())return false;
  /* yaku yang baru jadi didahulukan */
  const had=new Map(yaku(cap.filter(c=>c!==hero&&!got.includes(c))).map(y=>[y[0],y[2]])),nw=y=>had.get(y[0])!==y[2],ys=yaku(cap).sort((a,b)=>nw(b)-nw(a)||b[2]-a[2]),y=ys[0],n=backSel(),tg=got.find(c=>formers(cap,y[0]).includes(c))||got[0];
  return await HPO_Y3D.play({snd:SND,src:src&&src.isConnected?src:null,from,cards:formers(cap,y[0]).slice(0,12).map(faceOf),hero:faceOf(hero),target:tg?faceOf(tg):'',field:g.field.filter(c=>c!==hero&&!got.includes(c)).map(faceOf),table:$('#game'),felt:getComputedStyle(document.body).backgroundColor,back:n?`backs/${n}.webp`:'cards/back.webp',spd:SPD()<1?.75:1})}catch(e){console.warn(e);return false}}
@@ -753,7 +753,7 @@ async function openFree(){let lv=1,r=6,c=30;const L=FL;
  const seg=e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v[0]==='l')lv=+v.slice(1);else if(v[0]==='c')c=+v.slice(1);else r=+v.slice(1);m.querySelector('.box').innerHTML=draw()};m.addEventListener('click',seg,true);
  const a=await p;m.removeEventListener('click',seg,true);if(a!=='go'&&EMB&&ENTRY.startsWith('bebas')&&!G)return toMenu();if(a==='go')startMatch({...FREE,d:L[lv][1],koi:L[lv][2],r,c:coinsFor(r),s:'Lawan ('+L[lv][0]+')',n:'Main bebas'},-1)}
 
-function startMatch(d,i,j=0){chatShow(false);RU=i<0?d.ru||null:null;SND.bgm(true,i===KAI&&j===KE?'hanabi':null);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
+function startMatch(d,i,j=0){chatShow(false);if(y3dOn())setTimeout(y3dLoad,1500);RU=i<0?d.ru||null:null;SND.bgm(true,i===KAI&&j===KE?'hanabi':null);if(i!==KAI&&window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);track('match_start',{mode:i<0?'bebas':i===KAI?'kaisar':'story',dojo:i,diff:d.d,rounds:d.r,coins:d.c});const TLB={1:[120000,15000],2:[60000,10000],3:[30000,5000]}[d.tl];setBack();G={e2:i<0&&!!d.e2,t0:Date.now(),tb:TLB?{bank:TLB[0],add:TLB[1],clock:TLB[0]-TLB[1],key:''}:null,ai:d,lvl:i,mj:j,rounds:d.r,round:0,coins:[d.c,d.c],start:d.c,dealer:Math.random()<.5?0:1,lostRound:false};$('#home').hidden=true;$('#game').hidden=false;$('#where').textContent=d.n;scrollTo(0,0);if(i===KAI){const g=G;kaiIntro(d,j).then(()=>{if(G===g)nextRound()})}else if(d.qs&&i>=0){const g=G;senseiIntro(d).then(()=>{if(G===g)nextRound()})}else nextRound()}
 /* the sensei says a few words before the match starts */
 async function senseiSay(d,line,btn){await modal(`<div class="intro"><img src="${d.img}" alt=""><div class="bub"><b>${d.s}</b><p>“${line}”</p></div></div><div class="row"><button data-act="go" class="pri">${btn}</button></div>`,true)}
 function senseiIntro(d){SND.play('koi',.5);return senseiSay(d,d.qs,'Mulai bertanding')}

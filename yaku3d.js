@@ -1,18 +1,16 @@
-/* Hanafuda Play — adegan 3D tepat saat yaku pemain jadi dan poinnya cukup untuk membuat lawan bangkrut. Baru untuk Developer (saklar di #yaku3d).
+/* Hanafuda Play — adegan 3D tepat saat yaku pemain jadi dan poinnya cukup untuk membuat lawan bangkrut. Untuk semua pemain; saklar mati di Pengaturan (HPO_SET y3d).
    Urutan: aba-aba di meja duel (kartu terangkat & menyala, meja meredup; supaya tidak kaget, Zaenal 29 Des) → meja duel mendekat dan berubah jadi meja kayu 3D → SATU kartu (yang mengambil dan membuat bangkrut) dilempar ke
    atas, lalu di-pachi ke kartu yang diambilnya; waktu berhenti sekejap, koin lawan berhamburan → kartu pembentuk yaku
    tampil berjajar → kartu turun, kamera naik, kembali ke meja duel.
    HPO_Y3D.play({cards:[src yaku], hero:src pengambil, target:src yang diambil, field:[src meja], table:elemen meja duel, felt:'rgb()'}) → Promise<true|false>
      false = tidak ditampilkan (HP lemah, "kurangi gerakan", gambar gagal, atau tersendat); permainan lanjut seperti biasa.
    Tanpa tulisan sama sekali (permintaan Zaenal 29 Des); nama yaku & poin ada di kotak Stop/Koi-Koi.
-   HPO_Y3D.on() = saklar menyala DAN akun developer. force:true (halaman uji) melewati catatan "HP lemah". */
+   force:true (halaman uji) melewati catatan "HP lemah". */
 (function(){
-const KEY='hpo-y3d',SLOW='hpo-y3d-slow';
+const SLOW='hpo-y3d-slow';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 let SD=null;const snd=()=>SD||window.HPO_SND,hit=(n,d)=>{try{snd().play(n,d)}catch(e){}},vib=p=>{try{snd().vib(p)}catch(e){}};
-const on=()=>LS(KEY)==='1'&&!!(window.HPO_THEME&&HPO_THEME.isAdmin&&HPO_THEME.isAdmin());
-const set=v=>LS(KEY,v?'1':null);
 /* alasan tidak jalan di HP ini, '' = bisa */
 function why(){if(RM.matches)return'gerak';if(!window.WebGL2RenderingContext)return'webgl';
  if((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2)return'lemah';if(+LS(SLOW)>=2)return'tersendat';return''}
@@ -243,5 +241,5 @@ async function demo(o){const d=document.createElement('div'),im=(a,w,x='')=>a.ma
  d.innerHTML=`<div style="height:100%;max-width:560px;margin:auto;box-sizing:border-box;padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between"><div style="display:flex;justify-content:center;gap:4px">${im(Array(5).fill(bk),'11%')}</div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">${im([bk,o.target,...o.field],'21%')}</div><div style="display:flex;justify-content:center;gap:4px">${im([o.hero,...o.hand],'19%')}</div></div>`;
  document.body.appendChild(d);try{await new Promise(r=>setTimeout(r,700));const hc=d.querySelectorAll('img')[7+o.field.length];return await play({...o,src:hc,from:hc.getBoundingClientRect(),table:d.firstChild,felt:'rgb(151,25,31)'})}finally{setTimeout(()=>{d.animate([{opacity:1},{opacity:0}],{duration:250}).finished.finally(()=>d.remove())},650)}}
 const last={ms:0};
-window.HPO_Y3D={play,demo,on,set,why,last,slowReset:()=>LS(SLOW,null),hide:()=>run&&run.stop(false)};
+window.HPO_Y3D={play,demo,why,last,slowReset:()=>LS(SLOW,null),hide:()=>run&&run.stop(false)};
 })();
