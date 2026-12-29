@@ -673,8 +673,10 @@ function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD
 let Y3L=null;
 async function y3dScene(g,pay){try{if(localStorage.getItem('hpo-y3d')!=='1'||!window.HPO_THEME||!HPO_THEME.isAdmin())return;
  if(!window.HPO_Y3D)await(Y3L=Y3L||new Promise(r=>{const s=document.createElement('script');s.src='yaku3d.js';s.onload=r;s.onerror=()=>{Y3L=null;r()};document.head.appendChild(s);setTimeout(r,4000)}));
- if(g!==G||!window.HPO_Y3D||!HPO_Y3D.on())return;const ys=yaku(g.cap[0]).slice().sort((a,b)=>b[2]-a[2]),y=ys[0];if(!y)return;const n=backSel();
- await HPO_Y3D.play({snd:SND,cards:formers(g.cap[0],y[0]).map(faceOf),back:n?`backs/${n}.webp`:'cards/back.webp',k:y[3],t:y[0],more:ys.slice(1).map(x=>'+ '+x[0]).join(' '),pts:pay,opp:g.ai.s,spd:SPD()<1?.75:1})}catch(e){console.warn(e)}}
+ if(g!==G||!window.HPO_Y3D||!HPO_Y3D.on())return;const ys=yaku(g.cap[0]).slice().sort((a,b)=>b[2]-a[2]),y=ys[0];if(!y)return;const n=backSel(),cap=g.cap[0];
+ /* yang terakhir didapat dibanting terakhir; pasangan bulannya (dari tangkapan, kalau ada) tergeletak di meja */
+ const fc=formers(cap,y[0]).slice().sort((a,b)=>cap.indexOf(a)-cap.indexOf(b)).slice(-12),used=new Set(fc.map(c=>c.id)),pr=fc.slice().reverse().map(c=>{const m=cap.slice().reverse().find(x=>x.m===c.m&&!used.has(x.id))||DECK.slice().reverse().find(x=>x.m===c.m&&!used.has(x.id));if(m)used.add(m.id);return m?faceOf(m):''}).reverse();
+ await HPO_Y3D.play({snd:SND,cards:fc.map(faceOf),mates:pr,back:n?`backs/${n}.webp`:'cards/back.webp',k:y[3],t:y[0],more:ys.slice(1).map(x=>'+ '+x[0]).join(' '),pts:pay,opp:g.ai.s,spd:SPD()<1?.75:1})}catch(e){console.warn(e)}}
 
 function renderHome(){const mo=monthNow(),cur=curDojo();
  $('#htitle').innerHTML=`<b>${titleNow()}</b> · ${totalStars()} ★ · <span id="lcn">${story.cards.length}</span>/48 kartu Ukiyo-e`;

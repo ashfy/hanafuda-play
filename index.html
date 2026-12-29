@@ -1168,7 +1168,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v263';/* naikkan bersama V di sw.js */
+ const VER='v264';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1967,12 +1967,12 @@ function renderDvY3d(){const b=$('#dvY3d'),say=t=>{b.innerHTML=`<p class="small"
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvY3d();else say('Halaman ini khusus developer.')});return}
  if(!window.HPO_Y3D){say('Memuat…');const s=document.createElement('script');s.src='yaku3d.js';s.onload=()=>here()&&renderDvY3d();s.onerror=()=>say('Gagal memuat. Buka lagi halaman ini.');document.head.appendChild(s);return}
  const Y=HPO_Y3D,on=Y.on(),W={gerak:'HP ini memakai "kurangi gerakan", jadi adegannya dimatikan.',webgl:'Browser ini tidak mendukung 3D (WebGL2).',lemah:'HP ini dianggap lemah, jadi di duel adegannya dilewati.',tersendat:'Adegan pernah tersendat 2 kali di HP ini, jadi di duel dilewati.'}[Y.why()];
- b.innerHTML=`<p class="small">Muncul saat yaku milikmu membuat koin lawan habis, sebelum layar menang. Sekitar 4 detik, ketuk untuk melewati. Pemain lain tidak melihatnya.</p>
+ b.innerHTML=`<p class="small">Muncul saat yaku milikmu membuat koin lawan habis, sebelum layar menang. Sekitar 5 detik, ketuk untuk melewati. Pemain lain tidak melihatnya.</p>
  <h3 class="sub">Coba adegannya</h3><div class="seg">${Y3S.map((y,i)=>`<button data-y3="${i}">${y[1]}</button>`).join('')}</div>
  <h3 class="sub">Di duelku</h3><p><button class="btn${on?' pri':''}" data-y3="sw" role="switch" aria-checked="${on}">${on?'Nyala':'Mati'}</button></p><p class="small">Berlaku di semua mode, hanya di HP ini dan akunmu.</p>
  <p class="small" id="y3st">${W||'HP ini bisa menampilkan adegannya.'}${Y.why()==='tersendat'?' <button class="btn" data-y3="rs">Coba lagi di duel</button>':''}</p>`;
  b.onclick=async e=>{const t=e.target.closest('[data-y3]');if(!t)return;const k=t.dataset.y3;if(k==='sw'){Y.set(!Y.on());return renderDvY3d()}if(k==='rs'){Y.slowReset();return renderDvY3d()}
-  const y=Y3S[+k];await TH.ready().catch(()=>{});const r=await Y.play({cards:y[2].map(c=>TH.face(c)),k:y[0],t:y[1],pts:y[3],opp:'Kuro',force:true});if(!here())return;
+  const y=Y3S[+k];await TH.ready().catch(()=>{});const r=await Y.play({cards:y[2].map(c=>TH.face(c)),mates:(()=>{const u=new Set(y[2]);return y[2].map(c=>{const a=(c>>2)*4,m=[3,2,1,0].map(i=>a+i).find(x=>!u.has(x));if(m==null)return'';u.add(m);return TH.face(m)})})(),k:y[0],t:y[1],pts:y[3],opp:'Kuro',force:true});if(!here())return;
   const p=$('#y3st');if(p)p.textContent=r?(Y.last.ms?`Kelancaran di HP ini: sekitar ${Math.round(1000/Y.last.ms)} gambar per detik.`:'Dilewati.'):(W||'Adegan gagal tampil di HP ini.')}}
 /* Developer → Tema kartu (#temakartu): the hidden themes */
 function renderDvThemes(){const p=$('#dvThMsg'),say=t=>{p.textContent=t;p.hidden=!t};if(!TH||!window.HPO_ON||!HPO_ON.user()){say('Masuk dengan Google dulu.');return}
