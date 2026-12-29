@@ -1168,7 +1168,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v265';/* naikkan bersama V di sw.js */
+ const VER='v266';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1961,18 +1961,18 @@ async function renderDvArena(){const b=$('#dvBody');if(!TH||!window.HPO_ON||!HPO
  else{const T=ARENA.TIERS[m.tier]||ARENA.TIERS[0];me.innerHTML=`<h3 class="sub">Tier uji ${M.n}</h3>${arPath(m)}<p class="small" style="text-align:center">${m.wins} menang · ${m.losses} kalah${m.draws?` · ${m.draws} seri`:''}</p>${M.theme?matProg(M,m.mprog||0):''}`;
   $('#dvQ').innerHTML=`<button class="btn pri big" data-dv="go">🤖 Main lawan bot (${T.n})</button><p class="small" style="text-align:center">Kekuatan bot ikut tier ujimu.</p><p style="text-align:center"><button class="btn" data-dv="reset">↺ Reset tangga uji</button></p>`}}
 /* Developer → Yaku bikin bangkrut 3D (#yaku3d): contoh adegan + saklar untuk duel akun ini (yaku3d.js, game.html y3dScene) */
-const Y3S=[['五光','Gokō',[0,8,28,40,44],20,45,44],['猪鹿蝶','Inoshikachō',[24,36,20],5,36,39],['月見酒','Tsukimi-zake',[28,32],5,32,35],['赤短青短','Akatan-Aotan',[1,5,9,21,33,37],20,37,38],['カス','Kasu',[2,3,6,7,10,11,14,15,18,19],1,18,19]];
+const Y3S=[['Gokō',[0,8,28,40,44],45,44],['Inoshikachō',[24,36,20],36,39],['Tsukimi-zake',[28,32],32,35],['Akatan-Aotan',[1,5,9,21,33,37],37,38],['Kasu',[2,3,6,7,10,11,14,15,18,19],18,19]];/* nama, kartu yaku, pengambil, yang diambil */
 function renderDvY3d(){const b=$('#dvY3d'),say=t=>{b.innerHTML=`<p class="small">${t}</p>`};if(!TH||!window.HPO_ON||!HPO_ON.user())return say('Masuk dengan Google dulu.');
  const here=()=>location.hash==='#yaku3d';
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvY3d();else say('Halaman ini khusus developer.')});return}
  if(!window.HPO_Y3D){say('Memuat…');const s=document.createElement('script');s.src='yaku3d.js';s.onload=()=>here()&&renderDvY3d();s.onerror=()=>say('Gagal memuat. Buka lagi halaman ini.');document.head.appendChild(s);return}
  const Y=HPO_Y3D,on=Y.on(),W={gerak:'HP ini memakai "kurangi gerakan", jadi adegannya dimatikan.',webgl:'Browser ini tidak mendukung 3D (WebGL2).',lemah:'HP ini dianggap lemah, jadi di duel adegannya dilewati.',tersendat:'Adegan pernah tersendat 2 kali di HP ini, jadi di duel dilewati.'}[Y.why()];
- b.innerHTML=`<p class="small">Muncul saat yaku milikmu membuat koin lawan habis, sebelum layar menang. Sekitar 6 detik, ketuk untuk melewati. Pemain lain tidak melihatnya.</p>
- <h3 class="sub">Coba adegannya</h3><div class="seg">${Y3S.map((y,i)=>`<button data-y3="${i}">${y[1]}</button>`).join('')}</div>
- <h3 class="sub">Di duelku</h3><p><button class="btn${on?' pri':''}" data-y3="sw" role="switch" aria-checked="${on}">${on?'Nyala':'Mati'}</button></p><p class="small">Berlaku di semua mode, hanya di HP ini dan akunmu.</p>
+ b.innerHTML=`<p class="small">Muncul tepat saat kartumu mengambil dan yaku jadi, kalau poinnya cukup untuk menghabiskan koin lawan. Setelah itu baru pilihan Stop atau Koi-Koi. Sekitar 5 detik, ketuk untuk melewati. Pemain lain tidak melihatnya.</p>
+ <h3 class="sub">Coba adegannya</h3><div class="seg">${Y3S.map((y,i)=>`<button data-y3="${i}">${y[0]}</button>`).join('')}</div>
+ <h3 class="sub">Di duelku</h3><p><button class="btn${on?' pri':''}" data-y3="sw" role="switch" aria-checked="${on}">${on?'Nyala':'Mati'}</button></p><p class="small">Hanya di HP ini dan akunmu. Di duel online berwaktu (Ranked, Arena), adegannya dilewati selama ronde masih jalan supaya waktumu tidak terpotong.</p>
  <p class="small" id="y3st">${W||'HP ini bisa menampilkan adegannya.'}${Y.why()==='tersendat'?' <button class="btn" data-y3="rs">Coba lagi di duel</button>':''}</p>`;
  b.onclick=async e=>{const t=e.target.closest('[data-y3]');if(!t)return;const k=t.dataset.y3;if(k==='sw'){Y.set(!Y.on());return renderDvY3d()}if(k==='rs'){Y.slowReset();return renderDvY3d()}
-  const y=Y3S[+k];await TH.ready().catch(()=>{});const r=await Y.demo((()=>{const F=c=>TH.face(c),h=y[4],t=y[5],u=new Set([...y[2],h,t]),z=[13,25,46,17,6,38,30,3,34,43,11,18].filter(c=>!u.has(c)&&(c>>2)!==(h>>2));return{cards:y[2].map(F),hero:F(h),target:F(t),field:z.slice(0,5).map(F),hand:z.slice(5,8).map(F),k:y[0],t:y[1],pts:y[3],opp:'Kuro',force:true}})());if(!here())return;
+  const y=Y3S[+k];await TH.ready().catch(()=>{});const r=await Y.demo((()=>{const F=c=>TH.face(c),h=y[2],t=y[3],u=new Set([...y[1],h,t]),z=[13,25,46,17,6,38,30,3,34,43,11,18].filter(c=>!u.has(c)&&(c>>2)!==(h>>2));return{cards:y[1].map(F),hero:F(h),target:F(t),field:z.slice(0,5).map(F),hand:z.slice(5,8).map(F),force:true}})());if(!here())return;
   const p=$('#y3st');if(p)p.textContent=r?(Y.last.ms?`Kelancaran di HP ini: sekitar ${Math.round(1000/Y.last.ms)} gambar per detik.`:'Dilewati.'):(W||'Adegan gagal tampil di HP ini.')}}
 /* Developer → Tema kartu (#temakartu): the hidden themes */
 function renderDvThemes(){const p=$('#dvThMsg'),say=t=>{p.textContent=t;p.hidden=!t};if(!TH||!window.HPO_ON||!HPO_ON.user()){say('Masuk dengan Google dulu.');return}

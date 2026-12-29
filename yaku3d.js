@@ -1,14 +1,14 @@
-/* Hanafuda Play — adegan 3D saat yaku pemain membuat lawan bangkrut. Baru untuk Developer (saklar di #yaku3d).
+/* Hanafuda Play — adegan 3D tepat saat yaku pemain jadi dan poinnya cukup untuk membuat lawan bangkrut. Baru untuk Developer (saklar di #yaku3d).
    Urutan: meja duel mendekat dan berubah jadi meja kayu 3D → SATU kartu (yang mengambil dan membuat bangkrut) dilempar ke
    atas, lalu di-pachi ke kartu yang diambilnya; waktu berhenti sekejap, koin lawan berhamburan → kartu pembentuk yaku
    tampil berjajar → kartu turun, kamera naik, kembali ke meja duel.
-   HPO_Y3D.play({cards:[src yaku], hero:src pengambil, target:src yang diambil, field:[src meja], table:elemen meja duel, felt:'rgb()', k:'五光', t:'Gokō', pts:20, opp:'Kuro', more:'+ Tane'}) → Promise<true|false>
+   HPO_Y3D.play({cards:[src yaku], hero:src pengambil, target:src yang diambil, field:[src meja], table:elemen meja duel, felt:'rgb()'}) → Promise<true|false>
      false = tidak ditampilkan (HP lemah, "kurangi gerakan", gambar gagal, atau tersendat); permainan lanjut seperti biasa.
+   Tanpa tulisan sama sekali (permintaan Zaenal 29 Des); nama yaku & poin ada di kotak Stop/Koi-Koi.
    HPO_Y3D.on() = saklar menyala DAN akun developer. force:true (halaman uji) melewati catatan "HP lemah". */
 (function(){
 const KEY='hpo-y3d',SLOW='hpo-y3d-slow';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const EN=()=>!!(window.HPO_I18N&&HPO_I18N.get&&HPO_I18N.get()==='en');
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 let SD=null;const snd=()=>SD||window.HPO_SND,hit=(n,d)=>{try{snd().play(n,d)}catch(e){}},vib=p=>{try{snd().vib(p)}catch(e){}};
 const on=()=>LS(KEY)==='1'&&!!(window.HPO_THEME&&HPO_THEME.isAdmin&&HPO_THEME.isAdmin());
@@ -74,13 +74,7 @@ prt:[`${H}layout(location=0)in vec3 p;layout(location=1)in vec3 q;layout(locatio
 /* ---------- alat gambar (satu konteks, dipakai ulang) ---------- */
 let el=null,cv=null,gl=null,K=null,run=null;
 const CSS=`#y3d{position:fixed;inset:0;z-index:80;background:#12060a;overflow:hidden;cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#y3d[hidden]{display:none}#y3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
-#y3d .y3p{position:absolute;left:50%;bottom:max(12vh,calc(64px + env(safe-area-inset-bottom)));transform:translateX(-50%);width:max-content;max-width:94vw;text-align:center;color:#f8efe0}
-#y3d .y3k{display:flex;justify-content:center;gap:.06em;font:800 min(17vw,13vh,104px)/1 "Shippori Mincho B1",serif;color:#ffe3a0;text-shadow:0 3px 0 #5d0f12,0 0 26px #ff9c3a99}#y3d .y3k.n4{font-size:min(14vw,12vh,92px)}#y3d .y3k b{font-weight:800;opacity:0}
-#y3d .y3l{display:inline-flex;align-items:center;gap:12px;margin-top:12px;padding:9px 18px 9px 20px;background:#12060ae6;border-block:2px solid #d9a441;opacity:0;font:700 17px/1.3 Inter,system-ui,sans-serif;text-align:left}
-#y3d .y3l small{display:block;font-weight:500;font-size:13.5px;opacity:.85}#y3d .y3l em{font:800 26px/1 "Shippori Mincho B1",serif;color:#ffd573;white-space:nowrap}
-#y3d .y3b{position:absolute;right:-6px;top:-50px;padding:7px 13px;border:3px solid #f6e3bd;border-radius:9px;background:#b3262b;color:#fff;font:800 19px/1 Inter,system-ui,sans-serif;letter-spacing:.02em;opacity:0;transform:rotate(7deg);box-shadow:0 6px 18px #0008}
-#y3d .y3s{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));text-align:center;color:#f8efe0b3;font:500 14px/1.3 Inter,system-ui,sans-serif}`;
+#y3d[hidden]{display:none}#y3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}`;
 function prog(s){const p=gl.createProgram();s.forEach((c,i)=>{const h=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);gl.shaderSource(h,c);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error('y3d shader '+gl.getShaderInfoLog(h));gl.attachShader(p,h)});
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('y3d link '+gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');u[a]=gl.getUniformLocation(p,a)}return{p,u}}
 const buf=(d,m)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,m||gl.STATIC_DRAW);return b};
@@ -102,7 +96,7 @@ function kit(){const P={};for(const k in SH)P[k]=prog(SH[k]);
  const none=gl.createVertexArray();gl.bindVertexArray(null);return{P,card,cv3,coin,cn:c.length/4,inst,part,pb,none}}
 function root(){if(el&&el.isConnected&&gl&&!gl.isContextLost())return true;
  if(!document.getElementById('y3dcss')){const s=document.createElement('style');s.id='y3dcss';s.textContent=CSS;document.head.appendChild(s)}
- if(el)el.remove();el=document.createElement('div');el.id='y3d';el.hidden=true;el.setAttribute('translate','no');el.innerHTML='<canvas></canvas><div class="y3p" aria-live="polite"></div><div class="y3s"></div>';document.body.appendChild(el);
+ if(el)el.remove();el=document.createElement('div');el.id='y3d';el.hidden=true;el.setAttribute('translate','no');el.innerHTML='<canvas></canvas>';document.body.appendChild(el);
  cv=el.firstChild;gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)return false;K=kit();return true}
 const pic=src=>new Promise((ok,no)=>{const i=new Image();if(!/^(blob|data):/.test(src))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>no(new Error('gambar'));i.src=src;setTimeout(()=>no(new Error('lama')),2500)});
 function tex(im){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
@@ -113,7 +107,7 @@ function rows(n,tall){const per=tall?(n<=3?3:n<=6?3:4):(n<=6?6:5),R=Math.ceil(n/
 /* tempat kartu di meja [x, z, putar]; 0 = kartu yang diambil, lainnya kartu meja yang masih ada */
 const SPOT=[[0,.15,.1],[-1.24,-.35,-.05],[1.26,-.25,.06],[-1.2,1.5,.04],[1.24,1.6,-.06],[-2.5,.3,.05],[2.52,.45,-.04],[-2.45,2.15,-.05],[2.5,2.2,.05]];
 const IN=.75,THROW=.55,RISE=.72,HANG=.36,WHIP=.1,STOP=.1,SLOWT=.5,SLOWK=.3,OUT=.8;
-function scene(n,o){const hero=THROW+RISE+HANG+WHIP,rise=hero+.42,step=Math.min(.08,.45/n),title=rise+.6+n*step*.5,out=title+1.6,tall=innerWidth/innerHeight<.85,q=SPOT[0];
+function scene(n,o){const hero=THROW+RISE+HANG+WHIP,rise=hero+.42,step=Math.min(.08,.45/n),title=rise+.6+n*step*.5,out=title+1.25,tall=innerWidth/innerHeight<.85,q=SPOT[0];
  const S={n,hero,last:hero,rise,step,title,out,end:out+OUT,coins:[],tall,hi:o.hi,ti:o.ti,hy:tall?3.1:2.35,hz:tall?1.1:.7};
  S.hit={t:hero,p:[q[0]+.05,.062,q[1]+.09],ry:q[2]-.13,q};S.tp=[q[0]-.04,.02,q[1]-.05];
  [[-.62,-1.75,17],[.05,-1.95,22],[.68,-1.7,15]].forEach(([x,z,k])=>{for(let i=0;i<k;i++)S.coins.push({p:[x+(Math.random()-.5)*.05,.034+i*.066,z+(Math.random()-.5)*.05],v:null,ry:Math.random()*6,rx:0,rz:0,w:[0,0]})});
@@ -149,11 +143,11 @@ function yakuPose(S,i,t){const q=S.slot[i],t0=S.rise+i*S.step,k=cl((t-t0)/.62),H
  const p=[mix(c.p[0],to[0],e),mix(c.p[1],to[1],o)+Math.sin(k*Math.PI)*.35,mix(c.p[2],to[2],e)+(H||M?Math.sin(k*Math.PI)*.7:0)];
  return{p:mix3(p,D,x),ry:mix(mix(c.ry,-q[4]*.07,e)+spin,0,x),rx:mix(H||M?FL*(1-o):0,FL,x),rz:0,b:0,g,s:u<0||x>0?-1:-.2+u*2.4}}
 function targetPose(S,t){const u=t-S.hero,j=u>0&&u<.16?Math.sin(u/.16*3.1416)*.03:0;return{p:[S.tp[0],S.tp[1]+j,S.tp[2]],ry:S.hit.q[2],rx:FL,rz:0,b:0,g:0,s:-1}}
-/* bukan kartu yaku: tenggelam saat kartu yaku tampil, supaya nama yaku terbaca */
+/* bukan kartu yaku: tenggelam saat kartu yaku tampil, supaya meja bersih */
 const sink=(p,z)=>{if(z>=1)return null;p.p[1]-=z*.14;return p};
 function fieldPose(S,j,t){const q=SPOT[j+1],[y,r]=hop(S,q[0],q[1],t);return sink({p:[q[0],.02+y,q[1]],ry:q[2],rx:FL,rz:r*.5,b:0,g:0,s:-1},ss((t-S.rise)/.45)*(1-ss((t-S.out)/.4)))}
-function camera(S,t,r,a){const f=.87,tn=Math.tan(f/2),bot=S.tall?.36:.4,W2=S.tall?1.42:1.18;
- /* bingkai kartu yaku: kartu di bagian atas layar, nama yaku di bawah */
+function camera(S,t,r,a){const f=.87,tn=Math.tan(f/2),bot=S.tall?.1:.16,W2=S.tall?1.42:1.18;
+ /* bingkai kartu yaku: di tengah layar, sedikit ke atas */
  const D=Math.max(S.hw/(tn*a),S.hh/(tn*(1-bot)))+.7,dn=D*tn*bot,h=S.hero,TE=[0,S.tall?9.2:6.4,1.3],TL=[0,0,.75];
  /* masuk: dari tepat di atas meja (seperti layar duel) menukik ke dekat meja, lalu mengikuti kartu ke atas */
  const ki=ss(t/IN);let e=mix3(TE,[-.45,2.25*W2,4.2*W2+.2],ki),l=mix3(TL,[0,.55,.1],ki);
@@ -195,13 +189,6 @@ function draw(S,r,X){const B=X.back;const t=warp(S,r),w=cv.width,h=cv.height,c=c
  gl.depthMask(true);gl.bindVertexArray(null)}
 
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-function panel(o){const p=el.querySelector('.y3p'),e=EN(),ch=[...o.k];
- p.innerHTML=`<div class="y3k${ch.length>3?' n4':''}">${ch.map(c=>`<b>${esc(c)}</b>`).join('')}</div><div class="y3l"><span>${esc(o.t)}${o.more?`<small>${esc(o.more)}</small>`:''}</span><em>+${+o.pts}文</em></div><div class="y3b">${esc(o.opp)} ${e?'is bankrupt!':'bangkrut!'}</div>`;
- el.querySelector('.y3s').textContent=e?'Tap to skip':'Ketuk untuk lewati';return p}
-function show(p){[...p.querySelectorAll('.y3k b')].forEach((b,i)=>b.animate([{opacity:0,transform:'scale(2.1) translateY(-.2em)'},{opacity:1,transform:'scale(.94)',offset:.7},{opacity:1,transform:'none'}],{duration:260,delay:i*90,easing:'cubic-bezier(.5,0,.8,.4)',fill:'both'}));
- const n=p.querySelectorAll('.y3k b').length*90;p.querySelector('.y3l').animate([{opacity:0,clipPath:'inset(0 50%)'},{opacity:1,clipPath:'inset(0 0)'}],{duration:300,delay:n+80,easing:'ease-out',fill:'both'});
- p.querySelector('.y3b').animate([{opacity:0,transform:'rotate(7deg) scale(1.9)'},{opacity:1,transform:'rotate(7deg) scale(.95)',offset:.75},{opacity:1,transform:'rotate(7deg)'}],{duration:260,delay:n+420,fill:'both'});hit('pachi',(n+420+150)/1000)}
-
 const rgb=c=>{const m=String(c||'').match(/[\d.]+/g);return m&&m.length>2&&(m.length<4||+m[3]>0)?m.slice(0,3).map(x=>x/255):[.6,.12,.14]};
 /* o.clock (uji): fungsi → detik, supaya satu saat adegan bisa difoto */
 async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersendat')))return false;if(run)run.stop(false);SD=o.snd||null;
@@ -209,21 +196,20 @@ async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersend
  try{if(!root())throw new Error('webgl2');const src=o.cards.slice(0,12),hs=o.hero||src[src.length-1],hi=src.indexOf(hs),ts=o.target||'',ti=ts?src.indexOf(ts):-1,fs=(o.field||[]).filter(x=>x!==hs&&x!==ts).slice(0,SPOT.length-1);
   const need=[...new Set([...src,hs,...(ts?[ts]:[]),...fs,o.back||'cards/back.webp'])],im=await Promise.all(need.map(pic));if(!live)return done;
   const TX={};need.forEach((u,i)=>all.push(TX[u]=tex(im[i])));X.cards=src.map(u=>TX[u]);X.hero=TX[hs];X.target=TX[ts]||TX[hs];X.field=fs.map(u=>TX[u]);X.back=TX[o.back||'cards/back.webp'];X.felt=rgb(o.felt);
-  const S=scene(src.length,{hi,ti}),p=panel(o),dt0=[];
+  const S=scene(src.length,{hi,ti}),dt0=[];
   gl.bindBuffer(gl.ARRAY_BUFFER,K.pb);gl.bufferData(gl.ARRAY_BUFFER,S.parts,gl.DYNAMIC_DRAW);
   const fit=()=>{const d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d)};
   /* meja duel mendekat sambil memudar ke adegan 3D, dan kebalikannya di akhir */
   const blend=t=>{const a=ss(t/.38)*(1-ss((t-S.end+.38)/.38)),z=t<S.out?ss(t/.5):1-ss((t-S.end+.5)/.5);el.style.opacity=a.toFixed(3);if(tb)tb.style.transform=`scale(${(1+.3*z).toFixed(4)})`};
   el.style.transition='none';el.hidden=false;fit();blend(0);if(tb)tb.style.transformOrigin='50% 45%';draw(S,0,X);
-  el.onclick=()=>me.stop(true);const spd=o.spd||1;let t0=0,pt=0,pn=0,flew=false,boom=false,named=false,left=false;
+  el.onclick=()=>me.stop(true);const spd=o.spd||1;let t0=0,pt=0,pn=0,flew=false,boom=false,named=false;
   const frame=now=>{if(!live)return;try{if(gl.isContextLost())return me.stop(false);if(!t0){t0=now;pn=now}
     const r=o.clock?o.clock():(now-t0)/1000/spd,t=warp(S,r);if(!o.clock){dt0.push(now-pn);pn=now;
      /* 24 gambar pertama: kalau rata-rata di bawah ±20 per detik, berhenti dan catat */
      if(dt0.length===26){const a=dt0.slice(4).sort((x,y)=>x-y)[11];S.ms=a;if(a>50&&!document.hidden){LS(SLOW,String((+LS(SLOW)||0)+1));if(!o.force)return me.stop(false)}}}
     if(!flew&&t>=THROW){flew=true;hit('tap')}
     let k=Math.max(0,t-pt);pt=t;if(!boom&&t>=S.last){boom=true;hit('pachi');hit('pachi',.03);vib([60,30,90]);burst(S);k=t-S.last}for(;k>0&&boom;k-=1/60)stepCoins(S,Math.min(k,1/60));
-    if(!named&&t>=S.title){named=true;show(p);try{snd().playYaku(true,10)}catch(e){}}
-    if(!left&&t>=S.out){left=true;p.animate([{opacity:1},{opacity:0}],{duration:220,fill:'forwards'});el.querySelector('.y3s').textContent=''}
+    if(!named&&t>=S.title){named=true;try{snd().playYaku(true,10)}catch(e){}}
     draw(S,r,X);blend(t);if(t>=S.end)return me.stop(true);requestAnimationFrame(frame)}catch(e){console.warn(e);me.stop(false)}};
   addEventListener('resize',fit);done.then(()=>removeEventListener('resize',fit));requestAnimationFrame(frame);
   /* tab disembunyikan / gambar macet: permainan tidak boleh menunggu selamanya */
@@ -233,7 +219,7 @@ async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersend
  finally{if(gl)all.forEach(t=>gl.deleteTexture(t));
   /* dilewati di tengah jalan: memudar cepat ke meja */
   if(tb){const f=tb.style.transform;tb.style.transform='';tb.style.transformOrigin='';if(f&&f!=='scale(1.0000)')tb.animate([{transform:f,transformOrigin:'50% 45%'},{transform:'none',transformOrigin:'50% 45%'}],{duration:240,easing:'ease-out'})}
-  if(!run&&el){el.onclick=null;el.style.transition='opacity .22s';el.style.opacity=0;const x=el;setTimeout(()=>{if(!run){x.hidden=true;const p=x.querySelector('.y3p');p.getAnimations().forEach(a=>a.cancel());p.innerHTML=''}},240)}}}
+  if(!run&&el){el.onclick=null;el.style.transition='opacity .22s';el.style.opacity=0;const x=el;setTimeout(()=>{if(!run){x.hidden=true}},240)}}}
 /* halaman uji: meja duel tiruan, supaya transisi masuk & baliknya ikut terlihat */
 async function demo(o){const d=document.createElement('div'),im=(a,w,x='')=>a.map(s=>`<img src="${esc(s)}" alt="" style="width:${w};border-radius:4px;box-shadow:0 2px 5px #0006;${x}">`).join(''),bk=o.back||'cards/back.webp';
  d.style.cssText='position:fixed;inset:0;z-index:79;background:#97191f;overflow:hidden;touch-action:none';
