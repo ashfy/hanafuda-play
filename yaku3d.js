@@ -1,5 +1,5 @@
 /* Hanafuda Play — adegan 3D tepat saat yaku pemain jadi dan poinnya cukup untuk membuat lawan bangkrut. Baru untuk Developer (saklar di #yaku3d).
-   Urutan: meja duel mendekat dan berubah jadi meja kayu 3D → SATU kartu (yang mengambil dan membuat bangkrut) dilempar ke
+   Urutan: aba-aba di meja duel (kartu terangkat & menyala, meja meredup; supaya tidak kaget, Zaenal 29 Des) → meja duel mendekat dan berubah jadi meja kayu 3D → SATU kartu (yang mengambil dan membuat bangkrut) dilempar ke
    atas, lalu di-pachi ke kartu yang diambilnya; waktu berhenti sekejap, koin lawan berhamburan → kartu pembentuk yaku
    tampil berjajar → kartu turun, kamera naik, kembali ke meja duel.
    HPO_Y3D.play({cards:[src yaku], hero:src pengambil, target:src yang diambil, field:[src meja], table:elemen meja duel, felt:'rgb()'}) → Promise<true|false>
@@ -74,7 +74,11 @@ prt:[`${H}layout(location=0)in vec3 p;layout(location=1)in vec3 q;layout(locatio
 /* ---------- alat gambar (satu konteks, dipakai ulang) ---------- */
 let el=null,cv=null,gl=null,K=null,run=null;
 const CSS=`#y3d{position:fixed;inset:0;z-index:80;background:#12060a;overflow:hidden;cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-#y3d[hidden]{display:none}#y3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}`;
+#y3d[hidden]{display:none}
+#y3c{position:fixed;inset:0;z-index:81;cursor:pointer;-webkit-tap-highlight-color:transparent}#y3c>*{position:absolute;pointer-events:none}
+#y3c .d{inset:0;background:radial-gradient(circle at var(--x) var(--y),#0a030500 0,#0a0305a6 min(60vw,340px),#0a0305cc 100%)}
+#y3c .g{border-radius:50%;background:radial-gradient(closest-side,#ffd27add,#ff9d3a66 45%,#ff9d3a00)}
+#y3c img{border-radius:4px;box-shadow:0 0 0 1.5px #ffdf9a,0 0 18px #ffb84dcc,0 14px 22px #0009}#y3d canvas{position:absolute;inset:0;width:100%;height:100%;display:block}`;
 function prog(s){const p=gl.createProgram();s.forEach((c,i)=>{const h=gl.createShader(i?gl.FRAGMENT_SHADER:gl.VERTEX_SHADER);gl.shaderSource(h,c);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw new Error('y3d shader '+gl.getShaderInfoLog(h));gl.attachShader(p,h)});
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('y3d link '+gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');u[a]=gl.getUniformLocation(p,a)}return{p,u}}
 const buf=(d,m)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,m||gl.STATIC_DRAW);return b};
@@ -106,7 +110,8 @@ function tex(im){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.t
 function rows(n,tall){const per=tall?(n<=3?3:n<=6?3:4):(n<=6?6:5),R=Math.ceil(n/per),o=[];let k=0;for(let r=0;r<R;r++){const c=Math.ceil((n-k)/(R-r));for(let i=0;i<c;i++)o.push([i-(c-1)/2,(R-1)/2-r,c]);k+=c}return{o,R,C:Math.max(...o.map(x=>x[2]))}}
 /* tempat kartu di meja [x, z, putar]; 0 = kartu yang diambil, lainnya kartu meja yang masih ada */
 const SPOT=[[0,.15,.1],[-1.24,-.35,-.05],[1.26,-.25,.06],[-1.2,1.5,.04],[1.24,1.6,-.06],[-2.5,.3,.05],[2.52,.45,-.04],[-2.45,2.15,-.05],[2.5,2.2,.05]];
-const IN=.75,THROW=.55,RISE=.72,HANG=.36,WHIP=.1,STOP=.1,SLOWT=.5,SLOWK=.3,OUT=.8;
+const CUE=.8,XF=.6; /* detik: aba-aba, lalu lama memudar masuk */
+const IN=1.05,THROW=.8,RISE=.72,HANG=.36,WHIP=.1,STOP=.1,SLOWT=.5,SLOWK=.3,OUT=.8;
 function scene(n,o){const hero=THROW+RISE+HANG+WHIP,rise=hero+.42,step=Math.min(.08,.45/n),title=rise+.6+n*step*.5,out=title+1.25,tall=innerWidth/innerHeight<.85,q=SPOT[0];
  const S={n,hero,last:hero,rise,step,title,out,end:out+OUT,coins:[],tall,hi:o.hi,ti:o.ti,hy:tall?3.1:2.35,hz:tall?1.1:.7};
  S.hit={t:hero,p:[q[0]+.05,.062,q[1]+.09],ry:q[2]-.13,q};S.tp=[q[0]-.04,.02,q[1]-.05];
@@ -164,7 +169,7 @@ function draw(S,r,X){const B=X.back;const t=warp(S,r),w=cv.width,h=cv.height,c=c
  let q=P.sky;gl.useProgram(q.p);gl.bindVertexArray(K.none);gl.disable(gl.DEPTH_TEST);gl.uniform3fv(q.u.X,c.v.x);gl.uniform3fv(q.u.Y,c.v.y);gl.uniform3fv(q.u.Z,c.v.z);gl.uniform2f(q.u.F,c.tn*c.a,c.tn);gl.uniform1f(q.u.T,t);gl.uniform1f(q.u.L,LT);gl.drawArrays(gl.TRIANGLES,0,3);
  gl.enable(gl.DEPTH_TEST);const ps=[],put=(p,x)=>{if(p){p.m=trs(p.p,p.ry,p.rx,p.rz);p.x=x;ps.push(p)}return p};
  X.field.forEach((x,j)=>put(fieldPose(S,j,t),x));const zs=ss((t-S.rise)/.45);if(S.ti<0)put(sink(targetPose(S,t),zs),X.target);if(S.hi<0)put(sink(heroPose(S,t),zs),X.hero);X.cards.forEach((x,i)=>put(yakuPose(S,i,t),x));
- gl.bindBuffer(gl.ARRAY_BUFFER,K.inst);const im=S.im||(S.im=new Float32Array(NC*16));const gc=ss((t-.12)/.55)*(1-ko);S.coins.forEach((k,i)=>im.set(trs([k.p[0],mix(-.12,k.p[1],gc),k.p[2]],k.ry,k.rx,k.rz),i*16));gl.bufferSubData(gl.ARRAY_BUFFER,0,im);
+ gl.bindBuffer(gl.ARRAY_BUFFER,K.inst);const im=S.im||(S.im=new Float32Array(NC*16));const gc=ss((t-.2)/.7)*(1-ko);S.coins.forEach((k,i)=>im.set(trs([k.p[0],mix(-.12,k.p[1],gc),k.p[2]],k.ry,k.rx,k.rz),i*16));gl.bufferSubData(gl.ARRAY_BUFFER,0,im);
  const cards=D=>{const q=P.crd;gl.useProgram(q.p);gl.bindVertexArray(K.card);gl.uniform1i(q.u.A,0);gl.uniform1i(q.u.B,1);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,B);gl.activeTexture(gl.TEXTURE0);
   gl.uniformMatrix4fv(q.u.V,false,D?mul(V,MIR):V);gl.uniform1f(q.u.D,D);const one=(p,x,o)=>{gl.bindTexture(gl.TEXTURE_2D,x);gl.uniformMatrix4fv(q.u.M,false,p.m);gl.uniform1f(q.u.N,p.b);gl.uniform1f(q.u.O,o);gl.uniform1f(q.u.G,p.g);gl.uniform1f(q.u.S,p.s);gl.drawArrays(gl.TRIANGLES,0,K.cv3)};
   ps.forEach(p=>one(p,p.x,1));
@@ -188,11 +193,21 @@ function draw(S,r,X){const B=X.back;const t=warp(S,r),w=cv.width,h=cv.height,c=c
  const hu=r-S.hero;if(hu>=0&&hu<.16){gl.disable(gl.DEPTH_TEST);gl.blendFunc(gl.ONE,gl.ONE);q=P.glo;gl.useProgram(q.p);gl.bindVertexArray(K.none);gl.uniformMatrix4fv(q.u.V,false,V);gl.uniform3f(q.u.C,1,.86,.62);gl.uniform2f(q.u.Q,2.4,2.4);gl.uniform2f(q.u.I,W*.7,HH*.7);gl.uniformMatrix4fv(q.u.M,false,trs([0,.15,.2],0,FL,0));gl.uniform1f(q.u.G,(.85*(1-hu/.16)));gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.enable(gl.DEPTH_TEST)}
  gl.depthMask(true);gl.bindVertexArray(null)}
 
+/* aba-aba: kartu pengambil terangkat dari tempatnya & menyala, meja meredup, lalu meluncur ke tempat kartu 3D mulai */
+function cue(S,o,spd,stop){const c=document.createElement('div'),W0=innerWidth,H0=innerHeight,m=camera(S,0,0,W0/H0).VP,P=[0,HH,-HH].map(z=>{const v=heroPose(S,0).p,x=v[0],y=v[1],q=v[2]-z,w=m[3]*x+m[7]*y+m[11]*q+m[15];return[(m[0]*x+m[4]*y+m[8]*q+m[12])/w*W0/2+W0/2,H0/2-(m[1]*x+m[5]*y+m[9]*q+m[13])/w*H0/2]});
+ const h=Math.abs(P[1][1]-P[2][1]),B={x:P[0][0],y:P[0][1],h},f=o.from,A=f&&f.width?{x:f.left+f.width/2,y:f.top+f.height/2,h:f.height}:{x:B.x,y:B.y+h*.25,h:h*.8},ms=CUE*1000*spd;
+ c.id='y3c';c.setAttribute('translate','no');c.innerHTML='<div class="d"></div><div class="g"></div><img alt="">';const [d,g,i]=c.children,w=h*W/HH;c.style.setProperty('--x',A.x+'px');c.style.setProperty('--y',A.y+'px');
+ i.src=o.hero;i.style.cssText=`left:0;top:0;width:${w}px;height:${h}px`;g.style.cssText=`left:0;top:0;width:${h*2}px;height:${h*2}px`;document.body.appendChild(c);c.onclick=stop;
+ const at=(p,k,dy)=>`translate(${p.x-w/2}px,${p.y-h/2+dy}px) scale(${p.h/h*k})`,ag=(p,k,dy)=>`translate(${p.x-h}px,${p.y-h+dy}px) scale(${p.h/h*k})`,F={duration:ms,fill:'both'},E='cubic-bezier(.3,0,.2,1)';
+ d.animate([{opacity:0,easing:'ease-out'},{opacity:1,offset:.55},{opacity:1}],F);
+ i.animate([{transform:at(A,1,0),easing:E},{transform:at(A,1.16,-A.h*.2),offset:.45,easing:E},{transform:at(B,1,0)}],F);
+ g.animate([{transform:ag(A,.5,0),opacity:0,easing:E},{transform:ag(A,1.1,-A.h*.2),opacity:1,offset:.45,easing:E},{transform:ag(B,1,0),opacity:.75}],F);
+ hit('open');vib(15);return c}
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const rgb=c=>{const m=String(c||'').match(/[\d.]+/g);return m&&m.length>2&&(m.length<4||+m[3]>0)?m.slice(0,3).map(x=>x/255):[.6,.12,.14]};
 /* o.clock (uji): fungsi → detik, supaya satu saat adegan bisa difoto */
 async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersendat')))return false;if(run)run.stop(false);SD=o.snd||null;
- let live=true,fin;const done=new Promise(r=>fin=r),me=run={stop:v=>{if(!live)return;live=false;if(run===me)run=null;fin(v)}},tb=o.table||null,X={cards:[],field:[]},all=[];
+ let live=true,fin;const done=new Promise(r=>fin=r),me=run={stop:v=>{if(!live)return;live=false;if(run===me)run=null;fin(v)}},tb=o.table||null,sc=o.src||null;let cu=null;const X={cards:[],field:[]},all=[];
  try{if(!root())throw new Error('webgl2');const src=o.cards.slice(0,12),hs=o.hero||src[src.length-1],hi=src.indexOf(hs),ts=o.target||'',ti=ts?src.indexOf(ts):-1,fs=(o.field||[]).filter(x=>x!==hs&&x!==ts).slice(0,SPOT.length-1);
   const need=[...new Set([...src,hs,...(ts?[ts]:[]),...fs,o.back||'cards/back.webp'])],im=await Promise.all(need.map(pic));if(!live)return done;
   const TX={};need.forEach((u,i)=>all.push(TX[u]=tex(im[i])));X.cards=src.map(u=>TX[u]);X.hero=TX[hs];X.target=TX[ts]||TX[hs];X.field=fs.map(u=>TX[u]);X.back=TX[o.back||'cards/back.webp'];X.felt=rgb(o.felt);
@@ -200,9 +215,11 @@ async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersend
   gl.bindBuffer(gl.ARRAY_BUFFER,K.pb);gl.bufferData(gl.ARRAY_BUFFER,S.parts,gl.DYNAMIC_DRAW);
   const fit=()=>{const d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d)};
   /* meja duel mendekat sambil memudar ke adegan 3D, dan kebalikannya di akhir */
-  const blend=t=>{const a=ss(t/.38)*(1-ss((t-S.end+.38)/.38)),z=t<S.out?ss(t/.5):1-ss((t-S.end+.5)/.5);el.style.opacity=a.toFixed(3);if(tb)tb.style.transform=`scale(${(1+.3*z).toFixed(4)})`};
+  const blend=t=>{const a=ss(t/XF)*(1-ss((t-S.end+.38)/.38)),z=t<S.out?ss(t/.85):1-ss((t-S.end+.5)/.5);el.style.opacity=a.toFixed(3);if(tb)tb.style.transform=`scale(${(1+.3*z).toFixed(4)})`};
   el.style.transition='none';el.hidden=false;fit();blend(0);if(tb)tb.style.transformOrigin='50% 45%';draw(S,0,X);
-  el.onclick=()=>me.stop(true);const spd=o.spd||1;let t0=0,pt=0,pn=0,flew=false,boom=false,named=false;
+  const spd=o.spd||1;if(!o.clock){cu=cue(S,{...o,hero:hs},spd,()=>me.stop(true));if(sc)sc.style.visibility='hidden';await Promise.race([done,new Promise(r=>setTimeout(r,CUE*1000*spd))]);if(!live)return await done;
+   const x=cu;x.style.pointerEvents='none';x.animate([{opacity:1},{opacity:0}],{duration:XF*1000*spd,easing:'ease-in-out',fill:'forwards'});setTimeout(()=>x.remove(),XF*1000*spd+60)}
+  el.onclick=()=>me.stop(true);let t0=0,pt=0,pn=0,flew=false,boom=false,named=false;
   const frame=now=>{if(!live)return;try{if(gl.isContextLost())return me.stop(false);if(!t0){t0=now;pn=now}
     const r=o.clock?o.clock():(now-t0)/1000/spd,t=warp(S,r);if(!o.clock){dt0.push(now-pn);pn=now;
      /* 24 gambar pertama: kalau rata-rata di bawah ±20 per detik, berhenti dan catat */
@@ -216,7 +233,7 @@ async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersend
   if(!o.clock)setTimeout(()=>me.stop(true),(realEnd(S)*spd+2.5)*1000);
   const r=await done;last.ms=S.ms||0;return r
  }catch(e){console.warn(e);if(live)me.stop(false);return false}
- finally{if(gl)all.forEach(t=>gl.deleteTexture(t));
+ finally{if(gl)all.forEach(t=>gl.deleteTexture(t));if(sc)sc.style.visibility='';if(cu&&cu.isConnected){const x=cu;x.style.pointerEvents='none';x.animate([{opacity:1},{opacity:0}],{duration:200,fill:'forwards'});setTimeout(()=>x.remove(),210)}
   /* dilewati di tengah jalan: memudar cepat ke meja */
   if(tb){const f=tb.style.transform;tb.style.transform='';tb.style.transformOrigin='';if(f&&f!=='scale(1.0000)')tb.animate([{transform:f,transformOrigin:'50% 45%'},{transform:'none',transformOrigin:'50% 45%'}],{duration:240,easing:'ease-out'})}
   if(!run&&el){el.onclick=null;el.style.transition='opacity .22s';el.style.opacity=0;const x=el;setTimeout(()=>{if(!run){x.hidden=true}},240)}}}
@@ -224,7 +241,7 @@ async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersend
 async function demo(o){const d=document.createElement('div'),im=(a,w,x='')=>a.map(s=>`<img src="${esc(s)}" alt="" style="width:${w};border-radius:4px;box-shadow:0 2px 5px #0006;${x}">`).join(''),bk=o.back||'cards/back.webp';
  d.style.cssText='position:fixed;inset:0;z-index:79;background:#97191f;overflow:hidden;touch-action:none';
  d.innerHTML=`<div style="height:100%;max-width:560px;margin:auto;box-sizing:border-box;padding:18px 14px;display:flex;flex-direction:column;justify-content:space-between"><div style="display:flex;justify-content:center;gap:4px">${im(Array(5).fill(bk),'11%')}</div><div style="display:flex;flex-wrap:wrap;justify-content:center;gap:8px">${im([bk,o.target,...o.field],'21%')}</div><div style="display:flex;justify-content:center;gap:4px">${im([o.hero,...o.hand],'19%')}</div></div>`;
- document.body.appendChild(d);try{await new Promise(r=>setTimeout(r,700));return await play({...o,table:d.firstChild,felt:'rgb(151,25,31)'})}finally{setTimeout(()=>{d.animate([{opacity:1},{opacity:0}],{duration:250}).finished.finally(()=>d.remove())},650)}}
+ document.body.appendChild(d);try{await new Promise(r=>setTimeout(r,700));const hc=d.querySelectorAll('img')[7+o.field.length];return await play({...o,src:hc,from:hc.getBoundingClientRect(),table:d.firstChild,felt:'rgb(151,25,31)'})}finally{setTimeout(()=>{d.animate([{opacity:1},{opacity:0}],{duration:250}).finished.finally(()=>d.remove())},650)}}
 const last={ms:0};
 window.HPO_Y3D={play,demo,on,set,why,last,slowReset:()=>LS(SLOW,null),hide:()=>run&&run.stop(false)};
 })();
