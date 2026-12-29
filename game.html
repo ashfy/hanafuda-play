@@ -679,15 +679,15 @@ function stopPts(g,cap){const b=score(cap);if(!b)return 0;const a=g.online&&g.vi
  if(a&&a.mode==='emperor'){const c0=g.cap[0];g.cap[0]=cap;try{const{st,cuts}=empStages(g),f=l=>l.reduce((x,y)=>x+y,0);return f(st)*k-f(cuts)}finally{g.cap[0]=c0}}
  return b*(b>=7?2:1)*k*(a&&a.mode==='samurai'&&g.round>=9?g.round-7:1)}
 async function y3dScene(g,cap,hero,got){try{if(!y3dOn()||g.tut||g!==G||g.coins[1]<=0)return false;if(stopPts(g,cap)<g.coins[1])return false;
- if(!window.HPO_Y3D)await(Y3L=Y3L||new Promise(r=>{const s=document.createElement('script');s.src='yaku3d.js';s.onload=r;s.onerror=()=>{Y3L=null;r()};document.head.appendChild(s);setTimeout(r,4000)}));
+ await y3dLoad();
  if(g!==G||!window.HPO_Y3D||!HPO_Y3D.on())return false;
  /* yaku yang baru jadi didahulukan */
  const had=new Map(yaku(cap.filter(c=>c!==hero&&!got.includes(c))).map(y=>[y[0],y[2]])),nw=y=>had.get(y[0])!==y[2],ys=yaku(cap).sort((a,b)=>nw(b)-nw(a)||b[2]-a[2]),y=ys[0],n=backSel(),tg=got.find(c=>formers(cap,y[0]).includes(c))||got[0];
  return await HPO_Y3D.play({snd:SND,cards:formers(cap,y[0]).slice(0,12).map(faceOf),hero:faceOf(hero),target:tg?faceOf(tg):'',field:g.field.filter(c=>c!==hero&&!got.includes(c)).map(faceOf),table:$('#game'),felt:getComputedStyle(document.body).backgroundColor,back:n?`backs/${n}.webp`:'cards/back.webp',spd:SPD()<1?.75:1})}catch(e){console.warn(e);return false}}
-/* online: kartunya sudah tertangkap; pengambil dicari dari urutan tangkapan (pengambil, lalu yang diambil).
-   Mode berwaktu: adegan dilewati selama ronde masih jalan, supaya tidak memakan waktu pemain di server */
-function y3dOnline(g,v,cs){if(!y3dOn()||v.timed&&v.phase!=='over'&&v.phase!=='roundEnd')return false;const tot=score(cs);let L=cs.length;while(L>1&&score(cs.slice(0,L-1))===tot)L--;
- let a=L-1;while(a>0&&cs[a-1].m===cs[L-1].m)a--;a+=2*((L-1-a)>>1);const h=cs[a],t=cs[a+1]&&cs[a+1].m===h.m?[cs[a+1]]:[];return y3dScene(g,cs,h,t)}
+/* apakah tangkapan ini (cap = tangkapan sesudahnya) layak adegan; paling banyak satu adegan per giliran */
+const y3dCan=(g,cap)=>{if(!y3dOn()||g.tut||g.y3s||g.coins[1]<=0)return false;const n=score(cap);return n>Math.max(g.last[0],score(g.cap[0]))&&stopPts(g,cap)>=g.coins[1]};
+/* berkasnya diambil di awal pertandingan, supaya adegan tidak menunggu unduhan */
+const y3dLoad=()=>window.HPO_Y3D?Promise.resolve():Y3L=Y3L||new Promise(r=>{const s=document.createElement('script');s.src='yaku3d.js';s.onload=r;s.onerror=()=>{Y3L=null;r()};document.head.appendChild(s);setTimeout(r,4000)});
 
 function renderHome(){const mo=monthNow(),cur=curDojo();
  $('#htitle').innerHTML=`<b>${titleNow()}</b> · ${totalStars()} ★ · <span id="lcn">${story.cards.length}</span>/48 kartu Ukiyo-e`;
@@ -792,8 +792,8 @@ async function resolve(p,c,t,from){const g=G,ms=g.field.filter(x=>x.m===c.m);
  if(!ms.length){g.field.push(c);if(from)SRC[c.id]=from;show();await wait(480);return}
  const take=ms.length===2?[t&&ms.includes(t)?t:bestFor(p,ms)]:ms;
  /* yaku yang cukup untuk membuat lawan bangkrut: kartu ini mengambil di adegan 3D, menggantikan bantingan biasa */
- if(p===0&&y3dOn()&&!g.tut){const nc=[...g.cap[0],c,...take],ns=score(nc);if(ns>Math.max(g.last[0],score(g.cap[0]))){const ok=await y3dScene(g,nc,c,take);if(g!==G)return;
-  if(ok){g.y3s=ns;g.drawn=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[0].push(c,...take);show();await wait(300);return}}}
+ if(p===0){const nc=[...g.cap[0],c,...take];if(y3dCan(g,nc)){const ok=await y3dScene(g,nc,c,take);if(g!==G)return;
+  if(ok){g.y3s=score(nc);g.drawn=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[0].push(c,...take);show();await wait(300);return}}}
  g.land={c,on:take,p};if(from)SRC[c.id]=from;show();await wait(520);if(g!==G)return;
  g.land=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[p].push(c,...take);show();await wait(480)}
 
@@ -1219,11 +1219,15 @@ function tickOut(g,seq){try{if(g&&g.chan&&seq)g.chan.send({type:'broadcast',even
 async function sendAct(body){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({...body,room:g.room});if(r&&r.seq)tickOut(g,r.seq);if(r&&r.view&&g===G)enqueue(r.view)}catch(e){onlineErr(e);busy=false;g.choose=null;g.pre=null;sync(true)}}
 function onlinePlay(c,t){const g=G;busy=true;g.sel=null;g.pre=c.id;g.preAt=performance.now();g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
  // predict the move at once: onto its matching card(s), or into an empty spot on the table
- const ms=g.field.filter(x=>x.m===c.m),on=t?[t]:ms;if(ms.length)g.land={c,on,p:0};else g.field.push(c);
- show();sendAct({action:'play',card:c.id,target:t?t.id:null});
- if(ms.length)setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},LANDMS())}
+ const ms=g.field.filter(x=>x.m===c.m),on=t?[t]:ms,nc=ms.length?[...g.cap[0],c,...on]:null,y3=!!nc&&y3dCan(g,nc);if(ms.length){if(!y3)g.land={c,on,p:0}}else g.field.push(c);
+ show();sendAct({action:'play',card:c.id,target:t?t.id:null,...(y3dOn()?{y3:1}:{})});
+ /* adegan 3D menggantikan bantingan; jawaban server menunggu di animateAction sampai adegannya selesai (jam server ikut menunggu) */
+ if(y3){g.y3p=y3dScene(g,nc,c,on).then(ok=>{if(G!==g||g.pre!==c.id)return;if(!ok){g.land={c,on,p:0};g.preAt=performance.now();show();return onlineLand(g,c,on)}
+   g.y3s=score(nc);g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()})}
+ else if(ms.length)onlineLand(g,c,on)}
+function onlineLand(g,c,on){setTimeout(()=>{if(G!==g||g.pre!==c.id||!g.land||g.land.c.id!==c.id)return;g.land=null;g.field=g.field.filter(x=>!on.includes(x));g.cap[0].push(c,...on);g.preDone={id:c.id,take:on.map(x=>x.id)};show()},LANDMS())}
 const LANDMS=()=>Math.round(520*SPD());
-async function startOnline(){RU=null;SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();if(window.HPO_THEME&&HPO_THEME.matsuri)HPO_THEME.matsuri(null);if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
+async function startOnline(){RU=null;if(y3dOn())y3dLoad();SND.bgm(true);if(window.HPO_THEME&&HPO_THEME.clearOppArts)HPO_THEME.clearOppArts();if(window.HPO_THEME&&HPO_THEME.matsuri)HPO_THEME.matsuri(null);if(window.HPO_THEME&&HPO_THEME.showcase)HPO_THEME.showcase(null);let o={};try{o=JSON.parse(localStorage.getItem('kk-online'))||{}}catch(e){}
  if(!o.room)return toMenu();
  $('#home').hidden=true;$('#game').hidden=false;$('#where').textContent='Online';
  G={t0:Date.now(),online:true,room:o.room,code:o.code,ai:{s:'…'},lvl:-2,rounds:0,round:0,coins:[0,0],start:0,dealer:0,turn:-1,hands:[[],[]],field:[],deck:[],cap:[[],[]],koi:[0,0],klog:[[],[]],last:[0,0],lastY:[[],[]],sel:null,choose:null,drawn:null,land:null,ended:false,lift:null,reveal:false,msg:'',view:null,qseq:-1,q:Promise.resolve()};
@@ -1443,10 +1447,14 @@ function setFromView(g,v){RU=ruIn(v.ru);g.round=v.round;g.rounds=v.rounds;g.star
  g.field=ids(v.field);g.deck=Array(v.deckCount).fill(0);g.cap=[ids(v.cap[0]),ids(v.cap[1])];g.koi=v.koi.slice();g.klog=v.klog.map(a=>a.map(ids));g.kat=v.kat?v.kat[0]:[];
  g.lift=v.lift&&v.lift.length?new Set(v.lift):null;g.reveal=!!v.oppHand;g.ended=v.phase==='roundEnd'||v.phase==='over';
  g.drawn=v.pending?DECK[v.pending.card]:null;g.choose=null;g.land=null}
-async function animTake(g,p,c,take){if(!take||!take.length){g.field.push(c);show();await wait(450);return}
- const tk=take.map(id=>g.field.find(x=>x.id===id)).filter(Boolean);g.land={c,on:tk,p};show();await wait(520);
+async function animTake(g,p,c,take,v){if(!take||!take.length){g.field.push(c);show();await wait(450);return}
+ const tk=take.map(id=>g.field.find(x=>x.id===id)).filter(Boolean);
+ /* berwaktu: hanya kalau server memang menahan jam untuk adegan ini, atau rondenya sudah selesai */
+ if(p===0&&(!v.timed||v.y3||v.phase==='over'||v.phase==='roundEnd')){const nc=[...g.cap[0],c,...tk];if(y3dCan(g,nc)){const ok=await y3dScene(g,nc,c,tk);if(g!==G)return;
+  if(ok){g.y3s=score(nc);g.field=g.field.filter(x=>!take.includes(x.id));g.cap[0].push(c,...tk);show();await wait(300);return}}}
+ g.land={c,on:tk,p};show();await wait(520);
  g.land=null;g.field=g.field.filter(x=>!take.includes(x.id));g.cap[p].push(c,...tk);show();await wait(450)}
-async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;g.turn=p;if(!g.own)g.own={};if(L.played!=null)g.own[L.played]=p;if(L.drawn!=null)g.own[L.drawn]=p;
+async function animateAction(g,prev,v){if(g.y3p){await g.y3p;g.y3p=null;if(g!==G)return}const L=v.last,P=prev.last,p=L.by;g.turn=p;if(!g.own)g.own={};if(L.played!=null)g.own[L.played]=p;if(L.drawn!=null)g.own[L.drawn]=p;
  if(L.played!=null&&!(P&&P.played===L.played&&prev.phase==='choose')){const c=DECK[L.played],tk=L.playTake||[];g.sel=null;
   if(p===0){g.hands[0]=g.hands[0].filter(x=>x.id!==c.id);
    // the tapped card was already moved on screen: only finish or correct that prediction
@@ -1455,12 +1463,12 @@ async function animateAction(g,prev,v){const L=v.last,P=prev.last,p=L.by;g.turn=
    if(same){await wait(Math.max(0,LANDMS()+350-(performance.now()-g.preAt)))}
    else if(pre&&g.land&&g.land.c.id===c.id&&tk.length&&tk.every(id=>g.land.on.some(x=>x.id===id))){await wait(Math.max(0,LANDMS()-(performance.now()-g.preAt)));if(g!==G)return;g.land=null;g.field=g.field.filter(x=>!tk.includes(x.id));g.cap[0].push(c,...tk.map(id=>DECK[id]));show();await wait(350)}
    else if(pre&&!tk.length&&g.field.some(x=>x.id===c.id)){}
-   else{if(pd){g.cap[0]=g.cap[0].filter(x=>x.id!==c.id&&!pd.take.includes(x.id));g.field.push(...pd.take.map(id=>DECK[id]))}g.land=null;g.field=g.field.filter(x=>x.id!==c.id);await animTake(g,p,c,tk)}}
-  else{g.hands[1]=g.hands[1].slice(0,-1);SRC[c.id]='opp';await animTake(g,p,c,tk)}
+   else{if(pd){g.cap[0]=g.cap[0].filter(x=>x.id!==c.id&&!pd.take.includes(x.id));g.field.push(...pd.take.map(id=>DECK[id]))}g.land=null;g.field=g.field.filter(x=>x.id!==c.id);await animTake(g,p,c,tk,v)}}
+  else{g.hands[1]=g.hands[1].slice(0,-1);SRC[c.id]='opp';await animTake(g,p,c,tk,v)}
   const d=DECK[L.drawn];g.drawn=d;g.deck=g.deck.slice(0,-1);SRC[d.id]='deck';show();await wait(700);
-  if(L.drawTake){g.drawn=null;await animTake(g,p,d,L.drawTake)}}
- else if(prev.phase==='choose'&&L.drawTake){const d=DECK[L.drawn];g.drawn=null;await animTake(g,p,d,L.drawTake)}}
-async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;if(p===0){const ok=await y3dOnline(g,v,cs);if(g!==G)return;if(ok)continue}
+  if(L.drawTake){g.drawn=null;await animTake(g,p,d,L.drawTake,v)}}
+ else if(prev.phase==='choose'&&L.drawTake){const d=DECK[L.drawn];g.drawn=null;await animTake(g,p,d,L.drawTake,v)}}
+async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;if(p===0){const s3=g.y3s;g.y3s=0;if(s3===tot)continue}
   for(const y of yaku(cs)){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(cs,y[0]));if(g!==G)return}}}}
 function inviteLink(code){let base=location.href;try{if(EMB)base=window.parent.location.href}catch(e){}return base.split('#')[0].replace(/game\.html.*$/,'').replace(/\?.*$/,'')+'#join='+code}
 function waitingBox(g,v){const code=g.code||'';
@@ -1613,7 +1621,7 @@ async function applyView(g,v){if(g!==G)return;
  if(!v.result||!v.result.special)await yakuBanners(g,v);if(g!==G)return;
  if(v.bot&&((v.phase==='play'&&v.turn===1)||(v.phase==='choose'&&v.pending&&!v.pending.mine)||(v.phase==='decide'&&v.decide&&!v.decide.mine))){busy=true;show();setTimeout(()=>{if(G===g&&g.view===v)sendAct({action:'botgo'})},300);return}
  if(v.phase==='play'){busy=v.turn!==0;show();return}
- if(v.phase==='choose'){if(v.pending&&v.pending.mine){busy=true;g.choose={m:DECK[v.pending.card].m,r:c=>{g.choose=null;show();sendAct({action:'choose',target:c.id})}};show()}return}
+ if(v.phase==='choose'){if(v.pending&&v.pending.mine){busy=true;g.choose={m:DECK[v.pending.card].m,r:c=>{g.choose=null;show();sendAct({action:'choose',target:c.id,...(y3dOn()?{y3:1}:{})})}};show()}return}
  if(v.phase==='decide'){if(v.decide&&v.decide.mine){const ask=askKoi0(g,score(g.cap[0]));const stop=await(v.nin?Promise.race([ask,new Promise(r=>{g.koiOut=()=>{g.koiOut=null;r('late')}})]):ask);g.koiOut=null;if(g!==G)return;
   /* Ninja: 5 s are over. Close the question; the countdown asks the server to stop for us */
   if(stop==='late'){$('#modal').hidden=true;$('#kbar').hidden=true;document.body.classList.remove('kb');busy=true;setMsg(chL('Terlambat!','Too late!'));return}

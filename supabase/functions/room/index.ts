@@ -166,6 +166,7 @@ interface S {
   bot?: boolean; botD?: number; bank?: number; add?: number;
   ranked?: boolean; timed?: boolean; clock?: number[]; actor?: number; tStart?: number; tKey?: string; reAt?: number;
   final?: { winner: number | null; reason: string } | null;
+  y3?: number | null; y3k?: string; // 3D scene: whose clock was held in the last action, and the turn it was given for
   // friend rooms: who has left the result screen, and which match of the room this is (rematches)
   gone?: boolean[]; match?: number; rated?: { old: number[]; r: number[]; d: number[]; tier?: number[]; bk?: boolean; same?: boolean } | null;
   // Arena Musim (monthly seasonal ladder): the month's mode, its key (YYYY-MM) and the ladder result
@@ -251,6 +252,25 @@ function missNin(s: S, a: number) {
     act(s, a, { action: "play", card, target: ms.length === 2 ? any(ms) : null });
   }
   if ((s.phase as string) === "choose") act(s, a, { action: "choose", target: any(s.pending!.options) });
+}
+// 3D scene (yaku3d.js) on the acting player's screen, right when their capture makes a yaku worth all of the opponent's
+// coins. The clock waits for it. The server checks the condition itself, so asking (y3) never gives time otherwise;
+// at most once per turn. Y3_PUBLIC false = developers (shop_admins) only.
+const Y3_PUBLIC = false, Y3_MS = 6500;
+function stopPts(s: S, p: number): number {
+  const b = scs(s, s.cap[p]); if (!b) return 0;
+  const k = s.koi[1 - p] ? 2 : 1;
+  if (s.mode === "emperor") return emperorPts(s, p).pts;
+  if (s.mode === "emperor2" || s.e2) return b * (s.koi[p] + 1) * k;
+  return b * (b >= 7 ? 2 : 1) * k * (s.mode === "samurai" && s.round >= 9 ? s.round - 7 : 1);
+}
+function y3Grant(s: S, p: number, before: number) {
+  if (!s.timed || !(s.phase === "decide" ? s.decider === p : s.phase === "choose" && s.pending?.p === p)) return;
+  if (scs(s, s.cap[p]) <= before || stopPts(s, p) < s.coins[1 - p]) return;
+  const key = `${s.match || 1}:${s.round}:${s.hands[0].length + s.hands[1].length}`;
+  if (s.y3k === key) return;
+  s.y3k = key; s.y3 = p; s.tStart = (s.tStart || Date.now()) + Y3_MS;
+  if (s.nin) s.nin.scene += Y3_MS;
 }
 function endMatch(s: S, winner: number | null, reason: string) {
   s.phase = "over"; s.final = { winner, reason }; s.pending = null; s.actor = -1;
@@ -486,7 +506,7 @@ function view(s: S, p: number, status: string) {
     leftBy: rel(s.leftBy),
     ranked: !!s.ranked, bot: !!s.bot, timed: !!s.timed, bank: s.bank ?? BANK, now: Date.now(),
     nin: s.nin ? { left: [s.nin.left[p], s.nin.left[o]], full: [s.nin.full[p], s.nin.full[o]] } : null,
-    clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0,
+    clock: s.timed ? [s.clock![p], s.clock![o]] : null, actor: s.timed ? rel(s.actor != null && s.actor >= 0 ? s.actor : null) : null, tStart: s.tStart || 0, y3: s.y3 === p,
     final: s.final ? { winner: rel(s.final.winner), reason: s.final.reason } : null,
     gone: [!!s.gone?.[p], !!s.gone?.[o]], match: s.match || 1, host: p === 0,
     arena: s.arena ? { mode: s.mode, mkey: s.mkey, dev: !!s.dev } : null,
@@ -832,6 +852,7 @@ Deno.serve(async (req) => {
       for (const cid of Object.keys(m)) if (!keys["artc:" + m[cid].slice(4)]) delete m[cid];
       wear = { m, keys };
     }
+    const y3ok = b.y3 === 1 && (b.action === "play" || b.action === "choose") && (Y3_PUBLIC || !!(await admin.from("shop_admins").select("user_id").eq("user_id", uid).maybeSingle()).data);
     for (let attempt = 0; attempt < 3; attempt++) {
       const { data: st } = attempt === 0 ? first : await readState();
       const s = st!.state as S;
@@ -841,7 +862,7 @@ Deno.serve(async (req) => {
         await admin.from("room_state").update({ state: s, seq: s.seq }).eq("room_id", roomId);
         await publish(roomId, s, "left"); return json({ ok: true });
       }
-      const now = Date.now(), pre = snap(s);
+      const now = Date.now(), pre = snap(s); s.y3 = null;
       if (wear) {
         s.arts = s.arts || [null, null]; s.arts[p] = wear.m; s.akeys = { ...(s.akeys || {}), ...wear.keys };
       } else if (b.action === "botgo") {
@@ -861,7 +882,8 @@ Deno.serve(async (req) => {
           spend(s, now);
           if (s.clock![p] < -lagOf(s)) { late = true; if (s.nin) { missNin(s, p); arm(s, now, pre); } else { s.clock![p] = 0; endMatch(s, 1 - p, "timeout"); } }
         }
-        if (!late) { act(s, p, b); if (s.timed) arm(s, now, pre); }
+        const before = scs(s, s.cap[p] || []);
+        if (!late) { act(s, p, b); if (s.timed) arm(s, now, pre); if (y3ok) y3Grant(s, p, before); }
       }
       if (!wear && (s.phase === "over" || s.phase === "left") && s.ranked) await rateMatch(roomId, s);
       if (!wear && (s.phase === "over" || s.phase === "left") && s.arena) await rateArena(roomId, s);
