@@ -1144,9 +1144,10 @@ const Y=[['五光 Gokō',10,'Kelima kartu Cahaya.',[0,8,28,40,44]],
  ['カス Kasu','1+','10 kartu Kasu, tambah 1 poin tiap kartu lebih.',[2,3,6,7,10,11,14,15,18,19]]];
 
 /* ---------- shared data ---------- */
-const TY={B:'Cahaya',A:'Hewan',R:'Pita',C:'Kasu'};
+/* the card kind Kasu carries an invisible mark so i18n.js turns it into Chaff, while the yaku and Arena tier stay Kasu */
+const TY={B:'Cahaya',A:'Hewan',R:'Pita',C:'Kasu\u2060'};
 const SP=[[['B','Bangau'],['R','Pita puisi']],[['A','Burung'],['R','Pita puisi']],[['B','Tirai'],['R','Pita puisi']],[['A','Kukuk'],['R','Pita merah']],[['A','Jembatan'],['R','Pita merah']],[['A','Kupu-kupu'],['R','Pita biru']],[['A','Babi hutan'],['R','Pita merah']],[['B','Bulan'],['A','Angsa']],[['A','Cawan sake'],['R','Pita biru']],[['A','Rusa'],['R','Pita biru']],[['B','Orang hujan'],['A','Walet'],['R','Pita merah'],['C','Petir']],[['B','Phoenix']]];
-const DECK=[];M.forEach((m,i)=>{for(let j=0;j<4;j++){const s=SP[i][j]||['C',''];DECK.push({id:i*4+j,m:i,t:s[0],nm:s[1]||'Kasu'})}});
+const DECK=[];M.forEach((m,i)=>{for(let j=0;j<4;j++){const s=SP[i][j]||['C',''];DECK.push({id:i*4+j,m:i,t:s[0],nm:s[1]||TY.C})}});
 const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 /* own analytics → Supabase rpc track_events (no cookies; random visitor id in localStorage; Developer → Analitik) */
 {const SBU='https://kqlqewzwdbbupbewpbye.supabase.co/rest/v1/rpc/track_events',SBK='sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03';
@@ -1159,7 +1160,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v261';/* naikkan bersama V di sw.js */
+ const VER='v262';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1885,7 +1886,7 @@ ${sets.length?`<h3 class="sub">Paket baru</h3><div class="jlf2"><label>Seri<sele
 <div class="jlf2"><label>Nama paket (Indonesia)<input id="pkN" maxlength="40" placeholder="Paket …"></label><label>Nama (Inggris)<input id="pkE" maxlength="40"></label></div>
 <label class="jltg">Langsung tampil di Toko<input type="checkbox" id="pkLive"></label><p class="small err" id="pkMsg"></p><div class="tbuy"><button id="pkGo">Buat paket</button></div>`:''}`}
 function upBind(r){const items=r.items||[];
- const cl=()=>{const c=+$('#upCid').value,d=DECK[c],th=$('#upTh').value;$('#upCl').src=th?TH.preview(th,c):`cards/${c}.webp`;$('#upClT').textContent=th?thName(th):'Klasik';if(!$('#upN').dataset.t){$('#upN').value=d.nm==='Kasu'?'Kasu '+M[d.m][1]:d.nm}};
+ const cl=()=>{const c=+$('#upCid').value,d=DECK[c],th=$('#upTh').value;$('#upCl').src=th?TH.preview(th,c):`cards/${c}.webp`;$('#upClT').textContent=th?thName(th):'Klasik';if(!$('#upN').dataset.t){$('#upN').value=d.nm===TY.C?'Kasu '+M[d.m][1]:d.nm}};
  $('#upCid').onchange=cl;$('#upTh').onchange=cl;$('#upN').oninput=()=>{$('#upN').dataset.t=1};cl();
  const sn=()=>{$('#upSn').closest('label').hidden=$('#upSet').value!=='new'};$('#upSet').onchange=()=>{UP.set=$('#upSet').value;sn()};sn();
  $('#upF').onchange=e=>{const f=e.target.files[0];if(!f)return;const im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height)),c=upCanvas(Math.round(im.width*s),Math.round(im.height*s));c.getContext('2d').drawImage(im,0,0,c.width,c.height);
