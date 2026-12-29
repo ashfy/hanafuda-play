@@ -668,6 +668,14 @@ function banner(big,small,ms=1350,cards){const b=$('#banner');let row='';ms*=SPD
   row=`<p class="bcards">${cards.map((c,k)=>`<img src="${faceOf(c)}" alt="" style="margin-left:${k?(st-w).toFixed(1):0}px;animation-delay:${180+Math.min(k,12)*60}ms">`).join('')}</p>`}
  b.innerHTML=`<div><b>${big}</b>${row}<span>${small}</span></div>`;b.classList.remove('on');void b.offsetWidth;b.classList.add('on');return wait(ms).then(()=>b.classList.remove('on'))}
 
+/* adegan 3D: yaku pemain yang membuat lawan bangkrut (yaku3d.js). Baru untuk akun developer yang menyalakan saklar di #yaku3d;
+   berkasnya hanya dimuat untuk mereka. Gagal / HP lemah = langsung lanjut tanpa adegan. */
+let Y3L=null;
+async function y3dScene(g,pay){try{if(localStorage.getItem('hpo-y3d')!=='1'||!window.HPO_THEME||!HPO_THEME.isAdmin())return;
+ if(!window.HPO_Y3D)await(Y3L=Y3L||new Promise(r=>{const s=document.createElement('script');s.src='yaku3d.js';s.onload=r;s.onerror=()=>{Y3L=null;r()};document.head.appendChild(s);setTimeout(r,4000)}));
+ if(g!==G||!window.HPO_Y3D||!HPO_Y3D.on())return;const ys=yaku(g.cap[0]).slice().sort((a,b)=>b[2]-a[2]),y=ys[0];if(!y)return;const n=backSel();
+ await HPO_Y3D.play({snd:SND,cards:formers(g.cap[0],y[0]).map(faceOf),back:n?`backs/${n}.webp`:'cards/back.webp',k:y[3],t:y[0],more:ys.slice(1).map(x=>'+ '+x[0]).join(' '),pts:pay,opp:g.ai.s,spd:SPD()<1?.75:1})}catch(e){console.warn(e)}}
+
 function renderHome(){const mo=monthNow(),cur=curDojo();
  $('#htitle').innerHTML=`<b>${titleNow()}</b> · ${totalStars()} ★ · <span id="lcn">${story.cards.length}</span>/48 kartu Ukiyo-e`;
  $('#ladder').innerHTML=DOJO.map((d,i)=>{const open=dojoOpen(i),done=dojoDone(i),st=[0,1,2,3].reduce((a,j)=>a+mStars(i,j),0),nx=nextMatch(i);
@@ -948,7 +956,8 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tu
  g.c0=g.coins.slice();const nc=g.coins.slice();if(w!==null&&pay){nc[w]+=pay;nc[1-w]-=pay}
  const fin0=nc[0]<=0||nc[1]<=0||g.round>=g.rounds,matchWon=fin0&&nc[0]>nc[1];
  // the round banner is skipped on a final round you win: the match-end banner follows right after
- if(w!==null){if(special)await banner(oya6?'親':'手役',`${special}`,1600,g.instCards||[]);else if(!(matchWon&&w===0))await banner(w===0?'勝':'負',`${who} menang ronde ini · ${pay}文`,1100);if(g!==G)return}
+ if(w!==null){if(special)await banner(oya6?'親':'手役',`${special}`,1600,g.instCards||[]);else if(!(matchWon&&w===0))await banner(w===0?'勝':'負',`${who} menang ronde ini · ${pay}文`,1100);if(g!==G)return;
+  if(w===0&&!special&&nc[1]<=0){await y3dScene(g,pay);if(g!==G)return}}
  // you just saw the breakdown in the Stop dialog, so it is not shown again
  const skipSum=w===0&&!special&&g.sawStop;
  noteBest(g,w);track('round_end',{round:g.round,winner:w===null?'draw':w?'ai':'you',pay,yaku:w===null||special?[special||'']:yaku(g.cap[w]).map(y=>y[0]),koiYou:g.koi[0],koiAi:g.koi[1]});
@@ -1598,7 +1607,8 @@ async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,wh
   if(r.special){g.lift=new Set(r.cards||[]);if(w===1&&v.oppHand)g.reveal=true;show();await wait(1100);if(g!==G)return;await banner('手役',spName(r.special),1600,ids(r.cards))}
   else if(w!==null&&!(v.phase==='over'&&w===0&&v.coins[0]>v.coins[1]))await banner(w===0?'勝':'負',`${who} menang ronde ini · ${r.pay<0?'−'+(-r.pay):r.pay}文`,1100);
   if(g!==G)return;
-  if(w!==null&&r.pay){g.coins=preCoins(v);show()}}
+  if(w!==null&&r.pay){g.coins=preCoins(v);show()}
+  if(w===0&&!r.special&&v.phase==='over'&&v.coins[1]<=0&&r.pay>0){await y3dScene(g,r.pay);if(g!==G)return}}
  // the coins change hands once the round summary is closed
  const flyCoins=async()=>{if(g.coinDone===g.round)return;g.coinDone=g.round;if(w!==null&&r.pay){await coinFly(r.pay<0?w:1-w,r.pay<0?1-w:w,Math.abs(r.pay),!(v.phase==='over'&&v.coins[0]>v.coins[1]),preCoins(v));if(g!==G)return}g.coins=v.coins.slice();show();await wait(350)};
  const notes=[],OM=(r.mults||[]).map(m=>m==='seven'?'7 poin atau lebih':/^kmul/.test(m)?['Pengali Koi-Koi','×'+m.slice(4)]:/^bushido/.test(m)?['Bushido ronde '+g.round,'×'+m.slice(7)]:TKO(w?'Kamu':g.ai.s));if(r.cut)OM.push(['Potongan Emperor','−'+r.cut]);
@@ -1727,8 +1737,8 @@ async function tutEnd(w){const g=G;busy=true;g.ended=true;g.sel=null;g.tut.allow
  const to=a==='story'?'storygo':a==='kuis'?'kuis':'menu';if(EMB)toMenu(to);else if(to==='storygo'){goHome();openDojo(curDojo())}else goHome()}
 
 /* the app reuses this page for the next match: clear the old one, re-read saved progress and theme, then go */
-window.__kkStop=()=>{if(window.HPO_OYA)HPO_OYA.hide();tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide()}catch(e){}IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
-window.__kkGo=async h=>{tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide()}catch(e){}newGate();window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
+window.__kkStop=()=>{if(window.HPO_OYA)HPO_OYA.hide();tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide();window.HPO_Y3D&&HPO_Y3D.hide()}catch(e){}IDLE=true;GEN++;try{stopOnline()}catch(e){}G=null;busy=false;try{SND.bgm(false)}catch(e){}['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e)e.hidden=true});const g=$('#game');if(g)g.hidden=true};
+window.__kkGo=async h=>{tutOff();try{window.HPO_REWARD&&HPO_REWARD.hide();window.HPO_Y3D&&HPO_Y3D.hide()}catch(e){}newGate();window.__kkWarm=1;GEN++;IDLE=false;stopOnline();G=null;busy=false;
  ['#modal','#kbar','#vict'].forEach(s=>{const e=$(s);if(e){e.hidden=true;e.onclick=null}});const bn=$('#banner');if(bn){bn.innerHTML='';bn.className=''}
  document.body.classList.remove('kb');$('#game').hidden=true;
  try{prog=JSON.parse(localStorage.getItem('kk-prog'))||{u:0,st:{}};stats=JSON.parse(localStorage.getItem('kk-stats'))||{w:0,l:0,d:0}}catch(e){}story=loadStory();try{setBack()}catch(e){}
