@@ -890,6 +890,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
       <a href="#temakartu"><span>🎴</span><div><b>Tema kartu</b><small>Semua tema, termasuk yang belum rilis</small></div><i>›</i></a>
       <a href="#yaku3d"><span>💥</span><div><b>Yaku bikin bangkrut 3D</b><small>Adegan 3D untuk semua pemain, coba di sini</small></div><i>›</i></a>
       <a href="#petmeja"><span>🦊</span><div><b>Pet</b><small>5 gratis + 6 untuk dijual: pilih & coba reaksinya</small></div><i>›</i></a>
+      <a href="#tarungpet"><span>⚔️</span><div><b>Tarung Pet</b><small>Side game contoh: Yuki lawan Mikan (bot)</small></div><i>›</i></a>
       <a href="#developer" data-rwdemo><span>🎁</span><div><b>Animasi hadiah</b><small>Contoh semua jenis hadiah</small></div><i>›</i></a>
     </div>
     </div>
@@ -984,6 +985,13 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="back" href="#developer">← Developer</a>
     <h2>Pet</h2>
     <div id="dvPet" translate="no"></div>
+  </div></section>
+</div>
+<div data-view="tarungpet" hidden>
+  <section class="band"><div class="wrap narrow">
+    <a class="back" href="#developer">← Developer</a>
+    <h2>Tarung Pet</h2>
+    <div id="dvTarung" translate="no"></div>
   </div></section>
 </div>
 <div data-view="temakartu" hidden>
@@ -1197,7 +1205,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v301';/* naikkan bersama V di sw.js */
+ const VER='v302';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -2066,6 +2074,12 @@ function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small"
  b.onclick=e=>{const t=e.target.closest('[data-pm],[data-pr],[data-pc],[data-pv]');if(!t)return;const d=t.dataset,on=()=>t.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));
   if(!PETD)return;
   if(d.pr)PETD.react(d.pr);else if(d.pc){P.set(d.pc);PETD.color(d.pc);on()}else if(d.pv){try{localStorage.setItem('hpo-pet-kamera',d.pv)}catch(e){}if(PETD.cam)PETD.cam(d.pv);on()}else{PETD.mood(d.pm);on()}}}
+/* Developer → Tarung Pet (#tarungpet): side game contoh, tarungpet.js. Belum untuk pemain lain */
+function renderDvTarung(){const b=$('#dvTarung'),say=t=>{b.innerHTML=`<p class="small">${t}</p>`},here=()=>location.hash==='#tarungpet';if(!TH||!window.HPO_ON||!HPO_ON.user())return say('Masuk dengan Google dulu.');
+ if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvTarung();else say('Halaman ini khusus developer.')});return}
+ b.innerHTML=`<p>Yuki (kamu) lawan Mikan (bot), real-time pakai kartu. Sekitar 1–2 menit per tarung.</p><p><button class="btn pri big" data-tp>⚔️ Main</button></p><p class="small">Khusus akunmu. Tidak masuk statistik atau progres.</p>`;
+ const js=(w,f)=>window[w]?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src=f;s.onload=r;s.onerror=()=>{s.remove();x()};document.head.appendChild(s)});
+ b.onclick=async e=>{const t=e.target.closest('[data-tp]');if(!t||t.disabled)return;t.disabled=true;try{await Promise.all([js('HPO_PET','pet.js'),js('HPO_TP','tarungpet.js')]);if(here())HPO_TP.open({pet:HPO_PET,snd:window.HPO_SND})}catch(x){t.insertAdjacentHTML('afterend','<p class="small">Gagal memuat. Coba lagi.</p>')}t.disabled=false}}
 /* Developer → Tema kartu (#temakartu): the hidden themes */
 function renderDvThemes(){const p=$('#dvThMsg'),say=t=>{p.textContent=t;p.hidden=!t};if(!TH||!window.HPO_ON||!HPO_ON.user()){say('Masuk dengan Google dulu.');return}
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#temakartu')return;if(TH.isAdmin())renderDvThemes();else say('Halaman ini khusus developer.')});return}
@@ -2489,7 +2503,7 @@ window.HPO_UPD={check:checkUpdate,reload:hardReload};setTimeout(()=>checkUpdate(
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()});
 setInterval(()=>{if(document.visibilityState==='visible'&&!document.body.classList.contains('playing'))checkUpdate()},300000);
 /* ---------- views by hash ---------- */
-const frame=$('#frame'),VIEWS=['resetprogres','ujibayar','ujidolar','tutorbaru','latihan','latihan5','cek','galat','umumkan','cari','pemainbaru','blogdev','ujiarena','yaku3d','petmeja','ujibangkrut-m','ujibangkrut-k','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={latihan:'game.html#tutorplus',latihan5:'game.html#tutorbaru',tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','ujibangkrut-m':'game.html#bebasuji-m','ujibangkrut-k':'game.html#bebasuji-k','main-online':'game.html#online'},R={developer:()=>window.HPO_DEV&&HPO_DEV.count(true),...Object.fromEntries(['cek','galat','umumkan','cari','pemainbaru','blogdev','tutorbaru','resetprogres','ujibayar','ujidolar'].map(v=>[v,()=>window.HPO_DEV&&HPO_DEV.page(v)])),foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,yaku3d:renderDvY3d,petmeja:renderDvPet,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(window.HPO_PAY&&HPO_PAY.last())dolarBack();else if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
+const frame=$('#frame'),VIEWS=['resetprogres','ujibayar','ujidolar','tutorbaru','latihan','latihan5','cek','galat','umumkan','cari','pemainbaru','blogdev','ujiarena','yaku3d','petmeja','tarungpet','ujibangkrut-m','ujibangkrut-k','temakartu','foto','pixel','jualan','analitik','developer','ranked','arena','menu','tutorial','kuis','hitung','koleksi','profil','pengaturan','dukung','toko','teman','chat','pemain','storygo','story','lawan-bot','main-online'],GAME={latihan:'game.html#tutorplus',latihan5:'game.html#tutorbaru',tutorial:'game.html#tutor',story:'game.html#story',storygo:'game.html#storygo','lawan-bot':'game.html#bebasgo','ujibangkrut-m':'game.html#bebasuji-m','ujibangkrut-k':'game.html#bebasuji-k','main-online':'game.html#online'},R={developer:()=>window.HPO_DEV&&HPO_DEV.count(true),...Object.fromEntries(['cek','galat','umumkan','cari','pemainbaru','blogdev','tutorbaru','resetprogres','ujibayar','ujidolar'].map(v=>[v,()=>window.HPO_DEV&&HPO_DEV.page(v)])),foto:()=>window.HPO_AV?HPO_AV.admin():addEventListener('load',()=>HPO_AV.admin(),{once:true}),pixel:renderPixel,jualan:renderJualan,analitik:renderAna,ujiarena:renderDvArena,temakartu:renderDvThemes,yaku3d:renderDvY3d,petmeja:renderDvPet,tarungpet:renderDvTarung,ranked:renderRanked,arena:renderArena,dukung:renderDukung,menu:renderMenu,kuis:()=>{ti=0;renderTut()},hitung:renderHitung,koleksi:renderKoleksi,toko:()=>{renderToko();thRefresh();if(window.HPO_PAY&&HPO_PAY.last())dolarBack();else if(!payChecked&&window.HPO_ON&&HPO_ON.user()){payChecked=true;payCheck(PAYRET?PAYRET.o:null,PAYRET?12:1)}},profil:renderProfil,pengaturan:renderSet,teman:renderTeman,chat:renderChat,pemain:renderPemain};
 let lastGame='',frameReady=false;const FRV=Date.now();
 /* ---------- ranked ---------- */
 let RQ={on:false,t:null,st:0},rkTab='top';setInterval(()=>{if(RQ.on&&location.hash==='#ranked'){const w=$('#rkWait');if(w){const s=Math.round((Date.now()-RQ.st)/1000);w.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');if(s===45)rkQ()}}},1000);
