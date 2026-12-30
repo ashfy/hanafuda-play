@@ -1064,8 +1064,10 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <p class="lead">Semua mode permainan tetap gratis. Skin dan tema hanya mengubah tampilan kartu, tanpa keuntungan dalam permainan.</p>
     <div class="tpay" id="tpay" hidden></div>
     <div class="thero" id="thero"></div>
-    <div class="ttabs" id="ttabs" role="tablist"><button data-tab="art">Skin</button><button data-tab="mine">Milikku</button></div>
-    <div data-tp="art"><p class="tnote" id="acur" translate="no" hidden></p><div id="petsets" hidden></div><div id="artsets"></div></div>
+    <div class="ttabs" id="ttabs" role="tablist"><button data-tab="art">Skin</button><button data-tab="pet" id="ttPet" hidden>Pet</button><button data-tab="mine">Milikku</button></div>
+    <p class="tnote" id="acur" translate="no" hidden></p>
+    <div data-tp="art"><div id="artsets"></div></div>
+    <div data-tp="pet" hidden><div id="petsets"></div></div>
     <div data-tp="tema" hidden>
       <p class="small" id="tcur"></p>
       <div class="tbundle" id="tbundle"></div>
@@ -1194,7 +1196,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v290';/* naikkan bersama V di sw.js */
+ const VER='v291';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1661,7 +1663,7 @@ function renderMine(){const arts=TH.ARTS.filter(a=>TH.ownsArt(a.id)),ths=TH.LIST
 let tokoTab=sessionStorage.getItem('hpo-ttab')||'art';if(tokoTab==='tema')tokoTab='art';
 function setTab(t){tokoTab=t;try{sessionStorage.setItem('hpo-ttab',t)}catch(e){}
  document.querySelectorAll('#ttabs [data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
- document.querySelectorAll('[data-tp]').forEach(d=>d.hidden=d.dataset.tp!==t)}
+ document.querySelectorAll('[data-tp]').forEach(d=>d.hidden=d.dataset.tp!==t);$('#acur').style.display=t==='mine'?'none':''}
 /* pet yang dijual: ubin di Toko, lembar dengan pet 3D hidup */
 let petWant='',PSH=null,PSN=0;
 function petStop(){PSN++;if(PSH){PSH.destroy();PSH=null}}
@@ -1670,9 +1672,9 @@ const petPrice=id=>{const P=TH.pr(id);return TH.dol()?TH.usd(id):P.sale?`<s>${rb
 const petList=()=>TH.PETS.filter(p=>TH.ownsPet(p.id)||(TH.petShown(p.id)||TH.isAdmin())&&(!TH.dol()||TH.usd(p.id)));
 function petTile(p){const own=TH.ownsPet(p.id),on=petUsing(p.k);
  return `<article class="ac petc${own?' own':''}${on?' on':''}"><button class="acv" data-psee="${p.id}" aria-label="${L('Lihat','See')} ${p.n}"><img src="pet/${p.k}.webp" alt="" loading="lazy">${own?'':tagOf(p.id)}</button><b translate="no">${p.n}</b><small translate="no">${L(...p.j)}</small><small>${own?(on?'✓ Dipakai':'✓ Milikmu'):petPrice(p.id)}</small><div class="pcb">${own&&!on?`<button data-puse="${p.k}">Pakai</button>`:`<button data-psee="${p.id}"${own?' class="alt"':''}>Lihat</button>`}</div></article>`}
-function renderPetShop(){const b=$('#petsets'),l=petList().sort((a,b)=>TH.ownsPet(a.id)-TH.ownsPet(b.id)||(TH.pr(a.id).pin?0:1)-(TH.pr(b.id).pin?0:1)),off=TH.isAdmin()&&l.some(p=>!TH.petShown(p.id));b.hidden=!l.length;
- b.innerHTML=l.length?`<h3 class="sub">${L('Pet duel','Duel pets')}</h3>${off?'<p class="tnote" translate="no">🛠 Hanya kamu yang melihat pet ini. Buka untuk pemain di Developer › Dashboard Toko › Produk › Pet.</p>':''}<div class="agrid ag3">${l.map(petTile).join('')}</div><h3 class="sub">${L('Skin kartu','Card skins')}</h3>`:'';
- if(petWant){const w=petWant;petWant='';setTimeout(()=>{if(location.hash==='#toko')petSheet(w)},60)}}
+function renderPetShop(){const b=$('#petsets'),l=petList().sort((a,b)=>TH.ownsPet(a.id)-TH.ownsPet(b.id)||(TH.pr(a.id).pin?0:1)-(TH.pr(b.id).pin?0:1)),off=TH.isAdmin()&&l.some(p=>!TH.petShown(p.id));$('#ttPet').hidden=!l.length;if(!l.length&&tokoTab==='pet')tokoTab='art';
+ b.innerHTML=l.length?`<p class="tnote" translate="no">${L('Teman 3D yang berjalan di atas kartumu saat duel dan bereaksi pada setiap yaku.','3D friends that walk along your cards in duels and react to every yaku.')}</p>${off?'<p class="tnote" translate="no">🛠 Hanya kamu yang melihat pet ini. Buka untuk pemain di Developer › Dashboard Toko › Produk › Pet.</p>':''}<div class="agrid ag3">${l.map(petTile).join('')}</div>`:'';
+ if(petWant){const w=petWant;petWant='';tokoTab='pet';setTimeout(()=>{if(location.hash==='#toko')petSheet(w)},60)}}
 function petSheet(id){const p=TH.PETS.find(q=>q.id===id);if(!p)return;const own=TH.ownsPet(id),on=petUsing(p.k),P=TH.pr(id),d=TH.dol();
  openSheet(`<div class="psbox" id="psBox"><img src="pet/${p.k}.webp" alt=""></div><h3 translate="no">${p.n}</h3><p class="tnote" translate="no">${L(...p.j)} · ${L('Pet 3D untuk meja duel','3D pet for the duel table')}</p>
 <p translate="no">${L(...p.d)}. ${L('Ia berjalan di atas kartumu dan bereaksi pada setiap yaku. Lawan online juga melihatnya.','It walks along your cards and reacts to every yaku. Online opponents see it too.')}</p>
