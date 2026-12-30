@@ -1194,7 +1194,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v286';/* naikkan bersama V di sw.js */
+ const VER='v287';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -2009,12 +2009,12 @@ function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small"
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvPet();else say('Halaman ini khusus developer.')});return}
  if(!window.HPO_PET){say('Memuat…');const s=document.createElement('script');s.src='pet.js';s.onload=()=>here()&&renderDvPet();s.onerror=()=>{s.remove();say('Gagal memuat. Buka lagi halaman ini.')};document.head.appendChild(s);return}
  const P=HPO_PET,on=HPO_SET.get().pet!==false,W=P.get(),cam=(()=>{try{return localStorage.getItem('hpo-pet-kamera')||'samping'}catch(e){return'samping'}})(),seg=(k,a,v)=>a.map(x=>`<button data-${k}="${x[0]}" class="${x[0]===v?'on':''}">${x[1]}</button>`).join('');
- b.innerHTML=`<p class="small">Khusus akunmu. Saat duel pet-mu jalan-jalan di atas kartu tanganmu. Kartu tinggal 2 atau habis, ia lompat ke atas bar namamu. Lawan bot punya pet sendiri di atas bar namanya. Ketuk pet-nya!</p>
+ b.innerHTML=`<p class="small">Khusus akunmu. Saat duel pet-mu jalan-jalan di atas kartu tanganmu. Kartu tinggal 2 atau habis, ia pindah ke dalam bar namamu. Lawan bot punya pet sendiri di atas bar namanya. Ketuk pet-nya!</p>
  <div style="position:sticky;top:${Math.max(0,...[...document.querySelectorAll('nav')].map(h=>h.offsetHeight))}px;z-index:2;background:#8f1d21;border-radius:16px;padding:46px 10px 12px;overflow:hidden"><div id="petBox" style="position:relative;height:170px;"></div></div>
  <p class="small" id="petSt"></p>
  <h3 class="sub">Pilih pet</h3><div class="seg">${seg('pc',Object.entries(P.COLORS).map(([k,c])=>[k,c.n]),W)}</div>
  <h3 class="sub">Sudut kamera</h3><div class="seg">${seg('pv',[['samping','Dari samping'],['atas','Agak dari atas'],['pas','Tepat dari atas']],cam)}</div>
- <h3 class="sub">Suasana (bertahan)</h3><div class="seg">${seg('pm',[['','😌 Tenang'],['koi','😰 Koi-Koi: tegang'],['sad','😢 Kalah: lemas']],'')}</div>
+ <h3 class="sub">Suasana (bertahan)</h3><div class="seg">${seg('pm',[['','😌 Tenang'],['koi','🔥 Kamu Koi-Koi: semangat'],['waspada','👀 Lawan Koi-Koi: waspada'],['sad','😢 Kalah: lemas']],'')}</div>
  <h3 class="sub">Gerakan (sesaat)</h3><div class="seg">${seg('pr',[['look','👀 Menatapmu'],['walk','Jalan'],['sleep','Tidur'],['yawn','Menguap'],['yaku','Yaku jadi'],['win','Menang ronde'],['oops','Yaku lawan'],['khas','✨ Gerakan khas']])}</div>
  <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">Pet dan sudut di atas langsung dipakai di duelmu. ${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
  const n=++PETN,o={color:W,cam,size:180,force:1,play:(n,a)=>HPO_SND.playArg(n,a),range:()=>({w:Math.max(0,($('#petBox')||{}).clientWidth-180),y:()=>-8,s:()=>1}),fail:()=>{PETD=null;if(here())renderDvPet()}},st=t=>{const e=$('#petSt');if(e)e.textContent=t};

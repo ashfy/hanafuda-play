@@ -57,7 +57,7 @@ precision highp float;precision highp int;uniform mat4 V;uniform vec4 S;uniform 
 const SF=`#version 300 es
 precision highp float;precision highp int;in vec2 u;uniform vec3 D;out vec4 o;void main(){float d=length(u);o=vec4(.08,.0,.01,1.)*D.y*pow(max(1.-d,0.),1.3);}`;
 /* ---------- wajah: x -2.3..2.3, y 2.3..6.9 satuan model ---------- */
-const FACES=['','blink','happy','wide','sad','yawn'];
+const FACES=['','blink','happy','brave','wide','sad','yawn'];
 function face(name,C,s){const k=s/4.6,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),A=`rgb(${(C.k||C.a).map(v=>v*255|0)})`,INK='#1b1012';x.setTransform(k,0,0,-k,s/2,s+2.3*k);x.lineCap=x.lineJoin='round';
  const both=f=>[-1,1].forEach(d=>{x.save();x.scale(d,1);f(d);x.restore()}),P=(d,fill,st,w)=>{const p=new Path2D(d);if(fill){x.fillStyle=fill;x.fill(p)}if(st){x.strokeStyle=st;x.lineWidth=w;x.stroke(p)}};
  const Q=C.sp||0,css=v=>`rgb(${v.map(v=>v*255|0)})`;
@@ -81,7 +81,10 @@ function face(name,C,s){const k=s/4.6,c=document.createElement('canvas');c.width
  if(name==='blink'){arc('M.56 4.12C.8 3.88 1.25 3.9 1.5 4.18');smile()}
  if(name==='happy'){arc('M.55 3.98C.75 4.5 1.28 4.5 1.5 4.02');open(.12)}
  if(name==='yawn'){arc('M.56 4.12C.8 3.88 1.25 3.9 1.5 4.18');open(.28)}
- if(name==='wide'){EO(()=>{x.fillStyle='#fff';x.strokeStyle=INK;x.lineWidth=.1;x.beginPath();x.ellipse(1,4.18,.46,.52,0,0,7);x.fill();x.stroke();x.fillStyle=INK;x.beginPath();x.arc(.95,4.16,.19,0,7);x.fill();P('M.62 4.98L1.35 4.86',0,INK,.1)});Q===3||P('M-.4 3.2C-.28 3.36 -.18 3.36 -.1 3.24C-.02 3.12 .06 3.12 .14 3.24C.22 3.36 .32 3.36 .42 3.2',0,INK,.085)}
+ /* brave: semangat (Koi-Koi-mu sendiri). wide: kaget lucu, mata tetap berkilau */
+ const brow=d=>EO(()=>P(d,0,Q===1?'#ffeccf':INK,.1));
+ if(name==='brave'){EO(eye);brow('M.6 4.72L1.3 5.0');open(.02)}
+ if(name==='wide'){EO(()=>{x.translate(1.02,4.15);x.scale(1.1,1.16);x.translate(-1.02,-4.15);eye()});brow('M.74 5.0Q1.02 5.16 1.32 5.04');if(Q!==3){x.fillStyle='#7c1518';x.strokeStyle=INK;x.lineWidth=.06;x.beginPath();x.ellipse(0,3.16,.12,.14,0,0,7);x.fill();x.stroke()}}
  if(name==='sad'){arc('M.56 4.2C.8 3.94 1.25 3.9 1.5 4.05');EO(()=>P('M.6 4.72L1.2 4.5',0,INK,.09));Q===3||P('M-.28 3.16C-.14 3.34 .14 3.34 .28 3.16',0,INK,.08);P('M1.5 3.9C1.36 3.66 1.36 3.5 1.5 3.48C1.64 3.5 1.64 3.66 1.5 3.9Z','#7cc8f2')}
  return c}
 /* ---------- berkas model (sekali per halaman) ---------- */
@@ -112,25 +115,27 @@ async function make(box,o={}){HPO_PET.css();const e0=EN=EN||engine(),{gl,PR,PS,V
  /* pose sekarang (S) mengejar tujuan (G) */
  const S={sit:1,lie:0,yaw:.35,hp:0,hy:0,hz:0,ear:0,tx:0,puff:0,walk:0,cr:0,pw:0,dr:0,wg:0},G={...S};let jaw=0;let gU=0;let hops=[];
  const W=()=>Math.max(1,rg().w),setF=(f,ms)=>{fc=f;fU=performance.now()+ms};
- const rest=()=>act==='sleep'?'blink':{koi:'wide',sad:'sad'}[mood]||'';
+ const rest=()=>act==='sleep'?'blink':{koi:'brave',sad:'sad'}[mood]||'';
  const go=(u,v=1)=>{tx=cl(u);run=v;act='walk'},stay=(a,ms)=>{act=a;tx=null;aU=performance.now()+ms;G.yaw=cl((.5-x)*.9+R(-.35,.35),-.7,.7)};
  const hop=(h,d,n=1,sp=0)=>{const t=performance.now();hops=[];for(let i=0;i<n;i++)hops.push({t:t+i*d,d,h,sp:i===n-1?sp:0})};
  /* apa berikutnya */
  function next(t){if(mood==='sad'){stay('sad',9e9);G.yaw=x<.5?1.05:-1.05;return}
-  if(mood==='koi'){Math.random()<.45?go(cl(x+R(-.3,.3)),1.7):stay('stand',R(1500,3200));return}
+  /* koi = kamu Koi-Koi: semangat, melompat kecil. waspada = lawan Koi-Koi: siaga, menatap */
+  if(mood==='koi'){const r=Math.random();if(r<.5)go(x<.5?R(.6,1):R(0,.4),1.5);else{stay('stand',R(1500,2800));if(r>.75)hop(.7,420,2)}return}
+  if(mood==='waspada'){Math.random()<.3?go(cl(x+R(-.3,.3)),1.2):stay('stand',R(2000,4000));return}
   if(t-seen>45000){stay('sleep',9e9);G.yaw=x<.5?1.1:-1.1;return}
   const r=Math.random();if(act!=='walk'&&r<.6){let u=R(0,1);if(Math.abs(u-x)<.2)u=x<.5?x+R(.25,.5):x-R(.25,.5);if(C.sp===3&&PW>90&&Math.random()<.3)return fly(u);go(u,Math.random()<.2?1.8:1)}else if(r<.85)stay('sit',R(4000,8000));else stay('stand',R(1800,3500))}
  function step(t,dt){const w=W();
   if(tx!=null){const d=(tx-x)*w,v=26*run*SZ/112,s=Math.sign(d);G.yaw=s*1.32;const al=Math.abs(S.yaw-G.yaw)<.9?1:.15;if(Math.abs(d)<=v*dt){x=tx;next(t)}else{x+=s*v*dt*al/w;ph+=v*dt*al*.17*112/SZ;S.walk+=(1-S.walk)*Math.min(1,dt*8)}}
   else{S.walk+=(0-S.walk)*Math.min(1,dt*8);if(t>aU)next(t)}
   const busy=hops.length&&t<hops[hops.length-1].t+hops[hops.length-1].d;
-  const a=busy&&act!=='walk'?'stand':act;G.sit=a==='sit'?1:0;G.lie=a==='sleep'||a==='sad'?1:0;G.ear=mood==='koi'?.55:a==='sad'?1:a==='sleep'?.35:0;G.tx=a==='sad'||a==='sleep'?-1:mood==='koi'?.25:0;G.puff=mood==='koi'?.16:0;G.cr=mood==='koi'?.5:0;{const g=t<gU&&(act==='sit'||C.sp===3);G.pw=g&&C.sp===2?1:0;G.dr=g&&C.sp===1?1:0;if(C.sp===3){const w=busy||t<gU||fc==='happy'?1:0;S.wg+=(w-S.wg)*(1-Math.exp(-dt*(w?16:7)));G.wg=S.wg}else G.wg=0;if(!g&&act==='sit'&&!mood&&C.sp&&t>blink&&Math.random()<.25&&aU-t>2600)gU=t+2400}
+  const a=busy&&act!=='walk'?'stand':act;G.sit=a==='sit'?1:0;G.lie=a==='sleep'||a==='sad'?1:0;G.ear=mood==='waspada'?.22:a==='sad'?1:a==='sleep'?.35:0;G.tx=a==='sad'||a==='sleep'?-1:mood==='koi'?.45:0;{const g=t<gU&&(act==='sit'||C.sp===3);G.pw=g&&C.sp===2?1:0;G.dr=g&&C.sp===1?1:0;if(C.sp===3){const w=busy||t<gU||fc==='happy'?1:0;S.wg+=(w-S.wg)*(1-Math.exp(-dt*(w?16:7)));G.wg=S.wg}else G.wg=0;if(!g&&act==='sit'&&!mood&&C.sp&&t>blink&&Math.random()<.25&&aU-t>2600)gU=t+2400}
   if(t>lookU){lookU=t+R(1600,4200);const c=a==='sit'||a==='stand';eye=c&&Math.random()<.6;G.hy=c?R(-.5,.5):0;G.hz=c&&Math.random()<(eye?.5:.25)?R(-.24,.24):0;G.hp=0}
   /* menatap pemain: kepala dan badan menghadap kamera, dagu naik sebanyak kemiringan kamera */
   if(eye&&(a==='sit'||a==='stand')&&fc!=='yawn'){G.yaw=cl(G.yaw,-.55,.55);G.hy=-S.yaw;G.hp=-tilt*.9}
   if(a==='sad'){G.hp=.02;G.hy=-S.yaw*.8;G.hz=S.yaw>0?.14:-.14}if(a==='sleep'){G.hp=.12;G.hy=-S.yaw*.55;G.hz=S.yaw>0?.2:-.2}if(a==='walk')G.hy*=.5;
   const k=1-Math.exp(-dt*7);if(!S.lie&&!eye&&fc!=='yawn'&&a!=='sad'&&a!=='sleep')G.hp=-tilt*.7;for(const n in G)if(n!=='walk')S[n]+=(G[n]-S[n])*(n==='yaw'?1-Math.exp(-dt*6):k);
-  if(!fc&&!rest()&&t>blink){blink=t+R(1800,5200);setF('blink',130)}if(fc&&t>fU)fc='';
+  if(!fc&&(mood==='koi'||!rest())&&t>blink){blink=t+R(1800,5200);setF('blink',130)}if(fc&&t>fU)fc='';
   if((a==='sit'||a==='stand')&&!mood&&Math.random()<dt*.035){setF('yawn',1500);G.hp=-.28;lookU=t+1500}}
  let lookU=0,eye=false;
  /* ---------- gambar ---------- */
@@ -146,11 +151,11 @@ async function make(box,o={}){HPO_PET.css();const e0=EN=EN||engine(),{gl,PR,PS,V
   el.style.transform=`translate(${DX.toFixed(1)}px,${DY.toFixed(1)}px) rotate(${DA.toFixed(3)}rad) scale(${DS.toFixed(3)})`}
  /* parrot: terbang ke tempat lain di lantai yang sama */
  function fly(u){const D=1300;if(DX===null)return;J={t:performance.now(),D,x:DX,y:DY,s:DS};G.yaw=Math.sign(u-x)*1.1;eye=false;x=u;stay('stand',D+1200);G.yaw=Math.sign(DX-(PL+x*PW))*-1.1;lookU=performance.now()+D;hop(1.5,D)}
- function draw(t){const s=t/1000,j=S.walk,br=Math.sin(s*(act==='sleep'?1.5:mood==='koi'?7:2.6)),sh=mood==='koi'?Math.sin(s*52)*.025:0;
+ function draw(t){const s=t/1000,j=S.walk,br=Math.sin(s*(act==='sleep'?1.5:mood?3.6:2.6));
   let hy=0,sq=1,sy=0;hops=hops.filter(h=>t<h.t+h.d);const h=hops[0];if(h&&t>=h.t){const u=(t-h.t)/h.d;if(u<.18)sq=1-.2*Math.sin(u/.18*1.57);else if(u<.8){const v=(u-.18)/.62;hy=h.h*4*v*(1-v);sq=1+.1*Math.cos(v*3.14)*(v<.5?1:.4)}else sq=1-.16*Math.sin((u-.8)/.2*3.14);sy=h.sp*6.283*cl((u-.15)/.7)}
   const bob=j*Math.abs(Math.sin(ph))*.14,wide=1/Math.sqrt(sq);
   /* akar: berdiri di titik tengah badan (z -.9) supaya berputar di tempat */
-  const root=M(T(sh,hy+bob,0),RY(S.yaw+sy),SC(wide,sq,wide),T(0,0,C.sp===3?.1:.9));
+  const root=M(T(0,hy+bob,0),RY(S.yaw+sy),SC(wide,sq,wide),T(0,0,C.sp===3?.1:.9));
   const bird=C.sp===3,si=S.sit,li=S.lie,down=bird?-.26*si-.5*li-.14*S.cr:-.62*si-.92*li-.18*S.cr,pit=bird?0:-.56*si;
   const body=M(root,T(bird?.12*j*Math.sin(ph):0,down,bird?0:.25*si),at([0,1.3,-2],RX(pit+.04*j*Math.sin(ph*2))),at([0,1.9,-.9],SC(1+.012*br,1+.02*br,1)));
   const L=legs.map((p,i)=>{if(bird){if(i>1)return I();const q=ph+(i?0:Math.PI),fl=hy>.1;return M(body,at([i?.6:-.6,1,-.1],RX(fl?.7:-Math.sin(q)*.6*j),SC(1,Math.max(.35,1+down-Math.max(0,Math.cos(q))*.35*j-(fl?.3:0)),1)))}const f=i<2,sg=(i===0||i===3)?1:-1,sw=Math.sin(ph+(sg>0?0:Math.PI)),up=Math.max(0,Math.cos(ph+(sg>0?0:Math.PI)));let a=-sw*.55*j,ly=1-up*.2*j-.1*S.cr;
@@ -188,7 +193,7 @@ async function make(box,o={}){HPO_PET.css();const e0=EN=EN||engine(),{gl,PR,PS,V
  const RC={yaku(){if(C.sp===1){front(2300);act='sit';gU=performance.now()+2100;setF('happy',2100);if(o.play)o.play('pon',5);return}front(1900);setF('happy',1800);hop(2.1,600,2)},win(){front(2900);setF('happy',2700);hop(2.4,620,4,1)},oops(){front(1500);eye=false;G.yaw=x<.5?.7:-.7;setF('wide',1400);hop(1,360)},
   khas(){front(3000);act='sit';gU=performance.now()+2600;if(o.play&&C.sp)o.play(['','pon','nya','kwa'][C.sp],C.sp===3?5:1);if(C.sp===3){say('コイコイ！');jaw=performance.now()+800}},look(){if(mood||hops.length)return;front(2600,1);G.hz=R(-1,1)<0?-.2:.2},yawn(){front(1700);eye=false;setF('yawn',1600);G.hp=-.28},sleep(){stay('sleep',9e9);G.yaw=x<.5?1.1:-1.1;seen=-1e6},walk(){go(x<.5?R(.7,1):R(0,.3),1.2)},
   tap(){const t=performance.now();if(t-tapT<260)return;tapT=t;taps++;const d=mood==='sad';const V=[['kon','コン！','コンコン♪','くぅん…'],['pon','ポン！','ポンポコ♪','きゅぅ…'],['nya','ニャー！','ニャンニャン♪','にゃぁ…'],['kwa','ピー！','コイコイ♪','ピィ…']][C.sp||0];jaw=performance.now()+(taps%5===0?800:350);if(o.play)o.play(d?'konSad':V[0],taps);say(d?V[3]:taps%5===0?V[2]:V[1]);if(d){S.hp=.05;return}front(1300);setF('happy',900);taps%5===0?hop(2,520,2,1):hop(1,420)}};
- const A={el,mood(m){m=m||'';if(m===mood)return;mood=m;wake();fc='';next(performance.now());/* parrot meniru: Koi-Koi! */if(m==='koi'&&C.sp===3&&!off){const t=performance.now();gU=t+900;jaw=t+900;say('コイコイ！');if(o.play)o.play('kwa',5)}},react(r){if(dead||off||!RC[r])return;if(r!=='sleep')wake();RC[r]()},
+ const A={el,mood(m){m=m||'';if(m===mood)return;mood=m;wake();fc='';next(performance.now());if(!off&&m==='koi'){front(1700);hop(1.3,480,2)}if(!off&&m==='waspada'){front(1700);setF('wide',1500)}/* parrot meniru: Koi-Koi! */if(m==='koi'&&C.sp===3&&!off){const t=performance.now();gU=t+900;jaw=t+900;say('コイコイ！');if(o.play)o.play('kwa',5)}},react(r){if(dead||off||!RC[r])return;if(r!=='sleep')wake();RC[r]()},
   color(c){c=COLORS[c]?c:'putih';want=c;const set=p=>{if(dead||want!==c)return;PT=p;CN=c;C=COLORS[c]};if(spOf(c)===(C.sp||0))set(PT);else e0.load(spOf(c)).then(set,()=>{})},cam(c){tilt=CAMS[c]||CAMS.samping},pause(b){off=!!b},wake,
   go,at:()=>x,destroy(){if(dead)return;dead=true;cancelAnimationFrame(raf);el.remove();cv.width=cv.height=0;e0.drop(lose)},
   /* untuk pemeriksaan gambar: pose tetap */
