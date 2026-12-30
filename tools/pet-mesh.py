@@ -37,8 +37,8 @@ def earfn(s):
     B=V(s*1.2,5.2,-.35);T=V(s*1.86,7.6,-.45);u=(T-B);L=np.linalg.norm(u);u/=L
     c=V(s*.42,0,1.);c-=c@u*u;c/=np.linalg.norm(c);b=np.cross(u,c)
     def loc(p):q=p-B;return q@u/L,q@b,q@c
-    def sh(p,k=1.,cc=0.,t0=0.,t1=1.):
-        t,x,z=loc(p);tt=np.clip((t-t0)/(t1-t0),0,.9999);w=np.where(tt<.3,.86+.1*np.sin(tt/.3*np.pi/2),.96*(1-np.maximum(0,(tt-.3)/.7)**1.9))*k+.03
+    def sh(p,k=1.,cc=0.,t0=-.14,t1=1.):
+        t,x,z=loc(p);tt=np.clip((t-t0)/(t1-t0),0,.9999);w=np.where(tt<.3,.6+.36*np.sin(tt/.3*np.pi/2),.96*(1-np.maximum(0,(tt-.3)/.7)**1.9))*k+.03
         dd=w*.66;f=(np.sqrt((x/w)**2+((z-cc)/dd)**2)-1)*np.minimum(w,dd)
         return np.maximum(f,np.maximum((t0-t)*L,(t-t1)*L))
     cav=lambda p:sh(p,.74,.5,.1,.9)
@@ -73,8 +73,8 @@ def ao(v,n):
     for i,s in enumerate((.12,.28,.5,.8)):o+=np.maximum(0,s-full(v+n*s))/s*(.36,.3,.22,.18)[i]
     return np.clip(1-o,0,1)
 parts=[]
-def add(v,n,t,w=None,m=None,a=None):
-    parts.append((v,n,t,np.zeros((len(v),4)) if w is None else w,np.zeros(len(v)) if m is None else m,ao(v,n) if a is None else a))
+def add(v,n,t,w=None,m=None,a=None,x=None):
+    parts.append((v,n,t,np.zeros((len(v),4)) if w is None else w,np.zeros(len(v)) if m is None else m,ao(v,n) if a is None else a,np.zeros(len(v)) if x is None else x))
 sst=lambda a,b,x:(lambda k:k*k*(3-2*k))(np.clip((x-a)/(b-a),0,1))
 v,n,t=poly(body,(-1.8,-.1,-3.1),(1.8,3.7,1.6),.13)
 W=[]
@@ -84,7 +84,7 @@ for fr in(1,0):
 add(v,n,t,np.stack(W,-1))
 add(*poly(head,(-2.8,2.4,-2.1),(2.8,6.6,2.6),.145))
 for f,c in((eL,cL),(eR,cR)):
-    lo=(-2.9,4.7,-1.5) if f is eL else (.0,4.7,-1.5);v,n,t=poly(f,lo,(lo[0]+2.9,7.9,1.1),.11);add(v,n,t,m=np.clip(1-np.abs(c(v))/.16,0,1))
+    lo=(-2.9,4.7,-1.5) if f is eL else (.0,4.7,-1.5);v,n,t=poly(f,lo,(lo[0]+2.9,7.9,1.1),.11);add(v,n,t,m=np.clip(1-np.abs(c(v))/.16,0,1),x=np.clip(-c(v)/.2,0,1))
 add(*poly(tail,(-1.4,1.6,-5.),(1.4,5.4,-1.8),.14))
 def grid(fn,U,W_):
     u,w=np.meshgrid(np.arange(U),np.arange(W_),indexing='ij');P=fn(u/U*2*np.pi,w/W_*2*np.pi).reshape(-1,3);T=[]
@@ -100,8 +100,8 @@ if (N[0]*(P[0]-V(0,2.45,1.02))).sum()<0:N=-N;T=T[:,::-1]
 _a,_b=[g.reshape(-1) for g in np.meshgrid(np.arange(144)/144*2*np.pi,np.arange(14)/14*2*np.pi,indexing='ij')];add(P,N,T,a=np.clip(.55+.35*np.cos(2*_b+16*_a)+.15*N[:,1],0,1))
 BC=V(0,1.98,1.5);f=lambda p:np.minimum(np.minimum(np.linalg.norm(p-BC,axis=-1)-.36,ell(p,BC,(.41,.06,.41))),cone(p,BC+V(0,.3,0),BC+V(0,.46,-.04),.07,.07));v,n,t=poly(f,BC-.55,BC+.65,.05);add(v,n,t,a=np.clip(.8+.3*n[:,1],0,1))
 out=struct.pack('<4sI',b'PET1',len(parts));tv=tt=0
-for v,n,t,w,m,a in parts:
+for v,n,t,w,m,a,x in parts:
     assert len(v)<65536 and np.abs(v).max()*3000<32767*1.001
-    b=np.zeros(len(v),dtype=[('p','<i2',3),('w','u1',4),('n','i1',3),('a','u1'),('m','u1'),('x','u1')]);b['p']=np.round(np.clip(v*3000,-32767,32767));b['w']=np.round(w*255);b['n']=np.round(n*127);b['a']=np.round(a*255);b['m']=np.round(m*255)
+    b=np.zeros(len(v),dtype=[('p','<i2',3),('w','u1',4),('n','i1',3),('a','u1'),('m','u1'),('x','u1')]);b['p']=np.round(np.clip(v*3000,-32767,32767));b['w']=np.round(w*255);b['n']=np.round(n*127);b['a']=np.round(a*255);b['m']=np.round(m*255);b['x']=np.round(x*255)
     ix=t.astype('<u2').tobytes();out+=struct.pack('<II',len(v),t.size)+b.tobytes()+ix+b'\0'*(-len(ix)%4);tv+=len(v);tt+=len(t);print(len(v),len(t))
 o=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','pet','rubah.bin');open(o,'wb').write(out);print('titik',tv,'segitiga',tt,'bita',len(out))

@@ -10,8 +10,8 @@ const SLOW='hpo-pet-2d',LS=k=>{try{return localStorage.getItem(k)}catch(e){retur
 /* alasan tidak bisa 3D di HP ini, '' = bisa */
 function why(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return'gerak';if(!window.WebGL2RenderingContext)return'webgl';if((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2)return'lemah';if(LS(SLOW))return'tersendat';return''}
 /* f bulu, a tanda, i telinga dalam, r tali, k garis mata */
-const COLORS={putih:{f:[.985,.97,.955],a:[.89,.27,.22],i:[.98,.73,.69],r:[.84,.22,.18]},oranye:{f:[.96,.5,.16],a:[.3,.1,.07],i:[.32,.14,.1],r:[.8,.08,.08],m:1}};
-const cam0=()=>{const c=LS('hpo-pet-cam');return c in CAMS?c:'atas'},CAMS={nol:.02,depan:.14,atas:.44,pas:1.35};
+const COLORS={putih:{f:[.985,.97,.955],a:[.89,.27,.22],i:[.98,.73,.69],r:[.84,.22,.18]},oranye:{f:[.97,.56,.17],a:[.33,.17,.14],i:[.97,.74,.68],r:[.84,.2,.18],k:[.8,.16,.15],w:[1,.95,.87],m:1}};
+const cam0=()=>{const c=LS('hpo-pet-kamera');return c in CAMS?c:'samping'},CAMS={samping:.05,atas:.44,pas:1.35};
 /* ---------- matriks 4x4 (kolom dulu) ---------- */
 const I=()=>[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1];
 const mul=(a,b)=>{const o=new Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++)o[c*4+r]=a[r]*b[c*4]+a[4+r]*b[c*4+1]+a[8+r]*b[c*4+2]+a[12+r]*b[c*4+3];return o};
@@ -21,24 +21,25 @@ const M=(...a)=>a.reduce(mul),at=(p,...m)=>M(T(...p),...m,T(-p[0],-p[1],-p[2]));
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,R=(a,b)=>a+Math.random()*(b-a);
 /* ---------- shader ---------- */
 const VS=`#version 300 es
-precision highp float;precision highp int;layout(location=0)in vec3 p;layout(location=1)in vec4 w;layout(location=2)in vec3 n;layout(location=3)in vec2 am;
-uniform mat4 V,B,L[4];uniform vec3 bend;uniform int part;out vec3 r,N,rn;out vec2 a;
+precision highp float;precision highp int;layout(location=0)in vec3 p;layout(location=1)in vec4 w;layout(location=2)in vec3 n;layout(location=3)in vec3 am;
+uniform mat4 V,B,L[4];uniform vec3 bend;uniform int part;out vec3 r,N,rn,a;
 void main(){vec3 q=p*(32767./3000.),m=n;r=q;rn=n;a=am;
  if(part==4){float t=clamp(length(q-vec3(0.,2.1,-2.3))/3.4,0.,1.);vec3 o=vec3(0.,2.1,-2.3),d=q-o;float b=bend.x*t,c=bend.y*t;mat3 X=mat3(1,0,0,0,cos(b),sin(b),0,-sin(b),cos(b)),Z=mat3(cos(c),sin(c),0,-sin(c),cos(c),0,0,0,1);d=Z*X*d*(1.+bend.z*t);m=Z*X*m;q=o+d;}
  vec4 P=B*vec4(q,1.);vec3 K=mat3(B)*m;
  if(part==0){float s=w.x+w.y+w.z+w.w;P*=1.-s;K*=1.-s;for(int i=0;i<4;i++){P+=w[i]*(L[i]*vec4(q,1.));K+=w[i]*(mat3(L[i])*m);}}
  N=K;gl_Position=V*P;}`;
 const FS=`#version 300 es
-precision highp float;precision highp int;in vec3 r,N,rn;in vec2 a;uniform int part;uniform vec3 cF,cA,cI,cR,E;uniform float cM;uniform sampler2D F;out vec4 o;
+precision highp float;precision highp int;in vec3 r,N,rn,a;uniform int part;uniform vec3 cW,cF,cA,cI,cR,E;uniform float cM;uniform sampler2D F;out vec4 o;
 float zig(float x){return abs(fract(x)-.5)*2.;}
 void main(){vec3 n=normalize(N),c=cF;float sp=.09,g=18.,ed;
- if(part==1){float f=smoothstep(.05,.25,rn.z)*step(-.1,r.z);if(cM>.5)c=mix(c,vec3(1.,.95,.88),f*smoothstep(4.15,3.85,r.y+.12*cos(r.x*2.6)));vec4 t=texture(F,vec2((r.x+2.3)/4.6,(r.y-2.3)/4.6));c=mix(c,t.rgb/max(t.a,.001),t.a*f);sp+=t.a*f*.25;vec3 q=(r-vec3(0.,3.68,2.05))/vec3(.23,.15,.2);float z=dot(q,q);ed=fwidth(z);z=smoothstep(1.+ed,1.-ed,z);c=mix(c,vec3(.09,.05,.06),z);sp+=z*.4;}
- else if(part==2||part==3){float s=part==2?-1.:1.;vec3 B=vec3(s*1.2,5.2,-.35),u=vec3(s*.66,2.4,-.1);float L=dot(u,u),h=dot(r-B,u)/L;vec3 d=r-B-u*h;float e=h-.55+.15*zig(atan(d.x,d.z+.1)*1.11);ed=fwidth(e);c=mix(c,cA,smoothstep(-ed,ed,e)*(1.-a.y));c=mix(c,cI,smoothstep(.42,.58,a.y));}
- else if(part==4){vec3 d=r-vec3(0.,3.8,-3.5);float e=r.y-4.45+.6*zig(atan(d.x,d.z)*1.12);ed=fwidth(e);c=mix(c,cA,smoothstep(-ed,ed,e));}
+ if(part==1){float f=smoothstep(.05,.25,rn.z)*step(-.1,r.z);if(cM>.5){float X=abs(r.x),b=min(3.74+.42*smoothstep(1.,1.9,X)-r.y+.025*zig(r.x*5.),r.z+.5+.5*(3.7-r.y));ed=fwidth(b)+.01;c=mix(c,cW,smoothstep(-ed,ed,b));}vec4 t=texture(F,vec2((r.x+2.3)/4.6,(r.y-2.3)/4.6));c=mix(c,t.rgb/max(t.a,.001),t.a*f);sp+=t.a*f*.25;vec3 q=(r-vec3(0.,3.68,2.05))/vec3(.23,.15,.2);float z=dot(q,q);ed=fwidth(z);z=smoothstep(1.+ed,1.-ed,z);c=mix(c,vec3(.09,.05,.06),z);sp+=z*.4;}
+ else if(part==2||part==3){float s=part==2?-1.:1.;vec3 B=vec3(s*1.2,5.2,-.35),u=vec3(s*.66,2.4,-.1);float L=dot(u,u),h=dot(r-B,u)/L;vec3 d=r-B-u*h;float e=h-.55+.15*zig(atan(d.x,d.z+.1)*1.11);ed=fwidth(e);c=mix(c,cA,smoothstep(-ed,ed,e)*(1.-a.y));c=mix(c,cI,smoothstep(.42,.58,a.y));c=mix(c,cW,smoothstep(.3,.5,a.z));}
+ else if(part==0){if(cM>.5){float A=atan(r.x,r.z+.1),b=min(min(r.z-.35,r.y-1.02-1.*abs(r.x)+.16*zig(r.x*2.6)),.95-abs(r.x)+.12*zig(r.y*2.4));b=max(b,min(-rn.y-.62,r.y-.95));ed=fwidth(b)+.01;c=mix(c,cW,smoothstep(-ed,ed,b));float s=.86+.13*zig(atan(abs(r.x)-.68,r.z<-.9?r.z+2.1:r.z-.08)*1.6)-r.y;ed=fwidth(s)+.005;c=mix(c,cA,smoothstep(-ed,ed,s));}}
+ else if(part==4){vec3 d=r-vec3(0.,3.8,-3.5);float e=r.y-4.45+.6*zig(atan(d.x,d.z)*1.12);ed=fwidth(e);c=mix(c,cM>.5?cW:cA,smoothstep(-ed,ed,e));}
  else if(part==5){c=cR;sp=.1;}
  else if(part==6){c=vec3(.95,.68,.2);sp=.9;g=40.;vec3 d=r-vec3(0.,1.98,1.5);if(d.z>0.&&(length(d.xy-vec2(0.,-.1))<.07||abs(d.x)<.03&&d.y<-.1))c=vec3(.12,.05,.02);}
  vec3 l=normalize(vec3(-.45,.85,.6)),h=normalize(l+E);float df=dot(n,l)*.5+.5,ao=a.x,fr=pow(1.-max(dot(n,E),0.),3.);
- vec3 lit=mix(vec3(.6,.55,.57),vec3(1.05,1.03,1.),df*df*.75+df*.25);c*=lit*mix(vec3(.66,.56,.55),vec3(1.),ao);
+ vec3 lit=mix(vec3(.7,.65,.66),vec3(1.05,1.03,1.),df*df*.75+df*.25);c*=lit*mix(vec3(.76,.67,.65),vec3(1.),ao);
  c+=vec3(1.,.97,.92)*sp*pow(max(dot(n,h),0.),g)*ao+fr*.06;o=vec4(min(c,1.),1.);}`;
 const SV=`#version 300 es
 precision highp float;precision highp int;uniform mat4 V;uniform vec4 S;uniform vec3 D;out vec2 u;void main(){u=vec2(gl_VertexID&1,gl_VertexID>>1)*2.-1.;vec2 q=u*S.zw;float c=cos(D.x),s=sin(D.x);q=vec2(c*q.x+s*q.y,-s*q.x+c*q.y);gl_Position=V*vec4(S.x+q.x,.0,S.y+q.y,1.);}`;
@@ -46,7 +47,7 @@ const SF=`#version 300 es
 precision highp float;precision highp int;in vec2 u;uniform vec3 D;out vec4 o;void main(){float d=length(u);o=vec4(.08,.0,.01,1.)*D.y*pow(max(1.-d,0.),1.3);}`;
 /* ---------- wajah: x -2.3..2.3, y 2.3..6.9 satuan model ---------- */
 const FACES=['','blink','happy','wide','sad','yawn'];
-function face(name,C){const s=512,k=s/4.6,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),A=`rgb(${C.a.map(v=>v*255|0)})`,INK='#1b1012';x.setTransform(k,0,0,-k,s/2,s+2.3*k);x.lineCap=x.lineJoin='round';
+function face(name,C,s){const k=s/4.6,c=document.createElement('canvas');c.width=c.height=s;const x=c.getContext('2d'),A=`rgb(${(C.k||C.a).map(v=>v*255|0)})`,INK='#1b1012';x.setTransform(k,0,0,-k,s/2,s+2.3*k);x.lineCap=x.lineJoin='round';
  const both=f=>[-1,1].forEach(d=>{x.save();x.scale(d,1);f(d);x.restore()}),P=(d,fill,st,w)=>{const p=new Path2D(d);if(fill){x.fillStyle=fill;x.fill(p)}if(st){x.strokeStyle=st;x.lineWidth=w;x.stroke(p)}};
  P('M0 5.64C.17 5.38 .16 5.14 0 4.98C-.16 5.14 -.17 5.38 0 5.64Z',A);
  both(()=>{P('M.4 5.34C.2 5.3 .15 5.16 .2 5.03C.36 5.06 .43 5.18 .4 5.34Z',A);P('M.86 4.96C.58 4.96 .46 4.84 .54 4.66C.72 4.58 .86 4.72 .86 4.96Z',A);
@@ -66,19 +67,25 @@ function face(name,C){const s=512,k=s/4.6,c=document.createElement('canvas');c.w
  if(name==='sad'){arc('M.56 4.2C.8 3.94 1.25 3.9 1.5 4.05');both(()=>P('M.6 4.72L1.2 4.5',0,INK,.09));P('M-.28 3.16C-.14 3.34 .14 3.34 .28 3.16',0,INK,.08);P('M1.5 3.9C1.36 3.66 1.36 3.5 1.5 3.48C1.64 3.5 1.64 3.66 1.5 3.9Z','#7cc8f2')}
  return c}
 /* ---------- berkas model (sekali per halaman) ---------- */
-let BIN=null;const model=()=>BIN=BIN||fetch('pet/rubah.bin?v=2').then(r=>{if(!r.ok)throw Error('rubah.bin');return r.arrayBuffer()}).catch(e=>{BIN=null;throw e});
-async function make(box,o={}){const bin=await model();HPO_PET.css();
- const el=document.createElement('button');el.type='button';el.className='pet pet3';el.setAttribute('aria-label',o.label||'Rubah');const cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;width:100%;height:135%;top:-35%;pointer-events:none';el.appendChild(cv);
- const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl)throw Error('webgl');
+let BIN=null;const model=()=>BIN=BIN||fetch('pet/rubah.bin?v=3').then(r=>{if(!r.ok)throw Error('rubah.bin');return r.arrayBuffer()}).catch(e=>{BIN=null;throw e});
+/* satu mesin WebGL untuk semua rubah di halaman: model, gambar wajah, dan kanvas GPU cuma sekali. Tiap rubah punya kanvas 2D kecil sendiri */
+let EN=null,ENP=null;
+async function engine(){const bin=await model();BIN=null;/* model sudah pindah ke GPU: jangan disimpan dua kali */
+ const cv=document.createElement('canvas');cv.width=cv.height=2;const gl=cv.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl)throw Error('webgl');
  const prog=(v,f)=>{const p=gl.createProgram();[[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]].forEach(([t,s])=>{const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);gl.attachShader(p,h)});gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('shader '+(gl.getProgramInfoLog(p)||'')+[...gl.getAttachedShaders(p)].map(s=>gl.getShaderInfoLog(s)).join());const u={};return{p,u:n=>n in u?u[n]:u[n]=gl.getUniformLocation(p,n)}};
  const PR=prog(VS,FS),PS=prog(SV,SF),D=new DataView(bin),PT=[];let q=8;
  for(let i=0,k=D.getUint32(4,true);i<k;i++){const nv=D.getUint32(q,true),ni=D.getUint32(q+4,true);q+=8;const a=gl.createVertexArray();gl.bindVertexArray(a);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(bin,q,nv*16),gl.STATIC_DRAW);
-  [[0,3,gl.SHORT,0],[1,4,gl.UNSIGNED_BYTE,6],[2,3,gl.BYTE,10],[3,2,gl.UNSIGNED_BYTE,13]].forEach(([l,n,t,f])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,t,true,16,f)});q+=nv*16;
+  [[0,3,gl.SHORT,0],[1,4,gl.UNSIGNED_BYTE,6],[2,3,gl.BYTE,10],[3,3,gl.UNSIGNED_BYTE,13]].forEach(([l,n,t,f])=>{gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,n,t,true,16,f)});q+=nv*16;
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(bin,q,ni*2),gl.STATIC_DRAW);q+=ni*2+(ni%2)*2;PT.push([a,ni])}
- const VE=gl.createVertexArray();let C=COLORS.putih,TX={};
- const tex=n=>{if(TX[n])return TX[n];const t=TX[n]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,face(n,C));gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+ const VE=gl.createVertexArray(),TX={},pets=new Set();
+ const tex=(n,c,C,z)=>{const K=n+c+z;if(TX[K])return TX[K];const t=TX[K]=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL,true);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,face(n,C,z));gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t};
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();if(EN&&EN.cv===cv)EN=ENP=null;[...pets].forEach(f=>f('hilang'))});
+ return{cv,gl,PR,PS,PT,VE,tex,pets,fit(w,h){if(cv.width<w)cv.width=w;if(cv.height<h)cv.height=h},
+  drop(f){pets.delete(f);if(pets.size)return;if(EN&&EN.cv===cv)EN=ENP=null;const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()}}}
+async function make(box,o={}){HPO_PET.css();const e0=await(ENP=ENP||engine().then(e=>EN=e,e=>{ENP=null;throw e})),{gl,PR,PS,PT,VE}=e0;
+ const el=document.createElement('button');el.type='button';el.className='pet pet3';el.setAttribute('aria-label',o.label||'Rubah');const cv=document.createElement('canvas');cv.style.cssText='position:absolute;left:0;width:100%;height:135%;top:-35%;pointer-events:none';el.appendChild(cv);const X2=cv.getContext('2d');let C=COLORS.putih,CN='putih';
  const SZ=o.size||112,rg=o.range||(()=>({w:Math.max(0,box.clientWidth-SZ),y:()=>0,s:()=>1}));el.style.cssText=`position:absolute;left:0;top:0;width:${SZ}px;height:${SZ}px;will-change:transform;transform-origin:50% 87%;pointer-events:none`;/* yang bisa diketuk hanya badannya, supaya bar nama di belakangnya tetap bisa diketuk */const hit=document.createElement('span');hit.style.cssText='position:absolute;left:14%;right:14%;top:30%;bottom:4%;pointer-events:auto';el.appendChild(hit);
- const dpr=Math.min(o.dpr||3,Math.max(2,devicePixelRatio||1));cv.width=Math.round(SZ*dpr);cv.height=Math.round(SZ*dpr*1.35);/* ruang di atas untuk lompat */box.appendChild(el);
+ const dpr=Math.min(o.dpr||2.5,Math.max(2,devicePixelRatio||1)),FS_=SZ*dpr>300?512:256;cv.width=Math.round(SZ*dpr);cv.height=Math.round(SZ*dpr*1.35);/* ruang di atas untuk lompat */box.appendChild(el);e0.fit(cv.width,cv.height);
  /* ---------- keadaan ---------- */
  let tilt=CAMS[o.cam||cam0()],mood='',dead=false,off=false,raf=0,fc='',fU=0,x=o.x==null?.06:o.x,tx=null,run=1,act='sit',aU=0,ph=0,last=0,lastT=performance.now(),spin=0,taps=0,tapT=0,seen=performance.now(),blink=0;
  /* pose sekarang (S) mengejar tujuan (G) */
@@ -107,6 +114,15 @@ async function make(box,o={}){const bin=await model();HPO_PET.css();
  let lookU=0,eye=false;
  /* ---------- gambar ---------- */
  const E=[0,0,1],legs=[[-.66,1.75,.1],[.66,1.75,.1],[-.72,1.45,-2.05],[.72,1.45,-2.05]];
+ /* tempat di layar: rg() memberi lantai {l,w,y,s,k}. k berganti (kartu <-> bar nama) = lompat pindah; l/w berubah (kartu berkurang) = tetap di tempat selama masih ada lantai */
+ let DX=null,DY=0,DS=1,DA=0,PK,PL,PW,J=null,pt=0;
+ function place(t){const r=rg(),l=r.l||0,dt=Math.min(.1,(t-pt)/1000);pt=t;
+  if(DX===null){DX=l+x*r.w;DY=r.y(x);DS=r.s(x);PK=r.k;PL=l;PW=r.w}
+  const mv=r.k!==PK;if(mv||l!==PL||r.w!==PW){const u=cl((DX-l)/Math.max(1,r.w)),d=l+u*r.w-DX;PK=r.k;PL=l;PW=r.w;if(mv||Math.abs(d)>12){const D=mv?760:420;x=mv&&r.w>60?cl(u,.08,.92):u;tx=null;if(act==='walk'||act==='sleep')stay('stand',D+900);hop(mv?.9:.5,D);J={t,D,x:DX,y:DY,s:DS};const q=l+x*r.w-DX;if(Math.abs(q)>8){G.yaw=Math.sign(q)*1.1;eye=false;lookU=t+D}}else x=u}
+  const X=l+x*r.w,Y=r.y(x),Z=r.s(x);
+  if(J){const u=cl(((t-J.t)/J.D-.18)/.62),e=u*u*(3-2*u);DX=mix(J.x,X,e);DY=mix(J.y,Y,Math.sin(e*Math.PI/2));DS=mix(J.s,Z,e);DA*=.8;if(t-J.t>J.D)J=null}
+  else{const k=1-Math.exp(-dt*16);DX+=(X-DX)*(act==='walk'?1:k);DY+=(Y-DY)*k;DS+=(Z-DS)*k;const h=9/Math.max(30,r.w),a=r.w>30?Math.atan2(r.y(cl(x+h))-r.y(cl(x-h)),(cl(x+h)-cl(x-h))*r.w):0;DA+=(cl(a,-.17,.17)-DA)*k}
+  el.style.transform=`translate(${DX.toFixed(1)}px,${DY.toFixed(1)}px) rotate(${DA.toFixed(3)}rad) scale(${DS.toFixed(3)})`}
  function draw(t){const s=t/1000,j=S.walk,br=Math.sin(s*(act==='sleep'?1.5:mood==='koi'?7:2.6)),sh=mood==='koi'?Math.sin(s*52)*.025:0;
   let hy=0,sq=1,sy=0;hops=hops.filter(h=>t<h.t+h.d);const h=hops[0];if(h&&t>=h.t){const u=(t-h.t)/h.d;if(u<.18)sq=1-.2*Math.sin(u/.18*1.57);else if(u<.8){const v=(u-.18)/.62;hy=h.h*4*v*(1-v);sq=1+.1*Math.cos(v*3.14)*(v<.5?1:.4)}else sq=1-.16*Math.sin((u-.8)/.2*3.14);sy=h.sp*6.283*cl((u-.15)/.7)}
   const bob=j*Math.abs(Math.sin(ph))*.14,wide=1/Math.sqrt(sq);
@@ -121,15 +137,16 @@ async function make(box,o={}){const bin=await model();HPO_PET.css();
   const nod=.05*j*Math.sin(ph*2),neck=M(body,at([0,2.8,-.15],RX(-pit*.95+S.hp+nod+.015*br),RY(S.hy-(act==='walk'?S.yaw*.12:0)),RZ(S.hz)),T(0,-.35*li+.1*si,.25*li));
   const ear=(sd,B)=>M(neck,at(B,RZ(-sd*(S.ear*.95+tw(s,sd)*.16)),RX(-.35*S.ear)));
   const wag=Math.sin(s*(fc==='happy'?13:act==='walk'?5:1.7)+ph*.2)*(li?.06:fc==='happy'?.5:.26);
-  gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.viewport(0,0,cv.width,cv.height);gl.disable(gl.CULL_FACE);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   /* kamera: hampir sejajar, dimiringkan dari atas */
   const c=Math.cos(tilt),n=Math.sin(tilt);E[0]=0;E[1]=n;E[2]=c;const e=2/10.6,oy=-.74*Math.min(1,(c-.2)/.6),V=M(T(0,1/1.35-1,0),SC(1,1/1.35,1),[e,0,0,0,0,e,0,0,0,0,-.045,0,0,oy,0,1],RX(tilt));
   gl.useProgram(PS.p);gl.bindVertexArray(VE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);gl.uniformMatrix4fv(PS.u('V'),false,V);const lf=1-cl(hy/5)*.5;gl.uniform4f(PS.u('S'),0,0,1.75*lf,2.9*lf);gl.uniform3f(PS.u('D'),S.yaw+sy,.75*lf,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.useProgram(PR.p);gl.uniformMatrix4fv(PR.u('V'),false,V);gl.uniform3f(PR.u('cF'),...C.f);gl.uniform3f(PR.u('cA'),...C.a);gl.uniform3f(PR.u('cI'),...C.i);gl.uniform3f(PR.u('cR'),...C.r);gl.uniform1f(PR.u('cM'),C.m||0);gl.uniform3f(PR.u('E'),...E);gl.uniform3f(PR.u('bend'),S.tx*-1.15+.1*br-pit*.35,wag,S.puff);
-  gl.uniformMatrix4fv(PR.u('L[0]'),false,L.flat());gl.bindTexture(gl.TEXTURE_2D,tex(fc||rest()));
+  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.useProgram(PR.p);gl.uniformMatrix4fv(PR.u('V'),false,V);gl.uniform3f(PR.u('cF'),...C.f);gl.uniform3f(PR.u('cA'),...C.a);gl.uniform3f(PR.u('cI'),...C.i);gl.uniform3f(PR.u('cW'),...(C.w||C.f));gl.uniform3f(PR.u('cR'),...C.r);gl.uniform1f(PR.u('cM'),C.m||0);gl.uniform3f(PR.u('E'),...E);gl.uniform3f(PR.u('bend'),S.tx*-1.15+.1*br-pit*.35,wag,S.puff);
+  gl.uniformMatrix4fv(PR.u('L[0]'),false,L.flat());gl.bindTexture(gl.TEXTURE_2D,e0.tex(fc||rest(),CN,C,FS_));
   const col=M(body,at([0,2.8,-.15],RX(-pit*.55))),bl=M(col,at([0,2.45,1.4],RX(j*.18*Math.sin(ph*2)-cl(hy/3)*.6)));
   [body,neck,ear(-1,[-1.2,5.2,-.35]),ear(1,[1.2,5.2,-.35]),body,col,bl].forEach((m,i)=>{gl.uniformMatrix4fv(PR.u('B'),false,m);gl.uniform1i(PR.u('part'),i);gl.bindVertexArray(PT[i][0]);gl.drawElements(gl.TRIANGLES,PT[i][1],gl.UNSIGNED_SHORT,0)});
-  const r=rg();el.style.transform=`translate(${(x*r.w).toFixed(1)}px,${(r.y(x)-(S.lie*.07+S.cr*.08)*SZ).toFixed(1)}px) scale(${r.s(x).toFixed(3)})`}
+  X2.globalCompositeOperation='copy';X2.drawImage(e0.cv,0,e0.cv.height-cv.height,cv.width,cv.height,0,0,cv.width,cv.height);
+  place(t)}
  /* telinga berkedut sesekali */
  const tw=(s,d)=>Math.pow(Math.max(0,Math.sin(s*1.13+d*1.7)),40)*Math.sin(s*30);
  /* HP yang terus tersendat (di bawah ±18 gambar/detik selama ±6 detik) kembali ke 2D */
@@ -138,7 +155,7 @@ async function make(box,o={}){const bin=await model();HPO_PET.css();
   if(prev&&!o.force){const g=t-prev;if(g<400)bad=Math.max(0,bad+(g>55?g:-g*1.5));if(bad>6000)return lose('tersendat')}prev=t;
   const fps=act==='sleep'&&!hops.length?12:hops.length||S.walk>.05||fc==='happy'?60:30;if(last&&t-last<1000/fps-4)return;const dt=Math.min(.1,last?(t-last)/1000:.016);last=t;step(performance.now(),dt);draw(performance.now())}
  const lose=w=>{if(dead)return;if(w==='tersendat')try{localStorage.setItem(SLOW,'1')}catch(e){}A.destroy();if(o.fail)o.fail(w)};
- cv.addEventListener('webglcontextlost',e=>{e.preventDefault();lose('hilang')});
+ e0.pets.add(lose);
  const say=v=>{el.querySelectorAll('.pt-say').forEach(e=>e.remove());const e=document.createElement('span');e.className='pt-fx pt-say';e.textContent=v;e.setAttribute('translate','no');el.appendChild(e);e.animate([{transform:'scale(.3)',opacity:0},{transform:'scale(1.12)',opacity:1,offset:.2},{transform:'none',opacity:1,offset:.8},{transform:'translateY(-6px)',opacity:0}],{duration:900,fill:'both'});setTimeout(()=>e.remove(),900)};
  const wake=()=>{seen=performance.now();if(act==='sleep'){stay('sit',2500);return true}};
  const front=(ms,soft)=>{stay(act==='sit'&&soft?'sit':'stand',ms);G.yaw=0;G.hy=G.hz=0;eye=true;lookU=performance.now()+ms};
@@ -146,10 +163,10 @@ async function make(box,o={}){const bin=await model();HPO_PET.css();
   look(){if(mood||hops.length)return;front(2600,1);G.hz=R(-1,1)<0?-.2:.2},yawn(){front(1700);eye=false;setF('yawn',1600);G.hp=-.28},sleep(){stay('sleep',9e9);G.yaw=x<.5?1.1:-1.1;seen=-1e6},walk(){go(x<.5?R(.7,1):R(0,.3),1.2)},
   tap(){const t=performance.now();if(t-tapT<260)return;tapT=t;taps++;const d=mood==='sad';if(o.play)o.play(d?'konSad':'kon',taps);say(d?'くぅん…':taps%5===0?'コンコン♪':'コン！');if(d){S.hp=.05;return}front(1300);setF('happy',900);taps%5===0?hop(2,520,2,1):hop(1,420)}};
  const A={el,mood(m){m=m||'';if(m===mood)return;mood=m;wake();fc='';next(performance.now())},react(r){if(dead||off||!RC[r])return;if(r!=='sleep')wake();RC[r]()},
-  color(c){C=COLORS[c]||COLORS.putih;for(const k in TX)gl.deleteTexture(TX[k]);TX={}},cam(c){tilt=CAMS[c]||CAMS.atas},pause(b){off=!!b},wake,
-  go,at:()=>x,destroy(){if(dead)return;dead=true;cancelAnimationFrame(raf);el.remove();const e=gl.getExtension('WEBGL_lose_context');if(e)e.loseContext()},
+  color(c){CN=COLORS[c]?c:'putih';C=COLORS[CN]},cam(c){tilt=CAMS[c]||CAMS.samping},pause(b){off=!!b},wake,
+  go,at:()=>x,destroy(){if(dead)return;dead=true;cancelAnimationFrame(raf);el.remove();cv.width=cv.height=0;e0.drop(lose)},
   /* untuk pemeriksaan gambar: pose tetap */
   still(p){cancelAnimationFrame(raf);Object.assign(S,p);act=p.act||act;fc=p.face||'';ph=p.ph||0;draw(p.t||1000)}};
  A.color(o.color);stay('sit',R(2500,4500));el.onclick=()=>A.react('tap');raf=requestAnimationFrame(loop);return A}
-window.HPO_PET3={make,why,CAMS,cam:cam0,setCam:c=>{try{localStorage.setItem('hpo-pet-cam',c)}catch(e){}},load:model,reset(){try{localStorage.removeItem(SLOW)}catch(e){}}};
+window.HPO_PET3={make,why,CAMS,cam:cam0,setCam:c=>{try{localStorage.setItem('hpo-pet-kamera',c)}catch(e){}},load:model,lose(){if(EN)EN.gl.getExtension('WEBGL_lose_context').loseContext()},reset(){try{localStorage.removeItem(SLOW)}catch(e){}}};
 })();
