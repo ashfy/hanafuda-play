@@ -3,7 +3,7 @@
    Pemakai: game.html (petSync, petEv) dan index.html (#petmeja, halaman uji Developer). Tempat memilih: Koleksi (renderPets). */
 (function(){
 if(window.HPO_PET)return;
-const COLORS={putih:{n:'🦊 Rubah putih'},oranye:{n:'🦊 Rubah oranye'},tanuki:{n:'🍃 Tanuki'},kucing:{n:'🐱 Kucing'},parrot:{n:'🦜 Parrot'}};
+const COLORS={putih:{n:'🦊 Yuki (rubah putih)'},oranye:{n:'🦊 Mikan (rubah oranye)'},tanuki:{n:'🍃 Donguri (tanuki)'},kucing:{n:'🐱 Mochi (kucing)'},parrot:{n:'🦜 Hisui (parrot)'}};
 const CSS=`.pet{position:relative;width:100%;height:100%;padding:0;border:0;background:none;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .pet:focus-visible{outline:2px solid #ffd66b;outline-offset:2px;border-radius:12px}
 .pt-fx{position:absolute;pointer-events:none;z-index:1}.pt-say{left:62%;top:8%;padding:3px 7px;border-radius:9px 9px 9px 2px;background:#fffaf0;color:#1c1012;border:2px solid #1c1012;font:800 13px/1.1 "Shippori Mincho B1",serif;white-space:nowrap}`;
