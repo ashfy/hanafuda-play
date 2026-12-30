@@ -374,7 +374,7 @@ body.kb .chatb,body.kb .chath{bottom:calc(var(--kbh,110px) + 10px)}body.kb .chat
 #hand{pointer-events:none}#hand>*{pointer-events:auto}
 .chatd .chatb,.chatd .chath,body.kb .chatd .chatb,body.kb .chatd .chath{position:absolute;z-index:auto;top:3px;bottom:auto;width:34px;height:34px}
 .chatd .chatb{right:calc(14px + env(safe-area-inset-right))}.chatd .chath{right:calc(54px + env(safe-area-inset-right))}
-.petd{position:absolute;left:0;top:-5px;width:76px;height:76px}.petd[hidden]{display:none}
+.petd{position:absolute;left:0;right:0;top:-5px;height:76px;pointer-events:none}.petd.d2{right:auto;width:76px}.petd .pet:not(.pet3){pointer-events:auto}.petd[hidden]{display:none}
 .chatd .chatb svg{width:18px;height:18px}.chatd .chath svg{width:17px;height:17px}
 /* the panel opens under the buttons (placed by chPanelPos); while typing it rides just above the keyboard */
 .chatp.below,body.kb .chatp.below{bottom:auto}
@@ -703,16 +703,22 @@ const y3dLoad=()=>window.HPO_Y3D?Promise.resolve():Y3L=Y3L||new Promise(r=>{cons
 /* pet di meja (pet.js): rubah kitsune di celah kiri bawah bar namamu, digambar di belakang kartu tangan, jadi tidak pernah menutupi kartu.
    KHUSUS DEVELOPER dulu (Zaenal 30 Des). Rilis = petAdm kembalikan true, juga petRow di sound.js. Saklar: Pengaturan (pet). Hanya terlihat di layar sendiri.
    Suasana mengikuti keadaan meja (petSync, dari render), reaksi sesaat lewat petEv. pet.js hanya diunduh kalau dipakai. */
-let PET=null,PTL=null,Y3NOW=false;
+let PET=null,PTL=null,PETW=false,Y3NOW=false;
 const petKey=g=>(g.match||1)+':'+g.round;
 const petAdm=()=>{try{return!!(window.HPO_THEME&&HPO_THEME.isAdmin())}catch(e){return false}};
 const petOn=()=>!!G&&!G.tut&&!$('#game').hidden&&petAdm()&&SETS.get().pet!==false;
 const petLoad=()=>window.HPO_PET?Promise.resolve():PTL=PTL||new Promise(r=>{const s=document.createElement('script');s.src='pet.js';s.onload=r;s.onerror=()=>{PTL=null;s.remove()};document.head.appendChild(s)});
 function petSync(){const b=$('#petD');if(!petOn()){b.hidden=true;if(PET)PET.pause(true);return}
  if(!window.HPO_PET){petLoad().then(petSync);return}
- if(!PET)PET=HPO_PET.make(b,{color:HPO_PET.get(),label:chL('Rubah peliharaanmu','Your pet fox'),play:(n,a)=>SND.playArg(n,a)});
+ b.hidden=false;if(!PET){petMake(b);return}
  const g=G,c=HPO_PET.get();if(PET.c!==c)PET.color(PET.c=c);b.hidden=false;PET.pause(Y3NOW);/* berhenti selama adegan 3D, supaya tidak ikut membebani HP */
- PET.mood(g.petSad&&g.petSad===petKey(g)?'sad':!g.ended&&g.koi&&g.koi[0]+g.koi[1]>0?'koi':'')}
+ PET.mood(g.petSad&&g.petSad===petKey(g)?'sad':!g.ended&&g.koi&&g.koi[0]+g.koi[1]>0?'koi':'');
+ const my=g.turn===0&&!busy&&!g.ended;if(my&&!g.petMy)PET.react('look');g.petMy=my;/* giliranmu: menatapmu */
+ const k=HPO_PET.style()+(window.HPO_PET3?HPO_PET3.cam():'');if(PET.k&&PET.k!==k){PET.destroy();PET=null;petSync();return}PET.k=k}
+/* 3D berjalan di tepi atas kartu tangan (kakinya di garis kartu, digambar di belakang kartu), mengikuti lengkungnya: di tengah naik & sedikit mengecil. Tidak masuk ke tempat tombol chat */
+const PSZ=102,petRange=()=>{const b=$('#petD'),e=u=>Math.pow(2*u-1,2);return{w:Math.max(0,b.clientWidth-PSZ-($('#chatB').hidden?0:84)),y:u=>47+16*e(u)-PSZ*.87,s:u=>.8+.16*e(u)}};
+async function petMake(b){if(PETW)return;PETW=true;const o={color:HPO_PET.get(),size:PSZ,range:petRange,label:chL('Rubah peliharaanmu','Your pet fox'),play:(n,a)=>SND.playArg(n,a),fail:()=>{PET=null;petSync()}};
+ try{const p=await HPO_PET.open3(b,o);b.classList.toggle('d2',!p);PET=p||HPO_PET.make(b,o)}finally{PETW=false}petSync()}
 function petEv(r){if(PET&&petOn())PET.react(r)}
 /* akhir ronde: w = pemenang (0 kamu, 1 lawan, null seri). Lemas sampai kartu ronde berikutnya dibagikan */
 function petEnd(g,w){if(g!==G)return;if(w===1)g.petSad=petKey(g);petSync();if(w===0)petEv('win')}

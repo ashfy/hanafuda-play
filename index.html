@@ -1176,7 +1176,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v278';/* naikkan bersama V di sw.js */
+ const VER='v279';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1986,20 +1986,26 @@ function renderDvY3d(){const b=$('#dvY3d'),say=t=>{b.innerHTML=`<p class="small"
   const y=Y3S[+k];await TH.ready().catch(()=>{});const r=await Y.demo((()=>{const F=c=>TH.face(c),h=y[2],t=y[3],u=new Set([...y[1],h,t]),z=[13,25,46,17,6,38,30,3,34,43,11,18].filter(c=>!u.has(c)&&(c>>2)!==(h>>2));return{lose:Y3K,name:[y[4],(Y3K?'Lawan · ':'')+y[0]],cards:y[1].map(F),hero:F(h),target:F(t),field:z.slice(0,5).map(F),hand:z.slice(5,8).map(F),fast:true,v2:Y3K||Y3V,force:true}})());if(!here())return;
   const p=$('#y3st');if(p)p.textContent=r?(Y.last.ms?`Kelancaran di HP ini: sekitar ${Math.round(1000/Y.last.ms)} gambar per detik.`:'Dilewati.'):(W||'Adegan gagal tampil di HP ini.')}}
 /* Developer → Pet rubah (#petmeja): semua reaksi pet.js. Di duel: game.html petSync/petEv */
-let PETD=null;
+let PETD=null,PETN=0;
 function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small">${t}</p>`},here=()=>location.hash==='#petmeja';if(PETD){PETD.destroy();PETD=null}if(!TH||!window.HPO_ON||!HPO_ON.user())return say('Masuk dengan Google dulu.');
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvPet();else say('Halaman ini khusus developer.')});return}
  if(!window.HPO_PET){say('Memuat…');const s=document.createElement('script');s.src='pet.js';s.onload=()=>here()&&renderDvPet();s.onerror=()=>{s.remove();say('Gagal memuat. Buka lagi halaman ini.')};document.head.appendChild(s);return}
- const P=HPO_PET,on=HPO_SET.get().pet!==false,W=P.get();
- b.innerHTML=`<p class="small">Khusus akunmu. Duduk di kiri bawah bar namamu saat duel, di belakang kartu tangan. Ketuk rubahnya!</p>
- <div style="position:sticky;top:${Math.max(0,...[...document.querySelectorAll('nav')].map(h=>h.offsetHeight))}px;z-index:2;background:#8f1d21;border-radius:16px;padding:40px 0 14px;display:grid;place-items:center"><div id="petBox" style="width:140px;height:140px"></div></div>
- <h3 class="sub">Suasana (bertahan)</h3><div class="seg" id="petM">${[['','😌 Tenang'],['koi','😰 Koi-Koi: tegang'],['sad','😢 Kalah: lemas']].map((x,i)=>`<button data-pm="${x[0]}" class="${i?'':'on'}">${x[1]}</button>`).join('')}</div>
- <h3 class="sub">Reaksi (sesaat)</h3><div class="seg">${[['yaku','Yaku jadi'],['win','Menang ronde'],['oops','Yaku lawan'],['yawn','Menguap']].map(x=>`<button data-pr="${x[0]}">${x[1]}</button>`).join('')}</div>
- <h3 class="sub">Warna</h3><div class="seg">${Object.entries(P.COLORS).map(([k,c])=>`<button data-pc="${k}" class="${k===W?'on':''}">${c.n}</button>`).join('')}</div>
- <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
- PETD=P.make($('#petBox'),{color:W,play:(n,a)=>HPO_SND.playArg(n,a)});
- b.onclick=e=>{const t=e.target.closest('[data-pm],[data-pr],[data-pc]');if(!t||!PETD)return;const d=t.dataset,on=()=>t.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));
-  if(d.pr)PETD.react(d.pr);else if(d.pc){P.set(d.pc);PETD.color(d.pc);on()}else{PETD.mood(d.pm);on()}}}
+ const P=HPO_PET,on=HPO_SET.get().pet!==false,W=P.get(),d3=P.style()==='3d',cam=(()=>{try{return localStorage.getItem('hpo-pet-cam')||'atas'}catch(e){return'atas'}})(),seg=(k,a,v)=>a.map(x=>`<button data-${k}="${x[0]}" class="${x[0]===v?'on':''}">${x[1]}</button>`).join('');
+ b.innerHTML=`<p class="small">Khusus akunmu. Saat duel rubahnya jalan-jalan di celah bawah bar namamu, di belakang kartu tangan. Ketuk rubahnya!</p>
+ <div style="position:sticky;top:${Math.max(0,...[...document.querySelectorAll('nav')].map(h=>h.offsetHeight))}px;z-index:2;background:#8f1d21;border-radius:16px;padding:46px 10px 12px;overflow:hidden"><div id="petBox" style="position:relative;height:170px;${d3?'':'width:170px;margin:0 auto'}"></div></div>
+ <p class="small" id="petSt"></p>
+ <h3 class="sub">Sudut kamera</h3><div class="seg">${seg('pv',[['depan','Depan'],['atas','Agak dari atas'],['pas','Tepat dari atas']],cam)}</div>
+ <h3 class="sub">Suasana (bertahan)</h3><div class="seg">${seg('pm',[['','😌 Tenang'],['koi','😰 Koi-Koi: tegang'],['sad','😢 Kalah: lemas']],'')}</div>
+ <h3 class="sub">Gerakan (sesaat)</h3><div class="seg">${seg('pr',[['look','👀 Menatapmu'],['walk','Jalan'],['sleep','Tidur'],['yawn','Menguap'],['yaku','Yaku jadi'],['win','Menang ronde'],['oops','Yaku lawan']])}</div>
+ <h3 class="sub">Warna</h3><div class="seg">${seg('pc',Object.entries(P.COLORS).map(([k,c])=>[k,c.n]),W)}</div>
+ <h3 class="sub">Versi</h3><div class="seg">${seg('pg',[['3d','3D'],['2d','2D']],P.style())}</div>
+ <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">Sudut, warna, dan versi di atas langsung dipakai di duelmu. ${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
+ const n=++PETN,o={color:W,cam,size:180,force:1,play:(n,a)=>HPO_SND.playArg(n,a),range:()=>({w:Math.max(0,($('#petBox')||{}).clientWidth-180),y:()=>-8,s:()=>1}),fail:()=>{PETD=null;if(here())renderDvPet()}},st=t=>{const e=$('#petSt');if(e)e.textContent=t};
+ st(d3?'Memuat 3D…':'');P.open3($('#petBox'),o).then(p=>{if(n!==PETN||!here()||!$('#petBox')){if(p)p.destroy();return}PETD=p||P.make($('#petBox'),o);
+  const w=d3?p?HPO_PET3.why():'x':'';st({gerak:'HP ini memakai "kurangi gerakan", jadi di duel dipakai versi 2D.',webgl:'Browser ini tidak mendukung 3D.',lemah:'HP ini dianggap lemah, jadi di duel dipakai versi 2D.',tersendat:'3D pernah tersendat di HP ini, jadi di duel dipakai versi 2D. Pilih 3D lagi di bawah untuk mencoba ulang.',x:'3D gagal dimuat, jadi ini versi 2D.'}[w]||'')});
+ b.onclick=e=>{const t=e.target.closest('[data-pm],[data-pr],[data-pc],[data-pv],[data-pg]');if(!t)return;const d=t.dataset,on=()=>t.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));
+  if(d.pg){P.setStyle(d.pg);P.retry();return renderDvPet()}if(!PETD)return;
+  if(d.pr)PETD.react(d.pr);else if(d.pc){P.set(d.pc);PETD.color(d.pc);on()}else if(d.pv){try{localStorage.setItem('hpo-pet-cam',d.pv)}catch(e){}if(PETD.cam)PETD.cam(d.pv);on()}else{PETD.mood(d.pm);on()}}}
 /* Developer → Tema kartu (#temakartu): the hidden themes */
 function renderDvThemes(){const p=$('#dvThMsg'),say=t=>{p.textContent=t;p.hidden=!t};if(!TH||!window.HPO_ON||!HPO_ON.user()){say('Masuk dengan Google dulu.');return}
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#temakartu')return;if(TH.isAdmin())renderDvThemes();else say('Halaman ini khusus developer.')});return}

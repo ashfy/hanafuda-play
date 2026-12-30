@@ -31,6 +31,7 @@ ${S('pt-ms pt-mo',`<path d="M86 115C91 108 103 108 108 115" fill="none" stroke="
 ${S('pt-sw',`<path d="M170 34C160 48 160 58 170 60C180 58 180 48 170 34Z" fill="#7cc8f2" ${K}/>`)}
 </div></div>`.replace('<g id="e">','<g>');
 const CSS=`.pet{position:relative;width:100%;height:100%;padding:0;border:0;background:none;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.pet3 .pt-say{top:8%}
 .pet:focus-visible{outline:2px solid #ffd66b;outline-offset:2px;border-radius:12px}
 .pet svg,.pet .pt-all,.pet .pt-bd,.pet .pt-hd{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .pet .pt-sh{position:absolute;left:20%;right:16%;bottom:2%;height:9%;border-radius:50%;background:#0006}
@@ -77,6 +78,7 @@ function make(box,o={}){css(document);const el=document.createElement('button');
   tap(){const x=performance.now();if(x-lastTap<260)return;lastTap=x;n++;if(o.play)o.play(m==='sad'?'konSad':'kon',n);say(m==='sad'?'くぅん…':n%5===0?'コンコン♪':'コン！');if(m==='sad'){an(hd,[{transform:'translateY(13%) rotate(-7deg)'},{transform:'translateY(6%) rotate(5deg)',offset:.4},{transform:'translateY(13%) rotate(-7deg)'}],800);return}
    hold('happy',850);hop(n%5===0?24:13,n%5===0?520:420,n%5===0?2:1);if(n%5===0)stars(5)},
   yawn(){hold('yawn',1700);an(hd,[{transform:'none'},{transform:'translateY(-3%) rotate(-9deg)',offset:.3},{transform:'translateY(-3%) rotate(-9deg)',offset:.75},{transform:'none'}],1800,{easing:'ease-in-out'})},
+  sleep(){R.yawn()},walk(){R.look()},
   look(){const s=Math.random()<.5?-1:1;an(hd,[{transform:'none'},{transform:`translateX(${s*2}%) rotate(${s*9}deg)`,offset:.2},{transform:`translateX(${s*2}%) rotate(${s*9}deg)`,offset:.8},{transform:'none'}],1500,{easing:'ease-in-out'})}};
  let y=0;const tick=()=>{if(dead)return;idle=setTimeout(tick,2200+Math.random()*2600);if(off||RM.matches||document.hidden||el.dataset.f||!el.offsetWidth)return;
   y++;if(y>=6&&Math.random()<.4){y=0;R.yawn()}else if(Math.random()<.22)R.look();else hold('blink',130)};
@@ -84,5 +86,10 @@ function make(box,o={}){css(document);const el=document.createElement('button');
   color(c){const C=COLORS[c]||COLORS.putih;for(const k of 'fsmae')el.style.setProperty('--'+k,C[k])},
   pause(b){if(off===!!b)return;off=!!b;el.classList.toggle('off',off)},destroy(){dead=true;clearTimeout(t);clearTimeout(idle);el.remove()}};
  A.color(o.color);el.dataset.m='';face('');el.onclick=()=>A.react('tap');idle=setTimeout(tick,1800);return A}
-window.HPO_PET={make,COLORS,get:()=>{try{const c=localStorage.getItem('hpo-pet-warna');return COLORS[c]?c:'putih'}catch(e){return'putih'}},set:c=>{try{localStorage.setItem('hpo-pet-warna',c)}catch(e){}}};
+/* 3D kalau HP sanggup (pet3d.js), kalau tidak atau gagal versi 2D. o3 = pilihan khusus 3D. Selalu berhasil; fail3 dipanggil kalau 3D menyerah di tengah jalan */
+let L3=null;const load3=()=>window.HPO_PET3?Promise.resolve():L3=L3||new Promise((r,x)=>{const s=document.createElement('script');s.src='pet3d.js';s.onload=r;s.onerror=()=>{L3=null;s.remove();x(Error('pet3d.js'))};document.head.appendChild(s)});
+const style=()=>{try{return localStorage.getItem('hpo-pet-gaya')==='2d'?'2d':'3d'}catch(e){return'3d'}};
+let bad3=false;
+async function open3(box,o){if(style()==='2d'||bad3)return null;try{await load3();if(HPO_PET3.why()&&!o.force)return null;return await HPO_PET3.make(box,Object.assign({},o,{fail:w=>{bad3=true;if(o.fail)o.fail(w)}}))}catch(e){console.warn(e);bad3=true;return null}}
+window.HPO_PET={make,css:()=>css(document),open3,style,retry(){bad3=false;if(window.HPO_PET3)HPO_PET3.reset()},setStyle:v=>{try{v==='2d'?localStorage.setItem('hpo-pet-gaya','2d'):localStorage.removeItem('hpo-pet-gaya')}catch(e){}},COLORS,get:()=>{try{const c=localStorage.getItem('hpo-pet-warna');return COLORS[c]?c:'putih'}catch(e){return'putih'}},set:c=>{try{localStorage.setItem('hpo-pet-warna',c)}catch(e){}}};
 })();
