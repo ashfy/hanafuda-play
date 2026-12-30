@@ -1,4 +1,4 @@
-/* Hanafuda Play — foto profil: pop-up "Ubah foto profil" (#profil) dan halaman tinjauan Developer (#foto).
+/* Hanafuda Play — foto profil: pop-up "Ubah foto profil" (#pengaturan, atau ketuk foto di #profil) dan halaman tinjauan Developer (#foto).
    Pilihan: foto Google (bawaan), tanpa foto (huruf awal), gambar dari game (bunga, sensei yang sudah dikalahkan, skin milik),
    atau upload sendiri. Upload dipotong persegi di browser jadi JPEG 256 px (EXIF/lokasi ikut hilang) sebelum dikirim ke
    storage bucket "avatars". Aturan & pemeriksaan ada di server: supabase/migrations/20261222d_foto_profil.sql. */

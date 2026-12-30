@@ -68,7 +68,7 @@ const P=[
 ['Lawan pemain lain dan naik peringkat.','Play other people and climb the ranks.'],['競 Kompetitif','競 Competitive'],['Lawan pemain lain dan naik peringkat · perlu login Google','Play other people and climb the ranks · Google sign-in required'],['Lawan pemain lain, naik tier dan peringkat.','Play other people, climb tiers and ranks.'],
 ['48 kartu dan yaku yang sudah kamu buat.','All 48 cards and the yaku you have made.'],
 ['Menang, kalah, bintang, dan yaku favorit.','Wins, losses, stars and favourite yaku.'],
-['Nama pemain dan hapus data.','Player name and data reset.'],
+['Profil, suara, duel, dan akun.','Profile, sound, duels, and account.'],['Akun & aplikasi','Account & app'],
 ['Bantu biaya domain dan pengembangan mode online.','Help pay for the domain and online modes.'],
 ['Online lawan teman','Online with friends'],
 ['Tantangan harian','Daily challenge'],
@@ -455,7 +455,7 @@ const P=[
 ['Koin','Coins'],['poin','pts'],['Total','Total'],['Menu','Menu']
 ];
 /* one-word labels: only when they are the whole text, so they never touch longer sentences */
-const X=new Map([["Baru","New"],["Terlaris","Best seller"],["Terbatas","Limited"],["Pilihan","Featured"],["Paket","Pack"],["Dari","Was"],["Tema","Theme"],["Gelar","Title"],["Skor","Score"],["Simpan","Save"],["Jam","Clock"],["Opsi","Options"],["Pesan","Message"],["Kembali","Back"],["← Kembali","← Back"],["Modal:","Starting coins:"],["Halo 👋","Hi 👋"]]);
+const X=new Map([["Suara","Sound"],["Saat duel","During duels"],["Baru","New"],["Terlaris","Best seller"],["Terbatas","Limited"],["Pilihan","Featured"],["Paket","Pack"],["Dari","Was"],["Tema","Theme"],["Gelar","Title"],["Skor","Score"],["Simpan","Save"],["Jam","Clock"],["Opsi","Options"],["Pesan","Message"],["Kembali","Back"],["← Kembali","← Back"],["Modal:","Starting coins:"],["Halo 👋","Hi 👋"]]);
 const ESC=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
 const RX=P.slice().sort((a,b)=>b[0].length-a[0].length).map(([a,b])=>{const l=/^[A-Za-zÀ-ÿ]/.test(a),r=/[A-Za-zÀ-ÿ]$/.test(a);
  return[new RegExp((l?'(^|[^A-Za-zÀ-ÿ])':'()')+ESC(a)+(r?'(?![A-Za-zÀ-ÿ])':''),'g'),b]});

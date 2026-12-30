@@ -120,6 +120,16 @@ body.inchat{overflow:hidden}
 .pcode .mini{flex:none;min-height:36px;padding:0 12px;font-size:14px}
 .pbar{height:10px;border-radius:99px;background:light-dark(#1c141018,#ffffff1a);overflow:hidden;margin:6px 0 8px}.pbar i{display:block;height:100%;width:0;background:var(--seal);border-radius:99px}
 .kgrid{grid-template-columns:repeat(auto-fill,minmax(56px,1fr));gap:6px}.kgrid figure{cursor:pointer}.kgrid img{margin:0;border-radius:4px;box-shadow:0 1px 4px #0003}.kgrid figcaption{display:none}
+/* Pengaturan: satu kartu per kelompok (.sp-g = kelompok dari panel sound.js) */
+.setg,#setPanel .sp-g{background:light-dark(#fff,#2a201b);border-radius:18px;padding:16px 18px;margin:0 0 14px;box-shadow:0 6px 24px #0000000f}
+#setPanel .sp{gap:0}
+.setg>h3,.setg>summary,#setPanel .sp-h{font:700 20px/1.3 "Shippori Mincho B1",serif;margin:0 0 8px;opacity:1}
+.setg>summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;min-height:32px;margin:0}.setg>summary::-webkit-details-marker{display:none}.setg>summary::after{content:"＋";font-size:18px;opacity:.7}.setg[open]>summary::after{content:"−"}
+.setg .btn{min-height:48px;padding:0 20px;border-radius:12px;font-weight:700;border:2px solid currentColor;background:transparent;color:inherit}
+.setg .acct{margin:0;padding:0 0 14px;border:0;border-radius:0;background:none}
+.setrow{border-top:1px solid light-dark(#1c141014,#ffffff1a);padding-top:12px}.setrow .small{margin:0 0 10px}
+.setg .psetbtn{margin:0;padding:12px 0;border:0;border-radius:0;background:none;border-top:1px solid light-dark(#1c141014,#ffffff1a)}.setg .pedit{margin:14px 0 -12px}
+.acct .avq{position:relative;flex:none;padding:0;border:0;background:none;color:inherit;cursor:pointer}.acct .avq::after{content:"✎";position:absolute;right:-4px;bottom:-4px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;background:var(--seal);color:#fff;font-size:12px}.acct .avq:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:50%}
 .kfold{border-top:1px solid light-dark(#1c141018,#ffffff20);margin-top:18px}.kfold summary{font:700 20px/1.3 "Shippori Mincho B1",serif;cursor:pointer;padding:14px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}
 .kfold summary::-webkit-details-marker{display:none}.kfold summary::after{content:"＋";font-size:18px;opacity:.7}.kfold[open] summary::after{content:"−"}
 .pst{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pst div{background:light-dark(#fff,#ffffff10);border-radius:12px;padding:10px 12px}.pst b{display:block;font:800 19px/1.2 "Shippori Mincho B1",serif;color:light-dark(var(--seal),var(--gold))}.pst span{font-size:13px;opacity:.8}
@@ -809,9 +819,8 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
   <section class="band"><div class="wrap">
     <a class="back" href="#menu">← Menu</a>
     <h2 id="pname">Profil</h2>
-    <div class="acct" data-acct></div>
+    <div class="acct" data-acct="me"></div>
     <div class="pcode" id="pcode" hidden></div>
-    <div class="pedit" id="pedit" hidden></div>
     <div class="menu ptiles" id="ptiles"></div>
     <h3 class="sub">Statistik</h3>
     <div class="pst" id="pstats"></div>
@@ -1089,19 +1098,24 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#profil">← Profil</a>
     <h2>Pengaturan</h2>
-    <div class="acct" data-acct></div>
-    <div class="panel">
+    <!-- satu-satunya tempat pengaturan: Profil, lalu Suara & Saat duel (panel di sound.js), Pet, Akun, Hapus data -->
+    <section class="setg">
+      <h3>Profil</h3>
       <label class="field"><b>Nama pemain</b><input id="sname" maxlength="20" placeholder="Tulis namamu" autocomplete="nickname"></label>
-      <h3 class="sub">Suara & tampilan</h3>
-      <div id="setPanel"></div>
-      <h3 class="sub">Aplikasi</h3>
-      <p class="small" id="updInfo">Kalau game dibuka dari Home Screen, pakai tombol ini untuk memuat versi terbaru.</p>
-      <button class="btn" id="updBtn" type="button">Muat ulang aplikasi</button>
-      <h3 class="sub">Hapus data</h3>
+      <div class="pedit" id="pedit" hidden></div>
+    </section>
+    <div id="setPanel"></div>
+    <div id="setPet"></div>
+    <section class="setg">
+      <h3>Akun & aplikasi</h3>
+      <div class="acct" data-acct></div>
+      <div class="setrow"><p class="small" id="updInfo">Kalau game dibuka dari Home Screen, pakai tombol ini untuk memuat versi terbaru.</p>
+      <button class="btn" id="updBtn" type="button">Muat ulang aplikasi</button></div>
+    </section>
+    <details class="setg"><summary>Hapus data</summary>
       <p class="small">Tekan sekali, lalu tekan lagi untuk memastikan.</p>
       <div class="resets" id="resets"></div>
-      
-    </div>
+    </details>
   </div></section>
 </div>
 </main>
@@ -1176,7 +1190,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v283';/* naikkan bersama V di sw.js */
+ const VER='v284';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1233,7 +1247,7 @@ const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(asyn
 const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Seasonal Arena<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko']];
-const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Nama pemain dan hapus data.']];
+const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Profil, suara, duel, dan akun.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':h==='developer'?'<em class="bdg" data-dbdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
 async function checkResume(){const box=$('#resume');let has=false;try{has=!!(sessionStorage.getItem('hpo-tab')==='1'?sessionStorage:localStorage).getItem('hpo-auth')}catch(e){}
@@ -2101,15 +2115,17 @@ function renderAcct(){const O=window.HPO_ON;if(!O)return;const u=O.user(),S=O.sy
  const st=!u?'':S.state==='busy'?'Menyinkronkan…':S.state==='err'?`<span class="err">Gagal sinkron: ${esc(S.err)}</span>`:S.at?`Progres tersimpan di akun · ${tm(S.at)}`:'Progres tersimpan di akun';
  const html=u?`<div class="who">${u.avatar?`<img class="av" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((u.name||u.email||'?')[0].toUpperCase())}</span>`}<div><b>${esc(u.name||'Akun Google')}</b><small>${esc(u.email)}</small><small>${st}</small></div></div><button class="out" data-a="out">Keluar akun</button>`
   :`<div class="who"><span class="av">花</span><div><b>Main sebagai tamu</b><small>Masuk dengan Google agar progres tersimpan dan bisa dilanjutkan di HP atau laptop lain.</small>${S.state==='err'?`<small class="err">${esc(S.err)}</small>`:''}</div></div><button class="glogin" data-a="in">${GSVG}<span>Masuk dengan Google</span></button>`;
+ /* Profil: the photo opens "Ubah foto profil"; e-mail and sign-out live in Pengaturan only */
+ const f1=window.HPO_FR&&HPO_FR.me(),htmlMe=u?`<div class="who">${f1?'<button class="avq" data-a="foto" aria-label="Ubah foto profil">':''}${u.avatar?`<img class="av" src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span class="av">${esc((u.name||u.email||'?')[0].toUpperCase())}</span>`}${f1?'</button>':''}<div><b translate="no">${esc((f1&&f1.name)||u.name||'Akun Google')}</b><small>${st}</small></div></div>`:html;
  const tg=document.getElementById('topG');if(tg){tg.innerHTML=(u?(u.avatar?`<img src="${esc(u.avatar)}" alt="" referrerpolicy="no-referrer">`:`<span class="av0">${esc((u.name||u.email||'?')[0].toUpperCase())}</span>`)+`<span class="tgn">${esc(u.first||u.name||'Profil')}</span>`:`<span class="av0 g">👤</span><span class="tgn">Profil</span>`)+'<em class="bdg" data-bdg hidden></em>';
   tg.setAttribute('aria-label','Profil');tg.onclick=()=>{location.hash='profil'}}
- document.querySelectorAll('[data-acct]').forEach(el=>{el.innerHTML=html;el.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;b.disabled=true;
+ document.querySelectorAll('[data-acct]').forEach(el=>{el.innerHTML=el.dataset.acct==='me'?htmlMe:html;el.onclick=async e=>{const b=e.target.closest('[data-a]');if(!b)return;if(b.dataset.a==='foto'){if(window.HPO_AV)HPO_AV.open();return}b.disabled=true;
   try{if(b.dataset.a==='in'){track('google_login',{});await O.loginGoogle()}else{await O.logout();renderAcct()}}
   catch(err){b.disabled=false;const sm=el.querySelector('.who div');if(sm)sm.insertAdjacentHTML('beforeend',`<small class="err">${esc(err.message||String(err))}</small>`)}}})}
 renderAcct();if(window.HPO_ON)HPO_ON.on(()=>{renderAcct();const v=location.hash.slice(1)||'menu';if(v==='profil')renderProfil();if(v==='menu')renderMenu();if(v==='pengaturan')renderSet();if(!GAME[v]&&frame.src){frame.removeAttribute('src');lastGame='';frameReady=false}});
 /* ---------- settings ---------- */
 const RS=[['Progres story',['kk-prog','kk-story']],['Statistik & yaku',['kk-stats','kk-yaku']],['Status tutorial',['hpo-tut']]];
-function renderSet(){renderAcct();$('#updBtn').onclick=async()=>{const b=$('#updBtn');b.disabled=true;b.textContent='Memeriksa…';await hardReload()};if(window.HPO_SND)HPO_SND.panel($('#setPanel'),{lang:false});const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};inp.onchange=()=>{const v=inp.value.trim();if(v&&window.HPO_FR)HPO_FR.saveName(v)};
+function renderSet(){renderAcct();renderPedit();$('#updBtn').onclick=async()=>{const b=$('#updBtn');b.disabled=true;b.textContent='Memeriksa…';await hardReload()};if(window.HPO_SND)HPO_SND.panel($('#setPanel'),{lang:false});const inp=$('#sname');inp.value=ls.get('hpo-name','');inp.oninput=()=>{const v=inp.value.trim();v?ls.set('hpo-name',v):ls.del('hpo-name')};inp.onchange=()=>{const v=inp.value.trim();if(v&&window.HPO_FR)HPO_FR.saveName(v)};
  $('#resets').innerHTML=RS.map((r,i)=>`<button class="btn" data-r="${i}">Hapus ${r[0].toLowerCase()}</button>`).join('');
  $('#resets').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;const r=RS[+b.dataset.r];
   if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Yakin? Tekan lagi';return}
@@ -2186,7 +2202,7 @@ function frBadge(){const L=FR.list(),me=FR.me();const n=L.reduce((a,f)=>a+(f.sta
  const on=L.filter(f=>f.status==='accepted'&&FR.presence(f.user_id)).length,fo=document.getElementById('frOn');if(fo){fo.hidden=!on;fo.textContent=`🟢 ${on} teman online`}}
 window.HPO_FRB=frBadge;let frMsg='',frErr=false;
 const SHARE=c=>PSHARE(c);const myId=me=>me.pid;
-function renderPcode(){const el=$('#pcode');if(!el)return;const me=FR&&FR.me();renderPedit();if(!me){el.hidden=true;return}profSync();
+function renderPcode(){const el=$('#pcode');if(!el)return;const me=FR&&FR.me();if(!me){el.hidden=true;return}profSync();
  el.innerHTML=`<span>ID</span><b>${esc(pidFmt(myId(me)))}</b><button class="mini" data-pc="share">Bagikan</button><a class="mini" href="#pemain" data-pc="view">Lihat</a>`;el.hidden=false;
  el.onclick=e=>{const b=e.target.closest('[data-pc]');if(!b)return;if(b.dataset.pc==='view'){e.preventDefault();openProfile({pid:myId(me),uid:null});return}const url=SHARE(myId(me)),t=L('Ayo berteman dan main Hanafuda bareng aku!','Add me as a friend and play Hanafuda with me!');if(navigator.share)navigator.share({title:'Hanafuda Play Online',text:t,url}).catch(()=>{});else{navigator.clipboard&&navigator.clipboard.writeText(t+' '+url);b.textContent='Link tersalin ✓'}}}
 function renderTeman(){const root=$('#frRoot');if(!root)return;const u=window.HPO_ON&&HPO_ON.user();
@@ -2263,7 +2279,7 @@ async function renderPemain(){const root=$('#pmRoot');if(!root)return;
  ${fan?`<div class="pmfan">${fan}</div>`:''}
  ${p.bio?`<p class="bio" translate="no">“${esc(p.bio)}”</p>`:''}`:`<p class="lock">🔒 Profil ini hanya untuk teman. Berteman dulu untuk melihat kartu dan statistiknya.</p>`}</div>`;
  const isG=!u;let btn='';
- if(p.rel==='self')btn=`<a class="btn pri" href="#profil">Edit profil</a><button class="btn" data-pm="share">Bagikan profil</button>`;
+ if(p.rel==='self')btn=`<a class="btn pri" href="#pengaturan">Edit profil</a><button class="btn" data-pm="share">Bagikan profil</button>`;
  else if(isG)btn=`<button class="btn pri" data-pm="login">Masuk untuk berteman</button>`;
  else if(p.rel==='friend')btn=`<button class="btn pri" data-pm="duel">⚔ Ajak duel</button><button class="btn" data-pm="chat">Chat</button>`;
  else if(p.rel==='out')btn=`<button class="btn" disabled>Permintaan terkirim</button>`;
@@ -2278,9 +2294,9 @@ async function renderPemain(){const root=$('#pmRoot');if(!root)return;
   if(a==='login'){HPO_ON.loginGoogle('#p='+p.pid).catch(x=>msg.textContent=x.message);return}
   if(a==='chat'){openChat(p.id);return}if(a==='duel'){openChat(p.id,true);return}
   b.disabled=true;try{if(a==='add'){const r=await FR.add(p.pid);track('friend_add',{r,from:'profile'})}if(a==='acc')await FR.respond(p.id,true);renderPemain()}catch(x){b.disabled=false;msg.textContent=x.message||String(x)}}}
-/* after a new profile photo: refresh the profile page (avatar.js calls this) */
+/* after a new profile photo: refresh what shows it (avatar.js calls this) */
 addEventListener('load',()=>{if(window.HPO_AV)HPO_AV.saved=k=>{renderPedit();renderAcct();track('avatar_set',{k})}});
-/* own profile page: Profil ID box and the public profile editor */
+/* Pengaturan › Profil: photo and the public profile editor */
 let PE=null;
 function renderPedit(){const el=$('#pedit');if(!el)return;const me=FR&&FR.me();if(!me){el.hidden=true;return}
  const SP=storyGet(),have=[...new Set(SP.cards)].sort((a,b)=>a-b);
@@ -2404,7 +2420,7 @@ if(FR)FR.on((t,d)=>{if(t==='ready'){/* old #add= links are no longer used */}
  const v=location.hash.slice(1)||'menu';
  if(t==='msg'){const live=onLive(d);if(v==='chat'&&CH.id===d.sender){CH.msgs.push(d);drawMsgs();if(document.visibilityState==='visible')FR.read(d.sender)}
   else if(!live&&d.kind!=='invite_end'&&!document.body.classList.contains('playing')){const f=FR.list().find(x=>x.user_id===d.sender);const nm=f?f.name:'Teman';toast(d.kind==='invite'?`⚔ ${nm} mengajak duel!`:nm,d.kind==='invite'?'Ketuk untuk membuka chat':d.body,()=>openChat(d.sender),d.kind!=='invite')}}
- if(t==='list'||t==='presence'||t==='ready'){frBadge();if(ODLG_FR)ODLG_FR();if(v==='teman')renderTeman();if(v==='chat')chHead();if(v==='profil'&&t==='ready')renderPcode();if(t==='ready')profSync()}
+ if(t==='list'||t==='presence'||t==='ready'){frBadge();if(ODLG_FR)ODLG_FR();if(v==='teman')renderTeman();if(v==='chat')chHead();if(v==='profil'&&t==='ready'){renderPcode();renderAcct()}if(v==='pengaturan'&&t==='ready')renderPedit();if(t==='ready')profSync()}
  if(t==='error'&&v==='teman')renderTeman()});
 
 /* ---------- update check (home-screen apps have no reload button) ---------- */
