@@ -3,7 +3,7 @@
 (function(){
 if(window.HPO_SND)return;
 /* ---------- settings ---------- */
-const DEF={bgmStyle:'random',sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal',vib:true,hint:true,place:true,y3d:true,chatOff:false};
+const DEF={bgmStyle:'random',sfx:.7,bgm:.35,sfxOn:true,bgmOn:true,speed:'normal',vib:true,hint:true,place:true,y3d:true,pet:true,chatOff:false};
 const KEY='hpo-set';let S=load(),subs=[];
 function load(){let o;try{o=Object.assign({},DEF,JSON.parse(localStorage.getItem(KEY))||{})}catch(e){o={...DEF}}if((o.bgmV||0)<3){o.bgmStyle='random';o.bgmV=3}return o}
 addEventListener('storage',e=>{if(e.key===KEY){S=load();apply();subs.forEach(f=>f(S))}});
@@ -101,6 +101,9 @@ const FX={
  dread(t){FX.riser(t,.6,140,1500,.3,44,104,.14)},
  thud(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(96,t);o.frequency.exponentialRampToValueAtTime(30,t+.35);o.connect(g);g.connect(mSfx);env(g,t,.004,.7,.7);o.start(t);o.stop(t+.8);noise(t,{f:1400,sweep:180,q:.6,d:.45,v:.26})},
  doom(t){[[65.4,.3],[69.3,.2],[98,.16],[155.6,.1],[233,.05]].forEach(([f,v],i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i<2?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.97,t+2);o.connect(g);g.connect(mSfx);env(g,t+.02,.006,v,2-i*.25);o.start(t);o.stop(t+2.2)})},
+ /* pet rubah diketuk: "kon!" pendek (n = ketukan ke-, tiap kelima dua kali), dan rengekan saat lemas */
+ kon(t,n=1){const k=n%5===0?2:1,b=1+(n*7%5)*.03;for(let i=0;i<k;i++){const u=t+i*.15;[[1,.32,'triangle'],[2.02,.08,'sine']].forEach(([m,v,y])=>{const o=ctx.createOscillator(),g=ctx.createGain(),f=720*b*m*(i?1.12:1);o.type=y;o.frequency.setValueAtTime(f*.8,u);o.frequency.exponentialRampToValueAtTime(f*1.55,u+.045);o.frequency.exponentialRampToValueAtTime(f*.85,u+.15);o.connect(g);g.connect(mSfx);env(g,u,.008,v,.13);o.start(u);o.stop(u+.2)});noise(u,{f:2200,q:2,d:.03,v:.06})}},
+ konSad(t){const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.setValueAtTime(780,t);o.frequency.linearRampToValueAtTime(860,t+.1);o.frequency.exponentialRampToValueAtTime(430,t+.5);o.connect(g);g.connect(mSfx);env(g,t,.05,.22,.45);o.start(t);o.stop(t+.6)},
  win(t){[0,2,4,5,7,10].forEach((s,i)=>pluck(N(deg(s)),t+i*.1,.22,mSfx,1.4));tone(N(deg(10)),t+.55,{d:1.4,v:.08,type:'sine'})},
  lose(t){[7,5,4,2,0].forEach((s,i)=>pluck(N(deg(s,57)),t+i*.14,.18,mSfx,1.2))},
  coin(t){[0,.07,.13].forEach((dt,i)=>{tone(2093+i*180,t+dt,{d:.25,v:.12,type:'square'});tone(3136+i*120,t+dt,{d:.18,v:.06})})},
@@ -251,6 +254,8 @@ async function render(name,sec=25){const O=new OfflineAudioContext(2,44100*sec,4
  const fo=O.createGain();/* fade out */mBgm.gain.setValueAtTime(.5,sec-1.5);mBgm.gain.linearRampToValueAtTime(0,sec-.1);
  [ctx,mBgm,mSfx,noiseBuf,nextT,step,style]=keep;return O.startRendering()}
 /* ---------- shared settings panel ---------- */
+/* pet: KHUSUS DEVELOPER dulu (rilis = kembalikan true, bersama petAdm di game.html) */
+const petRow=()=>{try{return!!(window.HPO_THEME&&HPO_THEME.isAdmin())}catch(e){return false}};
 const SPCSS='.sp-cr small{opacity:.7;font-size:12px;line-height:1.4}.sp-cr a{color:inherit}\n.sp{display:flex;flex-direction:column;gap:4px}\n.sp-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #1c141014}\n.sp-row:last-child{border-bottom:0}\n.sp-row label,.sp-row>span{flex:1;min-width:0}\n.sp-row b{display:block;font-size:16px}.sp-row small{display:block;font-size:13px;opacity:.7;line-height:1.3}\n.sp-row input[type=range]{flex:0 1 150px;min-width:90px;accent-color:#b3262b;height:28px}\n.sp-row output{width:30px;text-align:right;font-variant-numeric:tabular-nums;font-size:14px;opacity:.8}\n.sp-mute{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid #1c141030;background:none;font-size:17px;cursor:pointer;color:inherit}\n.sp-mute.off{opacity:.55}\n.sp-seg{display:flex;gap:6px}.sp-seg button{min-height:38px;padding:0 14px;border-radius:10px;border:2px solid #1c141026;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}\n.sp-seg button.on{background:#b3262b;border-color:#b3262b;color:#fff}\n.sp-tg{flex:none;position:relative;width:50px;height:30px;border-radius:15px;border:0;background:#1c141033;cursor:pointer;transition:background .2s}\n.sp-tg i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:left .2s}\n.sp-tg.on{background:#22a35a}.sp-tg.on i{left:23px}\n@media (prefers-color-scheme:dark){.sp-row{border-color:#ffffff1a}.sp-mute,.sp-seg button{border-color:#ffffff33}.sp-tg{background:#ffffff33}}\n';
 function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!doc.getElementById('spcss')){const st=doc.createElement('style');st.id='spcss';st.textContent=SPCSS;doc.head.appendChild(st)}const L=(window.top&&window.top.HPO_I18N)||window.HPO_I18N;
  const draw=()=>{const s=S,cur=(L&&L.get&&L.get())||'id';
@@ -262,6 +267,7 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   <div class="sp-row"><span><b>Bantuan pasangan</b><small>Kedipan kuning pada kartu yang punya pasangan</small></span><button class="sp-tg${s.hint?' on':''}" data-t="hint" role="switch" aria-checked="${s.hint}"><i></i></button></div>
   <div class="sp-row"><span><b>Kotak “Taruh di sini”</b><small>Muncul di meja saat kartu pilihanmu tidak punya pasangan. Kalau mati, ketuk kartu dua kali</small></span><button class="sp-tg${s.place?' on':''}" data-t="place" role="switch" aria-checked="${s.place}"><i></i></button></div>
   <div class="sp-row"><span><b>Adegan 3D</b><small>Saat yaku membuat lawan atau kamu bangkrut</small></span><button class="sp-tg${s.y3d!==false?' on':''}" data-t="y3d" role="switch" aria-checked="${s.y3d!==false}"><i></i></button></div>
+  ${petRow()?`<div class="sp-row"><span><b>Pet di meja</b><small>Rubah kecil yang menemanimu saat duel</small></span><button class="sp-tg${s.pet!==false?' on':''}" data-t="pet" role="switch" aria-checked="${s.pet!==false}"><i></i></button></div>`:''}
   <div class="sp-row"><span><b>Bisukan chat lawan</b><small>Emote, pesan & voice note di duel online</small></span><button class="sp-tg${s.chatOff?' on':''}" data-t="chatOff" role="switch" aria-checked="${!!s.chatOff}"><i></i></button></div>
   <div class="sp-row sp-cr"><small>${cur==='en'?'Music':'Musik'}: PeriTune (<a href="https://peritune.com/" target="_blank" rel="noopener">peritune.com</a>): Hanagoyomi, Sakuya2</small></div>
   ${lang?`<div class="sp-row"><span><b>Bahasa</b></span><div class="sp-seg"><button data-lg="id" class="${cur==='id'?'on':''}">ID</button><button data-lg="en" class="${cur==='en'?'on':''}">EN</button></div></div>`:''}

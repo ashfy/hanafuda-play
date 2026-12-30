@@ -219,7 +219,7 @@ img[src^="arts/"],img[src*="/object/public/arts/"]{aspect-ratio:200/328;object-f
 <section class="side" id="me"></section>
 <p id="msg" aria-live="polite"></p>
 <div id="scM" class="sc"></div>
-<div id="chatD" class="chatd"><button type="button" id="chatH" class="chath" hidden></button><button type="button" id="chatB" class="chatb" hidden aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="cnt" hidden></span></button></div>
+<div id="chatD" class="chatd"><div id="petD" class="petd" hidden translate="no"></div><button type="button" id="chatH" class="chath" hidden></button><button type="button" id="chatB" class="chatb" hidden aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5" stroke-linecap="round"/></svg><span class="cnt" hidden></span></button></div>
 <section id="hand" aria-label="Kartu di tanganmu"></section>
 <div id="chatP" class="chatp" hidden translate="no"></div><div id="chatL" translate="no"></div>
 </main>
@@ -374,6 +374,7 @@ body.kb .chatb,body.kb .chath{bottom:calc(var(--kbh,110px) + 10px)}body.kb .chat
 #hand{pointer-events:none}#hand>*{pointer-events:auto}
 .chatd .chatb,.chatd .chath,body.kb .chatd .chatb,body.kb .chatd .chath{position:absolute;z-index:auto;top:3px;bottom:auto;width:34px;height:34px}
 .chatd .chatb{right:calc(14px + env(safe-area-inset-right))}.chatd .chath{right:calc(54px + env(safe-area-inset-right))}
+.petd{position:absolute;left:0;top:-5px;width:76px;height:76px}.petd[hidden]{display:none}
 .chatd .chatb svg{width:18px;height:18px}.chatd .chath svg{width:17px;height:17px}
 /* the panel opens under the buttons (placed by chPanelPos); while typing it rides just above the keyboard */
 .chatp.below,body.kb .chatp.below{bottom:auto}
@@ -678,7 +679,7 @@ function stopPts(g,cap){const b=score(cap);if(!b)return 0;const a=g.online&&g.vi
  if(isE2(g))return b*(g.koi[0]+1)*k;
  if(a&&a.mode==='emperor'){const c0=g.cap[0];g.cap[0]=cap;try{const{st,cuts}=empStages(g),f=l=>l.reduce((x,y)=>x+y,0);return f(st)*k-f(cuts)}finally{g.cap[0]=c0}}
  return b*(b>=7?2:1)*k*(a&&a.mode==='samurai'&&g.round>=9?g.round-7:1)}
-async function y3dScene(g,cap,hero,got,apply,p=0){let done=false;const put=()=>{if(done||g!==G)return;done=true;apply();show()};const r=await y3dRun(g,cap,hero,got,put,p);if(r&&g===G)put();return r}
+async function y3dScene(g,cap,hero,got,apply,p=0){let done=false;const put=()=>{if(done||g!==G)return;done=true;apply();show()};Y3NOW=true;petSync();let r;try{r=await y3dRun(g,cap,hero,got,put,p)}finally{Y3NOW=false;petSync()}if(r&&g===G)put();return r}
 /* gaya baru untuk semua pemain (Zaenal 30 Des: "Bagus, rilis"); 'hpo-y3d2'='0' = gaya lama di HP ini, dipilih di #yaku3d */
 const y3dV2=()=>{try{return localStorage.getItem('hpo-y3d2')!=='0'}catch(e){return true}};
 /* versi kalah (yaku lawan yang membuat pemain bangkrut; Zaenal 30 Des), untuk semua pemain sejak "1 rilis" 30 Des. y3dSide = keadaan dilihat dari sisi pemain p */
@@ -698,6 +699,24 @@ const y3dCan=(g,cap)=>{if(!y3dOn()||g.tut||g.y3s||g.coins[1]<=0)return false;con
 /* tanpa jeda sebelum adegan (semua pemain, Zaenal 30 Des: "Sip rilis"): pemanasan 6 detik setelah pertandingan mulai, dan aba-aba tidak menunggu persiapan */
 const y3dWarm=(ms=6000)=>setTimeout(()=>{if(G&&y3dOn())y3dLoad().then(()=>window.HPO_Y3D&&HPO_Y3D.warm&&HPO_Y3D.warm())},ms);
 const y3dLoad=()=>window.HPO_Y3D?Promise.resolve():Y3L=Y3L||new Promise(r=>{const s=document.createElement('script');s.src='yaku3d.js';s.onload=r;s.onerror=()=>{Y3L=null;r()};document.head.appendChild(s);setTimeout(r,4000)});
+
+/* pet di meja (pet.js): rubah kitsune di celah kiri bawah bar namamu, digambar di belakang kartu tangan, jadi tidak pernah menutupi kartu.
+   KHUSUS DEVELOPER dulu (Zaenal 30 Des). Rilis = petAdm kembalikan true, juga petRow di sound.js. Saklar: Pengaturan (pet). Hanya terlihat di layar sendiri.
+   Suasana mengikuti keadaan meja (petSync, dari render), reaksi sesaat lewat petEv. pet.js hanya diunduh kalau dipakai. */
+let PET=null,PTL=null,Y3NOW=false;
+const petKey=g=>(g.match||1)+':'+g.round;
+const petAdm=()=>{try{return!!(window.HPO_THEME&&HPO_THEME.isAdmin())}catch(e){return false}};
+const petOn=()=>!!G&&!G.tut&&!$('#game').hidden&&petAdm()&&SETS.get().pet!==false;
+const petLoad=()=>window.HPO_PET?Promise.resolve():PTL=PTL||new Promise(r=>{const s=document.createElement('script');s.src='pet.js';s.onload=r;s.onerror=()=>{PTL=null;s.remove()};document.head.appendChild(s)});
+function petSync(){const b=$('#petD');if(!petOn()){b.hidden=true;if(PET)PET.pause(true);return}
+ if(!window.HPO_PET){petLoad().then(petSync);return}
+ if(!PET)PET=HPO_PET.make(b,{color:HPO_PET.get(),label:chL('Rubah peliharaanmu','Your pet fox'),play:(n,a)=>SND.playArg(n,a)});
+ const g=G,c=HPO_PET.get();if(PET.c!==c)PET.color(PET.c=c);b.hidden=false;PET.pause(Y3NOW);/* berhenti selama adegan 3D, supaya tidak ikut membebani HP */
+ PET.mood(g.petSad&&g.petSad===petKey(g)?'sad':!g.ended&&g.koi&&g.koi[0]+g.koi[1]>0?'koi':'')}
+function petEv(r){if(PET&&petOn())PET.react(r)}
+/* akhir ronde: w = pemenang (0 kamu, 1 lawan, null seri). Lemas sampai kartu ronde berikutnya dibagikan */
+function petEnd(g,w){if(g!==G)return;if(w===1)g.petSad=petKey(g);petSync();if(w===0)petEv('win')}
+SETS.on(petSync);
 
 function renderHome(){const mo=monthNow(),cur=curDojo();
  $('#htitle').innerHTML=`<b>${titleNow()}</b> · ${totalStars()} ★ · <span id="lcn">${story.cards.length}</span>/48 kartu Ukiyo-e`;
@@ -828,7 +847,7 @@ async function doTurn(p,card,target){const g=G,who=p?g.ai.s:'Kamu';busy=true;g.s
  g.drawn=null;await resolve(p,d,t);if(g!==G)return;
  if(g.tut){await g.tut.at('draw',p);if(g!==G)return}
  const before=g.lastY[p]||[],ys=yaku(g.cap[p]),tot=score(g.cap[p]);
- if(tot>g.last[p]){g.last[p]=tot;g.lastY[p]=ys.map(y=>y[0]);
+ if(tot>g.last[p]){g.last[p]=tot;g.lastY[p]=ys.map(y=>y[0]);petEv(p?'oops':'yaku');
   /* every yaku held, one by one, then the total */
   const k3=p?'y3l':'y3s',seen3=g[k3]===tot;g[k3]=0;/* adegan 3D sudah menampilkan yaku-nya */
   if(!seen3)for(const y of ys){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(g.cap[p],y[0]));if(g!==G)return}
@@ -987,7 +1006,7 @@ async function endRound(w,special){const g=G;SND.koi(false);if(g.tut)return g.tu
   else{const base=score(g.cap[w]),M=[];pts=base;if(pts>=7){pts*=2;M.push('7 poin atau lebih');mults.push('7 poin ke atas')}if(g.koi[1-w]){pts*=2;M.push(TKO(w?'Kamu':g.ai.s));mults.push((w?'Kamu':g.ai.s)+' sudah Koi-Koi')}body=ycards(g.cap[w])+sumBox(base,M,pts)}
   if(w===1)g.lostRound=true;pay=Math.min(pts,g.coins[1-w]);if(pay<pts)notes.push(`${w?'Koinmu':'Koin '+g.ai.s} hanya tersisa ${pay}文.`);g.dealer=w}
  if(RU&&RU.alt)g.dealer=1-d0;
- const who=w===0?'Kamu':g.ai.s;
+ petEnd(g,w);const who=w===0?'Kamu':g.ai.s;
  if(w===0&&!oya6&&!g.ai.sim){try{const Y=JSON.parse(localStorage.getItem('kk-yaku'))||{};(special?[[special.split(' ')[0]]]:yaku(g.cap[0])).forEach(y=>Y[y[0]]=(Y[y[0]]||0)+1);localStorage.setItem('kk-yaku',JSON.stringify(Y))}catch(e){}}
  g.c0=g.coins.slice();const nc=g.coins.slice();if(w!==null&&pay){nc[w]+=pay;nc[1-w]-=pay}
  const fin0=nc[0]<=0||nc[1]<=0||g.round>=g.rounds,matchWon=fin0&&nc[0]>nc[1];
@@ -1154,7 +1173,7 @@ function render(){const g=G;if(!g)return;const uj=UJI();if(OWN())trackOwn(g);
  const H=g.hands[0],n=H.length,hw=Math.min(92,Math.max(62,innerWidth*.21)),W=Math.min(innerWidth,560)-48,step=n>1?Math.min(hw+6,(W-hw)/(n-1)):0,mid=(n-1)/2;
  $('#hand').innerHTML=H.map((c,i)=>{const d=i-mid,sel=g.sel===c||!!(g.lift&&g.lift.has(c.id)),tf=sel?'translateY(-22px)':`rotate(${(d*3).toFixed(1)}deg) translateY(${(d*d*1.4).toFixed(1)}px)`;
   return btn(c,'h',(sel?' sel':'')+(my&&!sel&&(!g.tut||g.tut.free)&&g.field.some(x=>x.m===c.m)?' hint':'')).replace('<button ',`<button style="margin-left:${i?(step-hw).toFixed(1):0}px;transform:${tf};z-index:${sel?20:i+1};position:relative" `)}).join('');
- $('#msg').textContent=g.msg||'';if(g.tut)g.tut.paint()}
+ $('#msg').textContent=g.msg||'';if(g.tut)g.tut.paint();petSync()}
 
 /* FLIP: every card keeps its data-k; it slides from where it was to where it is now */
 const zoneOf=e=>e.dataset.z||(e.closest('[data-cap]')?'c':e.closest('#opp .backs')?'o':'?');
@@ -1489,7 +1508,7 @@ async function animateAction(g,prev,v){if(g.y3p){await g.y3p;g.y3p=null;if(g!==G
   const d=DECK[L.drawn];g.drawn=d;g.deck=g.deck.slice(0,-1);SRC[d.id]='deck';show();await wait(700);
   if(L.drawTake){g.drawn=null;await animTake(g,p,d,L.drawTake,v)}}
  else if(prev.phase==='choose'&&L.drawTake){const d=DECK[L.drawn];g.drawn=null;await animTake(g,p,d,L.drawTake,v)}}
-async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;const k3=p?'y3l':'y3s',s3=g[k3];g[k3]=0;if(s3===tot)continue;
+async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;petEv(p?'oops':'yaku');const k3=p?'y3l':'y3s',s3=g[k3];g[k3]=0;if(s3===tot)continue;
   for(const y of yaku(cs)){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(cs,y[0]));if(g!==G)return}}}}
 function inviteLink(code){let base=location.href;try{if(EMB)base=window.parent.location.href}catch(e){}return base.split('#')[0].replace(/game\.html.*$/,'').replace(/\?.*$/,'')+'#join='+code}
 function waitingBox(g,v){const code=g.code||'';
@@ -1515,7 +1534,7 @@ setInterval(()=>{const now=performance.now(),dt=now-lastT;lastT=now;const g=G;if
  const mine=(g.turn===0&&!busy)||g.wait;if(mine){g.tb.clock-=dt;const s=Math.ceil(g.tb.clock/1000);if(g.tb.clock<10000&&g.tb.clock>0&&s!==lastBeep){lastBeep=s;SND.play('tick',.5);if(s<=5)SND.vib(20)}}
  const el=document.querySelector('.tm[data-tm="0"]');if(el){const c=g.tb.clock;el.firstElementChild.style.width=Math.max(0,Math.min(100,c/g.tb.bank*100))+'%';el.classList.toggle('low',c<10000);el.classList.toggle('act',!!mine);const ts=document.querySelector('[data-tms="0"]');if(ts){ts.textContent=Math.max(0,Math.ceil(c/1000))+'s';ts.classList.toggle('low',c<10000)}}
  if(g.tb.clock<=0)timeLoss(g)},200);
-async function timeLoss(g){g.tb.dead=true;g.ended=true;busy=true;g.choose=null;stats.l++;save();SND.play('lose');track('match_end',{mode:g.lvl<0?'bebas':'story',dojo:g.lvl,mj:g.mj,result:'lose',reason:'timeout',dur:Date.now()-(g.t0||Date.now())});
+async function timeLoss(g){g.tb.dead=true;g.ended=true;petEnd(g,1);busy=true;g.choose=null;stats.l++;save();SND.play('lose');track('match_end',{mode:g.lvl<0?'bebas':'story',dojo:g.lvl,mj:g.mj,result:'lose',reason:'timeout',dur:Date.now()-(g.t0||Date.now())});
  const a=await modal(`<h2>Waktumu habis</h2><p>Tabungan waktumu habis, pertandingan dihitung kalah.</p><div class="row"><button data-act="home">Menu</button><button data-act="again" class="pri">Main lagi</button></div>`);if(g!==G)return;
  return a==='again'?startMatch(g.ai,-1):(EMB?toMenu():goHome())}
 setInterval(()=>{const g=G;if(!g||!g.online||!g.view||!g.view.timed)return;const v=g.view;if(v.phase==='over'||v.phase==='left')return;
@@ -1649,7 +1668,7 @@ async function applyView(g,v){if(g!==G)return;
   if(stop)g.sawStop=g.round;await sendAct({action:'decide',stop})}return}
  if(v.phase==='roundEnd'||v.phase==='over')return onlineRoundEnd(g,v)}
 async function onlineRoundEnd(g,v){SND.koi(false);const r=v.result,w=r.winner,who=w===0?'Kamu':g.ai.s;busy=true;
- if(g.endDone!==g.round){g.endDone=g.round;
+ if(g.endDone!==g.round){g.endDone=g.round;petEnd(g,w);
   if(r.special){g.lift=new Set(r.cards||[]);if(w===1&&v.oppHand)g.reveal=true;show();await wait(1100);if(g!==G)return;await banner('手役',spName(r.special),1600,ids(r.cards))}
   else if(w!==null&&!(v.phase==='over'&&w===0&&v.coins[0]>v.coins[1]))await banner(w===0?'勝':'負',`${who} menang ronde ini · ${r.pay<0?'−'+(-r.pay):r.pay}文`,1100);
   if(g!==G)return;
