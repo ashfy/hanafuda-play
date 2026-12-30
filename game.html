@@ -691,12 +691,12 @@ async function y3dRun(g,cap,hero,got,put,p=0){try{const f=y3dSide(g,p);if(!y3dOn
  if(g!==G||!window.HPO_Y3D||!y3dOn())return false;
  /* yaku yang baru jadi didahulukan */
  const had=new Map(yaku(cap.filter(c=>c!==hero&&!got.includes(c))).map(y=>[y[0],y[2]])),nw=y=>had.get(y[0])!==y[2],ys=yaku(cap).sort((a,b)=>nw(b)-nw(a)||b[2]-a[2]),y=ys[0],n=backSel(),fs=formers(cap,y[0]).slice(0,12),tg=got.find(c=>fs.includes(c))||got[0];
- return await HPO_Y3D.play({fast:y3dF(),lose:!!p,name:[y[3],(p?g.ai.s+' · ':'')+(ys.filter(nw).map(x=>x[0]).join(' · ')||y[0])],snd:SND,src:src&&src.isConnected?src:null,from,v2:!!p||y3dV2(),swap:put,dest:()=>fs.map(c=>document.querySelector(`${p?'#opp':'#me'} [data-k="${c.id}"]`)),cards:fs.map(faceOf),hero:faceOf(hero),target:tg?faceOf(tg):'',field:g.field.filter(c=>c!==hero&&!got.includes(c)).map(faceOf),table:$('#game'),felt:getComputedStyle(document.body).backgroundColor,back:n?`backs/${n}.webp`:'cards/back.webp',spd:SPD()<1?.75:1})}catch(e){console.warn(e);return false}}
+ return await HPO_Y3D.play({fast:true,lose:!!p,name:[y[3],(p?g.ai.s+' · ':'')+(ys.filter(nw).map(x=>x[0]).join(' · ')||y[0])],snd:SND,src:src&&src.isConnected?src:null,from,v2:!!p||y3dV2(),swap:put,dest:()=>fs.map(c=>document.querySelector(`${p?'#opp':'#me'} [data-k="${c.id}"]`)),cards:fs.map(faceOf),hero:faceOf(hero),target:tg?faceOf(tg):'',field:g.field.filter(c=>c!==hero&&!got.includes(c)).map(faceOf),table:$('#game'),felt:getComputedStyle(document.body).backgroundColor,back:n?`backs/${n}.webp`:'cards/back.webp',spd:SPD()<1?.75:1})}catch(e){console.warn(e);return false}}
 /* apakah tangkapan ini (cap = tangkapan sesudahnya) layak adegan; paling banyak satu adegan per giliran */
 const y3dCan=(g,cap)=>{if(!y3dOn()||g.tut||g.y3s||g.coins[1]<=0)return false;const n=score(cap);return n>Math.max(g.last[0],score(g.cap[0]))&&stopPts(g,cap)>=g.coins[1]};
 /* berkasnya diambil di awal pertandingan, supaya adegan tidak menunggu unduhan */
-/* tanpa jeda sebelum adegan (masih khusus developer): pemanasan 6 detik setelah pertandingan mulai, dan aba-aba tidak menunggu persiapan */
-const y3dF=()=>{try{return!!window.HPO_THEME&&HPO_THEME.isAdmin()}catch(e){return false}},y3dWarm=(ms=6000)=>setTimeout(()=>{if(G&&y3dOn()&&y3dF())y3dLoad().then(()=>window.HPO_Y3D&&HPO_Y3D.warm&&HPO_Y3D.warm())},ms);
+/* tanpa jeda sebelum adegan (semua pemain, Zaenal 30 Des: "Sip rilis"): pemanasan 6 detik setelah pertandingan mulai, dan aba-aba tidak menunggu persiapan */
+const y3dWarm=(ms=6000)=>setTimeout(()=>{if(G&&y3dOn())y3dLoad().then(()=>window.HPO_Y3D&&HPO_Y3D.warm&&HPO_Y3D.warm())},ms);
 const y3dLoad=()=>window.HPO_Y3D?Promise.resolve():Y3L=Y3L||new Promise(r=>{const s=document.createElement('script');s.src='yaku3d.js';s.onload=r;s.onerror=()=>{Y3L=null;r()};document.head.appendChild(s);setTimeout(r,4000)});
 
 function renderHome(){const mo=monthNow(),cur=curDojo();
