@@ -992,7 +992,7 @@ function capLay(gs,W,H){const GAP=14,LH=20,RG=8,MIN=78;let out;
   out={w,rows,GAP};if(fit&&rows.length*(w*1.64+LH+RG)<=H)break}
  return out}
 /* usul Zaenal: ketuk satu kelompok = hanya kelompok itu, kartu sebesar mungkin tanpa bertumpuk; tab pindah kelompok, "Semua" = panel semua kelompok */
-function capOne(n,W,H){let b={w:0};for(let c=n<5?n:3;c<=n;c++){const w=Math.floor(Math.min(120,(W-(c-1)*8)/c,((H+8)/Math.ceil(n/c)-8)/1.64));if(w>b.w)b={w,c}}return b}
+function capOne(n,W,H){let b={w:0};for(let c=Math.min(n,5);c<=n;c++){const w=Math.floor(Math.min(120,(W-(c-1)*8)/c,((H+8)/Math.ceil(n/c)-8)/1.64));if(w>b.w)b={w,c}}return b}
 async function showCap(p,t0){let sel=t0||'';const g=G,cs=g.cap[p].slice(),ys=yaku(cs),inY=new Set(ys.flatMap(y=>formers(cs,y[0]).map(c=>c.id)));
  const gs=['B','A','R','C'].flatMap(t=>{const a=cs.filter(c=>c.t===t),n=a.length,h=Math.ceil(n/2);return!n?[]:n>11?[{t,n,a:a.slice(0,h)},{t,n:0,a:a.slice(h)}]:[{t,n,a}]});
  const done=modal(`<div class="cxh"><h2>Tangkapan ${p?g.ai.s:'Kamu'}</h2><button data-act="ok" class="cxx" aria-label="Tutup">✕</button></div>${cs.length?`<div class="cxt">${['B','A','R','C'].map(t=>[t,cs.filter(c=>c.t===t).length]).filter(x=>x[1]).map(([t,n])=>`<button data-ct="${t}" aria-label="${TN[t]} ${n}">${KN[t]} ${n}</button>`).join('')}<button data-ct="">Semua</button></div>`:''}<div class="cxy"></div><div class="cxg"></div>${p===1?threatBox(true):''}`,true);
