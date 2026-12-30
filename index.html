@@ -419,6 +419,7 @@ html[lang=en] .annb .i,html:not([lang=en]) .annb .e{display:none}
 .thero{position:relative;margin:14px 0 6px}.hsl{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:18px;scrollbar-width:none}.hsl::-webkit-scrollbar{display:none}
 .hs{flex:0 0 100%;scroll-snap-align:start;display:flex;gap:18px;align-items:center;padding:18px 20px;color:#fbf5e8;min-height:190px;box-sizing:border-box}
 .hs.h1{background:linear-gradient(135deg,#7a2a12,#2a0e08)}.hs.h2{background:linear-gradient(135deg,#2a1a5e,#130b2c)}.hs.h3{background:linear-gradient(135deg,#6b2228,#2c0b0e)}
+.hs.h4{background:radial-gradient(circle at 30% 35%,#c23a34,#5a0f14 75%)}.hp{flex:none;display:flex;align-items:flex-end;justify-content:center;width:216px}.hp img{width:92px;margin:0 -10px;filter:drop-shadow(0 5px 6px #0007)}.hp img:nth-child(2){width:124px;z-index:1}
 .hf{position:relative;flex:none;width:150px;height:150px}.hf img{position:absolute;left:44px;top:8px;width:66px;transform:translateY(var(--y)) rotate(var(--r));transform-origin:50% 115%;filter:drop-shadow(0 4px 6px #0007)}
 .ht{flex:1;min-width:0}.ht em{display:inline-block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;background:#e9b84a;color:#1c1410;border-radius:999px;padding:2px 9px;margin-bottom:6px}.ht b{display:block;font-size:19px;line-height:1.2}.ht span{display:block;font-size:13px;opacity:.85;margin:4px 0 10px}.ht button{min-height:40px;border-radius:11px;border:0;background:#e9b84a;color:#1c1410;font:inherit;font-weight:800;padding:0 14px;cursor:pointer}
 .hdots{display:flex;gap:6px;justify-content:center;margin-top:8px}.hdots i{width:7px;height:7px;border-radius:50%;background:currentColor;opacity:.25}.hdots i.on{opacity:.8;width:18px;border-radius:4px}
@@ -1061,7 +1062,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
   <section class="band"><div class="wrap">
     <a class="back" href="#menu">← Menu</a>
     <h2>Toko</h2>
-    <p class="lead">Semua mode permainan tetap gratis. Skin dan tema hanya mengubah tampilan kartu, tanpa keuntungan dalam permainan.</p>
+    <p class="lead" id="tkLead">Semua mode permainan tetap gratis. Skin dan tema hanya mengubah tampilan kartu, tanpa keuntungan dalam permainan.</p>
     <div class="tpay" id="tpay" hidden></div>
     <div class="thero" id="thero"></div>
     <div class="ttabs" id="ttabs" role="tablist"><button data-tab="art">Skin</button><button data-tab="pet" id="ttPet" hidden>Pet</button><button data-tab="mine">Milikku</button></div>
@@ -1075,7 +1076,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     </div>
     <div data-tp="mine" hidden><div id="tmine"></div></div>
     <details class="thow"><summary>Cara membeli &amp; syarat</summary>
-    <ol class="tsteps"><li>Ketuk skin atau tema untuk melihatnya lebih dekat.</li><li>Ketuk <b>Beli</b>, lalu masuk dengan Google.</li><li>Scan QRIS dengan aplikasi bank atau e-wallet apa pun.</li><li>Barang terbuka otomatis di akunmu. Skin langsung dipakai; tema bisa dipilih kapan saja.</li></ol>
+    <ol class="tsteps" id="tkSteps"><li>Ketuk skin atau tema untuk melihatnya lebih dekat.</li><li>Ketuk <b>Beli</b>, lalu masuk dengan Google.</li><li>Scan QRIS dengan aplikasi bank atau e-wallet apa pun.</li><li>Barang terbuka otomatis di akunmu. Skin langsung dipakai; tema bisa dipilih kapan saja.</li></ol>
     <p class="small">Sekali bayar, bukan langganan. Harga sudah termasuk biaya. <a href="terms.html">Syarat &amp; pengembalian dana</a> · <a href="terms.html#kontak">Kontak</a> · <a href="privacy.html">Kebijakan privasi</a></p></details>
   </div></section>
   <div id="asheet" class="asheet" hidden><div class="asbox"><button class="asx" aria-label="Tutup">×</button><div class="asbody"></div></div></div>
@@ -1196,7 +1197,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v291';/* naikkan bersama V di sw.js */
+ const VER='v292';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1642,7 +1643,8 @@ let heroT=0;
 function renderHero(){const N=TH.ART_SETS.find(s=>s.id==='ka2'),pg=TH.PACKS.find(p=>p.id==='pack:ka1-goko');
  const fanA=(set,cs)=>cs.slice(0,5).map((c,i,arr)=>`<img src="${TH.artPreview(`art:${set}-${c}`)}" alt="" style="--r:${(i-(arr.length-1)/2)*11}deg;--y:${Math.abs(i-(arr.length-1)/2)*9}px">`).join('');
  const fanT=['ukiyoe','pop','kertas','komik','flora'].map((id,i)=>`<img src="${TH.preview(id,[0,8,32,40,44][i])}" alt="" style="--r:${(i-2)*11}deg;--y:${Math.abs(i-2)*9}px">`).join('');
- const D=TH.dol(),slides=[
+ const D=TH.dol(),pl=petList(),slides=[
+  ...(pl.length?[`<div class="hs h4" translate="no"><div class="hp">${['homura','naga','shigure'].map(k=>`<img src="pet/${k}.webp" alt="">`).join('')}</div><div class="ht"><em>${L('Baru','New')}</em><b>${L(pl.length+' pet 3D untuk duelmu',pl.length+' 3D pets for your duels')}</b><span>${pl.map(p=>L(...p.j)).join(', ')}. ${L('Berjalan di atas kartumu dan bereaksi pada setiap yaku.','They walk along your cards and react to every yaku.')}</span><button data-tab="pet">${L('Lihat pet','See pets')} · ${D?TH.usd(pl[0].id):rb(TH.pr(pl[0].id).now)}</button></div></div>`]:[]),
   ...TH.ARTS.filter(a=>!D&&!a.reward&&TH.pr(a.id).banner&&!TH.pr(a.id).hidden&&!TH.ownsArt(a.id)).map(a=>{const P=TH.pr(a.id);return `<div class="hs h3"><div class="hf"><img src="${TH.artPreview(a.id)}" alt="" style="--r:0deg;--y:0px"></div><div class="ht"><em>${P.sale?'Promo −'+P.off+'%':TAGS[P.label]||'Pilihan'}</em><b>${esc(TH.artName(a.id,ART_EN()))}</b><span>${P.sale?`Dari <s>${rb(P.was)}</s> jadi ${rb(P.now)}${P.to?', sampai '+new Date(P.to).toLocaleDateString(L('id-ID','en-GB'),{day:'numeric',month:'short'}):''}.`:'Skin kartu satuan · '+rb(P.now)}</span><button data-asee="${a.id}">Lihat skin</button></div></div>`}),
   ...TH.PACKS.filter(p=>!D&&TH.pr(p.id).banner&&!TH.pr(p.id).hidden&&!packOwn(p)&&p.id!==pg.id).map(p=>{const P=TH.pr(p.id);return `<div class="hs h3"><div class="hf">${fanA(p.set,p.cards)}</div><div class="ht"><em>${P.sale?'Promo −'+P.off+'%':TAGS[P.label]||'Paket'}</em><b>${esc(p.n.split(' · ')[0])}</b><span>${p.cards.length} kartu · hemat ${rb(packSave(p))} dibanding satuan.</span><button data-apk="${p.id}">Lihat paket · ${rb(P.now)}</button></div></div>`}),
   `<div class="hs h1"><div class="hf">${fanA(N.id,[20,24,36,29,41])}</div><div class="ht"><em>Baru</em><b>8 skin hewan</b><span>Uguisu sampai Babi Hutan, digambar ulang dan menembus bingkai. Ada Paket Tane.</span><button data-apk="pack:ka2-tane">Lihat Paket Tane</button></div></div>`,
@@ -1672,7 +1674,11 @@ const petPrice=id=>{const P=TH.pr(id);return TH.dol()?TH.usd(id):P.sale?`<s>${rb
 const petList=()=>TH.PETS.filter(p=>TH.ownsPet(p.id)||(TH.petShown(p.id)||TH.isAdmin())&&(!TH.dol()||TH.usd(p.id)));
 function petTile(p){const own=TH.ownsPet(p.id),on=petUsing(p.k);
  return `<article class="ac petc${own?' own':''}${on?' on':''}"><button class="acv" data-psee="${p.id}" aria-label="${L('Lihat','See')} ${p.n}"><img src="pet/${p.k}.webp" alt="" loading="lazy">${own?'':tagOf(p.id)}</button><b translate="no">${p.n}</b><small translate="no">${L(...p.j)}</small><small>${own?(on?'✓ Dipakai':'✓ Milikmu'):petPrice(p.id)}</small><div class="pcb">${own&&!on?`<button data-puse="${p.k}">Pakai</button>`:`<button data-psee="${p.id}"${own?' class="alt"':''}>Lihat</button>`}</div></article>`}
-function renderPetShop(){const b=$('#petsets'),l=petList().sort((a,b)=>TH.ownsPet(a.id)-TH.ownsPet(b.id)||(TH.pr(a.id).pin?0:1)-(TH.pr(b.id).pin?0:1)),off=TH.isAdmin()&&l.some(p=>!TH.petShown(p.id));$('#ttPet').hidden=!l.length;if(!l.length&&tokoTab==='pet')tokoTab='art';
+function renderPetShop(){const b=$('#petsets'),l=petList().sort((a,b)=>TH.ownsPet(a.id)-TH.ownsPet(b.id)||(TH.pr(a.id).pin?0:1)-(TH.pr(b.id).pin?0:1)),off=TH.isAdmin()&&l.some(p=>!TH.petShown(p.id));$('#ttPet').hidden=!l.length;
+ if(l.length){const d=$('#tkLead'),o=$('#tkSteps').children;d.translate=o[0].translate=o[3].translate=false;
+  d.textContent=L('Semua mode permainan tetap gratis. Skin mengubah tampilan kartumu, pet menemanimu di meja duel. Tidak ada yang memberi keuntungan dalam permainan.','Every game mode stays free. Skins change how your cards look, and pets keep you company at the duel table. Nothing here gives an advantage in play.');
+  o[0].textContent=L('Ketuk skin, tema, atau pet untuk melihatnya lebih dekat.','Tap a skin, theme or pet for a closer look.');o[3].textContent=L('Barang terbuka otomatis di akunmu. Skin dan pet langsung dipakai; tema bisa dipilih kapan saja.','It unlocks on your account automatically. Skins and pets are used right away; themes can be picked any time.')}
+ if(!l.length&&tokoTab==='pet')tokoTab='art';
  b.innerHTML=l.length?`<p class="tnote" translate="no">${L('Teman 3D yang berjalan di atas kartumu saat duel dan bereaksi pada setiap yaku.','3D friends that walk along your cards in duels and react to every yaku.')}</p>${off?'<p class="tnote" translate="no">🛠 Hanya kamu yang melihat pet ini. Buka untuk pemain di Developer › Dashboard Toko › Produk › Pet.</p>':''}<div class="agrid ag3">${l.map(petTile).join('')}</div>`:'';
  if(petWant){const w=petWant;petWant='';tokoTab='pet';setTimeout(()=>{if(location.hash==='#toko')petSheet(w)},60)}}
 function petSheet(id){const p=TH.PETS.find(q=>q.id===id);if(!p)return;const own=TH.ownsPet(id),on=petUsing(p.k),P=TH.pr(id),d=TH.dol();
@@ -1684,6 +1690,8 @@ ${!own&&d?`<p class="tnote" translate="no">${L('Bayar di halaman aman milik Pola
 <p class="tnote" id="psNo" translate="no" hidden>${L('HP ini tidak sanggup menampilkan 3D, jadi pet tidak akan muncul saat duel di HP ini.','This device cannot show 3D, so the pet will not appear in duels on this device.')}</p><p class="tnote tmsg" hidden></p>`,()=>{const n=PSN,go=async()=>{const A=await HPO_PET.open3($('#psBox'),{color:p.k,size:220,x:.5,range:()=>({w:Math.max(0,(($('#psBox')||{}).clientWidth||220)-220),y:()=>-6,s:()=>1}),play:(n,a)=>window.HPO_SND&&HPO_SND.playArg(n,a),fail:()=>{PSH=null}});
    if(n!==PSN||$('#asheet').hidden||location.hash!=='#toko'){if(A)A.destroy();return}if(!A){$('#psNo').hidden=false;return}PSH=A;const im=$('#psBox img');if(im)im.remove();A.react('khas')};
   if(window.HPO_PET)go();else{const s=document.createElement('script');s.src='pet.js';s.onload=go;s.onerror=()=>s.remove();document.head.appendChild(s)}})}
+/* ganti bahasa di Toko/Koleksi: teks yang dibuat di sini ikut berganti */
+document.addEventListener('click',e=>{if(e.target.closest('[data-lang]'))setTimeout(()=>{if(location.hash==='#toko')renderToko();if(location.hash==='#koleksi')renderPets()},0)});
 addEventListener('hashchange',()=>{if(PSH&&location.hash!=='#toko'){petStop();$('#asheet').hidden=true}});
 /* detail sheet: one artwork, one pack, or one pet */
 function openSheet(html,after){petStop();const d=$('#asheet');d.querySelector('.asbody').innerHTML=html;d.hidden=false;d.querySelector('.asbox').scrollTop=0;after&&after(d)}
