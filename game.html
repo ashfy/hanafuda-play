@@ -681,8 +681,8 @@ function stopPts(g,cap){const b=score(cap);if(!b)return 0;const a=g.online&&g.vi
 async function y3dScene(g,cap,hero,got,apply,p=0){let done=false;const put=()=>{if(done||g!==G)return;done=true;apply();show()};const r=await y3dRun(g,cap,hero,got,put,p);if(r&&g===G)put();return r}
 /* gaya baru untuk semua pemain (Zaenal 30 Des: "Bagus, rilis"); 'hpo-y3d2'='0' = gaya lama di HP ini, dipilih di #yaku3d */
 const y3dV2=()=>{try{return localStorage.getItem('hpo-y3d2')!=='0'}catch(e){return true}};
-/* versi kalah (yaku lawan yang membuat pemain bangkrut; Zaenal 30 Des), masih khusus developer. y3dSide = keadaan dilihat dari sisi pemain p */
-const y3dL=()=>{try{return!!window.HPO_THEME&&HPO_THEME.isAdmin()&&!(window.HPO_Y3D&&HPO_Y3D.lite())}catch(e){return false}};
+/* versi kalah (yaku lawan yang membuat pemain bangkrut; Zaenal 30 Des), untuk semua pemain sejak "1 rilis" 30 Des. y3dSide = keadaan dilihat dari sisi pemain p */
+const y3dL=()=>{try{return!(window.HPO_Y3D&&HPO_Y3D.lite())}catch(e){return false}};
 const y3dSide=(g,p)=>{if(!p)return g;const f=a=>[a[1],a[0]];return{...g,cap:f(g.cap),koi:f(g.koi),klog:f(g.klog||[[],[]]),coins:f(g.coins),last:f(g.last),kat:g.online&&g.view&&g.view.kat?g.view.kat[1]:[],y3s:g.y3l}};
 async function y3dRun(g,cap,hero,got,put,p=0){try{const f=y3dSide(g,p);if(!y3dOn()||p&&!y3dL()||g.tut||g!==G||f.coins[1]<=0)return false;if(stopPts(f,cap)<f.coins[1])return false;
  /* tempat kartu di layar sekarang (atau sesaat sebelumnya), awal aba-abanya */
