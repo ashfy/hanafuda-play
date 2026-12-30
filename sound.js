@@ -97,6 +97,10 @@ const FX={
  boom(t){[[0,150,30,.95,1.1],[.17,95,34,.5,.7]].forEach(([dt,a,b,v,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(a,t+dt);o.frequency.exponentialRampToValueAtTime(b,t+dt+.28);o.connect(g);g.connect(mSfx);env(g,t+dt,.003,v,d);o.start(t+dt);o.stop(t+dt+d+.05)});
   noise(t,{f:420,q:.6,d:.4,v:.7,type:'lowpass'});noise(t,{f:5200,q:.6,d:.09,v:.4,type:'highpass'});noise(t+.03,{f:2400,sweep:300,q:.7,d:.45,v:.22})},
  don(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(58,t+.16);o.connect(g);g.connect(mSfx);env(g,t,.003,.6,.3);o.start(t);o.stop(t+.36);noise(t,{f:900,q:.8,d:.05,v:.3,type:'lowpass'})},
+ /* versi kalah: geram dari bawah, dentum tanpa nada, lonceng berat sumbang */
+ dread(t){FX.riser(t,.6,140,1500,.3,44,104,.14)},
+ thud(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(96,t);o.frequency.exponentialRampToValueAtTime(30,t+.35);o.connect(g);g.connect(mSfx);env(g,t,.004,.7,.7);o.start(t);o.stop(t+.8);noise(t,{f:1400,sweep:180,q:.6,d:.45,v:.26})},
+ doom(t){[[65.4,.3],[69.3,.2],[98,.16],[155.6,.1],[233,.05]].forEach(([f,v],i)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=i<2?'triangle':'sine';o.frequency.setValueAtTime(f,t);o.frequency.linearRampToValueAtTime(f*.97,t+2);o.connect(g);g.connect(mSfx);env(g,t+.02,.006,v,2-i*.25);o.start(t);o.stop(t+2.2)})},
  win(t){[0,2,4,5,7,10].forEach((s,i)=>pluck(N(deg(s)),t+i*.1,.22,mSfx,1.4));tone(N(deg(10)),t+.55,{d:1.4,v:.08,type:'sine'})},
  lose(t){[7,5,4,2,0].forEach((s,i)=>pluck(N(deg(s,57)),t+i*.14,.18,mSfx,1.2))},
  coin(t){[0,.07,.13].forEach((dt,i)=>{tone(2093+i*180,t+dt,{d:.25,v:.12,type:'square'});tone(3136+i*120,t+dt,{d:.18,v:.06})})},

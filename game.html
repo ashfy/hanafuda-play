@@ -678,17 +678,20 @@ function stopPts(g,cap){const b=score(cap);if(!b)return 0;const a=g.online&&g.vi
  if(isE2(g))return b*(g.koi[0]+1)*k;
  if(a&&a.mode==='emperor'){const c0=g.cap[0];g.cap[0]=cap;try{const{st,cuts}=empStages(g),f=l=>l.reduce((x,y)=>x+y,0);return f(st)*k-f(cuts)}finally{g.cap[0]=c0}}
  return b*(b>=7?2:1)*k*(a&&a.mode==='samurai'&&g.round>=9?g.round-7:1)}
-async function y3dScene(g,cap,hero,got,apply){let done=false;const put=()=>{if(done||g!==G)return;done=true;apply();show()};const r=await y3dRun(g,cap,hero,got,put);if(r&&g===G)put();return r}
+async function y3dScene(g,cap,hero,got,apply,p=0){let done=false;const put=()=>{if(done||g!==G)return;done=true;apply();show()};const r=await y3dRun(g,cap,hero,got,put,p);if(r&&g===G)put();return r}
 /* gaya baru untuk semua pemain (Zaenal 30 Des: "Bagus, rilis"); 'hpo-y3d2'='0' = gaya lama di HP ini, dipilih di #yaku3d */
 const y3dV2=()=>{try{return localStorage.getItem('hpo-y3d2')!=='0'}catch(e){return true}};
-async function y3dRun(g,cap,hero,got,put){try{if(!y3dOn()||g.tut||g!==G||g.coins[1]<=0)return false;if(stopPts(g,cap)<g.coins[1])return false;
+/* versi kalah (yaku lawan yang membuat pemain bangkrut; Zaenal 30 Des), masih khusus developer. y3dSide = keadaan dilihat dari sisi pemain p */
+const y3dL=()=>{try{return!!window.HPO_THEME&&HPO_THEME.isAdmin()&&!(window.HPO_Y3D&&HPO_Y3D.lite())}catch(e){return false}};
+const y3dSide=(g,p)=>{if(!p)return g;const f=a=>[a[1],a[0]];return{...g,cap:f(g.cap),koi:f(g.koi),klog:f(g.klog||[[],[]]),coins:f(g.coins),last:f(g.last),kat:g.online&&g.view&&g.view.kat?g.view.kat[1]:[],y3s:g.y3l}};
+async function y3dRun(g,cap,hero,got,put,p=0){try{const f=y3dSide(g,p);if(!y3dOn()||p&&!y3dL()||g.tut||g!==G||f.coins[1]<=0)return false;if(stopPts(f,cap)<f.coins[1])return false;
  /* tempat kartu di layar sekarang (atau sesaat sebelumnya), awal aba-abanya */
- const src=document.querySelector(`#game [data-k="${hero.id}"]`),from=src?src.getBoundingClientRect():PRV.get(String(hero.id));
+ const src=document.querySelector(`#game [data-k="${hero.id}"]`),from=src?src.getBoundingClientRect():p?(document.querySelector('#opp .bk:last-child')||$('#opp')).getBoundingClientRect():PRV.get(String(hero.id));
  await y3dLoad();
  if(g!==G||!window.HPO_Y3D||!y3dOn())return false;
  /* yaku yang baru jadi didahulukan */
  const had=new Map(yaku(cap.filter(c=>c!==hero&&!got.includes(c))).map(y=>[y[0],y[2]])),nw=y=>had.get(y[0])!==y[2],ys=yaku(cap).sort((a,b)=>nw(b)-nw(a)||b[2]-a[2]),y=ys[0],n=backSel(),fs=formers(cap,y[0]).slice(0,12),tg=got.find(c=>fs.includes(c))||got[0];
- return await HPO_Y3D.play({name:[y[3],ys.filter(nw).map(x=>x[0]).join(' · ')||y[0]],snd:SND,src:src&&src.isConnected?src:null,from,v2:y3dV2(),swap:put,dest:()=>fs.map(c=>document.querySelector(`#me [data-k="${c.id}"]`)),cards:fs.map(faceOf),hero:faceOf(hero),target:tg?faceOf(tg):'',field:g.field.filter(c=>c!==hero&&!got.includes(c)).map(faceOf),table:$('#game'),felt:getComputedStyle(document.body).backgroundColor,back:n?`backs/${n}.webp`:'cards/back.webp',spd:SPD()<1?.75:1})}catch(e){console.warn(e);return false}}
+ return await HPO_Y3D.play({lose:!!p,name:[y[3],(p?g.ai.s+' · ':'')+(ys.filter(nw).map(x=>x[0]).join(' · ')||y[0])],snd:SND,src:src&&src.isConnected?src:null,from,v2:!!p||y3dV2(),swap:put,dest:()=>fs.map(c=>document.querySelector(`${p?'#opp':'#me'} [data-k="${c.id}"]`)),cards:fs.map(faceOf),hero:faceOf(hero),target:tg?faceOf(tg):'',field:g.field.filter(c=>c!==hero&&!got.includes(c)).map(faceOf),table:$('#game'),felt:getComputedStyle(document.body).backgroundColor,back:n?`backs/${n}.webp`:'cards/back.webp',spd:SPD()<1?.75:1})}catch(e){console.warn(e);return false}}
 /* apakah tangkapan ini (cap = tangkapan sesudahnya) layak adegan; paling banyak satu adegan per giliran */
 const y3dCan=(g,cap)=>{if(!y3dOn()||g.tut||g.y3s||g.coins[1]<=0)return false;const n=score(cap);return n>Math.max(g.last[0],score(g.cap[0]))&&stopPts(g,cap)>=g.coins[1]};
 /* berkasnya diambil di awal pertandingan, supaya adegan tidak menunggu unduhan */
@@ -797,8 +800,8 @@ async function resolve(p,c,t,from){const g=G,ms=g.field.filter(x=>x.m===c.m);
  if(!ms.length){g.field.push(c);if(from)SRC[c.id]=from;show();await wait(480);return}
  const take=ms.length===2?[t&&ms.includes(t)?t:bestFor(p,ms)]:ms;
  /* yaku yang cukup untuk membuat lawan bangkrut: kartu ini mengambil di adegan 3D, menggantikan bantingan biasa */
- if(p===0){const nc=[...g.cap[0],c,...take];if(y3dCan(g,nc)){const ok=await y3dScene(g,nc,c,take,()=>{g.drawn=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[0].push(c,...take)});if(g!==G)return;
-  if(ok){g.y3s=score(nc);await wait(300);return}}}
+ if(p===0||y3dL()){const nc=[...g.cap[p],c,...take];if(y3dCan(y3dSide(g,p),nc)){const ok=await y3dScene(g,nc,c,take,()=>{g.drawn=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[p].push(c,...take)},p);if(g!==G)return;
+  if(ok){g[p?'y3l':'y3s']=score(nc);await wait(300);return}}}
  g.land={c,on:take,p};if(from)SRC[c.id]=from;show();await wait(520);if(g!==G)return;
  g.land=null;g.field=g.field.filter(x=>!take.includes(x));g.cap[p].push(c,...take);show();await wait(480)}
 
@@ -816,7 +819,7 @@ async function doTurn(p,card,target){const g=G,who=p?g.ai.s:'Kamu';busy=true;g.s
  const before=g.lastY[p]||[],ys=yaku(g.cap[p]),tot=score(g.cap[p]);
  if(tot>g.last[p]){g.last[p]=tot;g.lastY[p]=ys.map(y=>y[0]);
   /* every yaku held, one by one, then the total */
-  const seen3=p===0&&g.y3s===tot;g.y3s=0;/* adegan 3D sudah menampilkan yaku-nya */
+  const k3=p?'y3l':'y3s',seen3=g[k3]===tot;g[k3]=0;/* adegan 3D sudah menampilkan yaku-nya */
   if(!seen3)for(const y of ys){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(g.cap[p],y[0]));if(g!==G)return}
   if(p===0)g.wait=1;const asked=p===0&&g.hands[p].length>0,stop=!g.hands[p].length||(p===0?await askKoi():await aiStop());g.wait=0;if(g!==G)return;if(asked&&stop)g.sawStop=true;
   if(stop)return endRound(p);
@@ -1443,7 +1446,7 @@ async function onlineFinal(g,v){g.final=v;h2hRecord(g,v);g.match=v.match||1;g.fi
   g.finalWait=null;HPO_ON.call({action:'leave',room:g.room}).catch(()=>{});stopOnline();return toMenu('menu')}}
 function stopOnline(){const g=G;chatShow(false);if(g&&g.online){clearInterval(g.poll);try{g.chan&&g.chan.unsubscribe()}catch(e){}}}
 async function sync(force){const g=G;if(!g||!g.online)return;try{const r=await HPO_ON.call({action:'sync',room:g.room});if(g===G){if(force)g.qseq=-1;enqueue(r.view)}}catch(e){if(g===G)onlineErr(e)}}
-function enqueue(v){const g=G;if(!g||!g.online||!v||v.seq<=g.qseq)return;g.qseq=v.seq;
+function enqueue(v){const g=G;if(!g||!g.online||!v||v.seq<=g.qseq)return;g.qseq=v.seq;if(g.y3lose&&v.timed&&v.phase==='play'&&window.HPO_Y3D)HPO_Y3D.skip();
  if(g.finalWait){if(v.phase==='over'&&(v.match||1)===g.match){g.final=v;updFinal(g);return}
   const r=g.finalWait;g.finalWait=null;g.best=null;g.match=v.match||1;g.coinDone=null;g.endDone=null;g.sawStop=null;g.readySent=null;r('rematch')}g.q=g.q.then(()=>applyView(g,v)).catch(e=>console.error(e))}
 const ids=a=>(a||[]).map(id=>DECK[id]);
@@ -1456,8 +1459,9 @@ function setFromView(g,v){RU=ruIn(v.ru);g.round=v.round;g.rounds=v.rounds;g.star
 async function animTake(g,p,c,take,v){if(!take||!take.length){g.field.push(c);show();await wait(450);return}
  const tk=take.map(id=>g.field.find(x=>x.id===id)).filter(Boolean);
  /* berwaktu: hanya kalau server memang menahan jam untuk adegan ini, atau rondenya sudah selesai */
- if(p===0&&(!v.timed||v.y3||v.phase==='over'||v.phase==='roundEnd')){const nc=[...g.cap[0],c,...tk];if(y3dCan(g,nc)){const ok=await y3dScene(g,nc,c,tk,()=>{g.field=g.field.filter(x=>!take.includes(x.id));g.cap[0].push(c,...tk)});if(g!==G)return;
-  if(ok){g.y3s=score(nc);await wait(300);return}}}
+ /* versi kalah tidak menahan jam: kalau giliran pemain sudah mulai, adegannya tidak diputar / langsung dilewati (enqueue) */
+ if(p===0?(!v.timed||v.y3||v.phase==='over'||v.phase==='roundEnd'):y3dL()&&!(v.timed&&(v.phase==='play'||g.qseq>v.seq))){const nc=[...g.cap[p],c,...tk];if(y3dCan(y3dSide(g,p),nc)){g.y3lose=p===1;const ok=await y3dScene(g,nc,c,tk,()=>{g.field=g.field.filter(x=>!take.includes(x.id));g.cap[p].push(c,...tk)},p);g.y3lose=false;if(g!==G)return;
+  if(ok){g[p?'y3l':'y3s']=score(nc);await wait(300);return}}}
  g.land={c,on:tk,p};show();await wait(520);
  g.land=null;g.field=g.field.filter(x=>!take.includes(x.id));g.cap[p].push(c,...tk);show();await wait(450)}
 async function animateAction(g,prev,v){if(g.y3p){await g.y3p;g.y3p=null;if(g!==G)return}const L=v.last,P=prev.last,p=L.by;g.turn=p;if(!g.own)g.own={};if(L.played!=null)g.own[L.played]=p;if(L.drawn!=null)g.own[L.drawn]=p;
@@ -1474,7 +1478,7 @@ async function animateAction(g,prev,v){if(g.y3p){await g.y3p;g.y3p=null;if(g!==G
   const d=DECK[L.drawn];g.drawn=d;g.deck=g.deck.slice(0,-1);SRC[d.id]='deck';show();await wait(700);
   if(L.drawTake){g.drawn=null;await animTake(g,p,d,L.drawTake,v)}}
  else if(prev.phase==='choose'&&L.drawTake){const d=DECK[L.drawn];g.drawn=null;await animTake(g,p,d,L.drawTake,v)}}
-async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;if(p===0){const s3=g.y3s;g.y3s=0;if(s3===tot)continue}
+async function yakuBanners(g,v){for(const p of [0,1]){const cs=ids(v.cap[p]),tot=score(cs);if(tot>g.last[p]){g.last[p]=tot;const k3=p?'y3l':'y3s',s3=g[k3];g[k3]=0;if(s3===tot)continue;
   for(const y of yaku(cs)){if(SND.playYaku)SND.playYaku(!p,y[2]);if(!p)SND.vib(40);await banner(y[3],`${p?g.ai.s+' · ':''}${y[0]} · ${y[2]} poin`,1400,formers(cs,y[0]));if(g!==G)return}}}}
 function inviteLink(code){let base=location.href;try{if(EMB)base=window.parent.location.href}catch(e){}return base.split('#')[0].replace(/game\.html.*$/,'').replace(/\?.*$/,'')+'#join='+code}
 function waitingBox(g,v){const code=g.code||'';
