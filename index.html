@@ -875,7 +875,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
       <a href="#tutorbaru"><span>🎓</span><div><b>Tutorial</b><small>Coba tutorial tanpa mengubah progres</small></div><i>›</i></a>
       <a href="#temakartu"><span>🎴</span><div><b>Tema kartu</b><small>Semua tema, termasuk yang belum rilis</small></div><i>›</i></a>
       <a href="#yaku3d"><span>💥</span><div><b>Yaku bikin bangkrut 3D</b><small>Adegan 3D untuk semua pemain, coba di sini</small></div><i>›</i></a>
-      <a href="#petmeja"><span>🦊</span><div><b>Pet rubah</b><small>Coba semua reaksinya, pilih warna</small></div><i>›</i></a>
+      <a href="#petmeja"><span>🦊</span><div><b>Pet</b><small>Rubah, tanuki, kucing: pilih & coba reaksinya</small></div><i>›</i></a>
       <a href="#developer" data-rwdemo><span>🎁</span><div><b>Animasi hadiah</b><small>Contoh semua jenis hadiah</small></div><i>›</i></a>
     </div>
     </div>
@@ -968,7 +968,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
 <div data-view="petmeja" hidden>
   <section class="band"><div class="wrap narrow">
     <a class="back" href="#developer">← Developer</a>
-    <h2>Pet rubah</h2>
+    <h2>Pet</h2>
     <div id="dvPet" translate="no"></div>
   </div></section>
 </div>
@@ -1176,7 +1176,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v281';/* naikkan bersama V di sw.js */
+ const VER='v282';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1991,15 +1991,16 @@ function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small"
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvPet();else say('Halaman ini khusus developer.')});return}
  if(!window.HPO_PET){say('Memuat…');const s=document.createElement('script');s.src='pet.js';s.onload=()=>here()&&renderDvPet();s.onerror=()=>{s.remove();say('Gagal memuat. Buka lagi halaman ini.')};document.head.appendChild(s);return}
  const P=HPO_PET,on=HPO_SET.get().pet!==false,W=P.get(),d3=P.style()==='3d',cam=(()=>{try{return localStorage.getItem('hpo-pet-kamera')||'samping'}catch(e){return'samping'}})(),seg=(k,a,v)=>a.map(x=>`<button data-${k}="${x[0]}" class="${x[0]===v?'on':''}">${x[1]}</button>`).join('');
- b.innerHTML=`<p class="small">Khusus akunmu. Saat duel rubahnya jalan-jalan di atas kartu tanganmu. Kartu tinggal 2 atau habis, ia lompat ke atas bar namamu. Lawan bot punya rubah sendiri di atas bar namanya. Ketuk rubahnya!</p>
+ b.innerHTML=`<p class="small">Khusus akunmu. Saat duel pet-mu jalan-jalan di atas kartu tanganmu. Kartu tinggal 2 atau habis, ia lompat ke atas bar namamu. Lawan bot punya pet sendiri di atas bar namanya. Ketuk pet-nya!</p>
  <div style="position:sticky;top:${Math.max(0,...[...document.querySelectorAll('nav')].map(h=>h.offsetHeight))}px;z-index:2;background:#8f1d21;border-radius:16px;padding:46px 10px 12px;overflow:hidden"><div id="petBox" style="position:relative;height:170px;${d3?'':'width:170px;margin:0 auto'}"></div></div>
  <p class="small" id="petSt"></p>
+ <h3 class="sub">Pilih pet</h3><div class="seg">${seg('pc',Object.entries(P.COLORS).map(([k,c])=>[k,c.n]),W)}</div>
+ <p class="small">Tanuki dan kucing hanya ada di versi 3D. HP yang memakai versi 2D melihat rubah.</p>
  <h3 class="sub">Sudut kamera</h3><div class="seg">${seg('pv',[['samping','Dari samping'],['atas','Agak dari atas'],['pas','Tepat dari atas']],cam)}</div>
  <h3 class="sub">Suasana (bertahan)</h3><div class="seg">${seg('pm',[['','😌 Tenang'],['koi','😰 Koi-Koi: tegang'],['sad','😢 Kalah: lemas']],'')}</div>
- <h3 class="sub">Gerakan (sesaat)</h3><div class="seg">${seg('pr',[['look','👀 Menatapmu'],['walk','Jalan'],['sleep','Tidur'],['yawn','Menguap'],['yaku','Yaku jadi'],['win','Menang ronde'],['oops','Yaku lawan']])}</div>
- <h3 class="sub">Warna</h3><div class="seg">${seg('pc',Object.entries(P.COLORS).map(([k,c])=>[k,c.n]),W)}</div>
+ <h3 class="sub">Gerakan (sesaat)</h3><div class="seg">${seg('pr',[['look','👀 Menatapmu'],['walk','Jalan'],['sleep','Tidur'],['yawn','Menguap'],['yaku','Yaku jadi'],['win','Menang ronde'],['oops','Yaku lawan'],['khas','🥁🐾 Gerakan khas']])}</div>
  <h3 class="sub">Versi</h3><div class="seg">${seg('pg',[['3d','3D'],['2d','2D']],P.style())}</div>
- <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">Sudut, warna, dan versi di atas langsung dipakai di duelmu. ${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
+ <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">Pet, sudut, dan versi di atas langsung dipakai di duelmu. ${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
  const n=++PETN,o={color:W,cam,size:180,force:1,play:(n,a)=>HPO_SND.playArg(n,a),range:()=>({w:Math.max(0,($('#petBox')||{}).clientWidth-180),y:()=>-8,s:()=>1}),fail:()=>{PETD=null;if(here())renderDvPet()}},st=t=>{const e=$('#petSt');if(e)e.textContent=t};
  st(d3?'Memuat 3D…':'');P.open3($('#petBox'),o).then(p=>{if(n!==PETN||!here()||!$('#petBox')){if(p)p.destroy();return}PETD=p||P.make($('#petBox'),o);
   const w=d3?p?HPO_PET3.why():'x':'';st({gerak:'HP ini memakai "kurangi gerakan", jadi di duel dipakai versi 2D.',webgl:'Browser ini tidak mendukung 3D.',lemah:'HP ini dianggap lemah, jadi di duel dipakai versi 2D.',tersendat:'3D pernah tersendat di HP ini, jadi di duel dipakai versi 2D. Pilih 3D lagi di bawah untuk mencoba ulang.',x:'3D gagal dimuat, jadi ini versi 2D.'}[w]||'')});
@@ -2527,7 +2528,7 @@ async function arBoard(){const u=HPO_ON.user();if(!u)return;
   lb.onclick=e=>{const b=e.target.closest('[data-pu]');if(b)openProfile({pid:null,uid:b.dataset.pu})};
   lb.innerHTML=(data||[]).length?data.map((p,i)=>{const T=ARENA.TIERS[p.tier]||ARENA.TIERS[0];return `<li class="${p.user_id===u.id?'me':''}"><span class="pos">${i+1}</span><img class="atk" src="cards/${T.card}.webp" alt="${T.n}" draggable="false"><span class="nm" translate="no"><button data-pu="${p.user_id}">${esc(p.name)}</button></span><span class="rt">${T.n} · ${p.wins} menang</span></li>`}).join(''):'<li class="small">Belum ada yang bertanding bulan ini. Jadilah yang pertama!</li>'}
  catch(e){lb.innerHTML=`<li class="small">Gagal memuat papan peringkat.</li>`}}
-const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',cek:'Perlu dicek',galat:'Catatan error',umumkan:'Pengumuman',blogdev:'Blog (editor)',cari:'Cari pemain',pemainbaru:'Pemain baru',resetprogres:'Reset progres',tutorbaru:'Tutorial baru',ujiarena:'Arena uji',temakartu:'Tema kartu',yaku3d:'Yaku bikin bangkrut 3D',petmeja:'Pet rubah',analitik:'Analitik',jualan:'Dashboard Toko',ujibayar:'Uji bayar QRIS',ujidolar:'Uji bayar dolar',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
+const VNAME={menu:'Menu',profil:'Profil',toko:'Toko',koleksi:'Koleksi',teman:'Teman & chat',ranked:'Ranked',arena:'Seasonal Arena',developer:'Developer',cek:'Perlu dicek',galat:'Catatan error',umumkan:'Pengumuman',blogdev:'Blog (editor)',cari:'Cari pemain',pemainbaru:'Pemain baru',resetprogres:'Reset progres',tutorbaru:'Tutorial baru',ujiarena:'Arena uji',temakartu:'Tema kartu',yaku3d:'Yaku bikin bangkrut 3D',petmeja:'Pet',analitik:'Analitik',jualan:'Dashboard Toko',ujibayar:'Uji bayar QRIS',ujidolar:'Uji bayar dolar',pixel:'Pixel & CAPI',pemain:'Profil pemain',dukung:'Dukung',pengaturan:'Pengaturan',tutorial:'Tutorial',kuis:'Kuis kartu & yaku',hitung:'Hanafuda Score Counter',chat:'Chat'};let VST=[];
 function route(){RT.h=location.hash;RT.t=Date.now();const pm=location.hash.match(/^#p=([0-9]{8})$/);if(pm){PM={pid:pm[1],uid:null};try{sessionStorage.setItem('hpo-pm',JSON.stringify(PM))}catch(e){}history.replaceState(null,'',location.pathname+location.search+'#pemain')}
  const jm=location.hash.match(/^#join=([A-Za-z0-9]{6})$/);if(jm){history.replaceState(null,'',location.pathname+location.search+'#menu');setTimeout(()=>{openOnlineDlg(jm[1].toUpperCase());if(ls.get('hpo-name','')){const b=document.querySelector('#odlg [data-o=go]');if(b)b.click()}},0)}
  const h=jm?'menu':location.hash.slice(1)||'menu',v=VIEWS.includes(h)?h:'menu',play=!!GAME[v];

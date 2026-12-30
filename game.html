@@ -716,10 +716,10 @@ function petSync(){const b=$('#petD');if(!petOn()){b.hidden=$('#petO').hidden=tr
  const my=g.turn===0&&!busy&&!g.ended;if(my&&!g.petMy)PET.react('look');g.petMy=my;/* giliranmu: menatapmu */
  const k=HPO_PET.style()+(window.HPO_PET3?HPO_PET3.cam():'');if(PET.k&&PET.k!==k){petOut();petSync();return}PET.k=k;petOpp(b,g,c)}
 function petOut(){if(PET)PET.destroy();if(PEO)PEO.destroy();PET=PEO=null;PEX=false}
-/* rubah lawan: hanya lawan bot (online perlu tahu pet lawan dari server) & hanya 3D. Warnanya kebalikan warnamu */
+/* rubah lawan: hanya lawan bot (online perlu tahu pet lawan dari server) & hanya 3D. Tiap bot punya pet tetap, selain yang sedang kamu pakai */
 function petOpp(b,g,c){const O=$('#petO');O.hidden=false;if(g.online||b.classList.contains('d2')){if(PEO){PEO.destroy();PEO=null}return}
- if(!PEO){if(POW||PEX)return;POW=true;HPO_PET.open3(O,{size:PSZ,x:.85,range:petRangeO,label:chL('Rubah lawan','Opponent fox'),play:(n,a)=>SND.playArg(n,a),fail:()=>{petOut();petSync()}}).then(p=>{POW=false;if(p&&!PET){p.destroy();p=null}PEO=p;if(p)petSync();else b.classList.contains('d2')||(PEX=true)});return}
- const o=c==='oranye'?'putih':'oranye';if(PEO.c!==o)PEO.color(PEO.c=o);PEO.pause(Y3NOW);PEO.mood(g.petLose&&g.petLose===petKey(g)?'sad':!g.ended&&g.koi&&g.koi[0]+g.koi[1]>0?'koi':'')}
+ if(!PEO){if(POW||PEX)return;POW=true;HPO_PET.open3(O,{color:c,size:PSZ,x:.85,range:petRangeO,label:chL('Pet lawan','Opponent pet'),play:(n,a)=>SND.playArg(n,a),fail:()=>{petOut();petSync()}}).then(p=>{POW=false;if(p&&!PET){p.destroy();p=null}PEO=p;if(p)petSync();else b.classList.contains('d2')||(PEX=true)});return}
+ const L=Object.keys(HPO_PET.COLORS).filter(k=>k!==c),o=L[[...(g.ai.s||'')].reduce((a,z)=>a+z.charCodeAt(0),Math.max(0,g.lvl))%L.length];if(PEO.c!==o)PEO.color(PEO.c=o);PEO.pause(Y3NOW);PEO.mood(g.petLose&&g.petLose===petKey(g)?'sad':!g.ended&&g.koi&&g.koi[0]+g.koi[1]>0?'koi':'')}
 /* 3D berjalan DI ATAS kartu tangan: lantainya = tepi atas kartu yang sebenarnya (kemiringan & kartu terangkat ikut). Kartu tinggal PLOW atau kurang = lompat ke atas bar nama (#scM), separuh kanan supaya tangkapan tidak tertutup. Tidak masuk ke tempat tombol chat */
 const PSZ=102,PLOW=2;let PFL=null,PFT=0,PFO=null,PFU=0;
 const petFloor=()=>{const b=$('#petD').getBoundingClientRect(),H=$('#hand'),cs=[...H.querySelectorAll('.card')],F=PSZ/2,ft=PSZ*.87-1;
@@ -730,7 +730,7 @@ const petFloor=()=>{const b=$('#petD').getBoundingClientRect(),H=$('#hand'),cs=[
  return{k:'kartu',l:l-F,w,y:u=>{const X=l+u*w;return(at(X-9)+at(X)+at(X+9))/3-ft},s:()=>.8}};
 const petRange=()=>{const t=performance.now();if(!PFL||t-PFT>250){PFL=petFloor();PFT=t}return PFL};
 const petRangeO=()=>{const t=performance.now();if(!PFO||t-PFU>250){PFU=t;const b=$('#petD').getBoundingClientRect(),e=$('#scO'),r=(e||$('#opp')).getBoundingClientRect(),y=r.top-b.top-PSZ*.87+2;PFO={k:'bar',l:r.left-b.left+30-PSZ/2,w:Math.max(1,r.width-60),y:()=>y,s:()=>.7}}return PFO};
-async function petMake(b){if(PETW)return;PETW=true;const o={color:HPO_PET.get(),size:PSZ,range:petRange,label:chL('Rubah peliharaanmu','Your pet fox'),play:(n,a)=>SND.playArg(n,a),fail:()=>{petOut();petSync()}};
+async function petMake(b){if(PETW)return;PETW=true;const o={color:HPO_PET.get(),size:PSZ,range:petRange,label:chL('Peliharaanmu','Your pet'),play:(n,a)=>SND.playArg(n,a),fail:()=>{petOut();petSync()}};
  try{const p=await HPO_PET.open3(b,o);b.classList.toggle('d2',!p);PET=p||HPO_PET.make(b,o)}finally{PETW=false}petSync()}
 function petEv(r){if(!petOn())return;if(PET)PET.react(r);const o={yaku:'oops',oops:'yaku'}[r];if(PEO&&o)PEO.react(o)}
 /* akhir ronde: w = pemenang (0 kamu, 1 lawan, null seri). Lemas sampai kartu ronde berikutnya dibagikan */

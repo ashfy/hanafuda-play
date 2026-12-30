@@ -7,7 +7,9 @@
 (function(){
 if(window.HPO_PET)return;
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
-const COLORS={putih:{n:'Putih',f:'#fffaf0',s:'#efdcc6',m:'#fff',a:'#d8262c',e:'#f7a9a0'},oranye:{n:'Oranye',f:'#f28a2e',s:'#d96d18',m:'#fff6e6',a:'#7c1f14',e:'#4a2118'}};
+const COLORS={putih:{n:'🦊 Rubah putih',f:'#fffaf0',s:'#efdcc6',m:'#fff',a:'#d8262c',e:'#f7a9a0'},oranye:{n:'🦊 Rubah oranye',f:'#f28a2e',s:'#d96d18',m:'#fff6e6',a:'#7c1f14',e:'#4a2118'},
+ /* tanuki & kucing: bentuknya hanya ada di 3D (pet3d.js). HP lemah memakai rubah 2D dengan warna ini */
+ tanuki:{n:'🍃 Tanuki',f:'#c98a4c',s:'#a96d35',m:'#f6e6cb',a:'#5a3a2e',e:'#ec9f96'},kucing:{n:'🐱 Kucing',f:'#fffaf5',s:'#eedfd2',m:'#fff',a:'#f0923a',e:'#f79aa6'}};
 const S=(cls,body)=>`<svg class="${cls}" viewBox="0 0 200 200" aria-hidden="true">${body}</svg>`;
 const K='stroke="#1c1012" stroke-width="5.5" stroke-linejoin="round" stroke-linecap="round"';
 const ART=`<div class="pt-sh"></div><div class="pt-all">
