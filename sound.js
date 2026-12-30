@@ -88,6 +88,15 @@ const FX={
   if(big){[0,.12,.24].forEach((dt,i)=>tone(N(deg(14+i*2)),tt+.25+dt,{d:.7,v:.06,type:'triangle'}));noise(tt+.25,{f:6000,q:.5,d:.5,v:.06,type:'highpass'})}},
  yakuOpp(t){[7,5,3,0].forEach((d,i)=>pluck(N(deg(d,57)),t+i*.06,.15,mSfx,.8));
   const o=ctx.createOscillator(),gg=ctx.createGain();o.frequency.setValueAtTime(90,t+.26);o.frequency.exponentialRampToValueAtTime(42,t+.6);o.connect(gg);gg.connect(mSfx);env(gg,t+.26,.003,.6,.45);o.start(t+.26);o.stop(t+.8)},
+ /* adegan 3D: tersedot, dunia terbuka, tenaga terkumpul, hantaman besar, hentakan taiko per huruf */
+ riser(t,d,f0,f1,v,b0,b1,w){const n=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain(),o=ctx.createOscillator(),h=ctx.createGain();n.buffer=noiseBuf;n.loop=true;f.type='bandpass';f.Q.value=1.6;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);n.connect(f);f.connect(g);g.connect(mSfx);
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+d);g.gain.exponentialRampToValueAtTime(.0001,t+d+.05);n.start(t);n.stop(t+d+.08);o.type='sawtooth';o.frequency.setValueAtTime(b0,t);o.frequency.exponentialRampToValueAtTime(b1,t+d);o.connect(h);h.connect(mSfx);h.gain.setValueAtTime(.0001,t);h.gain.exponentialRampToValueAtTime(w,t+d);h.gain.exponentialRampToValueAtTime(.0001,t+d+.05);o.start(t);o.stop(t+d+.08)},
+ suck(t){FX.riser(t+.2,.6,300,5200,.24,70,280,.05)},
+ charge(t){FX.riser(t,.5,260,3600,.34,55,220,.09)},
+ burst(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(38,t+.3);o.connect(g);g.connect(mSfx);env(g,t,.004,.6,.6);o.start(t);o.stop(t+.7);noise(t,{f:900,sweep:6000,q:.6,d:.4,v:.22});[0,2,4,7,9].forEach((d,i)=>pluck(N(deg(d+7)),t+.03+i*.035,.1,mSfx,1))},
+ boom(t){[[0,150,30,.95,1.1],[.17,95,34,.5,.7]].forEach(([dt,a,b,v,d])=>{const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(a,t+dt);o.frequency.exponentialRampToValueAtTime(b,t+dt+.28);o.connect(g);g.connect(mSfx);env(g,t+dt,.003,v,d);o.start(t+dt);o.stop(t+dt+d+.05)});
+  noise(t,{f:420,q:.6,d:.4,v:.7,type:'lowpass'});noise(t,{f:5200,q:.6,d:.09,v:.4,type:'highpass'});noise(t+.03,{f:2400,sweep:300,q:.7,d:.45,v:.22})},
+ don(t){const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(165,t);o.frequency.exponentialRampToValueAtTime(58,t+.16);o.connect(g);g.connect(mSfx);env(g,t,.003,.6,.3);o.start(t);o.stop(t+.36);noise(t,{f:900,q:.8,d:.05,v:.3,type:'lowpass'})},
  win(t){[0,2,4,5,7,10].forEach((s,i)=>pluck(N(deg(s)),t+i*.1,.22,mSfx,1.4));tone(N(deg(10)),t+.55,{d:1.4,v:.08,type:'sine'})},
  lose(t){[7,5,4,2,0].forEach((s,i)=>pluck(N(deg(s,57)),t+i*.14,.18,mSfx,1.2))},
  coin(t){[0,.07,.13].forEach((dt,i)=>{tone(2093+i*180,t+dt,{d:.25,v:.12,type:'square'});tone(3136+i*120,t+dt,{d:.18,v:.06})})},
@@ -95,7 +104,7 @@ const FX={
 };
 let lastAt={};
 function play(name,delay=0){const c=ac();if(!c||!S.sfxOn||S.sfx<=0)return;if(c.state!=='running'){try{c.resume()}catch(e){}if(c.state==='closed')return}const f=FX[name];if(!f)return;const arg=play._arg;play._arg=undefined;
- const now=performance.now();if(name!=='deal'&&lastAt[name]&&now-lastAt[name]<45)return;lastAt[name]=now;
+ const now=performance.now();if(name!=='deal'&&name!=='don'&&lastAt[name]&&now-lastAt[name]<45)return;lastAt[name]=now;
  try{f(c.currentTime+.01+delay,arg)}catch(e){}}
 function playYaku(mine,pts){play._arg=pts>=5;play(mine?'yakuMe':'yakuOpp')}
 function vib(p){if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
