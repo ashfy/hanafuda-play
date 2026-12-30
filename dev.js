@@ -67,7 +67,7 @@ let ed=null;
 function umumkan(b){ed=null;return load(b,async()=>umDraw(b,await rpc('announce_admin')))}
 function umDraw(b,L,msg,bad){const x=ed||{},now=Date.now(),
  stt=a=>a.now?'🟢 Sedang tampil':!a.live?'Draf / dimatikan':a.u&&new Date(a.u)<now?'Selesai':a.f&&new Date(a.f)>now?'⏳ Terjadwal':'Tertutup pengumuman yang lebih baru';
- b.innerHTML=`<p class="small">Muncul di atas menu pemain, satu pengumuman saja (yang terbaru). Pemain bisa menutupnya.</p>
+ b.innerHTML=`<p class="small">Muncul di atas menu pemain, satu pengumuman saja (yang terbaru). Pemain bisa menutupnya. Baris pertama jadi judul, baris berikutnya jadi isi.</p>
  <div class="dvf"><label class="pxf">Teks Indonesia<textarea id="umI" maxlength="200" placeholder="Contoh: Ninja dibuka 5 Januari">${esc(x.i||'')}</textarea></label>
  <label class="pxf">Teks Inggris<textarea id="umE" maxlength="200" placeholder="Example: Ninja opens January 5">${esc(x.e||'')}</textarea></label>
  <div class="jlf2"><label>Mulai (kosong = sekarang)<input type="date" id="umF" value="${wib(x.f)}"></label><label>Selesai (kosong = tanpa batas)<input type="date" id="umU" value="${wib(x.u)}"></label></div>

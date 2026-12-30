@@ -378,7 +378,7 @@ body.home #play{inset:0}
 .lang button[aria-pressed=true]{background:var(--cream);color:var(--seal)}
 .lang button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 nav .lang{margin-left:4px}
-.annb{display:flex;align-items:center;gap:10px;margin:0 0 16px;padding:8px 8px 8px 14px;border-radius:14px;background:#1c1410;color:#fbf5e8;box-shadow:0 0 0 2px var(--gold);font-size:15px;line-height:1.35;position:relative;z-index:2}.annb[hidden]{display:none}.annb p{flex:1;margin:0;overflow-wrap:anywhere}.annb a{flex:none;display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--gold);color:#2a1a08;font-weight:700;text-decoration:none}.annb button{flex:none;width:44px;height:44px;border:0;background:none;color:inherit;font-size:20px;opacity:.75}
+.annb{display:grid;grid-template-columns:auto 1fr;gap:0 14px;align-items:center;margin:10px 0 18px;padding:14px;border-radius:18px;background:#fbf5e8;color:#1c1410;box-shadow:0 0 0 2px var(--gold),0 8px 20px rgba(0,0,0,.25);position:relative;z-index:2}.annb[hidden]{display:none}.annb .ai{width:76px;height:76px;border-radius:14px;overflow:hidden;background:#a3202a;display:grid;place-items:center;font-size:34px}.annb .ai img{width:100%;height:100%;object-fit:cover;display:block}.annb .at{min-width:0;padding-right:30px;overflow-wrap:anywhere;font-size:15px;line-height:1.4}.annb .at b{display:block;font-size:17px;line-height:1.25;margin-bottom:4px}.annb a{grid-column:1/-1;margin-top:12px;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:12px;background:#a3202a;color:#fff;font-weight:700;text-decoration:none}.annb button{position:absolute;top:0;right:0;width:44px;height:44px;border:0;background:none;color:inherit;font-size:17px;opacity:.6}
 html[lang=en] .annb .i,html:not([lang=en]) .annb .e{display:none}
 .gbtn{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 14px 0 12px;border-radius:999px;border:0;background:#fff;color:#1f1f1f;font:600 15px/1 "Zen Kaku Gothic New",system-ui,sans-serif;box-shadow:0 2px 6px #0004;cursor:pointer}
 .gbtn svg{width:20px;height:20px;flex:none}.gbtn img{width:26px;height:26px;border-radius:50%;object-fit:cover;margin-left:-4px}.gbtn .av0{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#2a1a08;display:grid;place-items:center;font-weight:800;font-size:14px;margin-left:-4px}
@@ -1197,7 +1197,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v297';/* naikkan bersama V di sw.js */
+ const VER='v298';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1274,7 +1274,9 @@ async function checkResume(){const box=$('#resume');let has=false;try{has=!!(ses
  catch(e){box.hidden=true}}
 /* announcement from Developer → Pengumuman (rpc announce_public): one at a time, remembered per device once closed */
 function annDraw(){const b=$('#ann'),c=ls.get('hpo-ann-c',null),a=c&&c.a;if(!a||a.u&&new Date(a.u)<Date.now()||ls.get('hpo-ann-x',0)>=a.id){b.hidden=true;return}
- b.innerHTML=`<span aria-hidden="true">📣</span><p><span class="i">${esc(a.i)}</span><span class="e">${esc(a.e)}</span></p>${/^[a-z-]+$/.test(a.l||'')?`<a href="#${a.l}"><span class="i">Lihat</span><span class="e">Open</span></a>`:''}<button type="button" aria-label="Tutup / Close">✕</button>`;b.hidden=false;
+ /* baris pertama = judul, sisanya isi; teks tentang pet memakai gambar pet */
+ const pet=/\bpets?\b/i.test(a.i+' '+a.e),tx=(t,k)=>{const n=String(t).trim().split(/\n+/),h=n.length>1?n.shift():'';return `<div class="${k}">${h?`<b>${esc(h)}</b>`:''}${esc(n.join(' '))}</div>`};
+ b.innerHTML=`<div class="ai" aria-hidden="true">${pet?'<img src="pet/putih.webp" alt="">':'📣'}</div><div class="at">${tx(a.i,'i')}${tx(a.e,'e')}</div>${/^[a-z-]+$/.test(a.l||'')?`<a href="#${a.l}"><span class="i">${pet?'Pilih pet':'Lihat'}</span><span class="e">${pet?'Choose a pet':'Open'}</span></a>`:''}<button type="button" aria-label="Tutup / Close">✕</button>`;b.hidden=false;
  b.querySelector('button').onclick=()=>{ls.set('hpo-ann-x',a.id);b.hidden=true}}
 async function annLoad(force){annDraw();const c=ls.get('hpo-ann-c',null);if(!force&&c&&Date.now()-c.t<600000)return;
  try{const r=await fetch('https://kqlqewzwdbbupbewpbye.supabase.co/rest/v1/rpc/announce_public',{method:'POST',headers:{apikey:'sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03','Content-Type':'application/json'},body:'{}'});if(!r.ok)return;ls.set('hpo-ann-c',{t:Date.now(),a:await r.json()});annDraw()}catch(e){}}
