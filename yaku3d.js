@@ -84,7 +84,7 @@ prt:[`${H}layout(location=0)in vec3 p;layout(location=1)in vec3 q;layout(locatio
  if(J>.5)o.rgb=k>.5&&k<1.5?vec3(.13,.07,.08)*f:o.rgb*vec3(1.,.28,.2);}`]};
 
 /* ---------- alat gambar (satu konteks, dipakai ulang) ---------- */
-let el=null,cv=null,gl=null,K=null,run=null;
+let el=null,cv=null,gl=null,K=null,run=null,PC={};
 const CSS=`#y3d{position:fixed;inset:0;z-index:80;background:#12060a;overflow:hidden;cursor:pointer;opacity:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
 #y3d[hidden]{display:none}
 #y3c{position:fixed;inset:0;z-index:81;cursor:pointer;-webkit-tap-highlight-color:transparent}#y3c>*{position:absolute;pointer-events:none}#y3x{position:fixed;inset:0;z-index:82;pointer-events:none;overflow:hidden}#y3x img{position:absolute;border-radius:4px}
@@ -104,7 +104,7 @@ function prog(s){const p=gl.createProgram();s.forEach((c,i)=>{const h=gl.createS
  gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('y3d link '+gl.getProgramInfoLog(p));const u={},n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);for(let i=0;i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');u[a]=gl.getUniformLocation(p,a)}return{p,u}}
 const buf=(d,m)=>{const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,d,m||gl.STATIC_DRAW);return b};
 const NC=54,W=.5,HH=.82,TH=.016,SG=10;
-function kit(){const P={};for(const k in SH)P[k]=prog(SH[k]);
+function kit(){const P={};for(const k in SH)P[k]=PC[k]||(PC[k]=prog(SH[k]));
  /* kartu */
  const f=[],q=(a,b,c,d,t)=>{const U=[[0,1],[1,1],[1,0],[0,0]],v=[a,b,c,d];[0,1,2,0,2,3].forEach(i=>f.push(...v[i],...U[i],t))},w=W,h=HH,z=TH;
  const qt=(P,U,t)=>[0,1,2,0,2,3].forEach(i=>f.push(...P[i],...U[i],t));
@@ -119,10 +119,13 @@ function kit(){const P={};for(const k in SH)P[k]=prog(SH[k]);
  const inst=buf(new Float32Array(NC*16),gl.DYNAMIC_DRAW);for(let i=0;i<4;i++){gl.enableVertexAttribArray(2+i);gl.vertexAttribPointer(2+i,4,gl.FLOAT,false,64,i*16);gl.vertexAttribDivisor(2+i,1)}
  const part=gl.createVertexArray();gl.bindVertexArray(part);const pb=buf(new Float32Array(10),gl.DYNAMIC_DRAW);[[3,0],[3,12],[4,24]].forEach(([n,o],i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,40,o)});
  const none=gl.createVertexArray();gl.bindVertexArray(null);return{P,card,cv3,coin,cn:c.length/4,inst,part,pb,none}}
-function root(){if(el&&el.isConnected&&gl&&!gl.isContextLost())return true;
- if(!document.getElementById('y3dcss')){const s=document.createElement('style');s.id='y3dcss';s.textContent=CSS;document.head.appendChild(s)}
+const css=()=>{if(!document.getElementById('y3dcss')){const s=document.createElement('style');s.id='y3dcss';s.textContent=CSS;document.head.appendChild(s)}};
+function base(){if(el&&el.isConnected&&gl&&!gl.isContextLost())return true;K=null;PC={};
+ css();
  if(el)el.remove();el=document.createElement('div');el.id='y3d';el.hidden=true;el.setAttribute('translate','no');el.innerHTML='<canvas></canvas><div class="v"></div><div class="f"></div>';document.body.appendChild(el);
- cv=el.firstChild;gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});if(!gl)return false;K=kit();return true}
+ cv=el.firstChild;gl=cv.getContext('webgl2',{antialias:true,alpha:false,powerPreference:'high-performance'});return!!gl}
+function root(){if(!base())return false;if(!K)K=kit();return true}
+const fit=()=>{const d=Math.min(devicePixelRatio||1,1.5),w=Math.round(innerWidth*d),h=Math.round(innerHeight*d);if(cv.width!==w)cv.width=w;if(cv.height!==h)cv.height=h};
 const pic=src=>new Promise((ok,no)=>{const i=new Image();if(!/^(blob|data):/.test(src))i.crossOrigin='anonymous';i.onload=()=>ok(i);i.onerror=()=>no(new Error('gambar'));i.src=src;setTimeout(()=>no(new Error('lama')),2500)});
 function tex(im){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);return t}
@@ -257,7 +260,7 @@ function title(S,o,t,r,spd){const n=o.name;if(!n||!n[0])return null;let y=0;for(
 /* aba-aba: kartu pengambil terangkat dari tempatnya & menyala, meja meredup, lalu meluncur ke tempat kartu 3D mulai */
 function cue(S,o,spd,stop){const c=document.createElement('div'),B=onScreen(S,heroPose(S,0),false,0,0),h=B.h,f=o.from,A=f&&f.width?{x:f.left+f.width/2,y:f.top+f.height/2,h:f.height}:{x:B.x,y:B.y+h*.25,h:h*.8},ms=S.CU*1000*spd,Y=S.lose?-1:1,r0=S.lose&&!o.src?' rotateY(90deg)':'',r1=r0?' rotateY(0deg)':'';
  c.id='y3c';if(S.lose)c.className='l';c.setAttribute('translate','no');c.innerHTML='<div class="d"></div><div class="k"></div><div class="g"></div><img alt="">';const [d,z,g,i]=c.children,w=h*W/HH;c.style.setProperty('--x',A.x+'px');c.style.setProperty('--y',A.y+'px');
- i.src=o.hero;i.style.cssText=`left:0;top:0;width:${w}px;height:${h}px`;g.style.cssText=`left:0;top:0;width:${h*2}px;height:${h*2}px`;document.body.appendChild(c);c.onclick=stop;
+ i.src=o.hero;i.style.cssText=`left:0;top:0;width:${w}px;height:${h}px`;g.style.cssText=`left:0;top:0;width:${h*2}px;height:${h*2}px`;document.body.appendChild(c);const c1=performance.now();c.onclick=()=>{if(performance.now()-c1>350)stop()};/* ketukan ganda saat memainkan kartu bukan tanda melewati */
  const at=(p,k,dy)=>`translate(${p.x-w/2}px,${p.y-h/2+dy}px) scale(${p.h/h*k})`,ag=(p,k,dy)=>`translate(${p.x-h}px,${p.y-h+dy}px) scale(${p.h/h*k})`,F={duration:ms,fill:'both'},E='cubic-bezier(.3,0,.2,1)';
  d.animate([{opacity:0,easing:'ease-out'},{opacity:1,offset:.55},{opacity:1}],F);
  i.animate([{transform:at(A,1,0)+r0,easing:E},{transform:at(A,1.16,-A.h*.2*Y)+r1,offset:.45,easing:E},{transform:at(B,1,0)+r1}],F);
@@ -280,16 +283,19 @@ const rgb=c=>{const m=String(c||'').match(/[\d.]+/g);return m&&m.length>2&&(m.le
 /* o.clock (uji): fungsi → detik, supaya satu saat adegan bisa difoto */
 async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersendat')))return false;if(o.lose&&!o.force&&LS(LITE)==='1')return false;if(run)run.stop(false);SD=o.snd||null;
  let live=true,fin;const done=new Promise(r=>fin=r),me=run={stop:v=>{if(!live)return;live=false;if(run===me)run=null;fin(v)}},tb=o.table||null,sc=o.src||null;let cu=null,sw=false,lv=null,nm=null,ch=false;const X={cards:[],field:[]},all=[];
- try{if(!root())throw new Error('webgl2');const src=o.cards.slice(0,12),hs=o.hero||src[src.length-1],hi=src.indexOf(hs),ts=o.target||'',ti=ts?src.indexOf(ts):-1,fs=(o.field||[]).filter(x=>x!==hs&&x!==ts).slice(0,SPOT.length-1);
+ try{const src=o.cards.slice(0,12),hs=o.hero||src[src.length-1],hi=src.indexOf(hs),ts=o.target||'',ti=ts?src.indexOf(ts):-1,fs=(o.field||[]).filter(x=>x!==hs&&x!==ts).slice(0,SPOT.length-1);
+  const S=scene(src.length,{hi,ti,lose:o.lose,v2:o.lose||o.v2&&(o.force||LS(LITE)!=='1')}),dt0=[],spd=o.spd||1,fast=o.fast&&!o.clock,nap=()=>new Promise(r=>setTimeout(r,16));let c0=0;
+  /* aba-aba langsung jalan begitu kartu diketuk; gambar & GPU disiapkan di baliknya (dulu disiapkan lebih dulu, terasa seperti lag; Zaenal 30 Des) */
+  const cueOn=()=>{c0=performance.now();cu=cue(S,{...o,hero:hs},spd,()=>me.stop(true));if(sc)sc.style.visibility='hidden'};
+  if(fast){css();cueOn();await nap();await nap();if(!live)return await done}
+  if(!root())throw new Error('webgl2');
   const need=[...new Set([...src,hs,...(ts?[ts]:[]),...fs,o.back||'cards/back.webp'])],im=await Promise.all(need.map(pic));if(!live)return done;
-  const TX={};need.forEach((u,i)=>all.push(TX[u]=tex(im[i])));X.cards=src.map(u=>TX[u]);X.hero=TX[hs];X.target=TX[ts]||TX[hs];X.field=fs.map(u=>TX[u]);X.back=TX[o.back||'cards/back.webp'];X.felt=rgb(o.felt);
-  const S=scene(src.length,{hi,ti,lose:o.lose,v2:o.lose||o.v2&&(o.force||LS(LITE)!=='1')}),dt0=[];
+  const TX={};for(let i=0;i<need.length;i++){all.push(TX[need[i]]=tex(im[i]));if(fast&&i%3===2){await nap();if(!live)return await done}}X.cards=src.map(u=>TX[u]);X.hero=TX[hs];X.target=TX[ts]||TX[hs];X.field=fs.map(u=>TX[u]);X.back=TX[o.back||'cards/back.webp'];X.felt=rgb(o.felt);
   gl.bindBuffer(gl.ARRAY_BUFFER,K.pb);gl.bufferData(gl.ARRAY_BUFFER,S.parts,gl.DYNAMIC_DRAW);
-  const fit=()=>{const d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d)};
   /* meja duel mendekat sambil memudar ke adegan 3D, dan kebalikannya di akhir */
   const blend=t=>{const a=ss(t/(S.v2?.01:XF))*(S.v2?t<S.out+.5?1:0:1-ss((t-S.end+.38)/.38)),z=sw?0:t<S.out?ss(t/.85):1-ss((t-S.end+.5)/.5);el.style.opacity=a.toFixed(3);if(lv&&S.mc){const u=cl((t-S.out)/.5),R=u*u*(3-2*u)*Math.hypot(innerWidth,innerHeight),m=`radial-gradient(circle at ${S.mc.x}px ${S.mc.y}px,#0000 ${R.toFixed(0)}px,#000 ${(R+50).toFixed(0)}px)`;el.style.webkitMaskImage=el.style.maskImage=m;const g=S.rg||(S.rg=lv.ring());g.style.transform=`translate(${S.mc.x-300}px,${S.mc.y-300}px) scale(${(R/300+.02).toFixed(3)})`;g.style.opacity=(1-u*u).toFixed(2)}if(tb)tb.style.transform=z?`scale(${(1+.3*z).toFixed(4)})`:''};
   el.className=S.lose?'l':'';el.style.transition='none';el.style.maskImage=el.style.webkitMaskImage='';el.hidden=false;fit();blend(0);if(tb)tb.style.transformOrigin='50% 45%';draw(S,0,X);
-  const spd=o.spd||1;if(!o.clock){cu=cue(S,{...o,hero:hs},spd,()=>me.stop(true));if(sc)sc.style.visibility='hidden';await Promise.race([done,new Promise(r=>setTimeout(r,S.CU*1000*spd))]);if(!live)return await done;
+  if(!o.clock){if(!cu)cueOn();await Promise.race([done,new Promise(r=>setTimeout(r,Math.max(0,S.CU*1000*spd-(performance.now()-c0))))]);if(!live)return await done;
    uncue(cu,S,spd)}
   el.onclick=()=>me.stop(true);let t0=0,pt=0,pn=0,flew=false,boom=false,named=false;
   const frame=now=>{if(!live)return;try{if(gl.isContextLost())return me.stop(false);if(!t0){t0=now;pn=now}
@@ -321,6 +327,13 @@ async function demo(o){const d=document.createElement('div'),im=(a,w,x='')=>a.ma
  const bx=d.firstChild,mn=document.createElement('div');mn.style.cssText='display:flex;justify-content:center;gap:3px;min-height:36px';mn.innerHTML=o.v2?im(o.cards,'22px','visibility:hidden;'):'';bx.insertBefore(mn,o.lose?bx.children[1]:bx.lastChild);
  const I=d.querySelectorAll('img'),hc=o.lose?I[4]:I[7+o.field.length+(o.v2?o.cards.length:0)],tc=I[6+(o.lose?o.cards.length:0)],swap=()=>{tc.style.visibility='hidden';hc.style.display='none';[...mn.children].forEach(e=>e.style.visibility='')},dest=()=>[...mn.children];
  document.body.appendChild(d);try{await new Promise(r=>setTimeout(r,700));return await play({...o,swap,dest,src:o.lose?null:hc,from:hc.getBoundingClientRect(),table:d.firstChild,felt:'rgb(151,25,31)'})}finally{setTimeout(()=>{d.animate([{opacity:1},{opacity:0}],{duration:250}).finished.finally(()=>d.remove())},650)}}
+/* pemanasan di awal pertandingan, sedikit-sedikit: shader dirakit & sekali digambar diam-diam, supaya adegan pertama tidak menunggu */
+let warming=false;
+async function warm(){if(warming||why()||K&&gl&&!gl.isContextLost())return;warming=true;const z=()=>new Promise(r=>setTimeout(r,180)),t=[];try{if(!base())return;
+  for(const k in SH){await z();if(run||K)return;PC[k]=PC[k]||prog(SH[k])}await z();if(run||K)return;K=kit();fit();await z();if(run)return;
+  const c=document.createElement('canvas');c.width=c.height=4;const x=tex(c);t.push(x);const S=scene(3,{hi:1,ti:2,v2:true}),X={cards:[x,x,x],hero:x,target:x,field:[x],back:x,felt:[.6,.1,.1]};
+  gl.bindBuffer(gl.ARRAY_BUFFER,K.pb);gl.bufferData(gl.ARRAY_BUFFER,S.parts,gl.DYNAMIC_DRAW);for(const r of[.2,S.hero+.05,S.out]){draw(S,r,X);await z();if(run)return}
+ }catch(e){console.warn(e)}finally{warming=false;try{t.forEach(x=>gl.deleteTexture(x))}catch(e){}}}
 const last={ms:0};
-window.HPO_Y3D={play,demo,why,last,slowReset:()=>{LS(SLOW,null);LS(LITE,null)},lite:()=>LS(LITE)==='1',skip:()=>run&&run.stop(true),hide:()=>run&&run.stop(false)};
+window.HPO_Y3D={play,demo,warm,why,last,slowReset:()=>{LS(SLOW,null);LS(LITE,null)},lite:()=>LS(LITE)==='1',skip:()=>run&&run.stop(true),hide:()=>run&&run.stop(false)};
 })();
