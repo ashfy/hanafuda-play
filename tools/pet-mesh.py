@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Hanafuda Play: membuat pet/{rubah,tanuki,kucing,parrot,naga,homura,kelinci,rusa,bangau,katak,kirin,komainu}.bin (model 3D untuk pet3d.js) dari bentuk rumus (SDF).
+"""Hanafuda Play: membuat pet/{rubah,tanuki,kucing,parrot,naga,homura,kelinci,rusa,bangau,katak,kirin,komainu,momonga}.bin (model 3D untuk pet3d.js) dari bentuk rumus (SDF).
 Acuan: gambar 4 sisi dari Zaenal (Gemini, 30 Des 2026). Satuan: 1 = 100 px di gambar; y=0 lantai, +z depan, x kanan layar.
 Jalankan: pip install numpy scikit-image; python3 tools/pet-mesh.py
 Isi berkas: 'PET1', jumlah bagian u32, lalu per bagian: nv, ni u32; per titik 16 bita: posisi i16x3 (/3000), bobot u8x4 (kaki),
@@ -13,7 +13,8 @@ Rusa: 7 tanduk, 8 daun maple.
 Bangau: 2 & 3 sayap terlipat, 7 ranting pinus (topeng 1 = jarum), 8 & 9 paruh, 10 & 11 sayap terbuka; bulu = pita (topeng 0..0,45 putih, 0,5..0,95 hitam; isi = lebar).
 Katak: 2 lengan pemegang payung, 3 lengan bebas (topeng 1 = tangan), 4 haori, 7 payung (sumbu y, puncak di 0,0,0; topeng = jarak dari pusat, isi 0 kertas, 0,5 topi, 1 bambu).
 Kirin: badan, kepala, telinga = rusa; 7 tanduk, 8 surai (topeng = ujung); ekor topeng = ujung.
-Komainu: 7 surai, jambul, alis (topeng & isi = koordinat ukiran pusar 0..1; 1,1 = polos), 8 lencana emas. Badan topeng 1 = ukiran kaki, ekor juga memakai pusar. Tali: topeng = warna untaian."""
+Komainu: 7 surai, jambul, alis (topeng & isi = koordinat ukiran pusar 0..1; 1,1 = polos), 8 lencana emas. Badan topeng 1 = ukiran kaki, ekor juga memakai pusar. Tali: topeng = warna untaian.
+Momonga: 2 & 3 lengan turun + selaput, 7 bunga wisteria (topeng 0 daun, 0,5 tangkai, 1 kelopak), 8 & 9 lengan terbuka + selaput (topeng 0,5 tangan, 1 pinggiran; isi 1 = selaput), 10 & 11 telinga."""
 import numpy as np, struct, os, sys
 from skimage.measure import marching_cubes
 V=lambda *a:np.array(a,float)
@@ -27,6 +28,11 @@ def cone(p,a,b,ra,rb):
 def mir(p):q=p.copy();q[...,0]=np.abs(q[...,0]);return q
 def body(p):
     q=mir(p)
+    if SP==12:
+        d=ell(p,(0,1.85,.0),(1.34,1.36,1.14));d=smin(d,cone(p,(0,2.4,.0),(0,3.3,.06),1.0,.86),.35);d=smin(d,cone(q,(.7,1.1,-.02),(.78,.42,-.02),.52,.32),.2)
+        f=ell(q,(.8,.17,.16),(.34,.19,.44))
+        for x in(.6,.8,1.0):f=smin(f,cone(q,(.8,.14,.3),(x,.11,.56),.13,.12),.04)
+        return smax(smin(d,f,.05),-p[...,1],.04)
     if SP==11:
         d=ell(p,(0,2.25,-.08),(1.3,1.08,1.08));d=smin(d,ell(p,(0,2.2,-1.75),(1.24,1.0,1.08)),.6);d=smin(d,cone(p,(0,2.4,-.05),(0,3.3,-.05),1.05,1.0),.35)
         f=cone(q,(.78,1.8,.05),(.8,.45,.05),.56,.43);f=smin(f,ell(q,(.8,.27,.22),(.47,.29,.56)),.14);d=smin(d,f,.24)
@@ -83,6 +89,10 @@ def body(p):
     return smax(d,-p[...,1],.06)
 def head(p):
     q=mir(p)
+    if SP==12:
+        d=ell(p,(0,4.9,.25),(1.56,1.3,1.46));d=smin(d,ell(p,(0,4.12,.35),(1.64,.98,1.42)),.5);d=smin(d,ell(p,(0,3.86,1.55),(.7,.42,.55)),.32);d=smin(d,ell(p,(0,4.02,2.0),(.24,.17,.17)),.1)
+        for y0,x1,y1,rr in((4.0,1.84,3.98,.28),(3.75,1.78,3.62,.28),(3.5,1.55,3.32,.28)):d=smin(d,cone(q,(1.2,y0,.2),(x1,y1,.0),rr,.06),.13)
+        return d
     if SP==11:
         d=ell(p,(0,4.7,.05),(1.6,1.32,1.42));d=smin(d,ell(p,(0,3.95,.12),(1.62,.88,1.42)),.45);d=smin(d,ell(p,(0,3.72,1.32),(.78,.46,.6)),.3);d=smin(d,ell(q,(.24,3.72,1.75),(.3,.22,.2)),.12);d=smin(d,ell(p,(0,4.05,1.82),(.24,.17,.18)),.07)
         for y0,x1,y1,rr in((4.1,1.86,4.12,.28),(3.85,1.84,3.72,.28),(3.6,1.62,3.38,.28)):d=smin(d,cone(q,(1.25,y0,.3),(x1,y1,.3),rr,.07),.12)
@@ -223,17 +233,17 @@ def earfn(s):
     if SP==11:
         return (lambda p:chain((p-V(s*1.05,0,0))*V(s*1.15,1,.72)+V(1.05,0,0),[(1.0,5.72,-.02,.28),(1.45,6.08,.0,.28),(1.95,5.98,.08,.36),(2.32,5.5,.14,.42),(2.46,5.0,.18,.2)],16)*.75),(lambda p:np.full(p.shape[:-1],1.))
     if SP==6 and s>0:return (lambda p:smax(bent(p),-bentc(p),.07)),bentc
-    N4=SP in(4,7);B=V(s*1.4,5.62,-.45) if SP==4 else V(s*1.25,5.42,-.3) if N4 else V(s*1.2,5.2,-.35);T=V(*[(s*1.86,7.6,-.45),(s*1.66,6.56,-.45),(s*1.8,7.12,-.45),0,(s*2.42,6.36,-.6),0,(s*1.95,7.95,-.5),(s*2.62,5.92,-.45)][SP]);u=(T-B);L=np.linalg.norm(u);u/=L
+    N4=SP in(4,7,12);B=V(s*1.12,5.45,.05) if SP==12 else V(s*1.4,5.62,-.45) if SP==4 else V(s*1.25,5.42,-.3) if N4 else V(s*1.2,5.2,-.35);T=V(*[(s*1.86,7.6,-.45),(s*1.66,6.56,-.45),(s*1.8,7.12,-.45),0,(s*2.42,6.36,-.6),0,(s*1.95,7.95,-.5),(s*2.62,5.92,-.45),0,0,0,0,(s*1.84,6.74,-.08)][SP]);u=(T-B);L=np.linalg.norm(u);u/=L
     c=V(s*.42,0,1.);c-=c@u*u;c/=np.linalg.norm(c);b=np.cross(u,c)
     def loc(p):q=p-B;return q@u/L,q@b,q@c
     def sh(p,k=1.,cc=0.,t0=-.14,t1=1.):
-        t,x,z=loc(p);tt=np.clip((t-t0)/(t1-t0),0,.9999);w=(np.where(tt<.4,.9,.9*np.sqrt(np.maximum(0,1-np.maximum(0,(tt-.4)/.6)**2.3))) if SP==1 else np.where(tt<.45,.5+.46*np.sin(tt/.45*np.pi/2),.96*np.sqrt(np.maximum(0,1-np.maximum(0,(tt-.45)/.55)**2.4))) if SP==6 else np.where(tt<.3,.6+.36*np.sin(tt/.3*np.pi/2),.96*(1-np.maximum(0,(tt-.3)/.7)**1.9)))*k+.03
+        t,x,z=loc(p);tt=np.clip((t-t0)/(t1-t0),0,.9999);w=(np.where(tt<.4,.9,.9*np.sqrt(np.maximum(0,1-np.maximum(0,(tt-.4)/.6)**2.3))) if SP==1 else np.where(tt<.45,.5+.46*np.sin(tt/.45*np.pi/2),.96*np.sqrt(np.maximum(0,1-np.maximum(0,(tt-.45)/.55)**2.4))) if SP==6 else np.where(tt<.3,.78+.2*np.sin(tt/.3*np.pi/2),.98*(1-np.maximum(0,(tt-.3)/.7)**2.3)**.72) if SP==12 else np.where(tt<.3,.6+.36*np.sin(tt/.3*np.pi/2),.96*(1-np.maximum(0,(tt-.3)/.7)**1.9)))*k+.03
         dd=w*.66;f=(np.sqrt((x/w)**2+((z-cc)/dd)**2)-1)*np.minimum(w,dd)
         return np.maximum(f,np.maximum((t0-t)*L,(t-t1)*L))
     if SP==6:
         s0=sh;sh=lambda p,k=1.,cc=0.,t0=-.12,t1=1.:s0(p,k*.68,cc*.7,t0,t1)
     if N4:
-        s0=sh;sh=lambda p,k=1.,cc=0.,t0=-.3,t1=1.:s0(p,k*(.44 if SP==4 else .5),cc*.44,t0,t1)
+        s0=sh;sh=lambda p,k=1.,cc=0.,t0=-.3,t1=1.:s0(p,k*(.44 if SP==4 else .7 if SP==12 else .5),cc*.44,t0,t1)
     cav=lambda p:sh(p,.74,.5,.1,.9)
     fl=() if N4 or SP==6 else (((.35,.45,.17),(.8,.12,.4)),((.6,.42,.15),(1.02,.16,.38)),((.12,.38,.18),(.5,.0,.45))) if SP==1 else (((.5,.55,.18),(1.05,.1,.42)),((.85,.52,.16),(1.4,.16,.4)),((.25,.45,.2),(.7,-.02,.48)))
     def f(p):
@@ -244,6 +254,11 @@ def earfn(s):
     return f,cav
 TP=np.array([(0,2.15,-2.3),(0,2.6,-3.0),(0,3.25,-3.3),(0,4.1,-3.3),(0,4.65,-3.55),(0,5.0,-4.15)]);TR=[.4,.82,1.02,.9,.6,.08]
 def tail(p):
+    if SP==12:
+        q=p*V(.62,1,1);d=chain(q,[(0,1.05,-.95,.32),(0,1.05,-1.55,.46),(0,1.6,-2.0,.52),(0,2.5,-2.05,.55),(0,3.2,-2.3,.58),(0,3.4,-2.8,.54),(0,3.0,-3.12,.44),(0,2.78,-3.2,.26)],30)
+        m=mir(p)
+        for a,e in(((.4,1.6,-2.4),(.55,2.15,-2.72)),((.45,2.4,-2.5),(.6,2.95,-2.72)),((.0,2.0,-2.45),(0,2.55,-2.75))):d=smin(d,cone(m,a,e,.26,.05),.1)
+        return d
     if KR:
         d=smin(cone(p,(0,2.55,-2.4),(0,3.0,-2.8),.26,.34),ell(p,(0,3.25,-3.0),(.44,.5,.5)),.15);q=mir(p)
         for C in([(0,3.2,-3.1,.42),(0,3.35,-3.55,.36),(0,3.75,-3.72,.22),(0,4.2,-3.8,.03)],[(0,3.4,-2.95,.36),(0,3.7,-3.05,.2),(0,3.95,-3.0,.03)],[(0,3.0,-3.25,.34),(0,2.85,-3.55,.18),(0,2.88,-3.85,.03)]):d=smin(d,chain(p,C,16),.05)
@@ -309,7 +324,7 @@ def ao(v,n):
     return np.clip(1-o,0,1)
 def build(sp,name):
     global SP,KR,eL,eR,cL,cR
-    KR=sp==10;SP=7 if KR else sp;BD=sp in(3,5,8,9);eL,cL=(wingfn if BD else earfn)(-1);eR,cR=(wingfn if BD else earfn)(1)
+    KR=sp==10;SP=7 if KR else sp;BD=sp in(3,5,8,9,12);WF=wingfn if BD and sp!=12 else earfn;eL,cL=WF(-1);eR,cR=WF(1)
     parts=[]
     def add(v,n,t,w=None,m=None,a=None,x=None):
         parts.append((v,n,t,np.zeros((len(v),4)) if w is None else w,np.zeros(len(v)) if m is None else m,ao(v,n) if a is None else a,np.zeros(len(v)) if x is None else x))
@@ -386,6 +401,41 @@ def build(sp,name):
             lo,hi=(.5,1.,-.7),(2.8,3.5,.9)
         g=lambda p:np.minimum(smax(S_(p),-(p@(V(-.75,.0,.35) if s<0 else V(.62,-.78,.05))-(0 if s<0 else -9)),.01) if 0 else S_(p),T_(p))
         v,n,t=poly(g,lo,hi,.08);add(v,n,t,m=(T_(v)<S_(v)).astype(float))
+    def selaput(s,op):
+        # lengan + selaput terbang. op: terentang
+        if op:H=(2.12,3.5,.16);A=[(.8,2.85,.02,.4),(1.45,3.15,.06,.32),(1.95,3.42,.12,.24)];PL=[(.7,3.0),(2.02,3.42),(1.84,2.75),(1.62,1.95),(1.42,1.25),(1.1,.7),(.7,.9)];n0=1;n1=5
+        else:H=(1.92,1.92,.24);A=[(.82,2.8,.0,.42),(1.35,2.42,.08,.4),(1.78,2.02,.18,.28)];PL=[(.9,2.5),(1.82,1.95),(1.72,1.5),(1.5,1.0),(1.22,.72),(.9,.9)];n0=1;n1=4
+        PL=np.array(PL)
+        def pd(p):
+            x,y=p[...,0],p[...,1];d=np.full(x.shape,9.);o=np.full(x.shape,9.);sg=np.ones(x.shape)
+            for i in range(len(PL)):
+                a,b=PL[i],PL[(i+1)%len(PL)];ex,ey=b-a;wx,wy=x-a[0],y-a[1];t=np.clip((wx*ex+wy*ey)/(ex*ex+ey*ey),0,1);l=np.hypot(wx-ex*t,wy-ey*t);d=np.minimum(d,l)
+                if n0<=i<n1:o=np.minimum(o,l)
+                c1=y>=a[1];c2=y<b[1];c3=ex*wy>ey*wx;sg=np.where((c1&c2&c3)|(~c1&~c2&~c3),-sg,sg)
+            return d*sg,o
+        zz=lambda p:p[...,2]-(-.02+.06*p[...,0])
+        L_=lambda p:chain(p,A,22);T_=lambda p:np.minimum.reduce([ell(p,H,(.24,.22,.22))]+[cone(p,H,(H[0]+a,H[1]+b,H[2]+c),.13,.085) for a,b,c in(((.1,.3,.05),(.27,.2,.08),(.32,.02,.1),(-.08,.26,.12)) if op else ((.26,-.16,.02),(.16,-.26,.1),(.3,-.02,.1),(.02,-.24,.14)))])
+        M_=lambda p:smax(pd(p)[0],np.abs(zz(p))-.05,.04);R_=lambda p:np.maximum(np.hypot(pd(p)[1],zz(p))-.1,0*zz(p)-9)
+        g=lambda p:np.minimum(smin(L_(p),np.minimum(M_(p),R_(p)),.05),T_(p));v,n,t=poly(g,(.4,.3,-.7),(2.8,4.2,.9),.055)
+        t_,l_,m_,r_=T_(v),L_(v),M_(v),R_(v);m=np.where(t_<np.minimum(l_,np.minimum(m_,r_)),.5,np.where(r_<l_,np.clip(.5+(m_-r_)/.08,0,1),0.));x=((np.minimum(m_,r_)<l_)&(t_>=np.minimum(l_,np.minimum(m_,r_))))*1.
+        if s<0:v=v*V(-1,1,1);n=n*V(-1,1,1);t=t[:,::-1]
+        add(v,n,t,m=m,x=x,a=np.clip(.86+.14*n[:,1],0,1))
+    def wisteria():
+        A=[];K=curve([(.98,5.82,1.2),(1.35,5.6,1.12),(1.68,5.2,.98),(1.86,4.7,.86),(1.92,4.15,.8)],14)
+        def off(c):
+            c=V(*c)
+            for _ in range(6):c=c+grad(head,c[None])[0]*max(0,.12-head(c[None])[0])
+            return c
+        K=np.array([off(c) for c in K])
+        for i in range(13):
+            x=tube(K[i],K[i+1]+(K[i+1]-K[i])*.2,.05,.05,.5,6);A.append((x[0],x[1],x[2],np.full(len(x[0]),.5),x[4]))
+        def kel(c,d,l,w,g):
+            d=V(*d)/np.linalg.norm(d);q=lambda p:cone(p,c,c+d*l,w*.55,w) if g else cone(p,c,c+d*l,w,w*.4);v,n,t=poly(q,c-l-w-.05,c+l+w+.05,.065);A.append((v,n,t,np.full(len(v),g),np.zeros(len(v))))
+        kel(K[0],(-.75,.35,.25),.3,.12,0.)
+        for i in range(1,13,2):
+            N_=grad(head,K[i][None])[0];D=K[min(i+1,13)]-K[i-1];D/=np.linalg.norm(D);S_=np.cross(N_,D);w=.2*(1-.045*i)
+            for sd in(1,-1):kel(K[i]+N_*.06+D*.06*(sd>0)+S_*sd*.07,S_*sd*.85+D*.75+N_*.2,.2*(1-.03*i),w,1.)
+        kel(K[13],(0,-1,.05),.16,.09,1.);x=join(A);add(x[0],x[1],x[2],m=x[3],x=x[4],a=np.ones(len(x[0])))
     def payung():
         A=[];NR=20;hub=lambda t:-.95*t**1.12
         for sd in(1,-1):
@@ -431,6 +481,7 @@ def build(sp,name):
         put(A,s)
     for f,c in((eL,cL),(eR,cR)):
         if SP==9:lengan(-1 if f is eL else 1);continue
+        if SP==12:selaput(-1 if f is eL else 1,0);continue
         if SP==8:wing8(-1 if f is eL else 1,0);continue
         if BD:
             add(*poly(f,(-1.8,.6,-2.6) if f is eL else (.4 if SP==8 else .8,.6,-2.6),(-.4 if SP==8 else -.8,3.3,.6) if f is eL else (1.8,3.3,.6),.075));continue
@@ -446,6 +497,8 @@ def build(sp,name):
         for x0,x1,x2,y2,z2 in((0,0,0,.1,-3.15),(.16,.6,1.1,.16,-3.0),(-.16,-.6,-1.1,.16,-3.0),(.3,1.05,1.95,.3,-2.55),(-.3,-1.05,-1.95,.3,-2.55)):
             A.append(ribbon([(x0,1.55,-.9,.17),(x0+(x1-x0)*.5,1.2,-1.4,.24),(x1,.8,-1.95,.3),(x1+(x2-x1)*.62,y2+.34,z2+.5,.36),(x1+(x2-x1)*.92,y2+.06,z2+.1,.24),(x2,y2-.04,z2,.02)]))
         of=np.cumsum([0]+[len(x[0]) for x in A]);v,n=[np.concatenate([x[i] for x in A]) for i in(0,1)];add(v,n,np.concatenate([x[2]+of[i] for i,x in enumerate(A)]),m=np.concatenate([x[3] for x in A]),x=np.concatenate([x[4] for x in A]),a=np.clip(.75+.25*n[:,1],0,1))
+    elif SP==12:
+        v,n,t=poly(tail,(-1.3,.4,-3.9),(1.3,4.3,-.6),.1);add(v,n,t,m=np.clip(1.6-np.linalg.norm((v-V(0,3.0,-3.15))*V(.8,1,1),axis=1),0,1))
     elif SP==11:
         v,n,t=poly(tail,(-.9,1.9,-4.),(.9,5.2,-1.9),.09);A=[(v,n,t,np.ones(len(v)),np.ones(len(v)))]+[kubah((sd*.4,3.3,-2.85),(sd,.05,-.1),.46,.27,2.2,sd) for sd in(-1,1)]
         x=join(A);add(x[0],x[1],x[2],m=x[3],x=x[4])
@@ -461,12 +514,12 @@ def build(sp,name):
         for k in range(3):np.add.at(n,T[:,k],fnm)
         return P,n/np.linalg.norm(n,axis=-1,keepdims=True),T
     def rope(a,b):
-        dy=(.56 if SP==9 else .3 if SP==8 else .28) if BD else .5 if SP==7 else 0;q0=.14 if SP in(8,9) else .185 if BD else .16 if SP==7 else .235;r=q0*(1+.2*np.cos(2*b+16*a));R=((1.2 if SP==9 else .76 if SP==8 else 1.05 if SP==5 else 1.18) if BD else 1.0 if SP==7 else 1.24)+r*np.cos(b);return np.stack([R*np.sin(a),2.68+dy-(.27 if SP==8 else .08 if SP==9 else .2)*np.cos(a)+r*np.sin(b),(.24 if SP==8 else .06 if SP==9 else -.08)+R*np.cos(a)*1.02],-1)
+        dy=(.56 if SP==9 else .3 if SP==8 else .28) if BD else .5 if SP==7 else 0;q0=.14 if SP in(8,9) else .185 if BD else .16 if SP==7 else .235;r=q0*(1+.2*np.cos(2*b+16*a));R=((1.2 if SP==9 else .76 if SP==8 else 1.05 if SP==5 else 1.04 if SP==12 else 1.18) if BD else 1.0 if SP==7 else 1.24)+r*np.cos(b);return np.stack([R*np.sin(a),2.68+dy-(.27 if SP==8 else .08 if SP==9 else .2)*np.cos(a)+r*np.sin(b),(.24 if SP==8 else .06 if SP==9 else -.08)+R*np.cos(a)*1.02],-1)
     if SP!=4:
         P,N,T=grid(rope,144,14);
         if (N[0]*(P[0]-V(0,2.45,1.02))).sum()<0:N=-N;T=T[:,::-1]
         _a,_b=[g.reshape(-1) for g in np.meshgrid(np.arange(144)/144*2*np.pi,np.arange(14)/14*2*np.pi,indexing='ij')];add(P,N,T,m=.5+.5*np.cos(_b+8*_a),a=np.clip(.55+.35*np.cos(2*_b+16*_a)+.15*N[:,1],0,1))
-        BC=V(0,2.72,1.42) if SP==9 else V(0,2.3,1.16) if SP==8 else V(0,2.5,1.24) if SP==7 else V(0,2.44,1.2) if SP==5 else V(0,2.42,1.32) if SP==3 else V(0,1.98,1.5);f=lambda p:np.minimum(np.minimum(np.linalg.norm(p-BC,axis=-1)-.36,ell(p,BC,(.41,.06,.41))),cone(p,BC+V(0,.3,0),BC+V(0,.46,-.04),.07,.07));v,n,t=poly(f,BC-.55,BC+.65,.05);add(v,n,t,a=np.clip(.8+.3*n[:,1],0,1))
+        BC=V(0,2.72,1.42) if SP==9 else V(0,2.3,1.16) if SP==8 else V(0,2.5,1.24) if SP==7 else V(0,2.44,1.2) if SP==5 else V(0,2.42,1.14) if SP==12 else V(0,2.42,1.32) if SP==3 else V(0,1.98,1.5);f=lambda p:np.minimum(np.minimum(np.linalg.norm(p-BC,axis=-1)-.36,ell(p,BC,(.41,.06,.41))),cone(p,BC+V(0,.3,0),BC+V(0,.46,-.04),.07,.07));v,n,t=poly(f,BC-.55,BC+.65,.05);add(v,n,t,a=np.clip(.8+.3*n[:,1],0,1))
     else:
         add(*poly(ridge,(-.7,1.5,-3.),(.7,3.7,-.2),.08))
         v,n,t=poly(lambda p:np.linalg.norm(p,axis=-1)-.5,(-.6,)*3,(.6,)*3,.1);add(v,n,t,a=np.ones(len(v)))
@@ -483,6 +536,9 @@ def build(sp,name):
             A.append((P,Nn,Tt,np.full(len(P),.95)))
         of=np.cumsum([0]+[len(x[0]) for x in A]);add(np.concatenate([x[0] for x in A]),np.concatenate([x[1] for x in A]),np.concatenate([x[2]+of[i] for i,x in enumerate(A)]),a=np.concatenate([x[3] for x in A]))
     if SP==9:payung()
+    elif SP==12:
+        wisteria();selaput(-1,1);selaput(1,1)
+        for f,c,l in((eL,cL,-2.8),(eR,cR,.2)):v,n,t=poly(f,(l,4.6,-1.2),(l+2.6,7.4,1.3),.08);add(v,n,t,m=np.clip(1-np.abs(c(v))/.16,0,1),x=np.clip(-c(v)/.2,0,1))
     elif SP==8:
         A=[tube((.72,5.72,.5),(1.3,6.2,.35),.085,.06,0,7),tube((1.02,5.97,.42),(1.5,5.96,.4),.05,.04,0,6)]
         for c,d in(((1.3,6.2,.35),(.35,1,-.05)),((1.05,6.05,.42),(-.55,.85,.15)),((1.48,5.95,.4),(1,-.05,.1))):
@@ -521,5 +577,5 @@ def build(sp,name):
         ix=t.astype('<u2').tobytes();out+=struct.pack('<II',len(v),t.size)+b.tobytes()+ix+b'\0'*(-len(ix)%4);tv+=len(v);tt+=len(t)
     o=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','pet',name+'.bin');open(o,'wb').write(out);print(name,'titik',tv,'segitiga',tt,'bita',len(out))
 
-for k,n in enumerate(('rubah','tanuki','kucing','parrot','naga','homura','kelinci','rusa','bangau','katak','kirin','komainu')):
+for k,n in enumerate(('rubah','tanuki','kucing','parrot','naga','homura','kelinci','rusa','bangau','katak','kirin','komainu','momonga')):
     if len(sys.argv)<2 or n in sys.argv[1:]:build(k,n)

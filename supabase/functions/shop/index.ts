@@ -45,7 +45,7 @@ const PACKS: Record<string, { n: string; set: string; cards: number[]; price: nu
 const ART_PRICE = 15000;
 /* 3D pets for the duel table (pet.js), sold one by one: Rp29.000 (Zaenal, 30 Dec 2026). Closed to players until switched on in
    Dashboard Toko (a catalog row with hidden = false); admins may buy them before to test. */
-const PETS: Record<string, string> = { "pet:naga": "Ryūsei (naga)", "pet:homura": "Homura (Hōō)", "pet:mikazuki": "Mikazuki (kelinci bulan)", "pet:kaede": "Kaede (rusa)", "pet:chitose": "Chitose (bangau)", "pet:shigure": "Shigure (katak berpayung)", "pet:koki": "Kōki (Kirin)", "pet:mamori": "Mamori (komainu)" };
+const PETS: Record<string, string> = { "pet:naga": "Ryūsei (naga)", "pet:homura": "Homura (Hōō)", "pet:mikazuki": "Mikazuki (kelinci bulan)", "pet:kaede": "Kaede (rusa)", "pet:chitose": "Chitose (bangau)", "pet:shigure": "Shigure (katak berpayung)", "pet:shion": "Shion (momonga)", "pet:koki": "Kōki (Kirin)", "pet:mamori": "Mamori (komainu)" };
 const PET_PRICE = 29000;
 const isPet = (p: string) => Object.hasOwn(PETS, p);
 // reward skins: never sold, granted by the database trigger arena_hikari_reward when a player reaches Hikari in Arena Musim (admin grant still works)

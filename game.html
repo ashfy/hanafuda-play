@@ -726,7 +726,9 @@ function petTell(g,q){try{if(!g||!g.online||!g.sub||(g.view&&g.view.bot))return;
 function petRecv(g,d){if(G!==g||!d||typeof d.c!=='string')return;g.petPeer=d.c.slice(0,12);const n=Date.now();if(d.q&&n-(g.petAns||0)>500){g.petAns=n;petTell(g,2)}petSync()}
 /* pet lawan. Online: pilihan lawan (g.petPeer). Bot punya pet tetap, selain yang sedang kamu pakai */
 /* Istana Kaisar: Kaisar ditemani Kōki, keenam pengawal ditemani Mamori (setelah pet-nya dibuka untuk pemain; developer selalu) */
-const petIstana=g=>{const k=g.lvl===KAI&&g.ai?g.ai.emp?'koki':g.ai.guard?'mamori':'':'',T=window.HPO_THEME;return k&&T&&(T.petShown('pet:'+k)||T.petOk(k))?k:''};
+/* 12 sensei punya pet tetap menurut bulannya (Matsuo … Kiri); murid memakai pet gratis bergantian */
+const PETSEN=['chitose','parrot','putih','shion','naga','kucing','tanuki','mikazuki','oranye','kaede','shigure','homura'];
+const petIstana=g=>{const a=g.ai,k=!a||g.tut?'':g.lvl===KAI?a.emp?'koki':a.guard?'mamori':'':g.lvl>=0&&g.lvl<12&&!a.murid?PETSEN[g.lvl]:'',T=window.HPO_THEME;return k&&(HPO_PET.FREE.includes(k)||T&&(T.petShown('pet:'+k)||T.petOk(k)))?k:''};
 function petOpp(b,g,c){const O=$('#petO');O.hidden=false;const on=g.online&&!(g.view&&g.view.bot);
  if(on){if(g.petPeer==null&&g.sub&&(g.petAsk||0)<4&&Date.now()-(g.petAskT||0)>8000){g.petAsk=(g.petAsk||0)+1;g.petAskT=Date.now();petTell(g,1)}
   if(!g.petPeer||!Object.hasOwn(HPO_PET.COLORS,g.petPeer)){if(PEO){PEO.destroy();PEO=null}return}}
