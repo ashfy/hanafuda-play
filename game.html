@@ -176,6 +176,9 @@ header .btn{min-height:40px;padding:0 12px}
 .zoomc{position:fixed;inset:0;z-index:99;background:#000c;display:flex;align-items:center;justify-content:center;cursor:zoom-out;animation:zin .18s ease-out}.zoomc img{width:min(72vw,300px);border-radius:10px;box-shadow:0 10px 40px #000}@keyframes zin{from{opacity:0;transform:scale(.9)}}
 .yl li.yi{display:block}.yl li.yi>div:first-child{display:flex;justify-content:space-between;gap:10px}.cg.sm{margin:6px 0 2px;gap:4px}.cg.sm img{width:34px}
 .yc{border-bottom:1px solid #1c141018;padding:8px 0}.yc:last-child{border:0}.yc div:first-child{display:flex;justify-content:space-between;gap:10px}.yc b{color:#b3262b;white-space:nowrap}
+.box.capx{max-width:560px;padding:14px;max-height:calc(100dvh - 16px)}#modal:has(.capx){padding:8px}.cxh{display:flex;align-items:center;justify-content:space-between;gap:10px}.box .cxh h2{margin:0;font-size:22px}.cxx{flex:none;width:44px;height:44px;margin:-6px -6px -6px 0;border:0;border-radius:50%;background:#1c141014;color:var(--cink);font-size:18px;font-weight:700}
+.cxy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.cxy span{background:#ffe9a8;border:1px solid #c9962c;border-radius:99px;padding:2px 10px;font-size:14px}.cxy b{color:#b3262b}
+.cxr{display:flex;margin-top:8px}.cxk small{display:block;height:20px;font-size:13px;font-weight:700;white-space:nowrap}.cxk>div{display:flex}.cxk img{flex:none;display:block;border-radius:4px;box-shadow:-1px 1px 4px #0006;cursor:zoom-in}.cxk img.y{box-shadow:0 0 0 2px #e0a100,-1px 1px 4px #0006}
 .ph{font-size:14px;font-weight:700;margin:12px 0 2px}
 .empty{font-size:13px;opacity:.6}
 .yk{margin-left:auto;font:800 17px "Shippori Mincho B1",serif;color:var(--gold);white-space:nowrap}
@@ -977,7 +980,24 @@ const TKO=n=>`Takeover Koi-Koi · ${n} sudah Koi-Koi`;
 const arenaSum=r=>{let h='';if(r.stages&&r.stages.length)h+=`<div class="sum"><div class="sr"><span><b>皇 Emperor:</b> tumpukan tiap Koi-Koi</span><b></b></div>${r.stages.map((x,i)=>`<div class="sr"><span>${i===r.stages.length-1?'Tahap akhir':'Tahap '+(i+1)+' (Koi-Koi)'}</span><b>${x} poin${r.cuts&&r.cuts[i]?` · potongan −${r.cuts[i]}`:''}</b></div>`).join('')}${r.pts<0?'<div class="sr"><span>Poin minus: pemenang ronde membayar lawan</span><b></b></div>':''}</div>`;return h};
 const sumBox=(base,mul,fin)=>`<div class="sum">${mul.length?`<div class="sr"><span>Jumlah yaku</span><b>${base} poin</b></div>${mul.map(m=>Array.isArray(m)?`<div class="sr mul"><span>${m[0]}</span><b>${m[1]}</b></div>`:`<div class="sr mul"><span>${m}</span><b>×2</b></div>`).join('')}`:''}<div class="sr tot"><span>Total poin</span><b>${fin} poin</b></div></div>`;
 const ycards=cs=>{const y=yaku(cs);return y.length?y.map(x=>`<div class="yc"><div><span><strong>${x[3]} ${x[0]}</strong> · ${x[1]}</span><b>${x[2]} poin</b></div>${cg(formers(cs,x[0]))}</div>`).join(''):'<p class="note">Belum ada yaku.</p>'};
-async function showPile(p){const g=G,cs=g.cap[p],who=p?g.ai.s:'Kamu';
+/* Panel tangkapan baru: semua kartu sekaligus tanpa scroll. Tiap jenis = satu deret (Kasu > 11 jadi dua), jenis kecil berbagi baris,
+   ukuran kartu = terbesar yang muat. KHUSUS DEVELOPER sampai Zaenal bilang rilis; rilis = CAPX selalu true, hapus bagian lama showPile. */
+const CAPX=()=>!!(window.HPO_THEME&&HPO_THEME.isAdmin());
+function capLay(gs,W,H){const GAP=14,LH=20,RG=8,MIN=78;let out;
+ for(let w=64;w>=22;w--){const lo=w*.56,wd=(n,st)=>Math.max(MIN,w+(n-1)*st),rows=[];let fit=true;
+  for(const x of gs){const need=wd(x.a.length,lo),R=rows[rows.length-1];if(need>W)fit=false;
+   if(R&&R.u+GAP+need<=W){R.g.push(x);R.u+=GAP+need}else rows.push({g:[x],u:need})}
+  rows.forEach(R=>{let st=w+4;const tot=()=>R.g.reduce((t,x)=>t+wd(x.a.length,st),(R.g.length-1)*GAP);while(st>4&&tot()>W)st-=.5;R.st=st});
+  out={w,rows,GAP};if(fit&&rows.length*(w*1.64+LH+RG)<=H)break}
+ return out}
+async function showCap(p){const g=G,cs=g.cap[p].slice(),ys=yaku(cs),inY=new Set(ys.flatMap(y=>formers(cs,y[0]).map(c=>c.id)));
+ const gs=['B','A','R','C'].flatMap(t=>{const a=cs.filter(c=>c.t===t),n=a.length,h=Math.ceil(n/2);return!n?[]:n>11?[{t,n,a:a.slice(0,h)},{t,n:0,a:a.slice(h)}]:[{t,n,a}]});
+ const done=modal(`<div class="cxh"><h2>Tangkapan ${p?g.ai.s:'Kamu'}</h2><button data-act="ok" class="cxx" aria-label="Tutup">✕</button></div>${ys.length?`<div class="cxy">${ys.map(y=>`<span><strong>${y[0]}</strong> <b>${y[2]} poin</b></span>`).join('')}</div>`:''}<div class="cxg"></div>${p===1?threatBox(true):''}`,true);
+ const box=$('#modal .box'),area=box.querySelector('.cxg');box.classList.add('capx');
+ const draw=()=>{if(!area.isConnected)return;area.innerHTML='';const c=getComputedStyle(box),W=box.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight),L=capLay(gs,W,innerHeight-24-box.offsetHeight);
+  area.innerHTML=cs.length?L.rows.map(R=>`<div class="cxr" style="gap:${L.GAP}px">${R.g.map(x=>`<div class="cxk">${x.n?`<small>${KN[x.t]} ${TN[x.t]} · ${x.n}</small>`:''}<div>${x.a.map((k,i)=>`<img src="${faceOf(k)}" alt="${label(k)}" class="${inY.has(k.id)?'y':''}" style="width:${L.w}px;height:${(L.w*1.64).toFixed(1)}px;margin-left:${i?(R.st-L.w).toFixed(1):0}px">`).join('')}</div></div>`).join('')}</div>`).join(''):'<p class="note">Belum ada kartu.</p>'};
+ draw();addEventListener('resize',draw);await done;removeEventListener('resize',draw)}
+async function showPile(p){if(CAPX())return showCap(p);const g=G,cs=g.cap[p],who=p?g.ai.s:'Kamu';
  const groups=['B','A','R','C'].map(t=>{const a=cs.filter(c=>c.t===t);return a.length?`<p class="ph">${KN[t]} ${TN[t]} · ${a.length}</p>${cg(a,'big')}`:''}).join('');
  await modal(`<h2>Tangkapan ${who}</h2>${ycards(cs)}${p===1?threatBox(true):''}${groups||'<p class="note">Belum ada kartu.</p>'}<div class="row"><button data-act="ok" class="pri">Tutup</button></div>`,true)}
 async function showKoi(p){const g=G,who=p?g.ai.s:'Kamu';
@@ -1143,7 +1163,7 @@ async function coinFly(from,to,n,sting=true,start=null){if(!n)return;SND.playArg
 function modal(html,closable){const m=$('#modal');m.innerHTML=`<div class="box" role="dialog" aria-modal="true">${html}</div>`;m.hidden=false;m.scrollTop=0;
  return new Promise(r=>{m.onclick=e=>{const b=e.target.closest('[data-act]');if(b||(closable&&e.target===m)){m.hidden=true;m.onclick=null;r(b?b.dataset.act:'close')}};const f=m.querySelector('.row button.pri,.row button');if(f)f.focus({preventScroll:true})})}
 /* tap a card picture in a dialog to see it big; tap again to close */
-$('#modal').addEventListener('click',e=>{const im=e.target.closest('.cg img,.yc img');if(!im)return;e.stopPropagation();
+$('#modal').addEventListener('click',e=>{const im=e.target.closest('.cg img,.yc img,.cxg img');if(!im)return;e.stopPropagation();
  const z=document.createElement('div');z.className='zoomc';z.innerHTML=`<img src="${im.getAttribute('src')}" alt="${im.alt||''}">`;z.onclick=()=>z.remove();document.body.appendChild(z)},true);
 async function showHelp(){const mo=$('#modal'),prev=mo.hidden?null:{h:mo.innerHTML,c:mo.onclick};await helpBox();if(prev){mo.innerHTML=prev.h;mo.onclick=prev.c;mo.hidden=false}}
 async function helpBox(){const rows=DEF.map((M,m)=>`<span><b class="mc">${M[0]}</b> ${M[1]}</span><div>${DECK.filter(c=>c.m===m).map(art).join('')}</div>`).join('');
