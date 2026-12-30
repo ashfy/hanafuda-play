@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""Hanafuda Play: membuat pet/{rubah,tanuki,kucing}.bin (model 3D untuk pet3d.js) dari bentuk rumus (SDF).
+"""Hanafuda Play: membuat pet/{rubah,tanuki,kucing,parrot}.bin (model 3D untuk pet3d.js) dari bentuk rumus (SDF).
 Acuan: gambar 4 sisi dari Zaenal (Gemini, 30 Des 2026). Satuan: 1 = 100 px di gambar; y=0 lantai, +z depan, x kanan layar.
 Jalankan: pip install numpy scikit-image; python3 tools/pet-mesh.py
 Isi berkas: 'PET1', jumlah bagian u32, lalu per bagian: nv, ni u32; per titik 16 bita: posisi i16x3 (/3000), bobot u8x4 (kaki),
 normal i8x3, ao u8, topeng u8, isi 1 bita; lalu indeks u16 (dibulatkan ke 4 bita).
-Bagian: 0 badan+kaki, 1 kepala, 2 telinga kiri, 3 telinga kanan, 4 ekor, 5 tali, 6 lonceng, 7 daun (tanuki)."""
+Bagian: 0 badan+kaki, 1 kepala, 2 telinga kiri, 3 telinga kanan, 4 ekor, 5 tali, 6 lonceng, 7 daun (tanuki).
+Parrot: 2 & 3 sayap, 7 jambul, 8 paruh atas, 9 paruh bawah."""
 import numpy as np, struct, os, sys
 from skimage.measure import marching_cubes
 V=lambda *a:np.array(a,float)
-SP=0 # 0 rubah, 1 tanuki, 2 kucing
+SP=0 # 0 rubah, 1 tanuki, 2 kucing, 3 parrot
 def smin(a,b,k):h=np.clip(.5+.5*(b-a)/k,0,1);return b*(1-h)+a*h-k*h*(1-h)
 def smax(a,b,k):return -smin(-a,-b,k)
 def ell(p,c,r):q=(p-V(*c))/V(*r);k0=np.linalg.norm(q,axis=-1);k1=np.linalg.norm(q/V(*r),axis=-1);return k0*(k0-1)/np.maximum(k1,1e-6)
@@ -17,6 +18,13 @@ def cone(p,a,b,ra,rb):
 def mir(p):q=p.copy();q[...,0]=np.abs(q[...,0]);return q
 def body(p):
     q=mir(p)
+    if SP==3:
+        d=ell(p,(0,1.88,.0),(1.36,1.32,1.18));d=smin(d,cone(p,(0,2.6,-.05),(0,3.2,-.05),.98,.95),.4);d=smin(d,cone(p,(0,1.5,-.5),(0,1.15,-1.35),.72,.32),.45)
+        for x,y in((0,2.0),(.36,2.16),(.7,2.34)):d=smin(d,cone(q,(x*.85,y+.4,.72-.2*x),(x,y,1.12-.34*x),.26,.07),.12)
+        d=smin(d,cone(q,(.55,1.15,-.05),(.6,.62,-.1),.42,.25),.22)
+        f=cone(q,(.6,.6,-.1),(.66,.16,-.1),.13,.14)
+        for a,e in(((.62,.13,.0),(.52,.1,.52)),((.7,.13,.0),(.98,.1,.42)),((.66,.13,-.1),(.6,.1,-.62)),((.72,.13,-.1),(1.0,.1,-.4))):f=smin(f,cone(q,a,e,.13,.1),.08)
+        return smax(smin(d,f,.08),-p[...,1],.04)
     d=ell(p,(0,1.95,-.15),(1.26,1.12,1.02));d=smin(d,ell(p,(0,1.9,-1.7),(1.16,1.04,1.06)),.7)
     d=smin(d,cone(p,(0,2.3,-.1),(0,3.1,-.1),1.0,.95),.4)
     # bulu dada
@@ -27,6 +35,29 @@ def body(p):
         for dx in(-.13,.13):d=smax(d,-cone(q,(xx+dx,yy+.1,zz-.02),(xx+dx,yy-.16,zz+.06),.03,.03),.05)
     return smax(d,-p[...,1],.06)
 def head(p):
+    q=mir(p)
+    if SP==3:
+        d=ell(p,(0,4.62,-.05),(1.56,1.54,1.58));d=smin(d,ell(p,(0,3.98,.05),(1.62,1.0,1.5)),.5)
+        for y0,x1,y1,r in((4.2,1.86,4.12,.3),(3.95,1.88,3.76,.3),(3.65,1.68,3.38,.28)):d=smin(d,cone(q,(1.3,y0,-.05),(x1,y1,-.15),r,.07),.16)
+        return d
+    return _head4(p)
+def wingfn(s):
+    # terlipat di sisi badan; bidangnya tegak (tipis di sumbu x)
+    def f(p):
+        q=p.copy();q[...,0]*=s;k=1.75
+        w=lambda a,b,ra,rb:cone(np.stack([(q[...,0]-1.4)*k,q[...,1],q[...,2]],-1),a,b,ra*1.15,rb*1.2)/1.4
+        d=ell(q,(1.3,2.36,-.28),(.4,.68,.74))
+        for a,e,ra,rb in(((0,2.3,-.5),(-.02,1.22,-1.62),.36,.15),((0,2.2,-.35),(0,1.28,-1.18),.34,.16),((0,2.15,-.2),(.04,1.48,-.68),.33,.17),((0,2.2,-.05),(.08,1.74,-.2),.3,.17),((0,2.45,-.6),(-.06,1.75,-1.62),.33,.15),((0,2.55,-.55),(-.08,2.2,-1.3),.3,.15)):d=smin(d,w(a,e,ra,rb),.045)
+        return d
+    return f,(lambda p:np.full(p.shape[:-1],1.))
+def crest(p):
+    a=smin(cone(p,(0,5.95,-.12),(.02,6.6,-.45),.36,.31),cone(p,(.02,6.6,-.45),(.06,7.1,-.74),.31,.1),.12)
+    b=cone(p,(.08,5.95,-.4),(.3,6.6,-1.28),.28,.13);c=cone(p,(.1,5.85,-.5),(.4,6.05,-1.46),.24,.11)
+    return smin(smin(a,b,.05),c,.05)
+def beak(p):
+    q=p*V(.74,1,1);d=smin(cone(q,(0,4.42,1.2),(0,4.3,1.6),.42,.4),cone(q,(0,4.3,1.6),(0,3.92,1.72),.4,.32),.1);return smin(d,cone(q,(0,3.92,1.72),(0,3.46,1.72),.32,.05),.12)
+def jaw(p):return smin(ell(p,(0,3.86,1.38),(.44,.26,.3)),cone(p,(0,3.8,1.42),(0,3.62,1.56),.24,.12),.1)
+def _head4(p):
     q=mir(p)
     d=ell(p,(0,4.62,-.05),(1.78,1.62,1.74));d=smin(d,ell(p,(0,3.88,.05),(1.98,1.2,1.74)),.5)
     # moncong pendek dan lebar, seperti acuan (hanya menonjol +-0,4)
@@ -52,6 +83,10 @@ def earfn(s):
     return f,cav
 TP=np.array([(0,2.15,-2.3),(0,2.6,-3.0),(0,3.25,-3.3),(0,4.1,-3.3),(0,4.65,-3.55),(0,5.0,-4.15)]);TR=[.4,.82,1.02,.9,.6,.08]
 def tail(p):
+    if SP==3:
+        q=mir(p);k=1.7;z=np.stack([q[...,0],q[...,1]*1,q[...,2]],-1);d=cone(z,(0,1.3,-1.1),(0,.42,-2.95),.3,.13)
+        for x,e in((.26,(.3,.5,-2.6)),(.42,(.52,.62,-2.15))):d=smin(d,cone(z,(x*.6,1.3,-1.1),e,.26,.12),.04)
+        return d
     if SP==2: # ekor bulat pendek
         d=cone(p,(0,2.35,-2.45),(0,2.75,-2.95),.3,.6);d=smin(d,ell(p,(0,2.85,-3.05),(.6,.68,.66)),.2);d=smin(d,cone(p,(0,3.1,-3.2),(0,3.5,-3.5),.5,.22),.2)
         q=mir(p)
@@ -92,7 +127,7 @@ def ao(v,n):
     return np.clip(1-o,0,1)
 def build(sp,name):
     global SP,eL,eR,cL,cR
-    SP=sp;eL,cL=earfn(-1);eR,cR=earfn(1)
+    SP=sp;eL,cL=(wingfn if sp==3 else earfn)(-1);eR,cR=(wingfn if sp==3 else earfn)(1)
     parts=[]
     def add(v,n,t,w=None,m=None,a=None,x=None):
         parts.append((v,n,t,np.zeros((len(v),4)) if w is None else w,np.zeros(len(v)) if m is None else m,ao(v,n) if a is None else a,np.zeros(len(v)) if x is None else x))
@@ -101,12 +136,14 @@ def build(sp,name):
     W=[]
     for fr in(1,0):
         for s in(-1,1):
-            up=1-sst(.75,1.75,v[:,1]);side=sst(-.12,.12,v[:,0]*s);W.append(up*side*(sst(-1.1,-.75,v[:,2]) if fr else 1-sst(-1.1,-.75,v[:,2])))
+            up=1-(sst(.55,1.0,v[:,1]) if SP==3 else sst(.75,1.75,v[:,1]));side=sst(-.12,.12,v[:,0]*s);W.append(up*side*((sst(-1.1,-.75,v[:,2]) if fr else 1-sst(-1.1,-.75,v[:,2])) if SP!=3 else float(fr)))
     add(v,n,t,np.stack(W,-1))
     add(*poly(head,(-2.8,2.4,-2.1),(2.8,6.6,2.6),.145))
     for f,c in((eL,cL),(eR,cR)):
+        if SP==3:
+            add(*poly(f,(-1.8,.8,-2.1) if f is eL else (.8,.8,-2.1),(-.8,3.3,.6) if f is eL else (1.8,3.3,.6),.075));continue
         lo=(-2.9,4.7,-1.5) if f is eL else (.0,4.7,-1.5);v,n,t=poly(f,lo,(lo[0]+2.9,7.9,1.1),.11);add(v,n,t,m=np.clip(1-np.abs(c(v))/.16,0,1),x=np.clip(-c(v)/.2,0,1))
-    add(*poly(tail,(-1.4,1.6,-5.),(1.4,5.4,-1.8),.14))
+    add(*poly(tail,(-1.,.0,-3.3),(1.,1.9,-.6),.09)) if SP==3 else add(*poly(tail,(-1.4,1.6,-5.),(1.4,5.4,-1.8),.14))
     def grid(fn,U,W_):
         u,w=np.meshgrid(np.arange(U),np.arange(W_),indexing='ij');P=fn(u/U*2*np.pi,w/W_*2*np.pi).reshape(-1,3);T=[]
         for i in range(U):
@@ -115,11 +152,13 @@ def build(sp,name):
         for k in range(3):np.add.at(n,T[:,k],fnm)
         return P,n/np.linalg.norm(n,axis=-1,keepdims=True),T
     def rope(a,b):
-        r=.235*(1+.2*np.cos(2*b+16*a));R=1.24+r*np.cos(b);return np.stack([R*np.sin(a),2.68-.2*np.cos(a)+r*np.sin(b),-.08+R*np.cos(a)*1.02],-1)
+        dy=.28 if SP==3 else 0;q0=.185 if SP==3 else .235;r=q0*(1+.2*np.cos(2*b+16*a));R=(1.18 if SP==3 else 1.24)+r*np.cos(b);return np.stack([R*np.sin(a),2.68+dy-.2*np.cos(a)+r*np.sin(b),-.08+R*np.cos(a)*1.02],-1)
     P,N,T=grid(rope,144,14);
     if (N[0]*(P[0]-V(0,2.45,1.02))).sum()<0:N=-N;T=T[:,::-1]
     _a,_b=[g.reshape(-1) for g in np.meshgrid(np.arange(144)/144*2*np.pi,np.arange(14)/14*2*np.pi,indexing='ij')];add(P,N,T,a=np.clip(.55+.35*np.cos(2*_b+16*_a)+.15*N[:,1],0,1))
-    BC=V(0,1.98,1.5);f=lambda p:np.minimum(np.minimum(np.linalg.norm(p-BC,axis=-1)-.36,ell(p,BC,(.41,.06,.41))),cone(p,BC+V(0,.3,0),BC+V(0,.46,-.04),.07,.07));v,n,t=poly(f,BC-.55,BC+.65,.05);add(v,n,t,a=np.clip(.8+.3*n[:,1],0,1))
+    BC=V(0,2.42,1.32) if SP==3 else V(0,1.98,1.5);f=lambda p:np.minimum(np.minimum(np.linalg.norm(p-BC,axis=-1)-.36,ell(p,BC,(.41,.06,.41))),cone(p,BC+V(0,.3,0),BC+V(0,.46,-.04),.07,.07));v,n,t=poly(f,BC-.55,BC+.65,.05);add(v,n,t,a=np.clip(.8+.3*n[:,1],0,1))
+    if SP==3:
+        add(*poly(crest,(-.5,5.4,-1.8),(.6,7.4,.4),.08));add(*poly(beak,(-.7,3.2,.6),(.7,5.,2.3),.08));add(*poly(jaw,(-.6,3.3,.9),(.6,4.3,1.9),.08))
     if SP==1:add(*poly(leaf,(-1.3,5.3,.1),(1.2,7.1,1.7),.06))
     out=struct.pack('<4sI',b'PET1',len(parts));tv=tt=0
     for v,n,t,w,m,a,x in parts:
@@ -128,5 +167,5 @@ def build(sp,name):
         ix=t.astype('<u2').tobytes();out+=struct.pack('<II',len(v),t.size)+b.tobytes()+ix+b'\0'*(-len(ix)%4);tv+=len(v);tt+=len(t)
     o=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','pet',name+'.bin');open(o,'wb').write(out);print(name,'titik',tv,'segitiga',tt,'bita',len(out))
 
-for k,n in enumerate(('rubah','tanuki','kucing')):
+for k,n in enumerate(('rubah','tanuki','kucing','parrot')):
     if len(sys.argv)<2 or n in sys.argv[1:]:build(k,n)
