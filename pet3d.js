@@ -3,12 +3,12 @@
    Satu kanvas kecil yang digeser dengan transform di sepanjang kotaknya. 30 gambar/detik saat tenang, 12 saat tidur.
    HPO_PET3.make(kotak,{color,play,cam,size,range,fail}) → Promise<{el, mood, react, color, cam, pause, go, destroy}>; mood & react sama dengan pet.js.
      range() → {w: lebar jalan (px), y(u): geser turun, s(u): skala} dengan u 0..1 dari kiri ke kanan.
-     fail(alasan): HP tidak kuat / konteks hilang; pemakainya kembali ke versi 2D. */
+     fail(alasan): HP tidak kuat / konteks hilang; pemakainya menyembunyikan pet. */
 (function(){
 if(window.HPO_PET3)return;
-const SLOW='hpo-pet-2d',LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const SLOW='hpo-pet-berat',LS=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 /* alasan tidak bisa 3D di HP ini, '' = bisa */
-function why(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return'gerak';if(!window.WebGL2RenderingContext)return'webgl';if((navigator.deviceMemory||8)<=2||(navigator.hardwareConcurrency||8)<=2)return'lemah';if(LS(SLOW))return'tersendat';return''}
+function why(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return'gerak';if(!window.WebGL2RenderingContext)return'webgl';/* iPhone tidak melaporkan RAM dan jumlah intinya disamarkan, jadi hanya dinilai dari kelancaran (SLOW) */if(navigator.deviceMemory&&(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2))return'lemah';if(LS(SLOW))return'tersendat';return''}
 /* f bulu, a tanda, i telinga dalam, r tali, k garis mata */
 const COLORS={putih:{f:[.985,.97,.955],a:[.89,.27,.22],i:[.98,.73,.69],r:[.84,.22,.18]},oranye:{f:[.97,.56,.17],a:[.33,.17,.14],i:[.97,.74,.68],r:[.84,.2,.18],k:[.8,.16,.15],w:[1,.95,.87],m:1},
  tanuki:{sp:1,f:[.8,.53,.3],a:[.37,.235,.2],i:[.95,.66,.6],r:[.2,.3,.64],w:[.98,.91,.8],n:[.2,.12,.1],m:1},
@@ -175,7 +175,7 @@ async function make(box,o={}){HPO_PET.css();const e0=EN=EN||engine(),{gl,PR,PS,V
   place(t)}
  /* telinga berkedut sesekali */
  const tw=(s,d)=>Math.pow(Math.max(0,Math.sin(s*1.13+d*1.7)),40)*Math.sin(s*30);
- /* HP yang terus tersendat (di bawah ±18 gambar/detik selama ±6 detik) kembali ke 2D */
+ /* HP yang terus tersendat (di bawah ±18 gambar/detik selama ±6 detik): pet disembunyikan */
  let bad=0,prev=0;
  function loop(t){if(dead)return;raf=requestAnimationFrame(loop);if(off||document.hidden||!el.offsetWidth){prev=0;last=0;return}
   if(prev&&!o.force){const g=t-prev;if(g<400)bad=Math.max(0,bad+(g>55?g:-g*1.5));if(bad>6000)return lose('tersendat')}prev=t;

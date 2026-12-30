@@ -190,7 +190,7 @@ body.inchat{overflow:hidden}
 .tile.rk .glogin.sm{margin-top:10px;min-height:40px;padding:0 14px;font-size:14px}.tile.rk .glogin.sm span{opacity:1}
 .tile.rk .rkerr{display:block;margin-top:6px;color:#ffd0c8;font-size:13px}
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:8px 0 6px}.sa{display:flex;gap:12px;align-items:center;background:#fff;border:1px solid #1c141018;border-radius:14px;padding:10px}.sa .sp{position:relative;flex:none;width:88px;height:88px}.sa .sp>img:first-child{width:88px;height:88px;object-fit:cover;object-position:50% 15%;border-radius:12px;background:#efe4cf}.sa .sb{position:absolute;right:-6px;bottom:-6px;width:30px;height:49px;border-radius:4px;box-shadow:0 2px 6px #0005;border:1.5px solid #fff}.sa .q{position:absolute;inset:0;display:grid;place-items:center;font:800 36px 'Shippori Mincho B1',serif;color:#fff8}.sa.lock .sp{overflow:hidden;border-radius:12px}.sa.lock .sp>img:first-child{filter:grayscale(1) blur(5px) brightness(.55);transform:scale(1.1)}.sa .si b{display:block;font-size:16px}.sa .si small{display:block;font-size:13px;opacity:.75}.sa .ss{display:block;font-size:13px;color:#b3262b;font-weight:700;margin-top:3px}.sa .si p{margin:4px 0 0;font:italic 14px/1.35 Inter,system-ui,sans-serif;opacity:.85}.sa.lock .ss{color:inherit;opacity:.65;font-weight:500}
-.bgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:8px}.bgrid .bk{border:2px solid transparent;background:none;border-radius:12px;padding:6px;text-align:center;color:inherit;font:inherit;cursor:pointer}.bgrid .bk img{width:100%;aspect-ratio:200/328;border-radius:6px;box-shadow:0 3px 8px #0003;display:block;margin-bottom:5px}.bgrid .bk b{display:block;font-size:13px}.bgrid .bk small{font-size:12px;opacity:.75}.bgrid .bk.on{border-color:#b3262b;background:#b3262b10}.bgrid .bk.on small{color:#b3262b;opacity:1;font-weight:700}.bgrid .bk.lock img{filter:grayscale(1) brightness(.5)}.bgrid .bk.lock{cursor:default;opacity:.75}
+.pgrid .bk img,.pgrid .nopet{aspect-ratio:1!important;box-shadow:none!important;background:#8f1d21;border-radius:10px!important}.pgrid .nopet{display:grid;place-items:center;margin-bottom:5px;color:#fff8;font-size:30px}.bgrid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px;margin-top:8px}.bgrid .bk{border:2px solid transparent;background:none;border-radius:12px;padding:6px;text-align:center;color:inherit;font:inherit;cursor:pointer}.bgrid .bk img{width:100%;aspect-ratio:200/328;border-radius:6px;box-shadow:0 3px 8px #0003;display:block;margin-bottom:5px}.bgrid .bk b{display:block;font-size:13px}.bgrid .bk small{font-size:12px;opacity:.75}.bgrid .bk.on{border-color:#b3262b;background:#b3262b10}.bgrid .bk.on small{color:#b3262b;opacity:1;font-weight:700}.bgrid .bk.lock img{filter:grayscale(1) brightness(.5)}.bgrid .bk.lock{cursor:default;opacity:.75}
 .kgrid figure.nown img{filter:grayscale(.85) opacity(.55)}
 .btn.pri{background:var(--gold);color:#2a1a08;border-color:var(--gold)}
 .btn:focus-visible,nav a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
@@ -799,6 +799,10 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <a class="back" href="#profil">← Profil</a>
     <h2>Koleksi kartu</h2>
     <p class="lead">Pilih tema kartu dan skin yang kamu pakai saat bermain.</p>
+    <h3 class="sub">Pet di meja</h3>
+    <p class="small">Menemanimu saat duel: jalan di atas kartu, ikut senang, tegang, dan sedih. Gratis semua. Ketuk pet-nya saat duel!</p>
+    <div class="bgrid pgrid" id="kpets"></div>
+    <p class="small" id="kpet2" hidden>Pet 3D terlalu berat untuk HP ini, jadi tidak ditampilkan saat duel.</p>
     <h3 class="sub">Tema &amp; skin</h3>
     <p class="small">Tema mengubah semua kartu dan hanya terlihat olehmu. Ketuk tema untuk melihat skinnya.</p>
     <div class="tsrow" id="ktsrow"></div>
@@ -1190,7 +1194,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v284';/* naikkan bersama V di sw.js */
+ const VER='v285';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1247,7 +1251,7 @@ const rankedHTML=()=>{const u=window.HPO_ON&&HPO_ON.user();if(u){setTimeout(asyn
 const arenaTile=()=>{const A=ARENA.now(),M=A.mode;return `<a class="tile arn" href="#arena" data-k="${M.k}"><i>${M.k}</i><div><b>Seasonal Arena<span class="anew">${A.open?A.monthName:'SEGERA HADIR'}</span></b><span>${M.n} Mode · ${A.open?M.short:A.soon?'Mode baru segera hadir.':`Segera hadir 5 ${A.monthName}.`}</span>${A.soon?'':`<span class="acd">⏳ ${A.open?'Berakhir dalam':'Dibuka dalam'} ${ARENA.left()}</span>`}</div></a>`};
 const alertErr=(el,x)=>{const d=el.closest('div');if(d)d.insertAdjacentHTML('beforeend',`<small class="rkerr">${esc(x.message||String(x))}</small>`)};
 const SUB=[['tutorial','学','Tutorial'],['dukung','援','Dukung'],['toko','店','Toko']];
-const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Profil, suara, duel, dan akun.']];
+const PTILES=[['teman','朋','Teman & chat','Tambah teman, ngobrol, dan ajak duel.'],['koleksi','札','Koleksi kartu','Tema kartu, skin, pet, dan hadiah sensei.'],['toko','店','Toko','Skin kartu spesial.'],['pengaturan','設','Pengaturan','Profil, suara, duel, dan akun.']];
 const tileHTML=([h,k,t,d,soon,big])=>soon?`<div class="tile soon"><i>${k}</i><div><b>${t}</b><span>${d}</span><br><span class="tag">Segera hadir</span></div></div>`:`<a class="tile${big?' big':''}" href="#${h}"><i>${k}${h==='teman'?'<em class="bdg" data-bdg hidden></em>':h==='developer'?'<em class="bdg" data-dbdg hidden></em>':''}</i><div><b>${t}</b><span>${d}</span>${h==='online'?'<small class="fron" id="frOn" hidden></small>':''}</div></a>`;
 /* unfinished online match: offer to continue (only if this browser already has a guest login) */
 async function checkResume(){const box=$('#resume');let has=false;try{has=!!(sessionStorage.getItem('hpo-tab')==='1'?sessionStorage:localStorage).getItem('hpo-auth')}catch(e){}
@@ -2004,22 +2008,20 @@ let PETD=null,PETN=0;
 function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small">${t}</p>`},here=()=>location.hash==='#petmeja';if(PETD){PETD.destroy();PETD=null}if(!TH||!window.HPO_ON||!HPO_ON.user())return say('Masuk dengan Google dulu.');
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvPet();else say('Halaman ini khusus developer.')});return}
  if(!window.HPO_PET){say('Memuat…');const s=document.createElement('script');s.src='pet.js';s.onload=()=>here()&&renderDvPet();s.onerror=()=>{s.remove();say('Gagal memuat. Buka lagi halaman ini.')};document.head.appendChild(s);return}
- const P=HPO_PET,on=HPO_SET.get().pet!==false,W=P.get(),d3=P.style()==='3d',cam=(()=>{try{return localStorage.getItem('hpo-pet-kamera')||'samping'}catch(e){return'samping'}})(),seg=(k,a,v)=>a.map(x=>`<button data-${k}="${x[0]}" class="${x[0]===v?'on':''}">${x[1]}</button>`).join('');
+ const P=HPO_PET,on=HPO_SET.get().pet!==false,W=P.get(),cam=(()=>{try{return localStorage.getItem('hpo-pet-kamera')||'samping'}catch(e){return'samping'}})(),seg=(k,a,v)=>a.map(x=>`<button data-${k}="${x[0]}" class="${x[0]===v?'on':''}">${x[1]}</button>`).join('');
  b.innerHTML=`<p class="small">Khusus akunmu. Saat duel pet-mu jalan-jalan di atas kartu tanganmu. Kartu tinggal 2 atau habis, ia lompat ke atas bar namamu. Lawan bot punya pet sendiri di atas bar namanya. Ketuk pet-nya!</p>
- <div style="position:sticky;top:${Math.max(0,...[...document.querySelectorAll('nav')].map(h=>h.offsetHeight))}px;z-index:2;background:#8f1d21;border-radius:16px;padding:46px 10px 12px;overflow:hidden"><div id="petBox" style="position:relative;height:170px;${d3?'':'width:170px;margin:0 auto'}"></div></div>
+ <div style="position:sticky;top:${Math.max(0,...[...document.querySelectorAll('nav')].map(h=>h.offsetHeight))}px;z-index:2;background:#8f1d21;border-radius:16px;padding:46px 10px 12px;overflow:hidden"><div id="petBox" style="position:relative;height:170px;"></div></div>
  <p class="small" id="petSt"></p>
  <h3 class="sub">Pilih pet</h3><div class="seg">${seg('pc',Object.entries(P.COLORS).map(([k,c])=>[k,c.n]),W)}</div>
- <p class="small">Tanuki, kucing, dan parrot hanya ada di versi 3D. HP yang memakai versi 2D melihat rubah.</p>
  <h3 class="sub">Sudut kamera</h3><div class="seg">${seg('pv',[['samping','Dari samping'],['atas','Agak dari atas'],['pas','Tepat dari atas']],cam)}</div>
  <h3 class="sub">Suasana (bertahan)</h3><div class="seg">${seg('pm',[['','😌 Tenang'],['koi','😰 Koi-Koi: tegang'],['sad','😢 Kalah: lemas']],'')}</div>
  <h3 class="sub">Gerakan (sesaat)</h3><div class="seg">${seg('pr',[['look','👀 Menatapmu'],['walk','Jalan'],['sleep','Tidur'],['yawn','Menguap'],['yaku','Yaku jadi'],['win','Menang ronde'],['oops','Yaku lawan'],['khas','✨ Gerakan khas']])}</div>
- <h3 class="sub">Versi</h3><div class="seg">${seg('pg',[['3d','3D'],['2d','2D']],P.style())}</div>
- <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">Pet, sudut, dan versi di atas langsung dipakai di duelmu. ${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
+ <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">Pet dan sudut di atas langsung dipakai di duelmu. ${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
  const n=++PETN,o={color:W,cam,size:180,force:1,play:(n,a)=>HPO_SND.playArg(n,a),range:()=>({w:Math.max(0,($('#petBox')||{}).clientWidth-180),y:()=>-8,s:()=>1}),fail:()=>{PETD=null;if(here())renderDvPet()}},st=t=>{const e=$('#petSt');if(e)e.textContent=t};
- st(d3?'Memuat 3D…':'');P.open3($('#petBox'),o).then(p=>{if(n!==PETN||!here()||!$('#petBox')){if(p)p.destroy();return}PETD=p||P.make($('#petBox'),o);
-  const w=d3?p?HPO_PET3.why():'x':'';st({gerak:'HP ini memakai "kurangi gerakan", jadi di duel dipakai versi 2D.',webgl:'Browser ini tidak mendukung 3D.',lemah:'HP ini dianggap lemah, jadi di duel dipakai versi 2D.',tersendat:'3D pernah tersendat di HP ini, jadi di duel dipakai versi 2D. Pilih 3D lagi di bawah untuk mencoba ulang.',x:'3D gagal dimuat, jadi ini versi 2D.'}[w]||'')});
- b.onclick=e=>{const t=e.target.closest('[data-pm],[data-pr],[data-pc],[data-pv],[data-pg]');if(!t)return;const d=t.dataset,on=()=>t.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));
-  if(d.pg){P.setStyle(d.pg);P.retry();return renderDvPet()}if(!PETD)return;
+ P.retry();st('Memuat 3D…');P.open3($('#petBox'),o).then(p=>{if(n!==PETN||!here()||!$('#petBox')){if(p)p.destroy();return}PETD=p;
+  const w=p?HPO_PET3.why():'x';st({gerak:'HP ini memakai "kurangi gerakan", jadi pet tidak tampil di duel.',webgl:'Browser ini tidak mendukung 3D.',lemah:'HP ini dianggap lemah, jadi pet tidak tampil di duel.',tersendat:'3D pernah tersendat di HP ini, jadi pet tidak tampil di duel. Pilih pet lagi untuk mencoba ulang.',x:'3D gagal dimuat.'}[w]||'')});
+ b.onclick=e=>{const t=e.target.closest('[data-pm],[data-pr],[data-pc],[data-pv]');if(!t)return;const d=t.dataset,on=()=>t.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));
+  if(!PETD)return;
   if(d.pr)PETD.react(d.pr);else if(d.pc){P.set(d.pc);PETD.color(d.pc);on()}else if(d.pv){try{localStorage.setItem('hpo-pet-kamera',d.pv)}catch(e){}if(PETD.cam)PETD.cam(d.pv);on()}else{PETD.mood(d.pm);on()}}}
 /* Developer → Tema kartu (#temakartu): the hidden themes */
 function renderDvThemes(){const p=$('#dvThMsg'),say=t=>{p.textContent=t;p.hidden=!t};if(!TH||!window.HPO_ON||!HPO_ON.user()){say('Masuk dengan Google dulu.');return}
@@ -2084,7 +2086,13 @@ async function renderAna(){const b=$('#anBody');if(!TH||!window.HPO_ON||!HPO_ON.
  <h3 class="sub">12 · Kecepatan muat</h3><p class="small">Median per perangkat. "Siap main" = sampai layar loading hilang. Hijau &lt;2,5 dtk, kuning &lt;4 dtk.</p>
  ${spd.length?`<div class="ansp"><table><tr><th></th><th>Siap main</th><th>p75</th><th>Konten pertama</th><th>Konten terbesar</th><th>Server</th><th>n</th></tr>${spd.map(s=>{const c=v=>v==null?'':v<2500?'g':v<4000?'y':'r';return `<tr><th>${s.dev==='hp'?'📱 HP':s.dev==='pc'?'💻 PC':esc(s.dev)}</th><td class="${c(s.ready)}">${anSec(s.ready)}</td><td class="${c(s.p75)}">${anSec(s.p75)}</td><td>${anSec(s.fcp)}</td><td class="${c(s.lcp)}">${anSec(s.lcp)}</td><td>${anSec(s.ttfb)}</td><td>${anN(s.n)}</td></tr>`}).join('')}</table></div>`:'<p class="small">Belum ada data.</p>'}
  <p class="small" style="margin-top:28px">Data dicatat sendiri ke Supabase tanpa cookie pihak ketiga. Disimpan 13 bulan. Tambahkan <code>?notrack</code> di alamat untuk tidak tercatat.</p>`}
-function renderKoleksi(){renderThemes();renderTS();thRefresh();
+/* pet duel: pilihan disimpan di hpo-set (petk, pet), jadi ikut ke akun. Gambar kecil: pet/<kunci>.webp. Perilakunya di pet3d.js & game.html */
+const PETS=[['putih','Rubah putih','kon'],['oranye','Rubah oranye','kon'],['tanuki','Tanuki','pon'],['kucing','Kucing','nya'],['parrot','Parrot','kwa'],['','Tanpa pet','']];
+function renderPets(){const s=HPO_SET.get(),cur=s.pet===false?'':PETS.some(p=>p[0]&&p[0]===s.petk)?s.petk:'putih';
+ $('#kpets').innerHTML=PETS.map(([k,n])=>`<button class="bk${k===cur?' on':''}" data-pet="${k}" aria-pressed="${k===cur}">${k?`<img src="pet/${k}.webp" alt="" loading="lazy">`:'<span class="nopet" aria-hidden="true">✕</span>'}<b>${n}</b><small>${k===cur?'Dipakai':'Pakai'}</small></button>`).join('');
+ let l=false;try{l=matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext||(navigator.deviceMemory&&(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2))||!!localStorage.getItem('hpo-pet-berat')}catch(e){}$('#kpet2').hidden=!l;
+ $('#kpets').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;const k=b.dataset.pet;HPO_SET.set(k?{pet:true,petk:k}:{pet:false});if(k)try{localStorage.removeItem('hpo-pet-berat')}catch(e){}/* memilih lagi = coba lagi */const q=PETS.find(p=>p[0]===k)[2];if(q&&window.HPO_SND)HPO_SND.playArg(q,1);if(window.HPO_ON)HPO_ON.push();renderPets()}}
+function renderKoleksi(){renderPets();renderThemes();renderTS();thRefresh();
  /* sensei awards: portrait, title, stars and the card back won from each sensei */
  {const SPa=storyGet(),wonA=i=>((SPa.m[i]||[])[3]||0)>0,stA=i=>(SPa.m[i]||[]).reduce((x,y)=>x+(+y||0),0),nW=[...Array(12).keys()].filter(wonA).length;
   $('#ksown').textContent=`Sensei dikalahkan: ${nW}/12`;

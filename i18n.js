@@ -383,7 +383,7 @@ const P=[
 ['Ada dua pasangan — ketuk kartu meja yang ingin kamu ambil.','Two matches — tap the table card you want.'],
 ['Tiga kartu sebulan! Ketuk lagi untuk mengambil semuanya.','Three of a month! Tap again to take them all.'],
 ['Tidak ada pasangan. Ketuk kotak “Taruh di sini” di meja.','No match. Tap the “Place here” box on the table.'],['Taruh di sini','Place here'],['Kotak “Taruh di sini”','“Place here” box'],['Muncul di meja saat kartu pilihanmu tidak punya pasangan. Kalau mati, ketuk kartu dua kali','Appears on the table when your chosen card has no match. When off, tap the card twice'],
-['Pet di meja','Table pet'],['Hewan kecil yang menemanimu saat duel','A little friend that keeps you company in duels'],
+['Pet di meja','Table pet'],['Menemanimu saat duel: jalan di atas kartu, ikut senang, tegang, dan sedih. Gratis semua. Ketuk pet-nya saat duel!','Keeps you company in duels: it walks along your cards and gets happy, tense or sad with you. All free. Tap it during a duel!'],['Rubah putih','White fox'],['Rubah oranye','Orange fox'],['Tanuki','Tanuki'],['Kucing','Cat'],['Parrot','Parrot'],['Tanpa pet','No pet'],['Pet 3D terlalu berat untuk HP ini, jadi tidak ditampilkan saat duel.','The 3D pet is too heavy for this device, so it is not shown in duels.'],['Tema kartu, skin, pet, dan hadiah sensei.','Card themes, skins, pets and sensei rewards.'],['Hewan kecil yang menemanimu saat duel','A little friend that keeps you company in duels'],
 ['Tidak ada pasangan. Ketuk lagi untuk menaruhnya di meja.','No match. Tap again to place it on the table.'],
 ['Giliranmu — ketuk satu kartu di tanganmu.','Your turn — tap a card in your hand.'],
 ['berpikir…','is thinking…'],
