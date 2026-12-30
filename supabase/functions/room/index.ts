@@ -256,7 +256,7 @@ function missNin(s: S, a: number) {
 // 3D scene (yaku3d.js) on the acting player's screen, right when their capture makes a yaku worth all of the opponent's
 // coins. The clock waits for it. The server checks the condition itself, so asking (y3) never gives time otherwise;
 // at most once per turn. Y3_PUBLIC false = developers (shop_admins) only.
-const Y3_PUBLIC = true, Y3_MS = 6500;
+const Y3_PUBLIC = true, Y3_MS = 7500;
 function stopPts(s: S, p: number): number {
   const b = scs(s, s.cap[p]); if (!b) return 0;
   const k = s.koi[1 - p] ? 2 : 1;

@@ -679,8 +679,8 @@ function stopPts(g,cap){const b=score(cap);if(!b)return 0;const a=g.online&&g.vi
  if(a&&a.mode==='emperor'){const c0=g.cap[0];g.cap[0]=cap;try{const{st,cuts}=empStages(g),f=l=>l.reduce((x,y)=>x+y,0);return f(st)*k-f(cuts)}finally{g.cap[0]=c0}}
  return b*(b>=7?2:1)*k*(a&&a.mode==='samurai'&&g.round>=9?g.round-7:1)}
 async function y3dScene(g,cap,hero,got,apply){let done=false;const put=()=>{if(done||g!==G)return;done=true;apply();show()};const r=await y3dRun(g,cap,hero,got,put);if(r&&g===G)put();return r}
-/* gaya baru (masuk & keluar nyambung) masih khusus developer; pilih Baru/Lama di #yaku3d */
-const y3dV2=()=>{try{return localStorage.getItem('hpo-y3d2')!=='0'&&!!window.HPO_THEME&&HPO_THEME.isAdmin()}catch(e){return false}};
+/* gaya baru untuk semua pemain (Zaenal 30 Des: "Bagus, rilis"); 'hpo-y3d2'='0' = gaya lama di HP ini, dipilih di #yaku3d */
+const y3dV2=()=>{try{return localStorage.getItem('hpo-y3d2')!=='0'}catch(e){return true}};
 async function y3dRun(g,cap,hero,got,put){try{if(!y3dOn()||g.tut||g!==G||g.coins[1]<=0)return false;if(stopPts(g,cap)<g.coins[1])return false;
  /* tempat kartu di layar sekarang (atau sesaat sebelumnya), awal aba-abanya */
  const src=document.querySelector(`#game [data-k="${hero.id}"]`),from=src?src.getBoundingClientRect():PRV.get(String(hero.id));

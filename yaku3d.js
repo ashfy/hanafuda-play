@@ -7,7 +7,7 @@
    Gaya lama tanpa tulisan. Gaya baru (v2) menampilkan nama yaku: name:['猪鹿蝶','Inoshikachō'] (Zaenal 30 Des).
    force:true (halaman uji) melewati catatan "HP lemah". */
 (function(){
-const SLOW='hpo-y3d-slow';
+const LITE='hpo-y3d-lite',SLOW='hpo-y3d-slow';
 const RM=matchMedia('(prefers-reduced-motion: reduce)');
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch(e){return null}};
 let SD=null;const snd=()=>SD||window.HPO_SND,hit=(n,d)=>{try{snd().play(n,d)}catch(e){}},vib=p=>{try{snd().vib(p)}catch(e){}};
@@ -275,7 +275,7 @@ async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersend
  try{if(!root())throw new Error('webgl2');const src=o.cards.slice(0,12),hs=o.hero||src[src.length-1],hi=src.indexOf(hs),ts=o.target||'',ti=ts?src.indexOf(ts):-1,fs=(o.field||[]).filter(x=>x!==hs&&x!==ts).slice(0,SPOT.length-1);
   const need=[...new Set([...src,hs,...(ts?[ts]:[]),...fs,o.back||'cards/back.webp'])],im=await Promise.all(need.map(pic));if(!live)return done;
   const TX={};need.forEach((u,i)=>all.push(TX[u]=tex(im[i])));X.cards=src.map(u=>TX[u]);X.hero=TX[hs];X.target=TX[ts]||TX[hs];X.field=fs.map(u=>TX[u]);X.back=TX[o.back||'cards/back.webp'];X.felt=rgb(o.felt);
-  const S=scene(src.length,{hi,ti,v2:o.v2}),dt0=[];
+  const S=scene(src.length,{hi,ti,v2:o.v2&&(o.force||LS(LITE)!=='1')}),dt0=[];
   gl.bindBuffer(gl.ARRAY_BUFFER,K.pb);gl.bufferData(gl.ARRAY_BUFFER,S.parts,gl.DYNAMIC_DRAW);
   const fit=()=>{const d=Math.min(devicePixelRatio||1,1.5);cv.width=Math.round(innerWidth*d);cv.height=Math.round(innerHeight*d)};
   /* meja duel mendekat sambil memudar ke adegan 3D, dan kebalikannya di akhir */
@@ -287,7 +287,7 @@ async function play(o){const w=why();if(w&&!(o.force&&(w==='lemah'||w==='tersend
   const frame=now=>{if(!live)return;try{if(gl.isContextLost())return me.stop(false);if(!t0){t0=now;pn=now}
     const r=o.clock?o.clock():(now-t0)/1000/spd,t=warp(S,r);if(!o.clock){dt0.push(now-pn);pn=now;
      /* 24 gambar pertama: kalau rata-rata di bawah ±20 per detik, berhenti dan catat */
-     if(dt0.length===26){const a=dt0.slice(4).sort((x,y)=>x-y)[11];S.ms=a;if(a>50&&!document.hidden){LS(SLOW,String((+LS(SLOW)||0)+1));if(!o.force)return me.stop(false)}}}
+     if(dt0.length===26){const a=dt0.slice(4).sort((x,y)=>x-y)[11];S.ms=a;if(a>50&&!document.hidden){/* gaya baru terlalu berat: lain kali gaya lama yang lebih ringan; itu pun tersendat 2x = dilewati */if(S.v2)LS(LITE,'1');else LS(SLOW,String((+LS(SLOW)||0)+1));if(!o.force)return me.stop(false)}}}
     if(!flew&&t>=(S.v2?S.hero-WHIP-HANG2*.6:THROW)){flew=true;hit('tap')}
     let k=Math.max(0,t-pt);pt=t;if(!boom&&t>=S.last){boom=true;hit('pachi');hit('pachi',.03);if(S.v2){hit('boom');const F=el.querySelector('.f');F.animate([{opacity:.9},{opacity:0}],{duration:230*spd,easing:'ease-out'})}vib(S.v2?[120,40,160,40,80]:[60,30,90]);burst(S);k=t-S.last}for(;k>0&&boom;k-=1/60)stepCoins(S,Math.min(k,1/60));
     if(S.v2){const k=cl((t-S.hero+WHIP+HANG2+.1)/HANG2);el.querySelector('.v').style.opacity=t<S.hero?(k*.9).toFixed(3):0;if(!ch&&k>0){ch=true;hit('charge')}
@@ -314,5 +314,5 @@ async function demo(o){const d=document.createElement('div'),im=(a,w,x='')=>a.ma
  const I=d.querySelectorAll('img'),hc=I[7+o.field.length+(o.v2?o.cards.length:0)],swap=()=>{I[6].style.visibility='hidden';hc.style.display='none';[...mn.children].forEach(e=>e.style.visibility='')},dest=()=>[...mn.children];
  document.body.appendChild(d);try{await new Promise(r=>setTimeout(r,700));return await play({...o,swap,dest,src:hc,from:hc.getBoundingClientRect(),table:d.firstChild,felt:'rgb(151,25,31)'})}finally{setTimeout(()=>{d.animate([{opacity:1},{opacity:0}],{duration:250}).finished.finally(()=>d.remove())},650)}}
 const last={ms:0};
-window.HPO_Y3D={play,demo,why,last,slowReset:()=>LS(SLOW,null),hide:()=>run&&run.stop(false)};
+window.HPO_Y3D={play,demo,why,last,slowReset:()=>{LS(SLOW,null);LS(LITE,null)},lite:()=>LS(LITE)==='1',hide:()=>run&&run.stop(false)};
 })();
