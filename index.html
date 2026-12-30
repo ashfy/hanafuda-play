@@ -451,7 +451,7 @@ html[lang=en] .annb .i,html:not([lang=en]) .annb .e{display:none}
 .asheet[hidden]{display:none}.asheet{position:fixed;inset:0;z-index:9;background:#000a;display:flex;align-items:flex-end;justify-content:center}.asbox{position:relative;background:light-dark(#fbf5e8,#1e1513);width:min(560px,100%);max-height:92dvh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 18px 26px;box-sizing:border-box}
 @media(min-width:700px){.asheet{align-items:center}.asbox{border-radius:20px}}
 .asx{position:absolute;right:10px;top:8px;width:40px;height:40px;border:0;background:none;font-size:28px;color:inherit;cursor:pointer;z-index:1}
-.asbody h3{margin:8px 0 2px;font-size:22px}.asfig{display:flex;align-items:flex-end;gap:12px;justify-content:center;background:radial-gradient(circle at 50% 40%,#fff3d6,#e9d6b0);border-radius:16px;padding:14px}.asbig{width:min(62%,280px);cursor:zoom-in;filter:drop-shadow(0 8px 14px #0006)}.asfig figure{margin:0;width:22%;max-width:90px;text-align:center}.asfig figure img{width:100%;border-radius:5px;box-shadow:0 2px 6px #0004}.asfig figcaption{font-size:12px;color:#5b4636}
+.psbox{position:relative;margin-top:26px;height:250px;padding-top:70px;box-sizing:border-box;background:radial-gradient(circle at 50% 30%,#b3262b,#6d1216);border-radius:16px;overflow:hidden}.psbox>img{display:block;height:170px;margin:0 auto}.petc .acv img{aspect-ratio:1}.jli.jlpt{object-fit:contain;aspect-ratio:1;background:#8f1d21}.asbody h3{margin:8px 0 2px;font-size:22px}.asfig{display:flex;align-items:flex-end;gap:12px;justify-content:center;background:radial-gradient(circle at 50% 40%,#fff3d6,#e9d6b0);border-radius:16px;padding:14px}.asbig{width:min(62%,280px);cursor:zoom-in;filter:drop-shadow(0 8px 14px #0006)}.asfig figure{margin:0;width:22%;max-width:90px;text-align:center}.asfig figure img{width:100%;border-radius:5px;box-shadow:0 2px 6px #0004}.asfig figcaption{font-size:12px;color:#5b4636}
 .asact{display:flex;gap:8px;margin:12px 0}.asact button{flex:1;min-height:46px;border-radius:12px;border:2px solid #b3262b;background:#b3262b;color:#fff;font:inherit;font-weight:800;cursor:pointer}.asact .alt,.aspk .alt{background:none;color:#b3262b}
 .aspk{display:flex;gap:10px;align-items:center;background:#e9b84a22;border:1px solid #e9b84a88;border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px}.aspk span{flex:1}.aspk button{border:2px solid #b3262b;border-radius:10px;min-height:38px;padding:0 12px;font:inherit;font-weight:700;cursor:pointer;white-space:nowrap}
 .aspg{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:10px;margin:10px 0}.aspg button{border:0;background:radial-gradient(circle at 50% 40%,#fff3d6,#e9d6b0);border-radius:10px;padding:6px;cursor:pointer;color:#1c1410}.aspg img{width:100%;aspect-ratio:460/717;object-fit:contain;display:block}.aspg small{display:block;font-size:11px;margin-top:3px}
@@ -800,7 +800,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <h2>Koleksi kartu</h2>
     <p class="lead">Pilih tema kartu dan skin yang kamu pakai saat bermain.</p>
     <h3 class="sub">Pet di meja</h3>
-    <p class="small">Menemanimu saat duel: jalan di atas kartu, ikut senang, tegang, dan sedih. Lawan online juga melihatnya. Gratis semua. Ketuk pet-nya saat duel!</p>
+    <p class="small" id="kpetT">Menemanimu saat duel: jalan di atas kartu, ikut senang, tegang, dan sedih. Lawan online juga melihatnya. Gratis semua. Ketuk pet-nya saat duel!</p>
     <div class="bgrid pgrid" id="kpets"></div>
     <p class="small" id="kpet2" hidden>Pet 3D terlalu berat untuk HP ini, jadi tidak ditampilkan saat duel.</p>
     <h3 class="sub">Tema &amp; skin</h3>
@@ -888,7 +888,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
       <a href="#tutorbaru"><span>🎓</span><div><b>Tutorial</b><small>Coba tutorial tanpa mengubah progres</small></div><i>›</i></a>
       <a href="#temakartu"><span>🎴</span><div><b>Tema kartu</b><small>Semua tema, termasuk yang belum rilis</small></div><i>›</i></a>
       <a href="#yaku3d"><span>💥</span><div><b>Yaku bikin bangkrut 3D</b><small>Adegan 3D untuk semua pemain, coba di sini</small></div><i>›</i></a>
-      <a href="#petmeja"><span>🦊</span><div><b>Pet</b><small>Rubah, tanuki, kucing, parrot: pilih & coba reaksinya</small></div><i>›</i></a>
+      <a href="#petmeja"><span>🦊</span><div><b>Pet</b><small>5 gratis + 6 untuk dijual: pilih & coba reaksinya</small></div><i>›</i></a>
       <a href="#developer" data-rwdemo><span>🎁</span><div><b>Animasi hadiah</b><small>Contoh semua jenis hadiah</small></div><i>›</i></a>
     </div>
     </div>
@@ -1065,7 +1065,7 @@ HPO_BOOT.then(()=>{window.HPO_READY=performance.now();const b=document.getElemen
     <div class="tpay" id="tpay" hidden></div>
     <div class="thero" id="thero"></div>
     <div class="ttabs" id="ttabs" role="tablist"><button data-tab="art">Skin</button><button data-tab="mine">Milikku</button></div>
-    <div data-tp="art"><p class="tnote" id="acur" translate="no" hidden></p><div id="artsets"></div></div>
+    <div data-tp="art"><p class="tnote" id="acur" translate="no" hidden></p><div id="petsets" hidden></div><div id="artsets"></div></div>
     <div data-tp="tema" hidden>
       <p class="small" id="tcur"></p>
       <div class="tbundle" id="tbundle"></div>
@@ -1194,7 +1194,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v289';/* naikkan bersama V di sw.js */
+ const VER='v290';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1498,6 +1498,7 @@ let payChecked=false;
 function payReward(o,t,pk){if(!window.HPO_REWARD||!o)return;const seen=ls.get('hpo-rwo')||[];if(seen.includes(o.order_id))return;ls.set('hpo-rwo',[o.order_id,...seen].slice(0,30));
  const it={tag:['🎁 PEMBELIAN BERHASIL','🎁 PURCHASE COMPLETE']};
  if(pk)Object.assign(it,{imgs:pk.cards.map(c=>TH.artPreview(`art:${pk.set}-${c}`)).filter(Boolean),t:[pk.n,pk.n],s:['Langsung dipakai di kartumu. Atur di Koleksi.','In use on your cards now. Manage it in Collection.']});
+ else if(/^pet:/.test(o.theme)){const p=TH.PETS.find(x=>x.id===o.theme);if(!p)return;Object.assign(it,{imgs:[`pet/${p.k}.webp`],t:[p.n+' bergabung!',p.n+' joined you!'],s:['Langsung menemanimu di meja duel. Ganti di Koleksi.','Already waiting at your duel table. Change it in Collection.']})}
  else if(/^art:/.test(o.theme))Object.assign(it,{imgs:[TH.artPreview(o.theme)],t:['Skin '+TH.artName(o.theme),TH.artName(o.theme,true)+' skin'],s:['Langsung dipakai di kartumu. Atur di Koleksi.','In use on your cards now. Manage it in Collection.']});
  else if(o.theme==='*')Object.assign(it,{imgs:TH.LIST.slice(0,5).map(x=>TH.preview(x.id,0)),big:true,t:['Semua tema terbuka!','All themes unlocked!'],s:['Pilih di Koleksi › Tema & skin.','Pick one in Collection › Themes & skins.']});
  else if(t)Object.assign(it,{imgs:[0,8,28,40,44].map(c=>TH.preview(t.id,c)),big:true,t:['Tema '+TH.name(t),TH.name(t)+' theme'],s:['Pilih di Koleksi › Tema & skin.','Pick one in Collection › Themes & skins.']});
@@ -1509,6 +1510,8 @@ async function payCheck(orderId,tries=12){const box=$('#tpay');const show=(cls,h
   const os=(r&&r.orders)||[],paid=os.find(o=>o.status==='paid'),pend=os.find(o=>o.status==='pending'),bad=os.find(o=>['deny','cancel','expire','failure'].includes(o.status));
   if(paid){if(window.HPO_PX&&paid.order_id)HPO_PX.send('Purchase',{order:paid.order_id});await TH.refresh().catch(()=>{});const t=TH.LIST.find(x=>x.id===paid.theme),pk=TH.PACKS.find(x=>x.id===paid.theme);
   payReward(paid,t,pk);
+  /* pet yang baru dibeli langsung dipakai, sekali per order */
+  const pp=TH.PETS.find(x=>x.id===paid.theme);if(pp){const k='hpo-petbuy';if(paid.order_id&&ls.get(k)!==paid.order_id&&TH.ownsPet(pp.id)){ls.set(k,paid.order_id);HPO_SET.set({pet:true,petk:pp.k});if(window.HPO_ON)HPO_ON.push()}show('ok',L(`Pembayaran berhasil! Pet <b>${pp.n}</b> sudah menemanimu di meja duel. Ganti di Koleksi kapan saja.`,`Payment complete! <b>${pp.n}</b> now keeps you company at the duel table. Change it in Collection any time.`));renderToko();return}
   if(pk||/^art:/.test(paid.theme))show('ok',`Pembayaran berhasil! ${pk?'<b>'+esc(pk.n)+'</b>':'Skin <b>'+esc(TH.artName(paid.theme))+'</b>'} sudah terbuka dan langsung dipakai di kartumu. Atur di Koleksi kapan saja.`);
   else show('ok',`Pembayaran berhasil! ${paid.theme==='*'?'Semua tema':t?'Tema <b>'+esc(TH.name(t))+'</b>':'Temamu'} sudah terbuka di akunmu. Pilih di Koleksi atau ketuk <b>Pakai</b> di bawah.`);renderToko();if(location.hash==='#koleksi')renderThemes();return}
   if(bad&&!pend){show('bad','Pembayaran dibatalkan atau kedaluwarsa. Tidak ada tagihan yang masuk.');return}
@@ -1523,7 +1526,7 @@ document.addEventListener('visibilitychange',()=>{if(document.visibilityState===
 addEventListener('pageshow',e=>{if(e.persisted&&location.hash==='#toko'){renderToko();dolarBack()}});
 const TH=window.HPO_THEME,MK='松梅桜藤菖牡萩芒菊紅柳桐';
 let thBusy=false,thUid=null;
-function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(window.HPO_DEV)HPO_DEV.count();if(location.hash==='#koleksi'){renderThemes();renderTS()}if(location.hash==='#toko')renderToko()})}
+function thRefresh(){if(!TH||thBusy)return;thBusy=true;TH.refresh().catch(()=>{}).finally(()=>{thBusy=false;if(window.HPO_DEV)HPO_DEV.count();if(location.hash==='#koleksi'){renderPets();renderThemes();renderTS()}if(location.hash==='#toko')renderToko()})}
 /* Card themes are hidden from the public for now (planned for the seasonal modes): the developer sees them all on
    Developer → Tema kartu; other players only see themes they already own, so they can keep using them. */
 function renderThemes(){if(!TH)return;const cur=TH.active(),m=TH.mine(),adm=TH.isAdmin(),sec=$('#kthsec');
@@ -1581,7 +1584,8 @@ async function thBuy(theme,btn,msg){
   try{if(window.HPO_PX)HPO_PX.send('InitiateCheckout',{item:theme});await HPO_PAY.dollar(theme);setTimeout(()=>{btn.disabled=false;msg.hidden=true},6000)}
   catch(e){btn.disabled=false;msg.textContent=HPO_PAY.dollarErr(e)}return}
  const en=LEN(),t=TH.LIST.find(x=>x.id===theme),pk=TH.PACKS.find(x=>x.id===theme);
- HPO_PAY.open(theme,{name:theme==='*'?L('Semua tema','All themes'):pk?(en&&pk.e||pk.n):t?L('Tema ','')+TH.name(t)+(en?' theme':''):L('Skin ','')+TH.artName(theme,en)+(en?' skin':''),
+ const pt=TH.PETS.find(x=>x.id===theme);
+ HPO_PAY.open(theme,{name:pt?`Pet ${pt.n} (${L(...pt.j)})`:theme==='*'?L('Semua tema','All themes'):pk?(en&&pk.e||pk.n):t?L('Tema ','')+TH.name(t)+(en?' theme':''):L('Skin ','')+TH.artName(theme,en)+(en?' skin':''),
   onBill:()=>{if(window.HPO_PX)HPO_PX.send('InitiateCheckout',{item:theme})},onPaid:p=>{HPO_PAY.close();payCheck(p.order_id,2)}})}
 function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.every(t=>TH.owns(t.id)),act=TH.active();
  $('#tcur').innerHTML=`Harga dalam ${c==='idr'?'rupiah':'dolar AS'}. <button class="lnk" data-cur>${c==='idr'?'Pakai dolar (USD)':'Pakai rupiah (IDR)'}</button>`;
@@ -1590,11 +1594,14 @@ function renderToko(){if(!TH)return;const m=TH.mine(),c=TH.cur(),allOwn=TH.LIST.
  $('#tshop').innerHTML=TH.LIST.map(t=>{const own=TH.owns(t.id),on=act===t.id;return `<article class="pc${own?' own':''}"><button class="pcv" data-see="${t.id}" aria-label="Lihat ${esc(TH.name(t))}"><img src="${TH.preview(t.id,0)}" alt="" loading="lazy"><img src="${TH.preview(t.id,44)}" alt="" loading="lazy"><img src="${TH.preview(t.id,8)}" alt="" loading="lazy"></button><b>${esc(TH.name(t))}</b><small>48 kartu · ${own?(on?'Sedang dipakai':'Milikmu'):TH.price(0)}</small><div class="pcb"><button data-see="${t.id}" class="alt">Lihat</button>${own?(on?'<button disabled>Dipakai</button>':`<button data-use="${t.id}">Pakai</button>`):`<button data-buy="${t.id}">Beli</button>`}</div><p class="tnote tmsg" hidden></p></article>`}).join('');
  /* rupiah or dollars: players in Indonesia see this line only once dollars are open */
  {const u=c==='usd',a=$('#acur');a.hidden=!u&&!TH.usdOpen();a.innerHTML=u?(TH.usdOpen()?L('Harga dalam dolar AS, bayar dengan kartu. Pajak dapat ditambahkan sesuai negaramu.','Prices in US dollars, paid by card. Tax may be added depending on your country.'):L('Pembayaran dari luar Indonesia segera hadir.','Payments from outside Indonesia are coming soon.'))+` <button class="lnk" data-cur>${L('Pakai rupiah (QRIS)','Use rupiah (QRIS, Indonesia)')}</button>`:`${L('Harga dalam rupiah, bayar dengan QRIS.','Prices in Indonesian rupiah, paid by QRIS.')} <button class="lnk" data-cur>${L('Dari luar Indonesia? Bayar dolar','Outside Indonesia? Pay in dollars')}</button>`}
- renderArts();renderHero();renderMine();setTab(tokoTab);
+ renderPetShop();renderArts();renderHero();renderMine();setTab(tokoTab);
  $('[data-view=toko]').onclick=e=>{const x=e.target;
-  const sh=$('#asheet');if(x===sh||x.closest('.asx')){sh.hidden=true;return}
+  const sh=$('#asheet');if(x===sh||x.closest('.asx')){sh.hidden=true;petStop();return}
   const tb=x.closest('[data-tab]');if(tb){setTab(tb.dataset.tab);if(tb.closest('#thero'))$('#ttabs').scrollIntoView({behavior:'smooth'});return}
   const hg=x.closest('[data-hgo]');if(hg){setTab('art');const el=document.getElementById(hg.dataset.hgo);if(el)el.scrollIntoView({behavior:'smooth'});return}
+  const ps=x.closest('[data-psee]');if(ps){petSheet(ps.dataset.psee);return}
+  const pu=x.closest('[data-puse]');if(pu){HPO_SET.set({pet:true,petk:pu.dataset.puse});if(window.HPO_ON)HPO_ON.push();pu.textContent='Dipakai';pu.disabled=true;renderPetShop();renderMine();return}
+  const pk=x.closest('[data-pact]');if(pk){if(PSH)PSH.react('khas');return}
   if(artClick(x,renderToko))return;
   if(x.closest('[data-cur]')){TH.setCur(TH.cur()==='idr'?'usd':'idr');renderToko();return}
   const see=x.closest('[data-see]');if(see){openTheme(see.dataset.see);return}
@@ -1646,16 +1653,38 @@ function renderHero(){const N=TH.ART_SETS.find(s=>s.id==='ka2'),pg=TH.PACKS.find
 /* Milikku: everything the player owns, with wear / use buttons */
 function renderMine(){const arts=TH.ARTS.filter(a=>TH.ownsArt(a.id)),ths=TH.LIST.filter(t=>TH.usable(t.id)&&!TH.FREE.includes(t.id)),act=TH.active();
  const u=window.HPO_ON&&HPO_ON.user();
- $('#tmine').innerHTML=(!arts.length&&!ths.length)?`<p class="tempty">${u?'Belum ada yang dibeli. Lihat tab <b>Skin</b>.':'Masuk dengan Google untuk melihat barang milikmu.'}</p>`:
+ const pets=TH.PETS.filter(p=>TH.ownsPet(p.id));
+ $('#tmine').innerHTML=(pets.length?`<h3 class="sub">Pet (${pets.length})</h3><div class="agrid ag3">${pets.map(petTile).join('')}</div>`:'')+((!arts.length&&!ths.length)?pets.length?'':`<p class="tempty">${u?'Belum ada yang dibeli. Lihat tab <b>Skin</b>.':'Masuk dengan Google untuk melihat barang milikmu.'}</p>`:
   (arts.length?`<h3 class="sub">Skin (${arts.length})</h3><div class="agrid ag3">${arts.map(a=>artTile(a,false)).join('')}</div>`:'')+
-  (ths.length?`<h3 class="sub">Tema (${ths.length})</h3><div class="pgrid">${ths.map(t=>`<article class="pc own"><button class="pcv" data-see="${t.id}"><img src="${TH.preview(t.id,0)}" alt="" loading="lazy"><img src="${TH.preview(t.id,44)}" alt="" loading="lazy"><img src="${TH.preview(t.id,8)}" alt="" loading="lazy"></button><b>${esc(TH.name(t))}</b><small>${act===t.id?'Sedang dipakai':'Milikmu'}</small><div class="pcb">${act===t.id?'<button data-use="">Lepas</button>':`<button data-use="${t.id}">Pakai</button>`}</div></article>`).join('')}</div>`:'');
+  (ths.length?`<h3 class="sub">Tema (${ths.length})</h3><div class="pgrid">${ths.map(t=>`<article class="pc own"><button class="pcv" data-see="${t.id}"><img src="${TH.preview(t.id,0)}" alt="" loading="lazy"><img src="${TH.preview(t.id,44)}" alt="" loading="lazy"><img src="${TH.preview(t.id,8)}" alt="" loading="lazy"></button><b>${esc(TH.name(t))}</b><small>${act===t.id?'Sedang dipakai':'Milikmu'}</small><div class="pcb">${act===t.id?'<button data-use="">Lepas</button>':`<button data-use="${t.id}">Pakai</button>`}</div></article>`).join('')}</div>`:''));
  artClean($('#tmine'))}
 let tokoTab=sessionStorage.getItem('hpo-ttab')||'art';if(tokoTab==='tema')tokoTab='art';
 function setTab(t){tokoTab=t;try{sessionStorage.setItem('hpo-ttab',t)}catch(e){}
  document.querySelectorAll('#ttabs [data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===t);b.setAttribute('aria-selected',b.dataset.tab===t)});
  document.querySelectorAll('[data-tp]').forEach(d=>d.hidden=d.dataset.tp!==t)}
-/* detail sheet: one artwork, or one pack */
-function openSheet(html,after){const d=$('#asheet');d.querySelector('.asbody').innerHTML=html;d.hidden=false;d.querySelector('.asbox').scrollTop=0;after&&after(d)}
+/* pet yang dijual: ubin di Toko, lembar dengan pet 3D hidup */
+let petWant='',PSH=null,PSN=0;
+function petStop(){PSN++;if(PSH){PSH.destroy();PSH=null}}
+const petUsing=k=>{const s=HPO_SET.get();return s.pet!==false&&s.petk===k&&TH.petOk(k)};
+const petPrice=id=>{const P=TH.pr(id);return TH.dol()?TH.usd(id):P.sale?`<s>${rb(P.was)}</s> <strong class="apr">${rb(P.now)}</strong>`:rb(P.now)};
+const petList=()=>TH.PETS.filter(p=>TH.ownsPet(p.id)||(TH.petShown(p.id)||TH.isAdmin())&&(!TH.dol()||TH.usd(p.id)));
+function petTile(p){const own=TH.ownsPet(p.id),on=petUsing(p.k);
+ return `<article class="ac petc${own?' own':''}${on?' on':''}"><button class="acv" data-psee="${p.id}" aria-label="${L('Lihat','See')} ${p.n}"><img src="pet/${p.k}.webp" alt="" loading="lazy">${own?'':tagOf(p.id)}</button><b translate="no">${p.n}</b><small translate="no">${L(...p.j)}</small><small>${own?(on?'✓ Dipakai':'✓ Milikmu'):petPrice(p.id)}</small><div class="pcb">${own&&!on?`<button data-puse="${p.k}">Pakai</button>`:`<button data-psee="${p.id}"${own?' class="alt"':''}>Lihat</button>`}</div></article>`}
+function renderPetShop(){const b=$('#petsets'),l=petList().sort((a,b)=>TH.ownsPet(a.id)-TH.ownsPet(b.id)||(TH.pr(a.id).pin?0:1)-(TH.pr(b.id).pin?0:1)),off=TH.isAdmin()&&l.some(p=>!TH.petShown(p.id));b.hidden=!l.length;
+ b.innerHTML=l.length?`<h3 class="sub">${L('Pet duel','Duel pets')}</h3>${off?'<p class="tnote" translate="no">🛠 Hanya kamu yang melihat pet ini. Buka untuk pemain di Developer › Dashboard Toko › Produk › Pet.</p>':''}<div class="agrid ag3">${l.map(petTile).join('')}</div><h3 class="sub">${L('Skin kartu','Card skins')}</h3>`:'';
+ if(petWant){const w=petWant;petWant='';setTimeout(()=>{if(location.hash==='#toko')petSheet(w)},60)}}
+function petSheet(id){const p=TH.PETS.find(q=>q.id===id);if(!p)return;const own=TH.ownsPet(id),on=petUsing(p.k),P=TH.pr(id),d=TH.dol();
+ openSheet(`<div class="psbox" id="psBox"><img src="pet/${p.k}.webp" alt=""></div><h3 translate="no">${p.n}</h3><p class="tnote" translate="no">${L(...p.j)} · ${L('Pet 3D untuk meja duel','3D pet for the duel table')}</p>
+<p translate="no">${L(...p.d)}. ${L('Ia berjalan di atas kartumu dan bereaksi pada setiap yaku. Lawan online juga melihatnya.','It walks along your cards and reacts to every yaku. Online opponents see it too.')}</p>
+<div class="asact"><button class="alt" data-pact translate="no">✨ ${L('Gerakan khas','Special move')}</button>${own?(on?'<button disabled>Dipakai</button>':`<button data-puse="${p.k}">Pakai</button>`):`<button data-buy="${id}" translate="no">${d?L('Bayar dengan kartu · ','Pay by card · ')+TH.usd(id):L('Beli · ','Buy · ')+TH.artPrice(id)}</button>`}</div>
+${!own&&P.sale&&!d?`<p class="tnote"><s>${TH.money('idr',P.was)}</s> · promo${P.to?' s/d '+new Date(P.to).toLocaleDateString(L('id-ID','en-GB'),{day:'numeric',month:'short'}):''}</p>`:''}
+${!own&&d?`<p class="tnote" translate="no">${L('Bayar di halaman aman milik Polar. Sekali bayar, bukan langganan.','Pay on a secure page by Polar. One-time payment, not a subscription.')} <a href="terms.html${L('','#en')}" target="_blank" rel="noopener">${L('Syarat & pengembalian dana','Terms & refunds')}</a></p>`:''}
+<p class="tnote" id="psNo" translate="no" hidden>${L('HP ini tidak sanggup menampilkan 3D, jadi pet tidak akan muncul saat duel di HP ini.','This device cannot show 3D, so the pet will not appear in duels on this device.')}</p><p class="tnote tmsg" hidden></p>`,()=>{const n=PSN,go=async()=>{const A=await HPO_PET.open3($('#psBox'),{color:p.k,size:220,x:.5,range:()=>({w:Math.max(0,(($('#psBox')||{}).clientWidth||220)-220),y:()=>-6,s:()=>1}),play:(n,a)=>window.HPO_SND&&HPO_SND.playArg(n,a),fail:()=>{PSH=null}});
+   if(n!==PSN||$('#asheet').hidden||location.hash!=='#toko'){if(A)A.destroy();return}if(!A){$('#psNo').hidden=false;return}PSH=A;const im=$('#psBox img');if(im)im.remove();A.react('khas')};
+  if(window.HPO_PET)go();else{const s=document.createElement('script');s.src='pet.js';s.onload=go;s.onerror=()=>s.remove();document.head.appendChild(s)}})}
+addEventListener('hashchange',()=>{if(PSH&&location.hash!=='#toko'){petStop();$('#asheet').hidden=true}});
+/* detail sheet: one artwork, one pack, or one pet */
+function openSheet(html,after){petStop();const d=$('#asheet');d.querySelector('.asbody').innerHTML=html;d.hidden=false;d.querySelector('.asbox').scrollTop=0;after&&after(d)}
 /* a little looping table: the artwork leaves the hand, captures its month-mate on the field, goes to the pile */
 function miniTable(a){const m=Math.floor(a.cid/4),mate=m*4+(a.cid%4===3?2:3),cc=c=>`cards/${c}.webp`;
  const fld=[((m+3)%12)*4+2,((m+6)%12)*4+3,((m+9)%12)*4+1],hand=[((m+1)%12)*4+2,((m+4)%12)*4+3,((m+7)%12)*4+2,((m+10)%12)*4+3];
@@ -1764,9 +1793,9 @@ let jlTab=ls.get('hpo-jltab','ring')||'ring',jlDays=+ls.get('hpo-jldays',30),jlM
 const JL_ST={paid:['Lunas','p'],pending:['Menunggu','w'],expire:['Kedaluwarsa','x'],cancel:['Batal','x'],deny:['Ditolak','x'],failure:['Gagal','x'],error:['Error','x'],refunded:['Refund','r']};
 const jlRp=v=>'Rp'+(+v||0).toLocaleString('id-ID');
 const jlDate=t=>t?new Date(t).toLocaleString('id-ID',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
-const jlImg=id=>{const pk=TH.PACKS.find(p=>p.id===id);if(pk)return `<span class="jlpk">${pk.cards.slice(0,3).map(c=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="">`).join('')}</span>`;
+const jlImg=id=>{if(id.startsWith('pet:'))return `<img class="jli jlpt" src="pet/${id.slice(4)}.webp" alt="">`;const pk=TH.PACKS.find(p=>p.id===id);if(pk)return `<span class="jlpk">${pk.cards.slice(0,3).map(c=>`<img src="${TH.artPreview(`art:${pk.set}-${c}`)}" alt="">`).join('')}</span>`;
  if(id.startsWith('art:'))return `<img class="jli" src="${TH.artPreview(id)}" alt="">`;return id==='*'?'<span class="jli jlall">全</span>':`<img class="jli" src="${TH.preview(id,0)}" alt="">`};
-const jlName=p=>p.kind==='art'?TH.artName(p.id,false):p.kind==='pack'?(TH.PACKS.find(x=>x.id===p.id)||{n:p.name}).n.split(' · ')[0]:p.id==='*'?'Semua tema':(TH.LIST.find(t=>t.id===p.id)||{n:p.id}).n;
+const jlName=p=>p.kind==='pet'?'Pet '+(TH.PETS.find(x=>x.id===p.id)||{n:p.id}).n:p.kind==='art'?TH.artName(p.id,false):p.kind==='pack'?(TH.PACKS.find(x=>x.id===p.id)||{n:p.name}).n.split(' · ')[0]:p.id==='*'?'Semua tema':(TH.LIST.find(t=>t.id===p.id)||{n:p.id}).n;
 const jlUsd=c=>'$'+((+c||0)/100).toFixed(2),jlMix=(rp,c)=>c?(rp?jlRp(rp)+' + ':'')+jlUsd(c):jlRp(rp);
 const jlOn=c=>c&&c.sale!=null&&(!c.sale_from||Date.parse(c.sale_from)<=Date.now())&&(!c.sale_to||Date.parse(c.sale_to)>Date.now());
 async function jlRun(b){try{return await TH.shop(b)}catch(e){return{error:e.message}}}
@@ -1790,7 +1819,7 @@ ${anTiles([anTile('Pendapatan',jlRp(S.rp),d()),anTile('Order lunas',anN(S.paid),
 <h3 class="sub">Terlaris${r.days?` · ${r.days} hari`:''}</h3>${top.length?top.map(p=>`<div class="jlrow" data-jp="${esc(p.id)}">${jlImg(p.id)}<div class="jlnm"><b>${esc(jlName(p))}</b><small>${anN(p.nr)} terjual · ${jlMix(p.rr,p.ru)}</small></div><i>›</i></div>`).join(''):'<p class="small">Belum ada penjualan di rentang ini.</p>'}`;
   $('#jlSeg').onclick=e=>{const t=e.target.closest('[data-jd]');if(!t)return;if(t.dataset.jd!=='r'){jlDays=+t.dataset.jd;ls.set('hpo-jldays',jlDays)}jlLoad()};
   $('#jlMe').onchange=e=>{jlMe=e.target.checked;jlLoad()}}
- else if(jlTab==='prod'){const K=[['art','Skin'],['pack','Paket'],['theme','Tema']],L=P.filter(p=>p.kind===jlKind);
+ else if(jlTab==='prod'){const K=[['art','Skin'],['pack','Paket'],['pet','Pet'],['theme','Tema']],L=P.filter(p=>p.kind===jlKind);
   b.innerHTML=`<div class="jlchips">${K.map(([k,l])=>`<button data-jk="${k}" class="${jlKind===k?'on':''}">${l} (${P.filter(p=>p.kind===k).length})</button>`).join('')}</div>
 ${jlKind==='theme'?'<p class="small">Tab Tema di Toko masih disembunyikan dari pemain. Harga di sini berlaku kalau nanti dibuka lagi.</p>':''}
 ${L.map(p=>{const c=p.cat||{},on=jlOn(c),lb=on?`<em class="atag sale">−${Math.round((1-c.sale/p.price)*100)}%</em>`:c.label?`<em class="atag ${c.label}">${TAGS[c.label]}</em>`:'';
@@ -1809,7 +1838,7 @@ ${O.length?'<div class="tbuy"><button class="alt" id="jlCsv">⬇ Unduh CSV</butt
   const csv=$('#jlCsv');if(csv)csv.onclick=()=>{const c=v=>`"${String(v??'').replace(/"/g,'""')}"`;const t=[['order','waktu','lunas','pemain','profil_id','produk','mata_uang','jumlah','status','metode'].join(','),...O.map(o=>[o.id,o.at,o.paid||'',o.who,o.pid,o.name,o.cur==='usd'?'USD':'IDR',o.cur==='usd'?(o.rp/100).toFixed(2):o.rp,o.st,o.pay||''].map(c).join(','))].join('\n');
    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv'}));a.download=`order-hanafuda-${new Date().toISOString().slice(0,10)}.csv`;a.click()}}
  else if(jlTab==='up'){b.innerHTML=upForm(r);upBind(r)}
- else{const opts=[['*','Semua tema'],...TH.PACKS.map(p=>[p.id,p.n.split(' · ')[0]+' (paket)']),...TH.ARTS.map(a=>[a.id,'Skin '+TH.artName(a.id,false)+(a.reward?' (hadiah)':'')]),...TH.LIST.map(t=>[t.id,'Tema '+t.n])];
+ else{const opts=[['*','Semua tema'],...TH.PETS.map(p=>[p.id,'Pet '+p.n]),...TH.PACKS.map(p=>[p.id,p.n.split(' · ')[0]+' (paket)']),...TH.ARTS.map(a=>[a.id,'Skin '+TH.artName(a.id,false)+(a.reward?' (hadiah)':'')]),...TH.LIST.map(t=>[t.id,'Tema '+t.n])];
   b.innerHTML=`<p class="small">Beri atau cabut skin, paket, atau tema untuk pemain lewat Profil ID-nya (misal donasi manual atau ganti rugi).</p>
 <p class="fq"><b>Profil ID</b></p><div class="ain"><input id="aCode" autocomplete="off" maxlength="12" inputmode="numeric" placeholder="Profil ID"><button id="aFind">Cek</button></div><p class="tnote" id="aWho"></p>
 <p class="fq"><b>Barang</b></p><select id="aTh">${opts.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('')}</select>
@@ -1841,7 +1870,7 @@ function jlEdit(id){const p=jlD.products.find(q=>q.id===id);if(!p)return;const c
 <div class="jlf2"><label>Promo mulai<input id="jeFr" type="date" value="${dv(c.sale_from)}"></label><label>Promo sampai<input id="jeTo" type="date" value="${dv(c.sale_to)}"></label></div>
 <p class="fq"><b>Label di Toko</b> <small>(promo aktif selalu tampil “−%”)</small></p><div class="jlchips" id="jeLb">${[['','Tidak ada'],['baru','Baru'],['terlaris','Terlaris'],['terbatas','Terbatas']].map(([k,l])=>`<button data-lb="${k}" class="${lab===k?'on':''}">${l}</button>`).join('')}</div>
 <label class="jltg">Tampil di Toko<input type="checkbox" id="jeSh"${c.hidden?'':' checked'}></label>
-${p.kind==='theme'?'':`<label class="jltg">Pasang di banner promo atas Toko<input type="checkbox" id="jeBn"${c.banner?' checked':''}></label>
+${p.kind==='theme'?'':p.kind==='pet'?`<label class="jltg">Taruh paling depan<input type="checkbox" id="jePn"${c.pin?' checked':''}></label>`:`<label class="jltg">Pasang di banner promo atas Toko<input type="checkbox" id="jeBn"${c.banner?' checked':''}></label>
 <label class="jltg">Taruh paling depan<input type="checkbox" id="jePn"${c.pin?' checked':''}></label>`}
 <p class="small">Harga bawaan: ${jlRp(p.base)}. ${p.kind==='pack'?'Paket: “hemat” dihitung dari harga normal skin satuannya.':''}</p>
 <p class="small err" id="jeMsg"></p><div class="tbuy"><button id="jeSave">Simpan · langsung berlaku</button><button class="alt" data-jx>Batal</button></div>`;
@@ -2087,11 +2116,14 @@ async function renderAna(){const b=$('#anBody');if(!TH||!window.HPO_ON||!HPO_ON.
  ${spd.length?`<div class="ansp"><table><tr><th></th><th>Siap main</th><th>p75</th><th>Konten pertama</th><th>Konten terbesar</th><th>Server</th><th>n</th></tr>${spd.map(s=>{const c=v=>v==null?'':v<2500?'g':v<4000?'y':'r';return `<tr><th>${s.dev==='hp'?'📱 HP':s.dev==='pc'?'💻 PC':esc(s.dev)}</th><td class="${c(s.ready)}">${anSec(s.ready)}</td><td class="${c(s.p75)}">${anSec(s.p75)}</td><td>${anSec(s.fcp)}</td><td class="${c(s.lcp)}">${anSec(s.lcp)}</td><td>${anSec(s.ttfb)}</td><td>${anN(s.n)}</td></tr>`}).join('')}</table></div>`:'<p class="small">Belum ada data.</p>'}
  <p class="small" style="margin-top:28px">Data dicatat sendiri ke Supabase tanpa cookie pihak ketiga. Disimpan 13 bulan. Tambahkan <code>?notrack</code> di alamat untuk tidak tercatat.</p>`}
 /* pet duel: pilihan disimpan di hpo-set (petk, pet), jadi ikut ke akun. Gambar kecil: pet/<kunci>.webp. Perilakunya di pet3d.js & game.html */
-const PETS=[['putih','Yuki','kon','Rubah putih'],['oranye','Mikan','kon','Rubah oranye'],['tanuki','Donguri','pon','Tanuki'],['kucing','Mochi','nya','Kucing'],['parrot','Hisui','kwa','Parrot'],['','Tanpa pet','','']];
-function renderPets(){const s=HPO_SET.get(),cur=s.pet===false?'':PETS.some(p=>p[0]&&p[0]===s.petk)?s.petk:'putih';
- $('#kpets').innerHTML=PETS.map(([k,n,,j])=>`<button class="bk${k===cur?' on':''}" data-pet="${k}" aria-pressed="${k===cur}">${k?`<img src="pet/${k}.webp" alt="" loading="lazy">`:'<span class="nopet" aria-hidden="true">✕</span>'}<b${k?' translate="no"':''}>${n}</b>${j?`<small class="pj">${j}</small>`:''}<small>${k===cur?'Dipakai':'Pakai'}</small></button>`).join('');
+const PETS0=[['putih','Yuki','kon','Rubah putih'],['oranye','Mikan','kon','Rubah oranye'],['tanuki','Donguri','pon','Tanuki'],['kucing','Mochi','nya','Kucing'],['parrot','Hisui','kwa','Parrot'],['','Tanpa pet','','']];
+/* pet yang dijual menyusul di belakang yang gratis: milikmu bisa dipakai, sisanya terkunci (hanya kalau sudah dijual; developer melihat semua) */
+function renderPets(){const sale=TH?TH.PETS.filter(p=>TH.petOk(p.k)||TH.petShown(p.id)):[],PETS=[...PETS0.slice(0,-1),...sale.map(p=>[p.k,p.n,p.s,L(...p.j)]),PETS0[PETS0.length-1]],lock=k=>k&&TH&&!TH.petOk(k);
+ const s=HPO_SET.get(),cur=s.pet===false?'':PETS.some(p=>p[0]&&p[0]===s.petk)&&!lock(s.petk)?s.petk:'putih';
+ if(TH&&TH.PETS.some(p=>TH.petShown(p.id))){const t=$('#kpetT');t.translate=false;t.textContent=L('Menemanimu saat duel: jalan di atas kartu, ikut senang, tegang, dan sedih. Lawan online juga melihatnya. Yang bergembok ada di Toko. Ketuk pet-nya saat duel!','Keeps you company in duels: it walks along your cards and gets happy, tense or sad with you. Online opponents see it too. Locked ones are in the Shop. Tap it during a duel!')}
+ $('#kpets').innerHTML=PETS.map(([k,n,,j])=>`<button class="bk${k===cur?' on':''}" data-pet="${k}" aria-pressed="${k===cur}">${k?`<img src="pet/${k}.webp" alt="" loading="lazy">`:'<span class="nopet" aria-hidden="true">✕</span>'}<b${k?' translate="no"':''}>${n}</b>${j?`<small class="pj">${j}</small>`:''}<small>${lock(k)?'🔒 '+(TH.dol()?TH.usd('pet:'+k):TH.artPrice('pet:'+k)):k===cur?'Dipakai':'Pakai'}</small></button>`).join('');
  let l=false;try{l=matchMedia('(prefers-reduced-motion: reduce)').matches||!window.WebGL2RenderingContext||(navigator.deviceMemory&&(navigator.deviceMemory<=2||navigator.hardwareConcurrency<=2))||!!localStorage.getItem('hpo-pet-berat')}catch(e){}$('#kpet2').hidden=!l;
- $('#kpets').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;const k=b.dataset.pet;HPO_SET.set(k?{pet:true,petk:k}:{pet:false});if(k)try{localStorage.removeItem('hpo-pet-berat')}catch(e){}/* memilih lagi = coba lagi */const q=PETS.find(p=>p[0]===k)[2];if(q&&window.HPO_SND)HPO_SND.playArg(q,1);if(window.HPO_ON)HPO_ON.push();renderPets()}}
+ $('#kpets').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;const k=b.dataset.pet;if(lock(k)){petWant='pet:'+k;location.hash='#toko';return}HPO_SET.set(k?{pet:true,petk:k}:{pet:false});if(k)try{localStorage.removeItem('hpo-pet-berat')}catch(e){}/* memilih lagi = coba lagi */const q=PETS.find(p=>p[0]===k)[2];if(q&&window.HPO_SND)HPO_SND.playArg(q,1);if(window.HPO_ON)HPO_ON.push();renderPets()}}
 function renderKoleksi(){renderPets();renderThemes();renderTS();thRefresh();
  /* sensei awards: portrait, title, stars and the card back won from each sensei */
  {const SPa=storyGet(),wonA=i=>((SPa.m[i]||[])[3]||0)>0,stA=i=>(SPa.m[i]||[]).reduce((x,y)=>x+(+y||0),0),nW=[...Array(12).keys()].filter(wonA).length;
@@ -2261,7 +2293,7 @@ function actHTML(a){const m=a.m||{},t=ago(a.at);
  if(a.k==='dojo')return `<li><i>${['松','梅','桜','藤','菖','牡','萩','芒','菊','紅','柳','桐'][m.i]||'道'}</i><div><b>Menamatkan ${esc(DOJOS[m.i]||'Dojo')}</b><small>Story · ${t}</small></div></li>`;
  if(a.k==='story')return `<li><i>道</i><div><b>Menamatkan semua 12 dojo Story</b><small>Story · ${t}</small></div></li>`;
  if(a.k==='own'){const id=String(m.t||'');let nm='',im='';
-  if(id==='*')nm='semua tema kartu';else if(/^art:/.test(id)&&TH){nm='skin '+TH.artName(id);im=TH.artPreview(id)}else if(/^pack:/.test(id))nm='paket skin';else{const x=TH&&TH.LIST.find(q=>q.id===id);nm='tema '+(x?x.n:id)}
+  if(id==='*')nm='semua tema kartu';else if(/^art:/.test(id)&&TH){nm='skin '+TH.artName(id);im=TH.artPreview(id)}else if(/^pet:/.test(id)&&TH){const p=TH.PETS.find(q=>q.id===id);nm='pet '+(p?p.n:id.slice(4));im=p?`pet/${p.k}.webp`:''}else if(/^pack:/.test(id))nm='paket skin';else{const x=TH&&TH.LIST.find(q=>q.id===id);nm='tema '+(x?x.n:id)}
   return `<li><i>${im?`<img src="${esc(im)}" alt="">`:'札'}</i><div><b>Membuka ${esc(nm)}</b><small>Koleksi · ${t}</small></div></li>`}
  return ''}
 async function renderPemain(){const root=$('#pmRoot');if(!root)return;

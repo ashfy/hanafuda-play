@@ -19,13 +19,21 @@ type J = Record<string, any>;
 type Db = any;
 export type Order = { order_id: string; user_id: string; theme: string; amount: number; status: string; items?: string[] | null; raw?: J | null };
 
-/* what is sold in dollars (cents, before tax): packs only, a fee of 5% + $0.50 would eat a single skin.
+/* duel pets (pet.js), $6 each: Zaenal, 30 Dec 2026 */
+const pet = (k: string, n: string, d: string) => ({ [`pet:${k}`]: { n: `${n} (duel pet)`, d: `${d} A 3D pet for your duel table in Hanafuda Play.`, cents: 600, items: [`pet:${k}`] } });
+/* what is sold in dollars (cents, before tax): packs and pets only, a fee of 5% + $0.50 would eat a single skin.
    Zaenal, 28 Dec 2026: what is left after fees must be about 3× what the rupiah price leaves (Rp18,420 per dollar that week) */
 const pack = (set: string, cards: number[]) => cards.map((c) => `art:${set}-${c}`);
 export const USD: Record<string, { n: string; d: string; cents: number; items: string[] }> = {
   "pack:ka2-isc": { n: "Ino-Shika-Chō Pack", d: "3 card skins for Hanafuda Play: Butterflies, Boar and Deer.", cents: 800, items: pack("ka2", [20, 24, 36]) },
   "pack:ka1-goko": { n: "Gokō Pack", d: "5 card skins for Hanafuda Play: Crane, Cherry Curtain, Moon, Rain Man and Phoenix.", cents: 1200, items: pack("ka1", [0, 8, 28, 40, 44]) },
   "pack:ka2-tane": { n: "Tane Pack", d: "8 card skins for Hanafuda Play: every animal card, from Bush Warbler to Swallow.", cents: 1900, items: pack("ka2", [4, 12, 16, 20, 24, 29, 36, 41]) },
+  ...pet("naga", "Ryūsei", "A little dragon that breathes fire."),
+  ...pet("homura", "Homura", "A phoenix with glowing wings."),
+  ...pet("mikazuki", "Mikazuki", "A moon rabbit that pounds mochi."),
+  ...pet("kaede", "Kaede", "A deer among falling maple leaves."),
+  ...pet("chitose", "Chitose", "A crane that dances with open wings."),
+  ...pet("shigure", "Shigure", "A frog with a paper umbrella."),
 };
 
 /* never let a token travel into a table, a log or an answer */

@@ -11,7 +11,7 @@ const rp=n=>'Rp'+(+n||0).toLocaleString('id-ID'),N=n=>(+n||0).toLocaleString('id
 /* order HPP-/HPQ- (Polar) disimpan dalam sen dolar, yang lain rupiah */
 const uang=o=>/^HP[PQ]-/.test(o.id)?'$'+((+o.rp||0)/100).toFixed(2):rp(o.rp);
 const rpc=async(fn,a)=>{const c=await ON().client();const{data,error}=await c.rpc(fn,a||{});if(error)throw new Error(error.message);return data};
-const item=id=>{const T=TH();if(id==='*')return'Semua tema';try{if(/^art:/.test(id))return T.artName(id)||id;const t=T.LIST.find(x=>x.id===id);if(t)return T.name(t);const p=(T.PACKS||[]).find&&T.PACKS.find(x=>x.id===id);if(p)return p.n||id}catch(e){}return id};
+const item=id=>{const T=TH();if(id==='*')return'Semua tema';try{if(/^art:/.test(id))return T.artName(id)||id;const g=T.PETS.find(x=>x.id===id);if(g)return'Pet '+g.n;const t=T.LIST.find(x=>x.id===id);if(t)return T.name(t);const p=(T.PACKS||[]).find&&T.PACKS.find(x=>x.id===id);if(p)return p.n||id}catch(e){}return id};
 const css=document.createElement('style');css.textContent=`
 .dvc{padding:12px 14px;margin:0 0 10px;border-radius:14px;background:light-dark(#fff,#2a1d1a);border:2px solid light-dark(#1c14101a,#ffffff1a);font-size:14px;overflow-wrap:anywhere}.dvc>b{font-size:15.5px}.dvc small{display:block;opacity:.75;font-size:13px}.dvc .ops{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .dvc .ops button,.dvc .ops a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;border:2px solid light-dark(#1c141030,#f3e9d840);background:none;color:inherit;font:inherit;font-weight:700;font-size:14px;text-decoration:none}.dvc .ops .pri{background:#b3262b;border-color:#b3262b;color:#fff}.dvc button:disabled{opacity:.5}
@@ -153,14 +153,14 @@ function tutorbaru(b){b.innerHTML=`<p><b>Tutorial 2 ronde:</b> ronde 1 menyamaka
 /* ---------- uji bayar QRIS (WijayaPay Sandbox) ---------- */
 function ujibayar(b){const T=TH(),o=(id,n)=>`<option value="${esc(id)}">${esc(n)}</option>`,sell=T.ARTS.filter(a=>!a.reward);
  b.innerHTML=`<p>QR muncul di sini, bukan di halaman lain. Pemain belum bisa memakai ini. <b>QR berlabel MODE UJI = bukan uang asli. QR tanpa label = uang asli.</b></p>
-<label class="small" for="ubP">Barang</label><select id="ubP" class="ubs">${sell.map(a=>o(a.id,'Skin '+T.artName(a.id))).join('')}${T.PACKS.map(p=>o(p.id,p.n)).join('')}${T.LIST.filter(t=>!T.FREE.includes(t.id)&&t.id!==T.STORY_THEME).map(t=>o(t.id,'Tema '+T.name(t))).join('')}</select>
+<label class="small" for="ubP">Barang</label><select id="ubP" class="ubs">${T.PETS.map(p=>o(p.id,'Pet '+p.n)).join('')}${sell.map(a=>o(a.id,'Skin '+T.artName(a.id))).join('')}${T.PACKS.map(p=>o(p.id,p.n)).join('')}${T.LIST.filter(t=>!T.FREE.includes(t.id)&&t.id!==T.STORY_THEME).map(t=>o(t.id,'Tema '+T.name(t))).join('')}</select>
 <div class="dvc"><div class="ops" style="margin:0"><button class="pri" data-go>Beli dengan QRIS</button></div></div>
 <h3 class="sub">Cara bayar QR berlabel MODE UJI</h3><ol><li>Ketuk Beli, lalu <b>Salin ID transaksi</b>.</li><li>Buka dashboard WijayaPay dalam mode <b>Sandbox</b> → <b>Payment Simulator</b>. Tempel ID, lalu ketuk Bayar.</li><li>Kembali ke sini. Animasi hadiah muncul dalam beberapa detik.</li></ol>
 <p class="small">Order uji ada di <a href="#jualan">Dashboard Toko</a> › Order, kalau order akunmu ikut ditampilkan. Berawalan HPT- = uji, HPW- = uang asli.</p>`;
  b.onclick=e=>{if(e.target.closest('[data-go]'))window.HPO_PAY.open($('#ubP').value,{onPaid:p=>{T.refresh().catch(()=>{});if(typeof payReward==='function'&&window.HPO_REWARD){HPO_PAY.close();payReward(p,T.LIST.find(x=>x.id===p.theme),T.PACKS.find(x=>x.id===p.theme))}}})}}
 
 /* ---------- uji bayar dolar (Polar): Sandbox, atau akun asli dengan diskon 100% ---------- */
-const USD=[['pack:ka2-isc','Paket Ino-Shika-Chō · $8'],['pack:ka1-goko','Paket Gokō · $12'],['pack:ka2-tane','Paket Tane · $19']];
+const USD=[['pack:ka2-isc','Paket Ino-Shika-Chō · $8'],['pack:ka1-goko','Paket Gokō · $12'],['pack:ka2-tane','Paket Tane · $19'],['pet:naga','Pet Ryūsei · $6'],['pet:homura','Pet Homura · $6'],['pet:mikazuki','Pet Mikazuki · $6'],['pet:kaede','Pet Kaede · $6'],['pet:chitose','Pet Chitose · $6'],['pet:shigure','Pet Shigure · $6']];
 let dRun=0;
 function ujidolar(b){const T=TH(),P=window.HPO_PAY,open=T.usdOpen();
  b.innerHTML=`<p>Untuk pembeli di luar Indonesia. Kamu dibawa ke halaman bayar Polar, lalu kembali ke sini.</p>

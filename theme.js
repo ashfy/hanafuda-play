@@ -80,7 +80,7 @@ async function shop(body){if(!window.HPO_ON)throw new Error('offline');return HP
 async function refresh(){
  /* guests get the free themes too (the shop answers a guest sign-in with them) */
  if(!user()&&mine.owned.some(t=>!FREE.includes(t))){mine=EMPTY;JS('hpo-themes',null)}
- const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[],cat:r.cat||{},dyn:r.dyn||[],usd:r.usd||{}};applyDyn(mine.dyn);JS('hpo-themes',mine);return mine}
+ const r=await shop({action:'mine'});mine={owned:r.owned||[],arts:r.arts||[],keys:r.keys||{},admin:!!r.admin,all:!!r.all,story:r.story||null,guest:!!r.guest,reward:r.reward||[],cat:r.cat||{},dyn:r.dyn||[],usd:r.usd||{},pets:r.pets||[]};applyDyn(mine.dyn);JS('hpo-themes',mine);return mine}
 /* decrypt a theme once per page; result: 48 object URLs */
 const URLS={},LOADING={};
 const b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
@@ -163,7 +163,13 @@ function loadArt(aid){
 const artPreview=aid=>{const a=ARTS.find(x=>x.id===aid);return a?(DYN[aid]?dynUrl(a,'webp'):`arts/${a.set}/${a.cid}.webp`):''};
 const artName=(aid,en)=>{const a=ARTS.find(x=>x.id===aid),r=rewardOf(aid),d=DYN[aid];return r?r[en?'e':'n']:d?(en&&d.e||d.n):a?ART_NAMES[a.cid][en?1:0]:''};
 /* prices from the shop catalog (Developer → Dashboard Toko): normal price, promo, label, hidden. The server checks them again at checkout. */
-const basePr=id=>id==='*'?PRICE.idr[1]:id&&id.startsWith('pack:')?(PACKS.find(p=>p.id===id)||{}).idr:id&&id.startsWith('art:')?ART_PRICE.idr:PRICE.idr[0];
+/* pet yang dijual (gambar pet/<k>.webp, model di pet3d.js). Belum tampil untuk pemain sampai produknya dinyalakan di Developer → Dashboard Toko
+   (baris katalog dengan hidden=false); developer selalu melihat dan boleh memakai semuanya */
+const PETS=[{k:'naga',n:'Ryūsei',j:['Naga','Dragon'],s:'ryu',d:['Menyemburkan api saat yaku jadi','Breathes fire when you make a yaku']},{k:'homura',n:'Homura',j:['Hōō','Phoenix'],s:'hoo',d:['Terbang dengan sayap menyala saat yaku jadi','Takes flight on glowing wings when you make a yaku']},{k:'mikazuki',n:'Mikazuki',j:['Kelinci bulan','Moon rabbit'],s:'usa',d:['Menumbuk mochi, melompat ke bulan saat menang','Pounds mochi and leaps for the moon when you win']},{k:'kaede',n:'Kaede',j:['Rusa','Deer'],s:'sika',d:['Menunduk hormat, daun maple berguguran saat menang','Bows as maple leaves fall when you win']},{k:'chitose',n:'Chitose',j:['Bangau','Crane'],s:'tsuru',d:['Menari dengan sayap terbuka saat menang','Dances with open wings when you win']},{k:'shigure',n:'Shigure',j:['Katak berpayung','Umbrella frog'],s:'kero',d:['Memutar payung saat yaku jadi, berteduh saat kalah','Twirls the umbrella on a yaku, shelters under it when you lose']}].map(p=>({...p,id:'pet:'+p.k})),PET_PRICE=29000;
+const ownsPet=id=>(mine.pets||[]).includes(id),petShown=id=>{const c=(mine.cat||{})[id];return !!c&&c.h===false};
+/* boleh dipakai: pet gratis, yang dibeli, dan semuanya untuk developer */
+const petOk=k=>!PETS.some(p=>p.k===k)||!!mine.admin||ownsPet('pet:'+k);
+const basePr=id=>id&&id.startsWith('pet:')?PET_PRICE:id==='*'?PRICE.idr[1]:id&&id.startsWith('pack:')?(PACKS.find(p=>p.id===id)||{}).idr:id&&id.startsWith('art:')?ART_PRICE.idr:PRICE.idr[0];
 function pr(id){const c=(mine.cat||{})[id],was=c&&c.p||basePr(id),on=c&&c.s!=null&&(!c.to||Date.parse(c.to)>Date.now());
  return{now:on?c.s:was,was,sale:on,to:on?c.to:null,off:on?Math.round((1-c.s/was)*100):0,label:c&&c.l||'',hidden:!!(c&&c.h),banner:!!(c&&c.b),pin:!!(c&&c.pin)}}
 const artPrice=id=>money('idr',id?pr(id).now:Math.min(...ARTS.filter(a=>!a.reward).map(a=>pr(a.id).now)));
@@ -203,6 +209,6 @@ const preview=(id,k)=>`themes/${id}/${k}.webp`;
 const name=t=>t.n; /* English names come from i18n.js */
 /* re-read ownership saved by the app page (the game page may stay open between matches) */
 function reload(){MAT=null;SHOW=null;mine=J('hpo-themes',EMPTY);if(!mine.arts)mine.arts=[];applyDyn(mine.dyn)}
-window.HPO_THEME={KAISAR_THEME,kaisarOwned,thOf,isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,usd,usdOpen,dol,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
+window.HPO_THEME={PETS,ownsPet,petShown,petOk,KAISAR_THEME,kaisarOwned,thOf,isReward,matsuri,showcase,storyDone,usable,artPick,FREE,STORY_THEME,ART_SETS,REWARD_SETS,rewardOf,ARTS,PACKS,ART_NAMES,ownsArt,artOf,wearArt,loadArt,artPreview,artName,artPrice,pr,reload,LIST,PRICE,cur,setCur,usd,usdOpen,dol,price,money,owns,sel,active,set,refresh,load,ready,face,preview,name,shop,
  uji,oppFace,baseFace,wears,wornMap,setOppArts,clearOppArts,oppOnline,hasOppOnline,mine:()=>mine,isAdmin:()=>!!mine.admin,local};
 })();

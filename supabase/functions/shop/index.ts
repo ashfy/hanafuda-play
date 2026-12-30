@@ -43,6 +43,11 @@ const PACKS: Record<string, { n: string; set: string; cards: number[]; price: nu
   "pack:ka2-tane": { n: "Paket Tane", set: "ka2", cards: [4, 12, 16, 20, 24, 29, 36, 41], price: 99000 },
 };
 const ART_PRICE = 15000;
+/* 3D pets for the duel table (pet.js), sold one by one: Rp29.000 (Zaenal, 30 Dec 2026). Closed to players until switched on in
+   Dashboard Toko (a catalog row with hidden = false); admins may buy them before to test. */
+const PETS: Record<string, string> = { "pet:naga": "Ryūsei (naga)", "pet:homura": "Homura (Hōō)", "pet:mikazuki": "Mikazuki (kelinci bulan)", "pet:kaede": "Kaede (rusa)", "pet:chitose": "Chitose (bangau)", "pet:shigure": "Shigure (katak berpayung)" };
+const PET_PRICE = 29000;
+const isPet = (p: string) => Object.hasOwn(PETS, p);
 // reward skins: never sold, granted by the database trigger arena_hikari_reward when a player reaches Hikari in Arena Musim (admin grant still works)
 // Story: the washi Ukiyo-e theme (STORY_THEME, never sold, kept out of THEMES) is the reward for the 12 dojos; beating the
 // Emperor (Istana Kaisar, duel 7: story.k[6]) gives its special crane skin art:kaibangau-0, granted by "mine" from the synced
@@ -57,7 +62,7 @@ let ITEMS: Item[] = [];
 const DYN_N: Record<string, string> = {};
 // what a product unlocks (theme, '*', one artwork, or a pack of artworks)
 const unlocks = (p: string): string[] => PACKS[p] ? PACKS[p].cards.map((c) => `art:${PACKS[p].set}-${c}`) : [p];
-const basePrice = (p: string) => p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
+const basePrice = (p: string) => isPet(p) ? PET_PRICE : p === "*" ? PRICE_IDR[1] : PACKS[p] ? PACKS[p].price : ARTS.includes(p) ? ART_PRICE : PRICE_IDR[0];
 /* ---------- catalog (Developer → Dashboard Toko): price, promo, label, shown/hidden per product ---------- */
 type Cat = { id: string; price: number | null; sale: number | null; sale_from: string | null; sale_to: string | null; label: string | null; hidden: boolean; banner: boolean; pin: boolean; updated_at?: string };
 let CAT: Record<string, Cat> = {}, CAT_AT = 0;
@@ -85,9 +90,11 @@ const catPublic = () => Object.fromEntries(Object.values(CAT).map((c) => [c.id, 
 /* prices in cents of what can be bought in dollars right now (Polar, edge function "polar"); empty = dollars are closed for this player */
 const usdPublic = (admin: boolean) => plPublic() || (admin && plOn(true)) ? Object.fromEntries(Object.entries(USD).map(([k, v]) => [k, v.cents])) : {};
 const dynPublic = () => ITEMS.map((i) => ({ id: i.id, k: i.kind, set: i.set, sn: i.set_name, cid: i.cid, cards: i.cards, n: i.n, e: i.e, idr: i.price, v: i.ver, th: i.th || "" }));
-const SELL = () => [...Object.keys(PACKS), ...ARTS.filter((a) => !REWARD_ARTS.includes(a)), ...THEMES.filter((t) => !FREE.includes(t) && t !== STORY_THEME), "*"];
-const kindOf = (p: string) => PACKS[p] ? "pack" : p.startsWith("art:") ? "art" : "theme";
+const hiddenOf = (p: string) => isPet(p) ? CAT[p]?.hidden !== false : !!CAT[p]?.hidden;
+const SELL = () => [...Object.keys(PETS), ...Object.keys(PACKS), ...ARTS.filter((a) => !REWARD_ARTS.includes(a)), ...THEMES.filter((t) => !FREE.includes(t) && t !== STORY_THEME), "*"];
+const kindOf = (p: string) => isPet(p) ? "pet" : PACKS[p] ? "pack" : p.startsWith("art:") ? "art" : "theme";
 const nameOf = (p: string) => {
+  if (isPet(p)) return `Pet ${PETS[p]}`;
   if (p === "*") return `Semua tema kartu (${THEMES.length})`;
   if (PACKS[p]) return `${PACKS[p].n} (${PACKS[p].cards.length} skin kartu)`;
   const m = p.match(/^art:(\w+)-(\d+)$/);
@@ -96,7 +103,7 @@ const nameOf = (p: string) => {
 };
 // what an order unlocks: the list saved with the order at checkout (shop_orders.items), so shop-notify never needs its own copy of the packs
 const itemsOf = (o: { theme: string; items?: string[] | null }) => (o.items && o.items.length ? o.items : unlocks(o.theme));
-const validProduct = (p: string) => p === "*" || THEMES.includes(p) || ARTS.includes(p) || !!PACKS[p];
+const validProduct = (p: string) => p === "*" || THEMES.includes(p) || ARTS.includes(p) || !!PACKS[p] || isPet(p);
 const NAMES: Record<string, string> = { malam: "Malam Minimalis", minimal: "Minimalis", ukiyoe: "Ukiyo-e Gading", washi: "Ukiyo-e", ukiyoewashi: "Ukiyo-e Washi", pop: "Pop Ceria", kertas: "Potongan Kertas", imut: "Imut", komik: "Komik Aksi", komikklasik: "Komik Klasik", lofi: "Lo-Fi Santai", kontemporer: "Kontemporer", flora: "Bunga Tersembunyi" };
 const PAID = (st: Record<string, unknown>) => st.transaction_status === "settlement" || (st.transaction_status === "capture" && (st.fraud_status ?? "accept") === "accept");
 const FAILED = ["deny", "cancel", "expire", "failure"];
@@ -177,7 +184,7 @@ Deno.serve(async (req) => {
       if (want.length) for (const r of (await db.from("theme_keys").select("theme,k").in("theme", want)).data || []) keys[r.theme] = r.k;
       // themes won in Arena (Hikari in Matsuri): usable even though the other themes are hidden from players
       const reward = own.filter((o) => o.source === "arena" && THEMES.includes(o.theme)).map((o) => o.theme);
-      return json({ owned: list, arts, all, keys, admin, story, reward, cat: catPublic(), dyn: dynPublic(), usd: usdPublic(admin) });
+      return json({ owned: list, arts, pets: own.map((o) => o.theme).filter(isPet), all, keys, admin, story, reward, cat: catPublic(), dyn: dynPublic(), usd: usdPublic(admin) });
     }
     if (act === "kaisar") {
       // keys of the washi groups the player has reached in the palace: duel j wears groups 0..j (admin: all)
@@ -198,7 +205,7 @@ Deno.serve(async (req) => {
       const own = (await ownedOf(uid)).map((o) => o.theme);
       if (!wpTest && (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t)))) return json({ error: "owned" });
       await catLoad(true);
-      if (CAT[th]?.hidden) return json({ error: "hidden" });
+      if (hiddenOf(th) && !(isPet(th) && await isAdmin(uid))) return json({ error: "hidden" });
       const amount = priceOf(th);
       if (!wpTest) {
         // closing the QR and opening it again shows the same bill, as long as there is time left to pay it
@@ -279,7 +286,7 @@ Deno.serve(async (req) => {
       for (const o of paid) { const k = wib(at(o)); if (k in daily) daily[k] += rp(o); }
       const sold: Record<string, { n: number; rp: number; usd: number; nr: number; rr: number; ru: number }> = {};
       for (const o of paid) { const s = sold[o.theme] ||= { n: 0, rp: 0, usd: 0, nr: 0, rr: 0, ru: 0 }; s.n++; s.rp += rp(o); s.usd += usd(o); if (at(o) >= since) { s.nr++; s.rr += rp(o); s.ru += usd(o); } }
-      const products = SELL().map((id) => ({ id, kind: kindOf(id), name: nameOf(id), base: basePrice(id), price: normalPrice(id), now: priceOf(id), cat: CAT[id] || null, ...(sold[id] || { n: 0, rp: 0, usd: 0, nr: 0, rr: 0, ru: 0 }) }));
+      const products = SELL().map((id) => ({ id, kind: kindOf(id), name: nameOf(id), base: basePrice(id), price: normalPrice(id), now: priceOf(id), cat: CAT[id] || (isPet(id) ? { id, hidden: true } : null), ...(sold[id] || { n: 0, rp: 0, usd: 0, nr: 0, rr: 0, ru: 0 }) }));
       const last = ords.slice(0, 300), ids = [...new Set(last.map((o) => o.user_id))];
       const names: Record<string, string> = {}, codes: Record<string, string> = {};
       for (let i = 0; i < ids.length; i += 150) {
@@ -314,10 +321,10 @@ Deno.serve(async (req) => {
     if (act === "cat_bulk") {
       /* promo for a whole group: pct 0 ends the promo */
       const kind = String(b.kind || ""), pct = Math.round(Number(b.pct) || 0);
-      if (!["art", "pack", "theme"].includes(kind) || pct < 0 || pct > 90) return json({ error: "input" });
+      if (!["art", "pack", "theme", "pet"].includes(kind) || pct < 0 || pct > 90) return json({ error: "input" });
       await catLoad(true);
       const to = b.sale_to ? new Date(String(b.sale_to)).toISOString() : null, ids = SELL().filter((id) => kindOf(id) === kind);
-      const rows = ids.map((id) => { const c = CAT[id], p = normalPrice(id); return { id, price: c?.price ?? null, sale: pct ? Math.max(1000, Math.round(p * (100 - pct) / 100 / 500) * 500) : null, sale_from: pct ? new Date().toISOString() : null, sale_to: pct ? to : null, label: c?.label || "", hidden: c?.hidden || false, banner: c?.banner || false, pin: c?.pin || false, updated_at: new Date().toISOString(), updated_by: uid }; });
+      const rows = ids.map((id) => { const c = CAT[id], p = normalPrice(id); return { id, price: c?.price ?? null, sale: pct ? Math.max(1000, Math.round(p * (100 - pct) / 100 / 500) * 500) : null, sale_from: pct ? new Date().toISOString() : null, sale_to: pct ? to : null, label: c?.label || "", hidden: hiddenOf(id), banner: c?.banner || false, pin: c?.pin || false, updated_at: new Date().toISOString(), updated_by: uid }; });
       const { error } = await db.from("shop_catalog").upsert(rows);
       if (error) return json({ error: error.message });
       await db.from("shop_log").insert({ actor: uid, target: null, action: "catalog", theme: kind, note: pct ? `Promo massal −${pct}%` : "Promo massal diakhiri" });

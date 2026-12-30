@@ -36,7 +36,8 @@ Deno.serve(async (req) => {
         ]);
         if (own.error || cat.error || pend.error) return json({ error: "gateway" });
         if (own.data.length >= u.items.length) return json({ error: "owned" });
-        if (cat.data?.hidden) return json({ error: "hidden" });
+        // pets stay closed until they are switched on in Dashboard Toko (a catalog row with hidden = false); admins may try them before
+        if (th.startsWith("pet:") ? !admin && cat.data?.hidden !== false : cat.data?.hidden) return json({ error: "hidden" });
         // going back from the payment page and trying again opens the same checkout, as long as there is time left to pay it
         const old = pend.data.find((o) => o.theme === th && o.amount === amount && o.raw?.bill?.url && Date.parse(o.raw.bill.expired) - Date.now() > 10 * 60000);
         if (old) return json({ order_id: old.order_id, url: old.raw.bill.url, test: false });
