@@ -45,7 +45,7 @@ const PACKS: Record<string, { n: string; set: string; cards: number[]; price: nu
 const ART_PRICE = 15000;
 /* 3D pets for the duel table (pet.js), sold one by one: Rp29.000 (Zaenal, 30 Dec 2026). Closed to players until switched on in
    Dashboard Toko (a catalog row with hidden = false); admins may buy them before to test. */
-const PETS: Record<string, string> = { "pet:naga": "Ryūsei (naga)", "pet:homura": "Homura (Hōō)", "pet:mikazuki": "Mikazuki (kelinci bulan)", "pet:kaede": "Kaede (rusa)", "pet:chitose": "Chitose (bangau)", "pet:shigure": "Shigure (katak berpayung)" };
+const PETS: Record<string, string> = { "pet:naga": "Ryūsei (naga)", "pet:homura": "Homura (Hōō)", "pet:mikazuki": "Mikazuki (kelinci bulan)", "pet:kaede": "Kaede (rusa)", "pet:chitose": "Chitose (bangau)", "pet:shigure": "Shigure (katak berpayung)", "pet:koki": "Kōki (Kirin)", "pet:mamori": "Mamori (komainu)" };
 const PET_PRICE = 29000;
 const isPet = (p: string) => Object.hasOwn(PETS, p);
 // reward skins: never sold, granted by the database trigger arena_hikari_reward when a player reaches Hikari in Arena Musim (admin grant still works)
@@ -206,6 +206,10 @@ Deno.serve(async (req) => {
       if (!wpTest && (THEMES.includes(th) || th === "*" ? own.includes("*") || own.includes(th) : unlocks(th).every((t) => own.includes(t)))) return json({ error: "owned" });
       await catLoad(true);
       if (hiddenOf(th) && !(isPet(th) && await isAdmin(uid))) return json({ error: "hidden" });
+      if ((th === "pet:koki" || th === "pet:mamori") && !(await isAdmin(uid))) { // palace pets: only after beating the Emperor / the six guards (Zaenal, 30 Dec 2026)
+        const s = await storyOf(uid);
+        if (th === "pet:koki" ? !s.kaisar : s.kw < 6) return json({ error: "locked" });
+      }
       const amount = priceOf(th);
       if (!wpTest) {
         // closing the QR and opening it again shows the same bill, as long as there is time left to pay it

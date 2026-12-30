@@ -34,6 +34,8 @@ export const USD: Record<string, { n: string; d: string; cents: number; items: s
   ...pet("kaede", "Kaede", "A deer among falling maple leaves."),
   ...pet("chitose", "Chitose", "A crane that dances with open wings."),
   ...pet("shigure", "Shigure", "A frog with a paper umbrella."),
+  ...pet("koki", "Kōki", "A golden kirin with a glowing mane."),
+  ...pet("mamori", "Mamori", "A komainu that guards your table."),
 };
 
 /* never let a token travel into a table, a log or an answer */

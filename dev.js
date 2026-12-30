@@ -160,7 +160,7 @@ function ujibayar(b){const T=TH(),o=(id,n)=>`<option value="${esc(id)}">${esc(n)
  b.onclick=e=>{if(e.target.closest('[data-go]'))window.HPO_PAY.open($('#ubP').value,{onPaid:p=>{T.refresh().catch(()=>{});if(typeof payReward==='function'&&window.HPO_REWARD){HPO_PAY.close();payReward(p,T.LIST.find(x=>x.id===p.theme),T.PACKS.find(x=>x.id===p.theme))}}})}}
 
 /* ---------- uji bayar dolar (Polar): Sandbox, atau akun asli dengan diskon 100% ---------- */
-const USD=[['pack:ka2-isc','Paket Ino-Shika-Chō · $8'],['pack:ka1-goko','Paket Gokō · $12'],['pack:ka2-tane','Paket Tane · $19'],['pet:naga','Pet Ryūsei · $6'],['pet:homura','Pet Homura · $6'],['pet:mikazuki','Pet Mikazuki · $6'],['pet:kaede','Pet Kaede · $6'],['pet:chitose','Pet Chitose · $6'],['pet:shigure','Pet Shigure · $6']];
+const USD=[['pack:ka2-isc','Paket Ino-Shika-Chō · $8'],['pack:ka1-goko','Paket Gokō · $12'],['pack:ka2-tane','Paket Tane · $19'],['pet:naga','Pet Ryūsei · $6'],['pet:homura','Pet Homura · $6'],['pet:mikazuki','Pet Mikazuki · $6'],['pet:kaede','Pet Kaede · $6'],['pet:chitose','Pet Chitose · $6'],['pet:shigure','Pet Shigure · $6'],['pet:koki','Pet Kōki · $6'],['pet:mamori','Pet Mamori · $6']];
 let dRun=0;
 function ujidolar(b){const T=TH(),P=window.HPO_PAY,open=T.usdOpen();
  b.innerHTML=`<p>Untuk pembeli di luar Indonesia. Kamu dibawa ke halaman bayar Polar, lalu kembali ke sini.</p>

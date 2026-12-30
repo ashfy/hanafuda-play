@@ -38,6 +38,15 @@ Deno.serve(async (req) => {
         if (own.data.length >= u.items.length) return json({ error: "owned" });
         // pets stay closed until they are switched on in Dashboard Toko (a catalog row with hidden = false); admins may try them before
         if (th.startsWith("pet:") ? !admin && cat.data?.hidden !== false : cat.data?.hidden) return json({ error: "hidden" });
+        // palace pets: only after beating the Emperor / the six guards in Story (same rule as storyOf in shop)
+        if ((th === "pet:koki" || th === "pet:mamori") && !admin) {
+          const sv = await db.from("saves").select("data").eq("user_id", uid).maybeSingle();
+          if (sv.error) return json({ error: "gateway" });
+          const st = ((sv.data?.data || {}) as Record<string, any>)["kk-story"] || {}, m = st.m || {}, k = Array.isArray(st.k) ? st.k : [];
+          const won = (a: number, z: number) => { for (let i = a; i < z; i++) if (!(Number(k[i]) > 0)) return false; return true; };
+          const dojos = Array.from({ length: 12 }, (_, i) => Number((m[i] || [])[3]) > 0).every(Boolean);
+          if (!dojos || !(th === "pet:koki" ? won(6, 7) : won(0, 6))) return json({ error: "locked" });
+        }
         // going back from the payment page and trying again opens the same checkout, as long as there is time left to pay it
         const old = pend.data.find((o) => o.theme === th && o.amount === amount && o.raw?.bill?.url && Date.parse(o.raw.bill.expired) - Date.now() > 10 * 60000);
         if (old) return json({ order_id: old.order_id, url: old.raw.bill.url, test: false });

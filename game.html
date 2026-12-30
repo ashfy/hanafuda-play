@@ -725,11 +725,13 @@ function petOut(){if(PET)PET.destroy();if(PEO)PEO.destroy();PET=PEO=null;PEX=fal
 function petTell(g,q){try{if(!g||!g.online||!g.sub||(g.view&&g.view.bot))return;const s=SETS.get(),c=s.pet===false?'':s.petk&&(!window.HPO_THEME||HPO_THEME.petOk(s.petk))?s.petk:'putih';if(!q&&g.petSent===c)return;g.petSent=c;g.chan.send({type:'broadcast',event:'pet',payload:q===1?{c,q:1}:{c}})}catch(e){}}
 function petRecv(g,d){if(G!==g||!d||typeof d.c!=='string')return;g.petPeer=d.c.slice(0,12);const n=Date.now();if(d.q&&n-(g.petAns||0)>500){g.petAns=n;petTell(g,2)}petSync()}
 /* pet lawan. Online: pilihan lawan (g.petPeer). Bot punya pet tetap, selain yang sedang kamu pakai */
+/* Istana Kaisar: Kaisar ditemani Kōki, keenam pengawal ditemani Mamori (setelah pet-nya dibuka untuk pemain; developer selalu) */
+const petIstana=g=>{const k=g.lvl===KAI&&g.ai?g.ai.emp?'koki':g.ai.guard?'mamori':'':'',T=window.HPO_THEME;return k&&T&&(T.petShown('pet:'+k)||T.petOk(k))?k:''};
 function petOpp(b,g,c){const O=$('#petO');O.hidden=false;const on=g.online&&!(g.view&&g.view.bot);
  if(on){if(g.petPeer==null&&g.sub&&(g.petAsk||0)<4&&Date.now()-(g.petAskT||0)>8000){g.petAsk=(g.petAsk||0)+1;g.petAskT=Date.now();petTell(g,1)}
   if(!g.petPeer||!Object.hasOwn(HPO_PET.COLORS,g.petPeer)){if(PEO){PEO.destroy();PEO=null}return}}
  if(!PEO){if(POW||PEX)return;POW=true;HPO_PET.open3(O,{color:c,size:PSZ,x:.85,range:petRangeO,label:chL('Pet lawan','Opponent pet'),play:(n,a)=>SND.playArg(n,a),fail:()=>{petOut();petSync()}}).then(p=>{POW=false;if(p&&!PET){p.destroy();p=null}PEO=p;if(p)petSync();else PEX=true});return}
- const L=HPO_PET.FREE.filter(k=>k!==c),o=on?g.petPeer:L[[...(g.ai.s||'')].reduce((a,z)=>a+z.charCodeAt(0),Math.max(0,g.lvl))%L.length];if(PEO.c!==o)PEO.color(PEO.c=o);PEO.pause(Y3NOW);PEO.mood(g.petLose&&g.petLose===petKey(g)?'sad':petKoi(g,1))}
+ const L=HPO_PET.FREE.filter(k=>k!==c),o=on?g.petPeer:petIstana(g)||L[[...(g.ai.s||'')].reduce((a,z)=>a+z.charCodeAt(0),Math.max(0,g.lvl))%L.length];if(PEO.c!==o)PEO.color(PEO.c=o);PEO.pause(Y3NOW);PEO.mood(g.petLose&&g.petLose===petKey(g)?'sad':petKoi(g,1))}
 /* 3D berjalan DI ATAS kartu tangan: lantainya = tepi atas kartu yang sebenarnya (kemiringan & kartu terangkat ikut). Kartu tinggal PLOW atau kurang = pindah ke bar nama (#scM): ukuran tetap, kaki di tepi bawah bar, jalan di ruang kosong antara nama/poin dan koin, supaya angka tangkapan tidak tertutup (Zaenal 30 Des). Mengecil hanya kalau ruangnya sempit. Tidak masuk ke tempat tombol chat */
 const PSZ=102,PLOW=2;let PFL=null,PFT=0,PFO=null,PFU=0;
 const petFloor=()=>{const b=$('#petD').getBoundingClientRect(),H=$('#hand'),cs=[...H.querySelectorAll('.card')],F=PSZ/2,ft=PSZ*.87-1;

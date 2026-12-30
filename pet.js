@@ -3,7 +3,7 @@
    Pemakai: game.html (petSync, petEv) dan index.html (#petmeja, halaman uji Developer). Tempat memilih: Koleksi (renderPets). */
 (function(){
 if(window.HPO_PET)return;
-const COLORS={putih:{n:'🦊 Yuki (rubah putih)'},oranye:{n:'🦊 Mikan (rubah oranye)'},tanuki:{n:'🍃 Donguri (tanuki)'},kucing:{n:'🐱 Mochi (kucing)'},parrot:{n:'🦜 Hisui (parrot)'},naga:{n:'🐉 Ryūsei (naga)'},homura:{n:'🔥 Homura (Hōō)'},mikazuki:{n:'🌙 Mikazuki (kelinci bulan)'},kaede:{n:'🍁 Kaede (rusa)'},chitose:{n:'🌲 Chitose (bangau)'},shigure:{n:'☂️ Shigure (katak berpayung)'}};
+const COLORS={putih:{n:'🦊 Yuki (rubah putih)'},oranye:{n:'🦊 Mikan (rubah oranye)'},tanuki:{n:'🍃 Donguri (tanuki)'},kucing:{n:'🐱 Mochi (kucing)'},parrot:{n:'🦜 Hisui (parrot)'},naga:{n:'🐉 Ryūsei (naga)'},homura:{n:'🔥 Homura (Hōō)'},mikazuki:{n:'🌙 Mikazuki (kelinci bulan)'},kaede:{n:'🍁 Kaede (rusa)'},chitose:{n:'🌲 Chitose (bangau)'},shigure:{n:'☂️ Shigure (katak berpayung)'},koki:{n:'👑 Kōki (Kirin)'},mamori:{n:'⛩️ Mamori (komainu)'}};
 /* lima pet gratis: juga satu-satunya yang dipakai lawan bot */
 const FREE=['putih','oranye','tanuki','kucing','parrot'];
 const CSS=`.pet{position:relative;width:100%;height:100%;padding:0;border:0;background:none;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;-webkit-user-select:none;user-select:none}
