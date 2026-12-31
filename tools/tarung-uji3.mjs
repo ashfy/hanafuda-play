@@ -1,0 +1,5 @@
+/* Uji imbang semua pet mode 2 (bot lawan bot, tingkat sama): node tools/tarung-uji3.mjs [jumlah] [tingkat] */
+await import('../tarungpet.js');const {duel,LIMIT,GAYA}=globalThis.HPO_TP,N=+process.argv[2]||60,l=process.argv[3]||'normal',K=Object.keys(GAYA),W={},G={},C={},T={};
+for(const a of K)for(const b of K){if(a===b)continue;for(let n=0;n<N;n++){const d=duel({mode:2,pets:[a,b],ai:[l,l],on:(k,e)=>{if(k==='hit'){const p=[a,b][e.A.by],q=p+' '+(e.A.j?'J':e.A.k);C[q]=(C[q]||0)+e.d}}});let g=0;while(!d.over){d.step(1/60);if(++g>60*(LIMIT+60))throw Error('tidak selesai');for(const s of d.S)if(!Number.isFinite(s.x+s.y+s.vx+s.hp)||s.y<0||Math.abs(s.x)>5.91)throw Error('posisi '+a+b)}
+ const w=d.over.w;for(const[i,p]of[[0,a],[1,b]]){G[p]=(G[p]||0)+1;W[p]=(W[p]||0)+(w<0?.5:w===i?1:0);T[p]=(T[p]||0)+d.t}const m=a+'>'+b;W[m]=(W[m]||0)+(w===0?1:0)}}
+for(const a of K)console.log(a.padEnd(8),'menang',(W[a]/G[a]*100).toFixed(0)+'%',(T[a]/G[a]).toFixed(0)+'s','| lawan',K.filter(b=>b!==a).map(b=>b+' '+((W[a+'>'+b]+N-W[b+'>'+a])/N/2*100).toFixed(0)+'%').join(', '),'| sakit/tarung',['P','A','C','R','B','J'].map(k=>k+' '+((C[a+' '+k]||0)/G[a]).toFixed(0)).join(' '));
