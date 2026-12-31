@@ -1205,7 +1205,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v323';/* naikkan bersama V di sw.js */
+ const VER='v324';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -2071,10 +2071,10 @@ function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small"
  <p class="small" id="petSt"></p>
  <h3 class="sub">Pilih pet</h3><div class="seg">${seg('pc',Object.entries(P.COLORS).map(([k,c])=>[k,c.n]),W)}</div>
  <h3 class="sub">Sudut kamera</h3><div class="seg">${seg('pv',[['samping','Dari samping'],['atas','Agak dari atas'],['pas','Tepat dari atas']],cam)}</div>
- <h3 class="sub">Suasana (bertahan)</h3><div class="seg">${seg('pm',[['','😌 Tenang'],['koi','🔥 Kamu Koi-Koi: semangat'],['waspada','👀 Lawan Koi-Koi: waspada'],['sad','😢 Kalah: lemas']],'')}</div>
- <h3 class="sub">Gerakan (sesaat)</h3><div class="seg">${seg('pr',[['look','👀 Menatapmu'],['walk','Jalan'],['sleep','Tidur'],['yawn','Menguap'],['yaku','Yaku jadi'],['win','Menang ronde'],['oops','Yaku lawan'],['khas','✨ Gerakan khas']])}</div>
+ <h3 class="sub">Suasana (bertahan)</h3><div class="seg">${seg('pm',[['','😌 Tenang'],['koi','🔥 Kamu Koi-Koi: semangat'],['waspada','👀 Lawan Koi-Koi: waspada'],['sad','😢 Kalah ronde: lemas'],['ko','💫 Kalah duel: KO']],'')}</div>
+ <h3 class="sub">Gerakan (sesaat)</h3><div class="seg">${seg('pr',[['look','👀 Menatapmu'],['walk','Jalan'],['sleep','Tidur'],['yawn','Menguap'],['yaku','Yaku jadi: jurus'],['win','Menang ronde'],['juara','Menang duel'],['oops','Yaku lawan'],['khas','✨ Gerakan khas']])}</div>
  <h3 class="sub">Di duel</h3><p><a class="btn pri" href="#lawan-bot">Main lawan bot</a></p><p class="small">Pet dan sudut di atas langsung dipakai di duelmu. ${on?'Pet menyala. Bisa dimatikan di Pengaturan › Pet di meja.':'Pet sedang MATI. Nyalakan di Pengaturan › Pet di meja.'}</p>`;
- const n=++PETN,o={color:W,cam,size:180,force:1,play:(n,a)=>HPO_SND.playArg(n,a),range:()=>({w:Math.max(0,($('#petBox')||{}).clientWidth-180),y:()=>-8,s:()=>1}),fail:()=>{PETD=null;if(here())renderDvPet()}},st=t=>{const e=$('#petSt');if(e)e.textContent=t};
+ const n=++PETN,o={color:W,cam,size:180,force:1,jurus:1,x:.1,play:(n,a)=>HPO_SND.playArg(n,a),range:()=>({w:Math.max(0,($('#petBox')||{}).clientWidth-180),y:()=>-8,s:()=>.7,fx:[190,20]}),fail:()=>{PETD=null;if(here())renderDvPet()}},st=t=>{const e=$('#petSt');if(e)e.textContent=t};
  P.retry();st('Memuat 3D…');P.open3($('#petBox'),o).then(p=>{if(n!==PETN||!here()||!$('#petBox')){if(p)p.destroy();return}PETD=p;
   const w=p?HPO_PET3.why():'x';st({gerak:'HP ini memakai "kurangi gerakan", jadi pet tidak tampil di duel.',webgl:'Browser ini tidak mendukung 3D.',lemah:'HP ini dianggap lemah, jadi pet tidak tampil di duel.',tersendat:'3D pernah tersendat di HP ini, jadi pet tidak tampil di duel. Pilih pet lagi untuk mencoba ulang.',x:'3D gagal dimuat.'}[w]||'')});
  b.onclick=e=>{const t=e.target.closest('[data-pm],[data-pr],[data-pc],[data-pv]');if(!t)return;const d=t.dataset,on=()=>t.parentElement.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===t));
