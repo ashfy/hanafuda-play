@@ -12,7 +12,7 @@ function teman({sig,kode,host,lv,putus}){const P=HPO_TP,N=HPO_TPN,K=Object.keys(
   else if(m.t==='k'&&!host){if(m.r>r&&Array.isArray(m.pt)){r=m.r;IN={x:0,down:false,up:false};D=P.duel({mode:2,pets:[m.pt[1],m.pt[0]],ai:[null,null]});C=N.tamu(D,n=>{if(n==='over'){st.over++;akhir=2.6}});acc=0}if(m.r===r&&C)C.terima(m)}
   else if(m.t==='i'&&host&&T&&m.r===r)T.terima(D,m,performance.now())}});
  function tik(){const now=performance.now(),dt=Math.min(.25,(now-lama)/1e3);lama=now;if(!l.ok)return;
-  if(D){acc+=dt;while(D&&acc>=1/60){acc-=1/60;if(host)D.step(1/60);else{if(C.siap&&!D.over){const o=otak();IN=o;for(const[k,d]of o.p)C.tekan(k,d)}C.tik(IN)}}
+  if(D){acc+=dt;while(D&&acc>=1/60){acc-=1/60;if(host){T.langkah(D);D.step(1/60)}else{if(C.siap&&!D.over){const o=otak();IN=o;for(const[k,d]of o.p)C.tekan(k,d)}C.tik(IN)}}
    if(D.over&&(akhir-=dt)<=0){if(Math.max(...(host?RD.m:[0]))<2&&host){RD.n++;ronde()}else usai()}}
   kt-=dt;if(kt>0)return;const lw=l.lewat;if(D){if(host){T.diam(D,now);l.kirim({...T.kirim(D),r,pt:[pet,la.p],mt:[RD.n,...RD.m]});kt=D.over?.12:lw?.1:.045}else{l.kirim({...C.paket(),r});kt=lw?.1:.03}}else{lobi();kt=.7}}
  tm=setInterval(tik,16);function henti(){if(mati)return;mati=true;clearInterval(tm)}
