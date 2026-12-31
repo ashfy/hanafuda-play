@@ -222,7 +222,7 @@ Deno.serve(async (req) => {
       const ins = await db.from("shop_orders").insert({ order_id: ref, user_id: uid, theme: th, cur: "idr", amount, pay_type: "qris", items: unlocks(th) });
       if (ins.error) return json({ error: "gateway" });
       const c = await wpCreate(ref, amount);
-      await db.from("shop_orders").update(c.bill ? { raw: { bill: c.bill }, updated_at: new Date().toISOString() } : { status: "error", raw: { err: c.err }, updated_at: new Date().toISOString() }).eq("order_id", ref);
+      await db.from("shop_orders").update(c.bill ? { raw: { bill: c.bill, ...(c.note ? { note: c.note } : {}) }, updated_at: new Date().toISOString() } : { status: "error", raw: { err: c.err }, updated_at: new Date().toISOString() }).eq("order_id", ref);
       if (!c.bill) return json({ error: "gateway", ...((await isAdmin(uid)) ? { detail: c.err } : {}) });
       return json({ order_id: ref, name: nameOf(th), amount, test: wpTest, ...c.bill });
     }

@@ -10,6 +10,10 @@ export const WP_ON = !!(M && K);
 export const WP_PROD = (Deno.env.get("WIJAYAPAY_PROD") || "false").toLowerCase() === "true";
 export const WP_PREFIX = WP_PROD ? "HPW-" : "HPT-";
 export const isWp = (id: string) => /^HP[WT]-/.test(id);
+/* Our own QRIS (dashboard: Pendaftaran NMID → QRIS), so the buyer's bank app shows "Hanafuda Play". Not secret.
+   Both or neither, real money only. Set WIJAYAPAY_MERCHANT_ID and WIJAYAPAY_STORE_ID; remove one to go back to the shared name. */
+const MID = (Deno.env.get("WIJAYAPAY_MERCHANT_ID") || "").trim(), SID = (Deno.env.get("WIJAYAPAY_STORE_ID") || "").trim();
+const OWN: J = WP_PROD && MID && SID ? { merchant_id: MID, store_id: SID } : {};
 const HOOK = `${Deno.env.get("SUPABASE_URL")}/functions/v1/wijaya-notify`;
 
 type J = Record<string, any>;
@@ -33,12 +37,18 @@ async function call(path: string, body: J, ref: string): Promise<{ http: number;
 const bill = (d: J) => ({ qr: String(d.qr_string || ""), img: /^https:\/\//.test(String(d.qr_image || "")) ? String(d.qr_image) : "", total: Number(d.total_bayar), trx: String(d.trx_reference || ""), expired: String(d.expired || "") });
 export type Bill = ReturnType<typeof bill>;
 
-export async function wpCreate(ref: string, nominal: number): Promise<{ bill?: Bill; err?: string }> {
+export async function wpCreate(ref: string, nominal: number): Promise<{ bill?: Bill; err?: string; note?: string }> {
   try {
-    const { http, j } = await call("/transaction/create", { code_payment: "QRIS", nominal, callback_url: HOOK }, ref);
+    const ask = (own: J) => call("/transaction/create", { code_payment: "QRIS", nominal, callback_url: HOOK, ...own }, ref);
+    let { http, j } = await ask(OWN), note: string | undefined;
+    // a clear "no" to our own QRIS must not close the shop: same bill once more under WijayaPay's shared name
+    if (OWN.merchant_id && http < 500 && j.success === false && !j.data) {
+      note = clean(`QRIS sendiri ditolak: HTTP ${http} ${j.message || ""}`);
+      ({ http, j } = await ask({}));
+    }
     const b = bill(j.data || {});
     if (j.success !== true || !(b.qr || b.img) || !(b.total >= nominal)) return { err: clean(`HTTP ${http} ${j.message || "jawaban tidak lengkap"}`) };
-    return { bill: b };
+    return { bill: b, ...(note ? { note } : {}) };
   } catch (e) { return { err: clean((e as Error).message) }; }
 }
 
