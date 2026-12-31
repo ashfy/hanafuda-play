@@ -11,9 +11,9 @@ export const WP_PROD = (Deno.env.get("WIJAYAPAY_PROD") || "false").toLowerCase()
 export const WP_PREFIX = WP_PROD ? "HPW-" : "HPT-";
 export const isWp = (id: string) => /^HP[WT]-/.test(id);
 /* Our own QRIS (dashboard: Pendaftaran NMID → QRIS), so the buyer's bank app shows "Hanafuda Play". Not secret.
-   Both or neither, real money only. Set WIJAYAPAY_MERCHANT_ID and WIJAYAPAY_STORE_ID; remove one to go back to the shared name. */
-const MID = (Deno.env.get("WIJAYAPAY_MERCHANT_ID") || "").trim(), SID = (Deno.env.get("WIJAYAPAY_STORE_ID") || "").trim();
-const OWN: J = WP_PROD && MID && SID ? { merchant_id: MID, store_id: SID } : {};
+   Both or neither, real money only. Env WIJAYAPAY_MERCHANT_ID / WIJAYAPAY_STORE_ID win over the values here; WIJAYAPAY_STORE_ID=off = shared name again. */
+const MID = (Deno.env.get("WIJAYAPAY_MERCHANT_ID") || "WPM00000074").trim(), SID = (Deno.env.get("WIJAYAPAY_STORE_ID") || "WPS00000074").trim();
+const OWN: J = WP_PROD && MID && SID && SID !== "off" ? { merchant_id: MID, store_id: SID } : {};
 const HOOK = `${Deno.env.get("SUPABASE_URL")}/functions/v1/wijaya-notify`;
 
 type J = Record<string, any>;
