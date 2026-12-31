@@ -62,7 +62,7 @@ function galat(b){return load(b,async()=>{const L=await rpc('dev_errors',{p_days
   t.disabled=true;try{await rpc('dev_ack_set',{p_kind:'error',p_ref:x.ref});galat(b)}catch(y){fail(t,y)}}})}
 
 /* ---------- 4. Pengumuman ---------- */
-const LINK=[['','Tanpa tombol'],['story','Story'],['arena','Seasonal Arena'],['ranked','Ranked'],['hitung','Score Counter'],['toko','Toko'],['koleksi','Koleksi kartu'],['tutorial','Tutorial'],['teman','Teman & chat'],['dukung','Dukung']];
+const LINK=[['','Tanpa tombol'],['story','Story'],['tarungpet','Hanafuda Fight (kartu bergambar)'],['arena','Seasonal Arena'],['ranked','Ranked'],['hitung','Score Counter'],['toko','Toko'],['koleksi','Koleksi kartu'],['tutorial','Tutorial'],['teman','Teman & chat'],['dukung','Dukung']];
 let ed=null;
 function umumkan(b){ed=null;return load(b,async()=>umDraw(b,await rpc('announce_admin')))}
 function umDraw(b,L,msg,bad){const x=ed||{},now=Date.now(),
