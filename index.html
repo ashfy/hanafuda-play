@@ -1215,7 +1215,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v332';/* naikkan bersama V di sw.js */
+ const VER='v333';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -1302,7 +1302,7 @@ async function annLoad(force){annDraw();const c=ls.get('hpo-ann-c',null);if(!for
  try{const r=await fetch('https://kqlqewzwdbbupbewpbye.supabase.co/rest/v1/rpc/announce_public',{method:'POST',headers:{apikey:'sb_publishable_1uCyWBHW5Kt_0ui5abKbWQ_Pok6cx03','Content-Type':'application/json'},body:'{}'});if(!r.ok)return;ls.set('hpo-ann-c',{t:Date.now(),a:await r.json()});annDraw()}catch(e){}}
 window.HPO_ANN=annLoad;
 /* Hanafuda Fight: terbuka untuk semua pemain (Zaenal 31 Des 2026 17.39 "Rilis game ini untuk semua"), juga tanpa login.
-   TPA.kunci = pet Toko yang belum dibeli bergembok di Fight; TPA.semua=true membuka 14 pet untuk semua. */
+   TPA.kunci = pet Toko yang belum dibeli: di Fight dibuka gratis lewat Story (tarungpet.js bukaSt); TPA.semua=true membuka 14 pet untuk semua. */
 const TPA={semua:false,kunci:k=>!TPA.semua&&!!TH&&!TH.petOk(k),teman:()=>(window.HPO_FR?HPO_FR.list():[]).filter(f=>f.status==='accepted'&&HPO_FR.presence(f.user_id)).map(f=>f.name||'Teman')};
 const tpOn=()=>{const q=document.getElementById('tpOn');if(!q)return;const n=TPA.teman().length;q.hidden=!n;q.textContent=n===1?'🟢 1 teman online':`🟢 ${n} teman online`};
 const TPT='<a class="tile tpt" href="#tarungpet"><i>闘</i><div><b translate="no">Hanafuda Fight</b><span>Adu pet: Story, lawan bot, atau lawan teman.</span><small class="fron" id="tpOn" hidden></small></div></a>';
@@ -2095,7 +2095,7 @@ function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small"
 function renderDvTarung(){const b=$('#dvTarung'),say=t=>{b.innerHTML=`<p class="small">${t}</p>`},here=()=>location.hash==='#tarungpet';
  if(document.getElementById('tp')||b.dataset.sibuk)return;
  const js=(w,f)=>window[w]?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src=f;s.onload=r;s.onerror=()=>{s.remove();x()};document.head.appendChild(s)});
- b.dataset.sibuk=1;say('Memuat…');Promise.all([js('HPO_PET','pet.js'),js('HPO_TP','tarungpet.js'),js('HPO_TPN','tarungnet.js')]).then(()=>{if(here())HPO_TP.open({pet:HPO_PET,snd:window.HPO_SND,set:window.HPO_SET,teman:()=>TPA.teman(),kunci:TPA.kunci,toko:k=>{petWant='pet:'+k;location.hash='#toko'},net:async()=>HPO_TPN.lewatSupabase(await HPO_ON.client()),done:()=>{if(here())location.hash='#menu'}});b.innerHTML=''},()=>{b.innerHTML='<p class="small">Gagal memuat.</p><button class="btn pri" data-tp>Coba lagi</button>'}).finally(()=>{delete b.dataset.sibuk});b.onclick=e=>{if(e.target.closest('[data-tp]'))renderDvTarung()}}
+ b.dataset.sibuk=1;say('Memuat…');Promise.all([js('HPO_PET','pet.js'),js('HPO_TP','tarungpet.js'),js('HPO_TPN','tarungnet.js')]).then(()=>{if(here())HPO_TP.open({pet:HPO_PET,snd:window.HPO_SND,set:window.HPO_SET,teman:()=>TPA.teman(),kunci:TPA.kunci,net:async()=>HPO_TPN.lewatSupabase(await HPO_ON.client()),done:()=>{if(here())location.hash='#menu'}});b.innerHTML=''},()=>{b.innerHTML='<p class="small">Gagal memuat.</p><button class="btn pri" data-tp>Coba lagi</button>'}).finally(()=>{delete b.dataset.sibuk});b.onclick=e=>{if(e.target.closest('[data-tp]'))renderDvTarung()}}
 /* Developer → Tes duel 2 orang (#tarungtes): Hanafuda Fight online lawan teman buatan, tarungtes.js */
 function renderDvTes(cat){const b=$('#dvTes'),say=t=>{b.innerHTML=`<p class="small">${t}</p>`},here=()=>location.hash==='#tarungtes';if(!TH||!window.HPO_ON||!HPO_ON.user())return say('Masuk dengan Google dulu.');
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvTes();else say('Halaman ini khusus developer.')});return}

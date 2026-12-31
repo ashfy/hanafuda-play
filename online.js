@@ -60,7 +60,7 @@ async function loginGoogle(ret){
 async function logout(){await push(true).catch(()=>{});const c=await base();await c.auth.signOut({scope:'local'});USER=null;setSync('off');emit()}
 
 /* ---------- cloud save: merge so nothing is lost ---------- */
-const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set','hpo-back','hpo-theme','hpo-h2h','hpo-rst'];
+const KEYS=['kk-prog','kk-story','kk-stats','kk-yaku','hpo-daily','hpo-tut','hpo-name','hpo-set','hpo-back','hpo-theme','hpo-h2h','hpo-hf-story','hpo-hf-buka','hpo-rst'];
 const snap=()=>{const o={};KEYS.forEach(k=>{const v=J(k,null);if(v!=null)o[k]=v});return o};
 const maxMap=(a,b)=>{const o={...(a||{})};for(const k in(b||{}))o[k]=Math.max(+o[k]||0,+b[k]||0);return o};
 /* hpo-rst = {key: time of its last reset or restore} (Developer → Reset progres): the side with the older time is dropped
@@ -74,6 +74,8 @@ function merge(L,C){const ra=L['hpo-rst']||{},rb=C['hpo-rst']||{};L={...L};C={..
  if(L['kk-stats']||C['kk-stats'])o['kk-stats']=maxMap(C['kk-stats'],L['kk-stats']);
  if(L['kk-yaku']||C['kk-yaku'])o['kk-yaku']=maxMap(C['kk-yaku'],L['kk-yaku']);
  if(L['hpo-daily']||C['hpo-daily']){const a=L['hpo-daily']||{},b=C['hpo-daily']||{};const pick=(a.last||'')>(b.last||'')||((a.last||'')===(b.last||'')&&(a.score||0)>=(b.score||0))?a:b;o['hpo-daily']={...pick,best:Math.max(a.best||0,b.best||0)}}
+ if(L['hpo-hf-story']||C['hpo-hf-story'])o['hpo-hf-story']=maxMap(C['hpo-hf-story'],L['hpo-hf-story']);
+ if(L['hpo-hf-buka']||C['hpo-hf-buka'])o['hpo-hf-buka']=[...new Set([...(C['hpo-hf-buka']||[]),...(L['hpo-hf-buka']||[])])];
  if(L['hpo-tut']||C['hpo-tut'])o['hpo-tut']=1;
  if(L['hpo-h2h']||C['hpo-h2h']){const a=L['hpo-h2h']||{},b=C['hpo-h2h']||{},r={};for(const k of new Set([...Object.keys(a),...Object.keys(b)])){const x=a[k]||{},y=b[k]||{},nw=(x.t||0)>=(y.t||0)?x:y;r[k]={...nw,w:Math.max(x.w||0,y.w||0),l:Math.max(x.l||0,y.l||0),d:Math.max(x.d||0,y.d||0)}}o['hpo-h2h']=r}
  o['hpo-name']=L['hpo-name']||C['hpo-name'];if(!o['hpo-name'])delete o['hpo-name'];
