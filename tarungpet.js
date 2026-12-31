@@ -11,7 +11,9 @@
 (function(){
 const G=typeof window!=='undefined'?window:globalThis;if(G.HPO_TP)return;
 /* ================= OTAK ================= */
-const HK=[0,8,28],TN=[24,36,20],TP=[1,5,9],TB=[21,33,37],KS=[2,15,26,47],DECK=[...HK,...TN,...TP,...TB,...KS];
+const HK=[0,8,28],TN=[24,36,20],TP=[1,5,9],TB=[21,33,37],KS=[2,15,26,47],
+/* urutan TETAP ala KDH (Zaenal: "Kalo diacak tuh membingungkan"): selalu ada kartu 0 tiap 4 kartu, dan pasangan kombo paling jauh 4 kartu lagi (dek memperlihatkan 5) */
+ DECK=[1,24,5,2,36,9,20,15,0,21,8,26,33,28,37,47],urut=(ids,i)=>{const d=i?[...DECK.slice(8),...DECK.slice(0,8)]:DECK;return d.filter(x=>ids.includes(x))};
 const typ=id=>HK.includes(id)?'B':TN.includes(id)?'A':KS.includes(id)?'C':'R',val=id=>typ(id)==='C'?0:(id>>2)+1;
 /* w siap-siap, a aktif, r pulih (detik); d sakit; kx/ky dorongan */
 const SPEC={A:{w:.2,a:.3,r:.2,d:10,kx:9,ky:6},R:{w:.2,a:.08,r:.26,d:8,kx:6,ky:4.5},B:{w:.44,a:.22,r:.26,d:14,kx:4,ky:10.5},C:{w:.1,a:.16,r:.18,d:6,kx:7,ky:5}};
@@ -24,9 +26,9 @@ const PLAT=[[-5.3,-2.2,2.3],[2.2,5.3,2.3],[-1.6,1.6,4.4]];
 const GAYA={yuki:{n:'Yuki',pet:'putih',sp:{}},mikan:{n:'Mikan',pet:'oranye',sp:{A:{a:.36,v:13},R:{d:9,back:34},B:{w:.5,a:.18,slam:1},C:{d:7}}}};
 const grp=id=>Object.keys(YAKU).find(k=>YAKU[k].c.includes(id));
 const LV={mudah:{react:.15,think:[.3,.55],atk:.3,smart:.15},normal:{react:.64,think:[.11,.23],atk:.7,smart:.6},sulit:{react:.8,think:[.08,.16],atk:.78,smart:.9}};
-const shuf=(a,r)=>{for(let i=a.length-1;i>0;i--){const j=r()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a},clp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const clp=(x,a,b)=>Math.max(a,Math.min(b,x));
 function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-a);
- const S=[0,1].map(i=>({i,g:GAYA[o.pets[i]],hp:HP,x:i?2.8:-2.8,y:0,vx:0,vy:0,dir:i?-1:1,gr:true,jn:0,st:'idle',t:0,dur:0,inv:0,invA:null,cd:0,drop:0,rel:0,atk:null,deck:shuf(DECK.slice(),r),used:[],stock:[],cv:0,ce:-9,sc:0,kocok:0,rl:RELOAD,in:{x:0,down:false},buf:{},ai:o.ai&&o.ai[i]?{...LV[o.ai[i]],next:R(.5,1),seen:null,mx:0}:null}));
+ const S=[0,1].map(i=>({i,g:GAYA[o.pets[i]],hp:HP,x:i?2.8:-2.8,y:0,vx:0,vy:0,dir:i?-1:1,gr:true,jn:0,st:'idle',t:0,dur:0,inv:0,invA:null,cd:0,drop:0,rel:0,atk:null,deck:urut(DECK,i),used:[],stock:[],cv:0,ce:-9,sc:0,kocok:0,rl:RELOAD,in:{x:0,down:false},buf:{},ai:o.ai&&o.ai[i]?{...LV[o.ai[i]],next:R(.5,1),seen:null,mx:0}:null}));
  const D={S,t:0,over:null,frz:0,shots:[],jump:i=>S[i].buf.jump=D.t,attack:i=>S[i].buf.atk=D.t,jurus:i=>S[i].buf.jur=D.t,roll:(i,d)=>{S[i].buf.roll=D.t;S[i].rd=d},next,step,wins};
  const set=(s,st,dur)=>{s.st=st;s.t=0;s.dur=dur||0};
  /* serangan a menang atas b? 1 ya, 0 sama, -1 kalah */
@@ -104,14 +106,14 @@ function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-
   if(dy>1.2&&ad<4.5&&r()<.6||r()<.07)D.jump(s.i);if(!s.gr&&s.vy<2&&dy>.8&&r()<.7)D.jump(s.i);if(dy<-1.2&&s.y>0&&r()<.5)s.in.down=true}
  function step(dt){if(D.over){for(const s of S){s.in.x=0;s.in.down=false;if(s.st!=='stun'||s.i===D.over.w)set(s,'end');phys(s,dt)}return}
   if(D.frz>0){D.frz-=dt;return}D.t+=dt;/* urutan bergantian supaya tidak ada yang diuntungkan */
-  for(const s of(D.n=(D.n||0)+1)%2?S:[S[1],S[0]]){s.t+=dt;s.inv-=dt;s.cd-=dt;s.sc-=dt;if(s.rel>0){s.rel-=dt;if(s.rel<=0){s.rel=0;s.deck=shuf(s.used,r);s.used=[];ev('ready',{i:s.i})}}
+  for(const s of(D.n=(D.n||0)+1)%2?S:[S[1],S[0]]){s.t+=dt;s.inv-=dt;s.cd-=dt;s.sc-=dt;if(s.rel>0){s.rel-=dt;if(s.rel<=0){s.rel=0;s.deck=urut(s.used,s.i);s.used=[];ev('ready',{i:s.i})}}
    if(s.st==='atk'){const A=s.atk;if(!A.f&&s.t>=A.w){A.f=1;A.j?fireJ(s,A):fire(s,A)}}
    if(s.st!=='idle'&&s.t>=s.dur){if(s.st==='atk')s.ce=D.t;s.atk=null;set(s,'idle')}
    if(s.ai)bot(s,dt);act(s);phys(s,dt)}
   /* badan tidak saling menembus */{const[a,b]=S,dx=b.x-a.x;if(Math.abs(a.y-b.y)<1.2&&Math.abs(dx)<1.15&&a.st!=='roll'&&b.st!=='roll'){const q=(1.15-Math.abs(dx))*.5*Math.min(1,dt*14)*(dx<0?-1:1);a.x=clp(a.x-q,-EDGE,EDGE);b.x=clp(b.x+q,-EDGE,EDGE)}}
   shots(dt);if(D.t>=LIMIT&&!D.over)end(S[0].hp===S[1].hp?-1:S[0].hp>S[1].hp?0:1)}
  return D}
-const TPX=G.HPO_TP={duel,val,typ,yakuOf,YAKU,GAYA,LV,HP,LIMIT,PLAT,EDGE};
+const TPX=G.HPO_TP={DECK,grp,duel,val,typ,yakuOf,YAKU,GAYA,LV,HP,LIMIT,PLAT,EDGE};
 if(typeof document==='undefined')return;
 
 /* ================= TAMPILAN ================= */
