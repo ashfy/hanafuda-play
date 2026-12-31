@@ -7,7 +7,8 @@
    Tiap pet punya gerakan sendiri (GAYA.sp = angka, ANIM = gerak badan): 3 gerakan per jenis kartu, gerakan ke-3 beruntun = penutup.
    Hewan menerjang, pita menebas jauh, hikari: Yuki memanggil cahaya / Mikan loncat menghantam, Kasu ledakan dekat.
    Dua serangan bertemu: angka (bulan) lebih tinggi menang, yang kalah goyah; sama = dua-duanya terpental. Kasu (0) menang kalau
-   dimulai belakangan. Tombol Jurus = simpan kartu depan; sudah 3 = keluarkan jurus; tiga sejenis = yaku. */
+   dimulai belakangan. MODE 2 (rebut, Zaenal 31 Des 08.42: mode 1 masih susah): serang & tembak bebas tanpa dek/angka, kartu muncul di arena,
+   disentuh = diambil, 3 kartu yaku = jurus, kena serang = kartu bisa jatuh. Tombol Jurus mode 1 = simpan kartu depan; sudah 3 = keluarkan jurus; tiga sejenis = yaku. */
 (function(){
 const G=typeof window!=='undefined'?window:globalThis;if(G.HPO_TP)return;
 /* ================= OTAK ================= */
@@ -27,9 +28,12 @@ const GAYA={yuki:{n:'Yuki',pet:'putih',sp:{}},mikan:{n:'Mikan',pet:'oranye',sp:{
 const grp=id=>Object.keys(YAKU).find(k=>YAKU[k].c.includes(id));
 const LV={mudah:{react:.15,think:[.3,.55],atk:.3,smart:.15},normal:{react:.64,think:[.11,.23],atk:.7,smart:.6},sulit:{react:.8,think:[.08,.16],atk:.78,smart:.9}};
 const clp=(x,a,b)=>Math.max(a,Math.min(b,x));
-function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-a);
- const S=[0,1].map(i=>({i,g:GAYA[o.pets[i]],hp:HP,x:i?2.8:-2.8,y:0,vx:0,vy:0,dir:i?-1:1,gr:true,jn:0,st:'idle',t:0,dur:0,inv:0,invA:null,cd:0,drop:0,rel:0,atk:null,deck:urut(DECK,i),used:[],stock:[],cv:0,ce:-9,sc:0,kocok:0,rl:RELOAD,in:{x:0,down:false},buf:{},ai:o.ai&&o.ai[i]?{...LV[o.ai[i]],next:R(.5,1),seen:null,mx:0}:null}));
- const D={S,t:0,over:null,frz:0,shots:[],jump:i=>S[i].buf.jump=D.t,attack:i=>S[i].buf.atk=D.t,jurus:i=>S[i].buf.jur=D.t,roll:(i,d)=>{S[i].buf.roll=D.t;S[i].rd=d},next,step,wins};
+/* mode 2 */
+const LV2={mudah:{react:.22,think:[.22,.42],atk:.4,smart:.25},normal:{react:.5,think:[.13,.27],atk:.6,smart:.55},sulit:LV.sulit};
+const PK={w:.08,a:.14,r:.15,d:4,kx:2.4,ky:2},M2={max:5,arena:5,hidup:11,jeda:1.25,tembak:1.1,jurus:1.5};
+function duel(o){const r=o.rnd||Math.random,m2=o.mode===2,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-a);
+ const S=[0,1].map(i=>({i,g:GAYA[o.pets[i]],hp:HP,x:i?2.8:-2.8,y:0,vx:0,vy:0,dir:i?-1:1,gr:true,jn:0,st:'idle',t:0,dur:0,inv:0,invA:null,cd:0,drop:0,rel:0,atk:null,deck:urut(DECK,i),used:[],stock:[],cv:0,ce:-9,sc:0,tc:0,hand:[],kocok:0,rl:RELOAD,in:{x:0,down:false},buf:{},ai:o.ai&&o.ai[i]?{...(m2?LV2:LV)[o.ai[i]],next:R(.5,1),seen:null,mx:0}:null}));
+ const D={S,m2,items:[],baru:.8,t:0,over:null,frz:0,shots:[],jump:i=>S[i].buf.jump=D.t,attack:i=>S[i].buf.atk=D.t,jurus:i=>S[i].buf.jur=D.t,tembak:i=>S[i].buf.tem=D.t,roll:(i,d)=>{S[i].buf.roll=D.t;S[i].rd=d},next,step,wins};
  const set=(s,st,dur)=>{s.st=st;s.t=0;s.dur=dur||0};
  /* serangan a menang atas b? 1 ya, 0 sama, -1 kalah */
  function wins(a,b){if(a.val===b.val)return 0;if(!a.val)return a.t0>b.t0?1:-1;if(!b.val)return b.t0>a.t0?-1:1;return a.val>b.val?1:-1}
@@ -43,9 +47,27 @@ function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-
  /* jurus lawan yang masih berjalan; kartu 0 atau angka lebih tinggi mematahkannya begitu dimainkan (spam jurus dulu menang 100%) */
  const jur=s=>s.atk&&s.atk.j&&s.t<s.atk.w+s.atk.a?s.atk:(D.shots.find(q=>q.by===s.i&&q.A.j&&!q.hit)||{}).A||null;D.jur=i=>jur(S[i]);
  const kosong=s=>{if(s.deck.length)return;s.rl=RELOAD+Math.min(3,s.kocok++)*.55;s.rel=s.rl};
+ /* ---------- mode 2: rebut kartu ---------- */
+ const isi=(s,k)=>s.hand.filter(x=>YAKU[k].c.includes(x)),yk=s=>Object.keys(YAKU).find(k=>isi(s,k).length>2)||'';D.yk=i=>yk(S[i]);
+ /* kartu ini melengkapi yaku? */D.pas=(i,id)=>isi(S[i],grp(id)).length===2;
+ function pukul(s){let v=D.t-s.ce<.42?(s.cv+1)%3:0;const lari=v===0&&s.gr&&Math.abs(s.in.x)>.7&&!(s.lc>D.t),k=lari?'A':v===2?'C':'P',p=k==='P'?PK:{...SPEC[k],...s.g.sp[k]};if(lari)s.lc=D.t+1.6;if(Math.abs(s.in.x)>.3)s.dir=Math.sign(s.in.x);
+  const A={by:s.i,id:-1,k,v:k==='P'?v:r()*3|0,p2:1,val:0,t0:D.t,w:k==='A'?.14:p.w,a:p.a,r:k==='C'?.34:p.r,d:k==='A'?5:k==='C'?7:p.d,kx:k==='C'?10:p.kx,ky:p.ky,vd:p.v||14.5,dir:s.dir,cmb:k==='P'};s.cv=v;s.atk=A;set(s,'atk',A.w+A.a+A.r);ev('atk',{A})}
+ /* di tanah = tembakan lurus; di udara = Yuki cahaya, Mikan menghantam */
+ function tembak(s){const f=S[1-s.i],k=s.gr?'R':'B',p={...SPEC[k],...s.g.sp[k]};if(Math.abs(s.in.x)>.3)s.dir=Math.sign(s.in.x);const A={by:s.i,id:s.i?21:1,k,v:r()*3|0,p2:1,slam:p.slam,back:p.back,val:0,t0:D.t,w:p.w,a:p.a,r:p.r,d:k==='B'?8:5,kx:p.kx,ky:p.ky,dir:s.dir};
+  if(k==='B')bidik(s,f,A);s.tc=k==='B'?M2.tembak*1.7:M2.tembak;s.tm=s.tc;s.atk=A;set(s,'atk',A.w+A.a+A.r);ev('atk',{A})}
+ const lempar=(id,x,y,vx,vy,by)=>{const q={id,x,y,vx,vy,t:0,lock:.4,by};D.items.push(q);return q};
+ function jatuh(f,n){while(n-->0&&f.hand.length){const id=f.hand.splice(r()*f.hand.length|0,1)[0];lempar(id,f.x,f.y+1.2,R(-4.5,4.5),R(6,9),f.i);ev('jatuh',{i:f.i,id})}}
+ function kartu2(dt){D.baru-=dt;if(D.baru<=0){D.baru=M2.jeda;if(D.items.length<M2.arena){const ada=new Set([...D.items.map(q=>q.id),...S[0].hand,...S[1].hand]),pool=DECK.filter(x=>!ada.has(x));if(pool.length){/* separuhnya cocok dengan yang sedang dikumpulkan */const cocok=pool.filter(x=>S.some(s=>isi(s,grp(x)).length)),from=cocok.length&&r()<.7?cocok:pool,id=from[r()*from.length|0];lempar(id,R(-5.2,5.2),8.5,0,0,-1);ev('muncul',{id})}}}
+  for(const q of D.items.slice()){q.t+=dt;q.lock-=dt;const y0=q.y;q.vy=Math.max(q.by<0?-3.4:-14,q.vy-(q.by<0?6:22)*dt);q.x+=q.vx*dt;q.y+=q.vy*dt;if(Math.abs(q.x)>EDGE){q.x=clp(q.x,-EDGE,EDGE);q.vx*=-.6}
+   let g=0;if(q.vy<=0)for(const p of PLAT)if(y0>=p[2]-.02&&q.y<=p[2]&&q.x>p[0]&&q.x<p[1])g=p[2];if(q.y<=g&&q.vy<=0){q.y=g;q.vy=q.vy<-6?-q.vy*.35:0;q.vx*=q.vy?.6:0;q.by=q.vy?q.by:-1}
+   if(q.t>M2.hidup){D.items=D.items.filter(z=>z!==q);continue}if(q.lock>0)continue;
+   const dekat=S.filter(s=>s.st!=='stun'&&Math.abs(s.x-q.x)<.85&&Math.abs(s.y+.7-q.y-.4)<1.15).sort((a,b)=>Math.abs(a.x-q.x)-Math.abs(b.x-q.x))[0];
+   if(dekat){D.items=D.items.filter(z=>z!==q);dekat.hand.push(q.id);if(dekat.hand.length>M2.max){/* penuh: lepas kartu yang paling tidak berguna */const buang=dekat.hand.slice(0,-1).sort((a,b)=>isi(dekat,grp(a)).length-isi(dekat,grp(b)).length)[0];dekat.hand=dekat.hand.filter(x=>x!==buang)}ev('ambil',{i:dekat.i,id:q.id,y:yk(dekat)})}}}
+ const bidik=(s,f,A)=>{const d=(f.x-s.x)*s.dir;A.tx=clp(s.x+s.dir*clp(d>0?d:3,1.2,6),-EDGE,EDGE);if(A.slam){A.x0=s.x;A.y0=s.y;A.ty=0;for(const q of PLAT)if(A.tx>q[0]&&A.tx<q[1]&&f.y>=q[2]-.3)A.ty=Math.max(A.ty,q[2])}};
  const shot=(A,k,p)=>{const q={A,by:A.by,k,x:0,y:0,vx:0,vy:0,r:.6,t:0,delay:0,life:.5,d:A.d,kx:A.kx,ky:A.ky,...p};D.shots.push(q);return q};
  function fire(s,A){const x=s.x,y=s.y+.85;ev('fire',{A});
   if(A.k==='A')shot(A,'das',{own:s,r:.95,life:A.a});
+  else if(A.k==='P'){s.vx=A.dir*5.5;shot(A,'puk',{own:s,off:.75*A.dir,r:.8,life:A.a})}
   else if(A.k==='R')shot(A,'pit',{x:x+A.dir*.8,y,vx:A.dir*(A.back?16.5:13.5),r:.6,life:A.back?.95:.55,back:A.back});
   else if(A.slam)shot(A,'slm',{x:s.x,y:s.y+.6,r:1.45,life:A.a});
   else if(A.k==='B')shot(A,'pil',{x:A.tx,r:.95,life:A.a,tall:1});
@@ -59,14 +81,15 @@ function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-
  function broke(l,A,w){/* serangan l dipatahkan */l.atk=null;D.shots=D.shots.filter(q=>q.A!==A);l.vx=-l.dir*4;set(l,'stun',.75);l.inv=0;ev('break',{A,by:w})}
  function clash(a,b){const A=S[a.by],B=S[b.by],w=wins(a,b);if(!w){[[A,a],[B,b]].forEach(([s,q])=>{D.shots=D.shots.filter(z=>z.A!==q);if(s.atk===q){s.atk=null;s.vx=-s.dir*7;s.vy=4;set(s,'stun',.32)}});ev('clash',{A:a,B:b});return 0}
   const L=w>0?B:A,l=w>0?b:a,W=w>0?a:b;W.ctr=1;if(L.atk===l)broke(L,l,W.by);else{D.shots=D.shots.filter(q=>q.A!==l);ev('break',{A:l,by:W.by,far:1})}return w}
- function hurt(f,q){const A=q.A,s=S[q.by],d=Math.round(q.d*(A.ctr?1.25:1)),side=q.k==='das'||q.vx?Math.sign(q.vx||A.dir):Math.sign(f.x-(q.own?q.own.x:q.x))||A.dir;f.hp=Math.max(0,f.hp-d);f.atk=null;f.vx=side*q.kx;f.vy=q.ky;f.gr=false;const T=q.ice||.26+q.ky*.018;set(f,'stun',T);f.ice=q.ice?D.t+T:0;f.inv=T+.35;f.invA=A;
+ function hurt(f,q){const A=q.A,s=S[q.by],d=Math.round(q.d*(A.ctr?1.25:1)*(m2&&A.j?M2.jurus:1)),side=q.k==='das'||q.vx?Math.sign(q.vx||A.dir):Math.sign(f.x-(q.own?q.own.x:q.x))||A.dir;f.hp=Math.max(0,f.hp-d);f.atk=null;f.vx=side*q.kx;f.vy=q.ky;f.gr=false;const T=q.ice||(A.cmb?.46:.26+q.ky*.018);set(f,'stun',T);f.ice=q.ice?D.t+T:0;f.inv=A.cmb?.02:T+(m2?.6:.35);f.invA=A;if(m2)jatuh(f,A.j||A.k==='C'||A.k==='B'?1:r()<.25?1:0);
   ev('hit',{q,A,to:f.i,d});if(f.hp<=0)end(s.i)}
  function end(w){D.over={w};D.shots=[];ev('over',{w})}
  const can=s=>s.st==='idle',buf=(s,k)=>{if(s.buf[k]!=null&&D.t-s.buf[k]<.16){s.buf[k]=null;return true}return false};
- function act(s){if(s.rel>0||!s.deck.length)s.buf.atk=null;if(!can(s))return;
+ function act(s){if(!m2&&(s.rel>0||!s.deck.length))s.buf.atk=null;if(!can(s))return;
   if(s.buf.roll!=null&&s.cd<=0&&buf(s,'roll')){s.dir=s.rd;set(s,'roll',.34);s.inv=.3;s.invA=null;s.cd=.75;s.vx=s.rd*12;ev('roll',{i:s.i});return}
-  if(s.sc<=0&&(s.stock.length===3||s.deck.length&&!s.rel)&&buf(s,'jur'))return s.stock.length===3?jurusGo(s):store(s);
-  if(buf(s,'atk'))return launch(s);
+  if(!m2&&s.sc<=0&&(s.stock.length===3||s.deck.length&&!s.rel)&&buf(s,'jur'))return s.stock.length===3?jurusGo(s):store(s);
+  if(m2){if(s.buf.jur!=null&&yk(s)&&buf(s,'jur')){const y=yk(s);s.stock=isi(s,y).slice(0,3);s.hand=s.hand.filter(x=>!s.stock.includes(x));return jurusGo(s)}if(s.tc<=0&&buf(s,'tem'))return tembak(s);if(buf(s,'atk'))return pukul(s)}
+  else if(buf(s,'atk'))return launch(s);
   if((s.gr||s.jn<2)&&buf(s,'jump')){s.vy=s.gr?JUMP:JUMP*.88;s.jn=s.gr?1:2;s.gr=false;ev('jump',{i:s.i,n:s.jn})}}
  function phys(s,dt){const ix=can(s)?s.in.x:0,A=s.atk;
   if(can(s)){if(Math.abs(ix)>.15)s.dir=Math.sign(ix);const v=ix*RUN,k=(s.gr?16:8)*dt;s.vx+=(v-s.vx)*Math.min(1,k)}
@@ -78,7 +101,7 @@ function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-
   const y0=s.y;s.x=clp(s.x+s.vx*dt,-EDGE,EDGE);s.y+=s.vy*dt;const g0=s.gr;s.gr=false;
   if(s.vy<=0){if(s.drop<=0)for(const p of PLAT)if(y0>=p[2]-.02&&s.y<=p[2]&&s.x>p[0]-.25&&s.x<p[1]+.25){s.y=p[2];s.gr=true}if(s.y<=0){s.y=0;s.gr=true}if(s.gr){if(!g0&&s.vy<-3)ev('land',{i:s.i,v:-s.vy});s.vy=0;s.jn=0}}
   if(!s.gr&&!s.jn)s.jn=1}
- const touch=(q,f)=>{const cx=f.x,cy=f.y+BH/2,x=q.own?q.own.x:q.x,y=q.own?q.own.y+.85:q.y;if(q.tall)return Math.abs(cx-x)<q.r+BW*.6;const dx=Math.max(0,Math.abs(cx-x)-BW*.6),dy=Math.max(0,Math.abs(cy-y)-BH*.36);return dx*dx+dy*dy<q.r*q.r};
+ const touch=(q,f)=>{const cx=f.x,cy=f.y+BH/2,x=q.own?q.own.x+(q.off||0):q.x,y=q.own?q.own.y+.85:q.y;if(q.tall)return Math.abs(cx-x)<q.r+BW*.6;const dx=Math.max(0,Math.abs(cx-x)-BW*.6),dy=Math.max(0,Math.abs(cy-y)-BH*.36);return dx*dx+dy*dy<q.r*q.r};
  function shots(dt){for(const q of D.shots.slice()){if(D.over||!D.shots.includes(q))continue;q.t+=dt;const f=S[1-q.by],on=q.t>=q.delay;
    if(q.aim&&q.t<q.delay-.26)q.x+=(f.x-q.x)*Math.min(1,dt*9);if(!on)continue;
    if(q.home&&f.st==='roll'&&Math.hypot(f.x-q.x,f.y+.85-q.y)<3)q.home=0;/* berguling tepat waktu: jurus kehilangan jejak */
@@ -87,7 +110,7 @@ function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-
    /* serangan bertemu serangan di udara */
    if(q.vx&&!q.A.j){const z=D.shots.find(z=>z.by!==q.by&&!z.own&&!z.tall&&z.t>=z.delay&&Math.hypot(z.x-q.x,z.y-q.y)<z.r+q.r);if(z&&clash(q.A,z.A)<=0)continue}
    if(f.inv>0&&f.invA!==q.A||!touch(q,f))continue;
-   const F=live(f);if(F&&!q.A.hitF){if(clash(q.A,F)<=0)continue;q.A.hitF=1}
+   const F=live(f);if(m2){/* tanpa adu angka: pukulan bertemu pukulan = terpental, tembakan bisa ditepis */if(F&&!F.j&&!q.A.j&&f.t>=F.w){if(q.vx){D.shots=D.shots.filter(z=>z!==q);ev('tepis',{q});continue}if(q.own){clash(q.A,F);continue}}}else if(F&&!q.A.hitF){if(clash(q.A,F)<=0)continue;q.A.hitF=1}
    q.hit=1;if(q.k==='das')q.A.hitd=1;hurt(f,q);if(D.over)return}}
  /* bot: memilih jarak menurut kartu, menghindar atau mematahkan, naik pijakan mengejar lawan */
  function bot(s,dt){const a=s.ai,f=S[1-s.i],dx=f.x-s.x,ad=Math.abs(dx),dy=f.y-s.y,F=live(f),c=s.deck[0],k=c==null?'':typ(c);s.in.x=a.mx;s.in.down=false;if(!can(s))return;
@@ -104,16 +127,28 @@ function duel(o){const r=o.rnd||Math.random,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-
   if(!s.rel&&!inR&&r()<a.smart*.25)next(s.i);
   const gap=ad-want*(s.rel>0?1.6:.75);a.mx=Math.abs(gap)<.5?0:clp(Math.sign(dx)*Math.sign(gap),-1,1)*(r()<.9?1:-1);if(Math.abs(s.x)>EDGE-.6&&Math.sign(a.mx)===Math.sign(s.x))a.mx=-a.mx;s.in.x=a.mx;
   if(dy>1.2&&ad<4.5&&r()<.6||r()<.07)D.jump(s.i);if(!s.gr&&s.vy<2&&dy>.8&&r()<.7)D.jump(s.i);if(dy<-1.2&&s.y>0&&r()<.5)s.in.down=true}
+ /* bot mode 2: jurus kalau siap, kejar kartu yang berguna, selain itu bertarung */
+ function bot2(s,dt){const a=s.ai,f=S[1-s.i],dx=f.x-s.x,ad=Math.abs(dx),dy=f.y-s.y;s.in.x=a.mx;s.in.down=false;if(!can(s))return;const J=jur(f);
+  if(J){if(J!==a.sj){a.sj=J;a.rj=r()<a.react}if(a.rj&&s.cd<=0&&D.shots.some(q=>q.A===J&&q.t>=q.delay-.12&&(q.home?Math.hypot(q.x-s.x,q.y-s.y-.85)<2:Math.abs(q.x-s.x)<1.6))){D.roll(s.i,r()<.5?1:-1);return}}
+  const th=live(f)||D.shots.find(q=>q.by===f.i&&!q.A.j&&Math.abs(q.x-s.x)<3.2);if(th&&th!==a.seen&&(ad<2.6||th.vx)){a.seen=th;if(r()<a.react*.75){if(s.cd<=0&&r()<.5)D.roll(s.i,-Math.sign(dx)||1);else D.jump(s.i);return}}
+  a.next-=dt;if(a.next>0)return;a.next=R(...a.think);
+  const y=yk(s);if(y&&f.inv<.2&&ad<(['aka','kasu'].includes(y)?2.8:7)&&r()<.3+a.smart*.6){D.jurus(s.i);return}
+  let tx=f.x,ty=f.y,it=null,best=0;for(const q of D.items){const n=isi(s,grp(q.id)).length,l=isi(f,grp(q.id)).length,w=(1+n*1.6*a.smart+(l>1?a.smart:0))/(1.2+Math.abs(q.x-s.x)*.5+Math.abs(q.y-s.y)*.4);if(w>best){best=w;it=q}}
+  const kejar=y&&!['aka','kasu'].includes(y)?0:it&&best>(ad<2.2?1.1:.42+(1-a.smart)*.35);if(kejar){tx=it.x;ty=it.y}
+  if(ad<1.9&&Math.abs(dy)<1.2&&f.inv<.1&&r()<a.atk){s.dir=Math.sign(dx)||1;a.mx=s.in.x=ad<1.5?0:s.dir;D.attack(s.i);if(r()<a.smart)a.next=.05;return}
+  if(s.tc<=0&&f.inv<.1&&r()<a.atk*.5){if(s.gr&&Math.abs(dy)<1&&ad>2&&ad<(s.g.sp.R?4.6:7.5)||!s.gr&&ad>1&&ad<6){s.dir=Math.sign(dx)||1;if(s.gr)a.mx=s.in.x=0;D.tembak(s.i);return}}
+  const ddx=tx-s.x,ddy=ty-s.y;a.mx=Math.abs(ddx)<.35?0:Math.sign(ddx);if(!kejar&&ad<1.3)a.mx=0;s.in.x=a.mx;
+  if(ddy>1.2&&Math.abs(ddx)<3.4&&r()<.7||r()<.04)D.jump(s.i);if(!s.gr&&s.vy<2&&ddy>.8&&r()<.7)D.jump(s.i);if(ddy<-1.2&&s.y>0&&Math.abs(ddx)<2)s.in.down=true}
  function step(dt){if(D.over){for(const s of S){s.in.x=0;s.in.down=false;if(s.st!=='stun'||s.i===D.over.w)set(s,'end');phys(s,dt)}return}
   if(D.frz>0){D.frz-=dt;return}D.t+=dt;/* urutan bergantian supaya tidak ada yang diuntungkan */
-  for(const s of(D.n=(D.n||0)+1)%2?S:[S[1],S[0]]){s.t+=dt;s.inv-=dt;s.cd-=dt;s.sc-=dt;if(s.rel>0){s.rel-=dt;if(s.rel<=0){s.rel=0;s.deck=urut(s.used,s.i);s.used=[];ev('ready',{i:s.i})}}
+  for(const s of(D.n=(D.n||0)+1)%2?S:[S[1],S[0]]){s.t+=dt;s.inv-=dt;s.cd-=dt;s.sc-=dt;s.tc-=dt;if(s.rel>0){s.rel-=dt;if(s.rel<=0){s.rel=0;s.deck=urut(s.used,s.i);s.used=[];ev('ready',{i:s.i})}}
    if(s.st==='atk'){const A=s.atk;if(!A.f&&s.t>=A.w){A.f=1;A.j?fireJ(s,A):fire(s,A)}}
    if(s.st!=='idle'&&s.t>=s.dur){if(s.st==='atk')s.ce=D.t;s.atk=null;set(s,'idle')}
-   if(s.ai)bot(s,dt);act(s);phys(s,dt)}
+   if(s.ai)(m2?bot2:bot)(s,dt);act(s);phys(s,dt)}
   /* badan tidak saling menembus */{const[a,b]=S,dx=b.x-a.x;if(Math.abs(a.y-b.y)<1.2&&Math.abs(dx)<1.15&&a.st!=='roll'&&b.st!=='roll'){const q=(1.15-Math.abs(dx))*.5*Math.min(1,dt*14)*(dx<0?-1:1);a.x=clp(a.x-q,-EDGE,EDGE);b.x=clp(b.x+q,-EDGE,EDGE)}}
-  shots(dt);if(D.t>=LIMIT&&!D.over)end(S[0].hp===S[1].hp?-1:S[0].hp>S[1].hp?0:1)}
+  if(m2)kartu2(dt);shots(dt);if(D.t>=LIMIT&&!D.over)end(S[0].hp===S[1].hp?-1:S[0].hp>S[1].hp?0:1)}
  return D}
-const TPX=G.HPO_TP={DECK,grp,duel,val,typ,yakuOf,YAKU,GAYA,LV,HP,LIMIT,PLAT,EDGE};
+const TPX=G.HPO_TP={M2,DECK,grp,duel,val,typ,yakuOf,YAKU,GAYA,LV,HP,LIMIT,PLAT,EDGE};
 if(typeof document==='undefined')return;
 
 /* ================= TAMPILAN ================= */
@@ -128,6 +163,7 @@ const CSS=`#tp{position:fixed;inset:0;z-index:70;background:#160a1c;color:#fbf0d
 #tp .pn{position:relative;z-index:10;height:calc(238px + env(safe-area-inset-bottom));background:linear-gradient(#4a1016,#240810);border-top:2px solid #e9b84c;touch-action:none}
 /* dek kiri, adu kartu tengah & kanan */
 #tp .kd{position:absolute;left:0;right:0;z-index:5;pointer-events:none;overflow:hidden}#tp .kt{position:absolute;left:0;top:0;transform-origin:50% 60%;transition:transform .16s cubic-bezier(.2,.8,.3,1),opacity .14s;border-radius:7px;box-shadow:0 2px 8px #0009}#tp .kt img{width:100%;height:100%;display:block;border-radius:7px;background:#fff}#tp .kt b{position:absolute;right:4px;bottom:4px;min-width:1.5em;height:1.5em;padding:0 .25em;border-radius:.75em;display:grid;place-items:center;background:#1a0d12;border:1.5px solid #fff;font:800 var(--f,16px)/1 system-ui;color:#fff}/* ala KDH (Zaenal): merah = dekat, biru = jauh */#tp .kt .dkt{background:#cf1f2b}#tp .kt .jau{background:#1b5fd0}#tp .kt.cb{animation:tpc .55s infinite alternate}@keyframes tpc{from{box-shadow:0 0 0 2px #ffd34d,0 0 6px #ffb92e}to{box-shadow:0 0 0 3.5px #fff0a0,0 0 10px 2px #ffb92e}}#tp .b4.cb{animation:tpj .55s infinite alternate}
+#tp.m2 .kt b,#tp.m2 .kc,#tp.m2 .rz{display:none}#tp .b3 u{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#000b var(--p,0%),transparent 0);pointer-events:none}#tp.m2 .b4 em{display:none}#tp.m2 .b4 b{bottom:auto;top:50%;transform:translateY(-50%)}#tp.m2 .b4:not(.on){opacity:.5}
 #tp .kc{position:absolute;z-index:80;font:600 13px/1 system-ui;color:#fbf0dccc;transform:translateX(-50%)}
 #tp .rl{position:absolute;z-index:6;border-radius:50%;width:64px;height:64px;margin:-32px;display:grid;place-items:center;font:800 30px/1 system-ui;background:conic-gradient(#ffd34d var(--p,0%),#000a 0);border:3px solid #fff3c4;color:#fff;text-shadow:0 0 4px #000,0 0 4px #000;pointer-events:none}#tp .rl[hidden]{display:none}#tp .rz{position:absolute;z-index:4;touch-action:none;pointer-events:auto}
 #tp .b4 em{position:absolute;left:0;right:0;top:9px;display:flex;justify-content:center}#tp .b4 em img,#tp .b4 em i{width:20px;height:32px;border-radius:3px;margin:0 -2px;box-shadow:0 0 0 1px #1c1014}#tp .b4 em i{background:#0004;box-shadow:inset 0 0 0 1.5px #e9b84c77;margin:0 1px;width:15px;height:26px;margin-top:3px}
@@ -173,20 +209,22 @@ mikan:{
  C:[/* geleng kibas air */[[.6,{up:-.15,hz:.3}],[1.1,{hz:-.7,tw:1,spin:.5,sq:1.08}],[1.4,{hz:.7,tw:-1,spin:-.5}],[1.7,{hz:-.7,tw:1,spin:.5}],[2,{hz:.7,tw:-1,spin:-.5}],[2.5,{hz:0}]],
     /* tepuk perut di dua kaki */[[.7,{up:1.2,fl:-.3,fr:-.3}],[1.2,{up:1.25,fl:-1.7,fr:-1.7,nd:-.5,oy:.3}],[1.6,{up:1.2,fl:-.4,fr:-.4}],[2,{up:1.2,fl:-1.7,fr:-1.7,nd:-.5}],[2.6,{sq:.86}]],
     /* gasing */[[.6,{up:-.5,spin:-.8,sq:.85}],[2.2,{up:-.95,bl:1.4,br:1.4,spin:PI2*3,oy:.2}],[2.6,{spin:PI2*3,sq:.86}],[3,{spin:PI2*3}]]]}};
+ANIM.yuki.P=[ANIM.yuki.R[1],ANIM.yuki.R[0]];ANIM.mikan.P=[ANIM.mikan.A[1],ANIM.mikan.C[1]];/* mode 2: dua pukulan pembuka */
 const kf=(L,p)=>{let a=0,A=Z0;for(const[b,q]of L){const B={...Z0,...q};if(p<b){const u=(p-a)/(b-a),k=u*u*(3-2*u),o={};for(const n in Z0)o[n]=A[n]+(B[n]-A[n])*k;return o}a=b;A=B}if(a>=3)return A;const u=Math.min(1,(p-a)/(3-a)),k=u*u*(3-2*u),o={};for(const n in Z0)o[n]=A[n]+((/^(r|spin)$/.test(n)?Math.round(A[n]/PI2)*PI2:Z0[n])-A[n])*k;return o};
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x)),mix=(a,b,k)=>a+(b-a)*k,R=(a,b)=>a+Math.random()*(b-a);
 const LVN={mudah:'Mudah',normal:'Normal',sulit:'Sulit'};let cur=null;
 /* o: pet = HPO_PET, snd = HPO_SND, done() saat ditutup */
 function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){const s=document.createElement('style');s.id='tpcss';s.textContent=CSS;document.head.appendChild(s)}
- const PETS=['yuki','mikan'],COL=[['#9fe4ff','#4aa8ea','#e9fbff'],['#ffb45a','#f0641e','#fff0c8']],snd=(n,a)=>{try{o.snd&&(a!==undefined?o.snd.playArg(n,a):o.snd.play(n))}catch(e){}},vib=p=>{try{o.snd&&o.snd.vib&&o.snd.vib(p)}catch(e){}};
- const el=document.createElement('div');el.id='tp';el.setAttribute('translate','no');el.setAttribute('role','dialog');el.setAttribute('aria-label','Tarung Pet');
+ const m2=o.mode===2,LK=m2?'hpo-tp-lv2':'hpo-tp-lv',PETS=['yuki','mikan'],COL=[['#9fe4ff','#4aa8ea','#e9fbff'],['#ffb45a','#f0641e','#fff0c8']],snd=(n,a)=>{try{o.snd&&(a!==undefined?o.snd.playArg(n,a):o.snd.play(n))}catch(e){}},vib=p=>{try{o.snd&&o.snd.vib&&o.snd.vib(p)}catch(e){}};
+ const el=document.createElement('div');el.id='tp';if(m2)el.className='m2';el.setAttribute('translate','no');el.setAttribute('role','dialog');el.setAttribute('aria-label','Tarung Pet');
  const hp=(i,c)=>`<div class="tph ${c}"><b><span>${GAYA[PETS[i]].n}</span></b><div class="tpb"><i class="g"></i><i class="v"></i></div></div>`;
  el.innerHTML=`<div class="st"><canvas class="l" style="z-index:0"></canvas><div class="pt" style="z-index:2"></div><canvas class="l" style="z-index:3"></canvas><div class="hud">${hp(0,'')}<button class="x" aria-label="Jeda">❚❚</button>${hp(1,'r')}</div><div class="ti"><b></b><span></span></div></div>
  <div class="pn"><div class="js"><div class="jb"><div class="jk"></div></div></div><div class="bt"><button class="b1" data-k="atk" aria-label="Serang"><svg viewBox="0 0 24 24" fill="none" stroke="#fff0c8" stroke-width="2.6" stroke-linecap="round"><path d="M7 3c-.5 6-1.500 11-4 17M13.500 3c-.5 6-1.500 12-4 18M20 4c-.5 6-1.500 11-4 16"/></svg>Serang</button><button class="b2" data-k="jump"><svg viewBox="0 0 24 24" fill="none" stroke="#ffe7a8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l7-7 7 7M5 20l7-7 7 7"/></svg>Lompat</button><button class="b3" data-k="next"><svg viewBox="0 0 24 24" fill="none" stroke="#ffe7a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h14l-4-4M20 15H6l4 4"/></svg>Ganti</button><button class="b4" data-k="jur"><em></em><b>Simpan</b></button></div><div class="rz"></div><div class="kd"><span class="kc"></span></div><div class="rl" hidden>↻</div></div>`;
+ if(m2)el.querySelector('.b3').innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="#ffe7a8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h11M10 5c6 1 9 4 10 7-1 3-4 6-10 7 4-4 4-10 0-14z"/></svg>Tembak<u></u>`;
  document.body.appendChild(el);const of=document.documentElement.style.overflow;document.documentElement.style.overflow='hidden';
  const $=s=>el.querySelector(s),st=$('.st'),[cB,cX]=el.querySelectorAll('canvas'),B=cB.getContext('2d'),X=cX.getContext('2d'),pt=$('.pt'),ti=$('.ti'),b1=$('.b1'),dk=$('.kd'),kc=$('.kc'),rl=$('.rl'),rz=$('.rz'),pn=$('.pn'),b4=$('.b4'),jb=$('.jb'),jk=$('.jk');
  let W=0,H=0,dpr=1,K=40,cx=0,GY=0,SZ=130,sky=null,stage=null,SK=1,D=null,lv='normal',dead=false,paused=true,raf=0,last=0,T=0,stop=0,slow=1,slowT=0,shake=0,flash=0,dim=0,FX=[],P=[null,null],loadN=0,endT=0,acc=0;
- try{lv=LV[localStorage.getItem('hpo-tp-lv')]?localStorage.getItem('hpo-tp-lv'):'normal'}catch(e){}
+ try{lv=LV[localStorage.getItem(LK)]?localStorage.getItem(LK):'normal'}catch(e){}
  const IM={},img=id=>{if(!IM[id]){const i=IM[id]=new Image();i.src=`cards/${id}.webp`}return IM[id]};DECK.forEach(img);
  const V=[0,1].map(()=>({yaw:0,rot:0,sq:1,sqv:0,run:0,r:0,spin:0,idle:0,air:9,dbl:0,free:0,q:{...Z0}}));
  const sc=(x,y)=>[W/2+(x-cx)*K,GY-y*K];
@@ -194,7 +232,7 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
  const mk=(w,h)=>{const c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*dpr));c.height=Math.max(1,Math.round(h*dpr));const g=c.getContext('2d');g.scale(dpr,dpr);return[c,g]};
  const HW=22,SW=19,SH=11,SB=3.2;let hills=null;
  function size(){const r=st.getBoundingClientRect();W=r.width;H=r.height;if(!W||!H)return;dpr=Math.min(2,devicePixelRatio||1);[cB,cX].forEach(c=>{c.width=W*dpr;c.height=H*dpr;c.getContext('2d').setTransform(dpr,0,0,dpr,0,0)});GY=W>H?H*.7:H*.71;build();if(D)row(1)}
- const kmax=()=>Math.min(W/7.4,H/8),kmin=()=>Math.min(W/11.4,H/8);
+ const kh=()=>m2&&W>H?(GY-56)/5.35:H/8,kmax=()=>Math.min(W/7.4,kh()),kmin=()=>Math.min(W/11.4,kh());/* mode 2 rebah: kartu di panggung atas harus terlihat di bawah bar nyawa */
  function build(){const rnd=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);let c,g;
   [sky,c]=mk(W,H);g=c.createLinearGradient(0,0,0,GY);g.addColorStop(0,'#170f36');g.addColorStop(.45,'#5a1f4a');g.addColorStop(.8,'#b8443c');g.addColorStop(1,'#f0935a');c.fillStyle=g;c.fillRect(0,0,W,H);
   for(let i=0;i<60;i++){c.globalAlpha=.25+rnd()*.6;c.fillStyle='#fff2cf';c.beginPath();c.arc(rnd()*W,rnd()*GY*.55,.5+rnd(),0,7);c.fill()}c.globalAlpha=1;
@@ -238,11 +276,15 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
    if(q.k==='das'&&q.by){/* Mikan: roda api */X.save();X.globalCompositeOperation='lighter';const R0=K*1.02,cy=py-V[1].q.oy*K;for(let i=0;i<9;i++){const a=i*.698+T*22*A.dir,l=1.05+.35*Math.sin(i*2.3+T*30);X.fillStyle=(i%3?c[1]:c[0])+'aa';X.beginPath();X.moveTo(px+Math.cos(a)*R0*.6,cy+Math.sin(a)*R0*.6);X.quadraticCurveTo(px+Math.cos(a+.1*A.dir)*R0*1.2,cy+Math.sin(a+.1*A.dir)*R0*1.2,px+Math.cos(a-.55*A.dir)*R0*l*1.15,cy+Math.sin(a-.55*A.dir)*R0*l*1.15);X.quadraticCurveTo(px+Math.cos(a-.3*A.dir)*R0*.9,cy+Math.sin(a-.3*A.dir)*R0*.9,px+Math.cos(a-.45*A.dir)*R0*.6,cy+Math.sin(a-.45*A.dir)*R0*.6);X.fill()}X.restore();for(let i=0;i<2;i++)add('spark',{x:x-A.dir*.7,y:q.own.y+R(.1,.9),vx:-A.dir*R(2,6),vy:R(.5,4),g:-6,l:.4,c:c[i]})}
    else if(q.k==='das'){const d=A.dir;X.save();X.globalCompositeOperation='lighter';for(let i=0;i<4;i++){const l=K*(1.5+i*.65),g=X.createLinearGradient(px-d*l,0,px+d*K*.9,0);g.addColorStop(0,c[1]+'00');g.addColorStop(1,(i%2?c[2]:c[1])+'99');X.fillStyle=g;X.beginPath();X.moveTo(px+d*K*(1.05-i*.1),py);X.quadraticCurveTo(px,py-K*(.95-i*.17),px-d*l,py+(i-1.5)*K*.24);X.quadraticCurveTo(px,py+K*(.95-i*.17),px+d*K*(1.05-i*.1),py);X.fill()}X.restore();if(Math.random()<.8)add('petal',{x:x-d*.6,y:y+R(-.5,.5),vx:-d*R(1,3),l:.35,s:.12,c:c[0]})}
    else if(q.k==='pit'&&!A.j&&!q.by){/* Yuki: sabit bulan berwarna pita */const blue=TB.includes(A.id),d=Math.sign(q.vx)||1,s=K*(A.v===2?1.15:.92),a=d*(A.v===1?.5:A.v===2?-.4:0);X.save();X.translate(px,py);X.rotate(a);X.scale(d,1);X.shadowColor=blue?'#4a7cff':'#ff4a4a';X.shadowBlur=18;for(const[k,f]of[[1,blue?'#3f6fe0':'#e8393a'],[.72,'#fff']]){X.fillStyle=f;X.beginPath();X.arc(-s*.25,0,s*k,-1.25,1.25);X.quadraticCurveTo(s*.32*k,0,-s*.25+s*k*Math.cos(1.25),-s*k*Math.sin(1.25));X.fill()}X.restore();if(Math.random()<.7)add('petal',{x,y:y+R(-.6,.6),vx:-d*2,l:.35,s:.1,c:blue?'#cfe0ff':'#ffc9c0'})}
+   else if(q.k==='puk'){/* sabetan di depan badan */const d=A.dir,R0=K*(1.02+.12*A.v),a0=A.v?1.25:-1.35,a1=A.v?-1.35:1.25,e=1-Math.pow(1-u,2.2),h=a0+(a1-a0)*e;X.save();X.translate(px+d*K*.35,py);X.scale(d,1);X.globalCompositeOperation='lighter';for(let k=0;k<3;k++){X.strokeStyle=c[k]+(k?'':'cc');X.lineWidth=K*(.34-.12*k)*(1-u*.6);X.lineCap='round';X.beginPath();X.arc(0,0,R0-K*.05*k,h,h-(a1-a0)*.42*Math.min(1,u*3),a1>a0);X.stroke()}X.restore()}
    else if(q.k==='slm'){const e=1-Math.pow(1-u,2),g=sc(x,y-.6);X.save();X.globalCompositeOperation='lighter';for(let i=-5;i<=5;i++){const xx=g[0]+i*q.r*K*.3*(.4+.6*e),h=K*(2.5-Math.abs(i)*.32)*Math.sin(Math.min(1,u*1.3)*3.14)*(.8+.2*Math.sin(i*5+T*40)),w=K*.3,G=X.createLinearGradient(0,g[1],0,g[1]-h);G.addColorStop(0,'#fff0c8');G.addColorStop(.35,c[0]);G.addColorStop(1,c[1]+'00');X.fillStyle=G;X.beginPath();X.moveTo(xx-w,g[1]);X.quadraticCurveTo(xx-w*.6,g[1]-h*.5,xx+i*K*.05,g[1]-h);X.quadraticCurveTo(xx+w*.6,g[1]-h*.5,xx+w,g[1]);X.fill()}X.restore();X.strokeStyle=c[2];X.globalAlpha=1-u;X.lineWidth=6;X.beginPath();X.ellipse(g[0],g[1],q.r*K*1.5*e,q.r*K*.3*e,0,0,7);X.stroke();X.globalAlpha=1}
    else if(q.k==='pit'){const blue=A.j?A.y==='ao':TB.includes(A.id),k0=blue?'#3f6fe0':'#e8393a',k1=blue?'#cfe0ff':'#ffd9c4',l=Math.hypot(q.vx,q.vy)||1,dx=q.vx/l,dy=-q.vy/l;X.lineCap='round';for(let k=0;k<2;k++){X.strokeStyle=k?k1:k0;X.lineWidth=K*(k?.07:.36);X.beginPath();for(let i=0;i<=12;i++){const s=i*K*.17,w=Math.sin(i*.8-T*26)*K*.17*Math.min(1,i/3);const X0=px-dx*s-dy*w,Y0=py-dy*s+dx*w;i?X.lineTo(X0,Y0):X.moveTo(X0,Y0)}X.stroke()}}
    else if(q.k==='pil')beam(q.x,q.r,u,A.y==='sanko'?['#ffe9a0','#ffb52e','#fff']:c);
    else if(q.k==='bur'){const n=A.j?34:14,cc=A.y==='aka'?['#e8393a','#ffb0a0','#fff']:q.by?['#ff9a3c','#ffe2a0','#e0461a']:['#f6b7d0','#fff0f4',c[0]],e=1-Math.pow(1-u,2.4);for(let i=0;i<n;i++){const a=i*2.4+u*5,r=q.r*e*(.45+.55*((i*7)%10)/10)*K;petal(px+Math.cos(a)*r,py+Math.sin(a)*r*.85,K*(.16+.1*(i%3))*(1.2-u*.7),a*2,cc[i%3])}X.strokeStyle=cc[1];X.globalAlpha=1-u;X.lineWidth=6;X.beginPath();X.arc(px,py,q.r*K*e,0,7);X.stroke();X.globalAlpha=1}
    else if(q.k==='crd'){const i=A.n=(A.n||0)+1;card(A.cards[Math.round(q.delay/.16)%3],px,py,K*.85,q.t*16,c[1]);if(Math.random()<.5)add('spark',{x,y,vx:-q.vx*.2,vy:-q.vy*.2,l:.3,c:c[i%3]})}}}
+ /* kartu di arena: menyala kalau melengkapi yaku-ku */
+ function drawItems(){for(const q of D.items){const[x,y]=sc(q.x,q.y),hl=D.pas(0,q.id)&&!D.yk(0),sisa=M2.hidup-q.t;if(sisa<2.2&&Math.floor(sisa*7)%2)continue;const bob=q.vy?0:Math.sin(T*4+q.id)*K*.05,w=K*.62,h=w/.62,gx=q.vy||q.by>=0?Math.sin(q.t*5+q.id)*.22:0;
+   X.save();X.translate(x,y-h/2-K*.12+bob);X.rotate(gx);X.fillStyle=hl?`rgba(255,205,70,${.55+.35*Math.sin(T*9)})`:'#0007';const m=hl?K*.12:K*.035;X.beginPath();X.roundRect(-w/2-m,-h/2-m,w+m*2,h+m*2,K*.09+m*.5);X.fill();const im=img(q.id);if(im.complete&&im.naturalWidth)X.drawImage(im,-w/2,-h/2,w,h);X.restore()}}
  function dizzy(s){if(s.st!=='stun'||s.dur<.6)return;const[x,y]=sc(s.x,s.y+1.9),ice=s.ice>D.t;for(let i=0;i<4;i++){const a=T*6+i*1.571;X.fillStyle=ice?'#bfe0ff':'#ffd95a';X.beginPath();const px=x+Math.cos(a)*K*.62,py=y+Math.sin(a)*K*.17;for(let k=0;k<10;k++){const r=(k%2?.42:1)*K*.15,b=k*.628-1.57;X.lineTo(px+Math.cos(b)*r,py+Math.sin(b)*r)}X.fill()}if(ice){const p=sc(s.x,s.y+.85);X.strokeStyle='#5b86f0';X.lineWidth=K*.16;for(let k=-1;k<2;k++){X.beginPath();X.ellipse(p[0],p[1]+k*K*.38,K*.72,K*.17,.15*k,0,7);X.stroke()}}}
  /* ---------- pose pet dari keadaan otak ---------- */
  const wrap=a=>{a%=PI2;return a>3.1416?a-PI2:a<-3.1416?a+PI2:a};
@@ -267,10 +309,13 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
   if(n==='jump'){V[e.i].air=0;V[e.i].dbl=e.n>1;pop(e.i,3.2);dust(s.x,s.y,e.n>1?3:5);snd('place');if(e.n>1)ring(s.x,s.y,COL[e.i][0],.9,.25)}
   else if(n==='land'){pop(e.i,-Math.min(5,e.v*.3));dust(s.x,s.y,5)}
   else if(n==='store'){if(!e.i)snd('koi');ring(s.x,s.y+1,COL[e.i][0],1.2,.3);add('up',{x:s.x,y:s.y+2.3,id:e.id,vy:1.6,l:.5})}
+  else if(n==='ambil'){snd('tap');ring(s.x,s.y+.9,COL[e.i][0],1.1,.25);add('up',{x:s.x,y:s.y+1.9,id:e.id,vy:1.8,l:.45});if(e.y){if(!e.i)snd('koi');word(s.x,s.y+2.5,YAKU[e.y].k,'#ffe28a',30,1)}}
+  else if(n==='jatuh'){snd('pachiSoft');add('spark',{x:s.x,y:s.y+1.2,vy:4,l:.3,c:'#fff'})}
+  else if(n==='tepis'){const q=e.q;ring(q.x,q.y,'#fff',1.2,.25);burst(q.x,q.y,8,['#fff',COL[q.by][0]],4);snd('pachi')}
   else if(n==='roll'){dust(s.x,s.y,5);snd('pachiSoft')}
   else if(n==='next'){if(!e.i)snd('tap')}
-  else if(n==='atk'){main(e.A.by,[e.A.id],e.A.val);if(e.A.k==='B')snd('charge')}
-  else if(n==='fire'){const A=e.A;if(A.k==='A')snd('shuriken');else if(A.k==='B'){snd('burst');shake=Math.max(shake,5)}else if(A.k==='R')snd('shuriken');else if(A.k==='C')snd('pachiSoft');else snd('burst')}
+  else if(n==='atk'){if(!m2)main(e.A.by,[e.A.id],e.A.val);if(e.A.k==='B')snd('charge')}
+  else if(n==='fire'){const A=e.A;if(A.k==='A'||A.k==='P')snd('shuriken');else if(A.k==='B'){snd('burst');shake=Math.max(shake,5)}else if(A.k==='R')snd('shuriken');else if(A.k==='C')snd('pachiSoft');else snd('burst')}
   else if(n==='jurus'){const A=e.A,y=YAKU[A.y];main(A.by,A.cards,A.val);title(y?y.k:'三枚',y?y.n:'Jurus',COL[A.by][1]);snd('charge')}
   else if(n==='heal'){const q=D.S[e.i];word(q.x,q.y+2,'+'+e.n,'#9dffb0',30);burst(q.x,q.y+.9,10,['#9dffb0','#fff'],3)}
   else if(n==='break'){const l=D.S[e.A.by],x=l.x,y=l.y+2.2;adu(e.A.by,'belah');adu(1-e.A.by,'menang');ring(x,y,'#fff3c4',2.2,.4);if(!e.far)word(x,y+.6,'PATAH!',e.A.by?'#ffe28a':'#ff9a8a',30);burst(x,y,12,COL[e.A.by],5);snd('pachi');stop=.12;shake=7;if(!e.A.by)vib([30,30,30])}
@@ -284,12 +329,19 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
  DECK.forEach(id=>{const d=CE[id]=kartu(id,val(id));dk.appendChild(d)});
  const taruh=(d,x,y,z=1,q=0)=>{d.style.transform=`translate(${(x-KW/2).toFixed(1)}px,${(y-KH_/2).toFixed(1)}px) rotate(${q}deg) scale(${z})`};
  let XA=60,XB=195,XC=330,YK=70;
- function row(now){const s=D.S[0],r=pn.getBoundingClientRect(),wide=W>=H&&r.top<H-20,ruang=wide?H-GY-4:H-GY-kmin()*.34;KH_=Math.round(cl(ruang-26,60,96));KW=Math.round(KH_*.62);const hh=KH_+38;dk.style.height=hh+'px';dk.style.top=(wide?r.height-hh:-hh)+'px';YK=hh-KH_/2-22;XA=wide?186+KW*.6:KW*.5+16;XB=wide?r.width/2:r.width/2+KW*.16;XC=r.width-(wide?222:12)-KW*.74;
+ function row(now){if(m2)return row2(now);const s=D.S[0],r=pn.getBoundingClientRect(),wide=W>=H&&r.top<H-20,ruang=wide?H-GY-4:H-GY-kmin()*.34;KH_=Math.round(cl(ruang-26,60,96));KW=Math.round(KH_*.62);const hh=KH_+38;dk.style.height=hh+'px';dk.style.top=(wide?r.height-hh:-hh)+'px';YK=hh-KH_/2-22;XA=wide?186+KW*.6:KW*.5+16;XB=wide?r.width/2:r.width/2+KW*.16;XC=r.width-(wide?222:12)-KW*.74;
   /* sudah menyimpan 1–2 kartu sejenis: pasangan kombonya di dek menyala (Zaenal 31 Des) */
   const J=D.jur(1)/* lawan mengeluarkan jurus: yang menyala = kartu pemecahnya */,q=s.stock,kb=q.length&&q.length<3&&q.every(x=>grp(x)===grp(q[0]))?grp(q[0]):'',n=s.deck.length;b4.classList.toggle('cb',!J&&!!kb&&n>0&&grp(s.deck[0])===kb);for(const id of DECK){const d=CE[id],k=s.deck.indexOf(id);d.style.width=KW+'px';d.style.height=KH_+'px';d.style.setProperty('--f',KW*.24+'px');const on=k>=0&&k<5,was=d.dataset.k;d.dataset.k=k;d.style.transition=now||k<0||was<0?'none':'';d.style.opacity=on?1:0;d.style.zIndex=k<0?1:60-k;d.classList.toggle('cb',k>=0&&(J?D.wins({val:val(id),t0:D.t+1},J)>0:grp(id)===kb));
    if(k<0)taruh(d,XA,YK,1);else if(k<5)taruh(d,XA+KW*[0,.42,.78,1.1,1.38][k],YK+KH_*[0,.04,.075,.105,.13][k],[1,.9,.82,.75,.69][k]);else if(k===n-1)taruh(d,XA-KW*.9,YK+KH_*.1,.85);else taruh(d,XA+KW*1.5,YK+KH_*.3,.6)}
   kc.textContent=n;kc.hidden=!n;kc.style.left=XA+'px';kc.style.top=YK+KH_/2+6+'px';if(now)PL.forEach((p,i)=>{if(p){p.el.forEach(d=>d.remove());PL[i]=null}});
   rl.style.left=XA+'px';rl.style.top=(wide?r.height-hh:-hh)+YK+'px';Object.assign(rz.style,{left:XA-KW*.6+'px',width:KW*2.3+'px',top:(wide?r.height-hh:-hh)+'px',height:hh+'px'})}
+ /* mode 2: kartu yang kupegang di kiri, milik Mikan di kanan (lebih kecil); sejenis berdampingan, menyala kalau tinggal 1 lagi / lengkap */
+ function row2(now){const r=pn.getBoundingClientRect(),wide=W>=H&&r.top<H-20,ruang=wide?H-GY-4:H-GY-kmin()*.34;KH_=Math.round(cl(ruang-22,60,96));KW=Math.round(KH_*.62);const hh=KH_+30;dk.style.height=hh+'px';dk.style.top=(wide?r.height-hh:-hh)+'px';YK=hh-KH_/2-12;XB=r.width/2;XC=r.width-(wide?222:12)-KW*.74;XA=wide?186+KW*.6:KW*.5+16;
+  const grs=[0,1].map(i=>{const h=D.S[i].hand,n=x=>h.filter(z=>grp(z)===grp(x)).length;return{h:h.slice().sort((a,b)=>n(b)-n(a)||DECK.indexOf(a)-DECK.indexOf(b)||0).sort((a,b)=>n(b)-n(a)||(grp(a)<grp(b)?-1:grp(a)>grp(b)?1:0)),n}});
+  for(const id of DECK){const d=CE[id],i=grs[0].h.includes(id)?0:grs[1].h.includes(id)?1:-1,was=d.dataset.k;d.dataset.k=i;d.style.width=KW+'px';d.style.height=KH_+'px';d.style.transition=now||was!=i?'none':'';d.style.opacity=i<0?0:1;if(i<0){d.classList.remove('cb');continue}
+   const k=grs[i].h.indexOf(id),z=i?.7:1;d.classList.toggle('cb',!i&&grs[0].n(id)>2);d.style.zIndex=20+k;const x=i?r.width-(wide?222:14)-KW*.35-(grs[1].h.length-1-k)*KW*.36:XA+k*KW*.56,y=YK+(i?KH_*.15:0);taruh(d,x,y,z);
+   if(was!=i&&!now){const t=d.style.transform;d.animate([{transform:t+' translateY(-46px) scale(1.25)',opacity:0},{transform:t,opacity:1}],{duration:220,easing:'ease-out'})}}
+  if(now)PL.forEach((p,i)=>{if(p){p.el.forEach(d=>d.remove());PL[i]=null}})}
  /* kartu dimainkan: satu kartu, atau tiga bertumpuk piramida saat jurus */
  function main(i,ids,v){if(PL[i])PL[i].el.forEach(d=>d.remove());const x=i?XC:XB,ord=ids.length>1?[[ids[0],-.3,.1],[ids[2],.3,.1],[ids[1],0,-.03]]:[[ids[0],0,0]];
   const e=ord.map(([id,dx,dy],k)=>{const top=k===ord.length-1,d=kartu(id,top?v:val(id));d.style.cssText=`width:${KW}px;height:${KH_}px;z-index:${70+k};transition:none`;d.style.setProperty('--f',KW*.24+'px');const X1=x+dx*KW*(i?.8:1),Y1=YK+dy*KH_,z=ids.length>1?.92:1;taruh(d,X1,Y1,z);dk.appendChild(d);if(top&&ids.length>1)d.lastChild.className='';/* jumlah jurus */const T1=d.style.transform;taruh(d,i?x:XA,i?YK+KH_*1.2:YK,1,i?0:-8);const T0=d.style.transform;d.style.transform=T1;d.animate([{transform:T0},{transform:T1+' scale(1.16)',offset:.7},{transform:T1}],{duration:190+k*70,easing:'ease-out'});return d});PL[i]={el:e,off:0,w:D.S[i].atk}}
@@ -297,7 +349,10 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
   p.done=1;p.off=.6;if(k==='seri'){p.el.forEach(d=>d.animate([{transform:d.style.transform,opacity:1},{transform:d.style.transform+' translateY(30px) rotate(12deg)',opacity:0}],{duration:420,fill:'forwards'}));return}
   p.el.forEach(d=>{const t=d.style.transform;for(const[c,q]of[['polygon(-15% -8%,62% -8%,40% 48%,58% 108%,-15% 108%)',-1],['polygon(62% -8%,120% -8%,120% 108%,58% 108%,40% 48%)',1]]){const h=d.cloneNode(true);h.style.clipPath=c;h.style.filter='none';dk.appendChild(h);h.animate([{transform:t,opacity:1},{transform:t+` translate(${q*KW*.12}px,-8px) rotate(${q*5}deg)`,opacity:1,offset:.25},{transform:t+` translate(${q*KW*.55}px,${KH_*.5}px) rotate(${q*38}deg)`,opacity:0}],{duration:620,easing:'ease-in',fill:'forwards'});p.el=[...p.el,h]}d.style.opacity=0;d.style.transition='none'})}
  function rapikan(dt){PL.forEach((p,i)=>{if(!p)return;if(!p.done&&D.S[i].atk!==p.w&&!D.shots.some(q=>q.A===p.w)){p.done=1;p.off=.5}if(p.done){p.off-=dt;if(p.off<.14&&!p.f){p.f=1;p.el.forEach(d=>{d.style.transition='opacity .14s';d.style.opacity=0})}if(p.off<=0){p.el.forEach(d=>d.remove());PL[i]=null}}})}
- function ui(){if(!D)return;const s=D.S[0],f=D.S[1],c=s.deck[0],A=D.jur(1)||(f.st==='atk'&&f.atk&&f.t<f.atk.w+f.atk.a?f.atk:null),no=s.rel>0||c==null;
+ function ui2(){const s=D.S[0];el.querySelectorAll('.tph').forEach((q,i)=>{const h=D.S[i].hp;if(q.dataset.h!=h){q.dataset.h=h;q.querySelectorAll('.tpb i').forEach(x=>x.style.transform=`scaleX(${h/HP})`)}});
+  const k=D.S.map(x=>x.hand.join()).join('|');if(k!==sg1){const first=sg1==='?';sg1=k;row2(first)}const y=D.yk(0);if(y!==sg4){sg4=y;b4.classList.toggle('on',!!y);b4.lastChild.textContent=y?YAKU[y].k:'Jurus'}
+  const u=$('.b3 u');u.style.setProperty('--p',s.tc>0?s.tc/s.tm*100+'%':'0%')}
+ function ui(){if(!D)return;if(m2)return ui2();const s=D.S[0],f=D.S[1],c=s.deck[0],A=D.jur(1)||(f.st==='atk'&&f.atk&&f.t<f.atk.w+f.atk.a?f.atk:null),no=s.rel>0||c==null;
   el.querySelectorAll('.tph').forEach((q,i)=>{const h=D.S[i].hp;if(q.dataset.h!=h){q.dataset.h=h;q.querySelectorAll('.tpb i').forEach(x=>x.style.transform=`scaleX(${h/HP})`)}});
   const k=s.deck.join()+'|'+s.stock.join()+(D.jur(1)?'J':'');if(k!==sg1){const first=sg1==='?';sg1=k;row(first)}
   if(rl.hidden===no)rl.hidden=!no;if(no)rl.style.setProperty('--p',(1-s.rel/s.rl)*100+'%');b1.classList.toggle('no',no);
@@ -311,7 +366,7 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
  const js=$('.js'),up=e=>{if(!jp||e.pointerId!==jp.id)return;jp=null;jb.style.translate='';stick(0,0)};
  js.addEventListener('pointerdown',e=>{if(jp)return;e.preventDefault();try{js.setPointerCapture(e.pointerId)}catch(x){}const r=jb.getBoundingClientRect(),X0=r.left+r.width/2,Y0=r.top+r.height/2,far=Math.hypot(e.clientX-X0,e.clientY-Y0)>58,ox=far?e.clientX:X0,oy=far?e.clientY:Y0;jp={id:e.pointerId,x:ox,y:oy};if(far)jb.style.translate=`${ox-X0}px ${oy-Y0}px`;stick(e.clientX-ox,e.clientY-oy)});
  js.addEventListener('pointermove',e=>{if(jp&&e.pointerId===jp.id)stick(e.clientX-jp.x,e.clientY-jp.y)});js.addEventListener('pointerup',up);js.addEventListener('pointercancel',up);
- const press=k=>{if(!D||paused||D.over)return;k==='atk'?D.attack(0):k==='jump'?D.jump(0):k==='jur'?D.jurus(0):D.next(0)};
+ const press=k=>{if(!D||paused||D.over)return;k==='atk'?D.attack(0):k==='jump'?D.jump(0):k==='jur'?D.jurus(0):m2?D.tembak(0):D.next(0)};
  el.querySelectorAll('[data-k]').forEach(b=>{b.addEventListener('pointerdown',e=>{e.preventDefault();b.classList.add('dn');press(b.dataset.k)});for(const n of['pointerup','pointercancel','pointerleave'])b.addEventListener(n,()=>b.classList.remove('dn'))});
  el.addEventListener('contextmenu',e=>e.preventDefault());
  /* iPhone: cegah gulir & perbesar lewat ketuk ganda selama bertarung */
@@ -324,20 +379,20 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
   const a=D?D.S[0]:{x:-2.6,y:0},b=D?D.S[1]:{x:2.6,y:0},J=D&&D.frz>0?D.S.find(s=>s.atk&&s.atk.j):null,foc=J,ks=foc?kmax()*1.12:cl(W/(Math.abs(a.x-b.x)+4.4),kmin(),kmax()),hw=W/2/ks,tx=cl(foc?foc.x:(a.x+b.x)/2,-Math.max(0,7.3-hw),Math.max(0,7.3-hw)),kk=1-Math.exp(-dt*(foc?9:4.5));K+=(ks-K)*kk;cx+=(tx+(D&&D.over&&endT<=0&&W>H?145/K:0)-cx)*kk;/* rebah: kotak hasil di kanan, pet digeser ke kiri */
   if(!paused||D&&D.over)pose(g);dim+=((J||D&&!D.over&&D.S.some(s=>s.atk&&s.atk.j)?1:0)-dim)*Math.min(1,dt*9);
   drawBg();X.clearRect(0,0,W,H);if(Math.random()<dt*1.6)add('petal',{x:R(-9,9),y:9,vx:R(.3,.9),vy:R(-1.3,-.7),l:9,s:R(.07,.12),c:'#f6b7d0'});
-  if(D){if(!D.over){drawShots()}D.S.forEach(dizzy);if(J&&Math.random()<.8){const q=R(0,6.28);add('spark',{x:J.x+Math.cos(q)*2,y:J.y+.9+Math.sin(q)*2,vx:-Math.cos(q)*5,vy:-Math.sin(q)*5,l:.3,c:COL[J.i][Math.random()*3|0]})}}
+  if(D){if(m2)drawItems();if(!D.over){drawShots()}D.S.forEach(dizzy);if(J&&Math.random()<.8){const q=R(0,6.28);add('spark',{x:J.x+Math.cos(q)*2,y:J.y+.9+Math.sin(q)*2,vx:-Math.cos(q)*5,vy:-Math.sin(q)*5,l:.3,c:COL[J.i][Math.random()*3|0]})}}
   drawFx(g||(D&&!paused&&D.frz>0?dt:0));if(flash>0){X.fillStyle=`rgba(255,246,214,${flash})`;X.fillRect(0,0,W,H);flash-=dt*2.2}
   if(D&&!paused)rapikan(dt);if(shake>.3){st.style.transform=`translate(${R(-1,1)*shake}px,${R(-1,1)*shake*.7}px)`;shake*=Math.exp(-dt*12)}else if(shake){shake=0;st.style.transform=''}ui()}
  async function pets(){const n=++loadN;SK=kmax();SZ=Math.min(300,Math.round(SK*2.9));o.pet.retry();for(const i of[0,1]){const p=await o.pet.open3(pt,{color:GAYA[PETS[i]].pet,cam:'samping',size:SZ,dpr:2,force:1,drive:drive(i),fail:()=>{P[i]=null}});if(dead||n!==loadN){if(p)p.destroy();return false}if(!p)return false;P[i]=p}return true}
  /* ---------- layar mulai, jeda, hasil ---------- */
  const ov=(h,c)=>{const old=$('.ov');if(old)old.remove();if(!h)return;const d=document.createElement('div');d.className='ov'+(c?' '+c:'');d.innerHTML=`<div class="bx">${h}</div>`;el.appendChild(d)};
  const seg=()=>`<div class="sg">${Object.keys(LV).map(k=>`<button data-l="${k}" class="${k===lv?'on':''}">${LVN[k]}</button>`).join('')}</div>`;
- const intro=()=>{paused=true;ov(`<h2>Yuki lawan Mikan</h2><ul><li><b>Joystick</b><span>Lari. Sentak 2 kali = berguling, kebal sebentar.</span></li><li><b>Serang</b><span>Memakai kartu paling depan. Angka merah = dekat, biru = jauh.</span></li><li><b>Ganti</b><span>Kartu berikutnya. Bisa juga geser kartunya.</span></li><li><b>Lompat</b><span>Tekan 2 kali = lompat lebih tinggi.</span></li><li><b>Simpan</b><span>Simpan 3 kartu, tekan lagi = jurus. Kartu menyala = pasangan kombo.</span></li></ul><p>Serangan bertabrakan? <b>Angka lebih tinggi menang.</b><br>Jurus dipatahkan <b>kartu 0</b>.</p>${seg()}<button class="go" data-go>Mulai</button><button class="gh" data-q>Keluar</button>`)};
- function start(){D=duel({pets:PETS,ai:[null,lv],on});FX=[];stop=0;slow=1;slowT=0;endT=0;acc=0;sg1=sg4='?';el.querySelectorAll('.tph').forEach(q=>q.dataset.h='');P.forEach(p=>p&&p.calm());ov('');paused=false;title('勝負','Mulai!','#ffb93c');snd('koi');if(o.snd)o.snd.bgm(true)}
+ const intro=()=>{paused=true;if(m2)return ov(`<h2>Rebut Kartu</h2><ul><li><b>Joystick</b><span>Lari. Sentak 2 kali = berguling, kebal sebentar.</span></li><li><b>Serang</b><span>Pukul dari dekat. Tekan 3 kali = beruntun.</span></li><li><b>Tembak</b><span>Serangan jauh. Di udara, serangannya beda.</span></li><li><b>Lompat</b><span>Tekan 2 kali = lompat lebih tinggi.</span></li></ul><p>Lari atau lompat ke kartu, pet-mu mengambilnya. <b>3 kartu yaku = Jurus.</b><br>Kena serang, kartumu bisa jatuh.</p>${seg()}<button class="go" data-go>Mulai</button><button class="gh" data-q>Keluar</button>`);ov(`<h2>Yuki lawan Mikan</h2><ul><li><b>Joystick</b><span>Lari. Sentak 2 kali = berguling, kebal sebentar.</span></li><li><b>Serang</b><span>Memakai kartu paling depan. Angka merah = dekat, biru = jauh.</span></li><li><b>Ganti</b><span>Kartu berikutnya. Bisa juga geser kartunya.</span></li><li><b>Lompat</b><span>Tekan 2 kali = lompat lebih tinggi.</span></li><li><b>Simpan</b><span>Simpan 3 kartu, tekan lagi = jurus. Kartu menyala = pasangan kombo.</span></li></ul><p>Serangan bertabrakan? <b>Angka lebih tinggi menang.</b><br>Jurus dipatahkan <b>kartu 0</b>.</p>${seg()}<button class="go" data-go>Mulai</button><button class="gh" data-q>Keluar</button>`)};
+ function start(){D=duel({mode:o.mode,pets:PETS,ai:[null,lv],on});FX=[];stop=0;slow=1;slowT=0;endT=0;acc=0;sg1=sg4='?';el.querySelectorAll('.tph').forEach(q=>q.dataset.h='');P.forEach(p=>p&&p.calm());ov('');paused=false;title('勝負','Mulai!','#ffb93c');snd('koi');if(o.snd)o.snd.bgm(true)}
  function result(){const w=D.over.w;paused=true;ov(`<h2>${w===0?'Yuki menang!':w===1?'Mikan menang':'Seri'}</h2>${seg()}<button class="go" data-go>Main lagi</button><button class="gh" data-q>Keluar</button>`,'akhir')}
  function pause(){if(paused||!D||D.over)return;paused=true;ov(`<h2>Jeda</h2><button class="go" data-c>Lanjut</button><button class="gh" data-a>Lihat tombol & ulang</button><button class="gh" data-q>Keluar</button>`)}
  function close(){if(dead)return;dead=true;cur=null;cancelAnimationFrame(raf);P.forEach(p=>p&&p.destroy());removeEventListener('hashchange',close);document.removeEventListener('visibilitychange',vis);document.removeEventListener('keydown',kd);document.removeEventListener('keyup',kd);document.documentElement.style.overflow=of;el.remove();if(o.snd)o.snd.bgm(false);if(o.done)o.done()}
  const vis=()=>{if(document.hidden)pause()};
- el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.k&&e.detail===0)press(d.k);else if(b.classList.contains('x'))pause();else if(d.l){lv=d.l;try{localStorage.setItem('hpo-tp-lv',lv)}catch(x){}el.querySelectorAll('[data-l]').forEach(x=>x.classList.toggle('on',x===b))}else if('go'in d)start();else if('c'in d){ov('');paused=false}else if('a'in d)intro();else if('q'in d)close()});
+ el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.k&&e.detail===0)press(d.k);else if(b.classList.contains('x'))pause();else if(d.l){lv=d.l;try{localStorage.setItem(LK,lv)}catch(x){}el.querySelectorAll('[data-l]').forEach(x=>x.classList.toggle('on',x===b))}else if('go'in d)start();else if('c'in d){ov('');paused=false}else if('a'in d)intro();else if('q'in d)close()});
  addEventListener('hashchange',close);document.addEventListener('visibilitychange',vis);document.addEventListener('keydown',kd);document.addEventListener('keyup',kd);
  size();K=kmin();raf=requestAnimationFrame(loop);ov('<p>Memuat pet…</p>');pets().then(k=>{if(dead)return;k?intro():ov('<p>3D gagal tampil di HP ini.</p><button class="gh" data-q>Keluar</button>')});
  return cur={close,el,get D(){return D},V,start,get paused(){return paused}}}

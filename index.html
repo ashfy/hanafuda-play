@@ -1205,7 +1205,7 @@ const ls={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}c
  const pwa=()=>!!(matchMedia('(display-mode: standalone)').matches||navigator.standalone);
  const acct=()=>{try{const a=JSON.parse(localStorage.getItem('hpo-auth')||sessionStorage.getItem('hpo-auth'));const u=a&&(a.user||(a.currentSession&&a.currentSession.user));return u?{u:u.id,k:u.is_anonymous?'guest':'google'}:{k:'none'}}catch(e){return{k:'none'}}};
  /* app version, phone model and system: sent with errors and page loads (Developer → Catatan error) */
- const VER='v312';/* naikkan bersama V di sw.js */
+ const VER='v313';/* naikkan bersama V di sw.js */
  let md=/iPhone/.test(ua)?'iPhone':/iPad/.test(ua)||(dev==='hp'&&/Macintosh/.test(ua))?'iPad':'',os='';
  {const m=ua.match(/(?:iPhone )?OS (\d+[_.]\d+)/),w=ua.match(/Version\/(\d+\.\d+)/),a=ua.match(/Android ([\d.]+)(?:; ([^;)]+))?/);
   if(md){const x=m?m[1].replace('_','.'):'',y=w?w[1]:'';os='iOS '+(parseFloat(y)>parseFloat(x||0)?y:x)}else if(a){os='Android '+a[1];if(a[2]&&a[2].length>1)md=a[2].replace(/ Build.*/,'').slice(0,40)}else os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)?'macOS':/Linux/.test(ua)?'Linux':'';
@@ -2077,9 +2077,9 @@ function renderDvPet(){const b=$('#dvPet'),say=t=>{b.innerHTML=`<p class="small"
 /* Developer → Tarung Pet (#tarungpet): side game contoh, tarungpet.js. Belum untuk pemain lain */
 function renderDvTarung(){const b=$('#dvTarung'),say=t=>{b.innerHTML=`<p class="small">${t}</p>`},here=()=>location.hash==='#tarungpet';if(!TH||!window.HPO_ON||!HPO_ON.user())return say('Masuk dengan Google dulu.');
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(!here())return;if(TH.isAdmin())renderDvTarung();else say('Halaman ini khusus developer.')});return}
- b.innerHTML=`<p>Yuki (kamu) lawan Mikan (bot) di arena: joystick, 4 tombol, dan tumpukan kartu. Sekitar 1 menit per tarung.</p><p><button class="btn pri big" data-tp>⚔️ Main</button></p><p class="small">Khusus akunmu. Tidak masuk statistik atau progres.</p>`;
+ b.innerHTML=`<p>Yuki (kamu) lawan Mikan (bot). Sekitar 1 menit per tarung.</p><h3 class="sub">1. Adu Kartu</h3><p>Ala Kingdom Hearts: serang memakai kartu dari dek, angka lebih tinggi menang.</p><p><button class="btn pri big" data-tp="1">⚔️ Main Adu Kartu</button></p><h3 class="sub">2. Rebut Kartu</h3><p>Lebih gampang: serang bebas, ambil kartu di arena, 3 kartu yaku = jurus.</p><p><button class="btn pri big" data-tp="2">🎴 Main Rebut Kartu</button></p><p class="small">Khusus akunmu. Tidak masuk statistik atau progres.</p>`;
  const js=(w,f)=>window[w]?Promise.resolve():new Promise((r,x)=>{const s=document.createElement('script');s.src=f;s.onload=r;s.onerror=()=>{s.remove();x()};document.head.appendChild(s)});
- b.onclick=async e=>{const t=e.target.closest('[data-tp]');if(!t||t.disabled)return;t.disabled=true;try{await Promise.all([js('HPO_PET','pet.js'),js('HPO_TP','tarungpet.js')]);if(here())HPO_TP.open({pet:HPO_PET,snd:window.HPO_SND})}catch(x){t.insertAdjacentHTML('afterend','<p class="small">Gagal memuat. Coba lagi.</p>')}t.disabled=false}}
+ b.onclick=async e=>{const t=e.target.closest('[data-tp]');if(!t||t.disabled)return;t.disabled=true;try{await Promise.all([js('HPO_PET','pet.js'),js('HPO_TP','tarungpet.js')]);if(here())HPO_TP.open({mode:+t.dataset.tp,pet:HPO_PET,snd:window.HPO_SND})}catch(x){t.insertAdjacentHTML('afterend','<p class="small">Gagal memuat. Coba lagi.</p>')}t.disabled=false}}
 /* Developer → Tema kartu (#temakartu): the hidden themes */
 function renderDvThemes(){const p=$('#dvThMsg'),say=t=>{p.textContent=t;p.hidden=!t};if(!TH||!window.HPO_ON||!HPO_ON.user()){say('Masuk dengan Google dulu.');return}
  if(!TH.isAdmin()){say('Memeriksa akses…');TH.refresh().catch(()=>{}).then(()=>{if(location.hash!=='#temakartu')return;if(TH.isAdmin())renderDvThemes();else say('Halaman ini khusus developer.')});return}
