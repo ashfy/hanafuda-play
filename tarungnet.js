@@ -12,7 +12,7 @@ const pA=(D,A)=>{no(D,A);return polos(A,LIHAT.A)},pQ=(D,q)=>{no(D,q);const r=pol
 const SB=['g','ai','deck','used','stock','atk','invA','buf','in','hand','kocok','rl','rel'];
 /* keadaan pertarungan → data polos */
 function paket(D){const A=new Map,cat=a=>a&&(A.has(a.$)&&a.$||A.set(no(D,a),pA(D,a)),a.$)||0;
- const S=D.S.map(s=>{const r=polos(s,SB);r.atk=cat(s.atk);r.ivA=s.invA?no(D,s.invA):0;r.hand=s.hand;r.buf=polos(s.buf,[]);r.in={x:bul(s.in.x),down:!!s.in.down};return r}),shots=D.shots.map(q=>{cat(q.A);return pQ(D,q)});
+ const S=D.S.map(s=>{const r=polos(s,SB);r.atk=cat(s.atk);r.ivA=s.invA?no(D,s.invA):0;r.hand=s.hand;r.buf=polos(s.buf,[]);r.in={x:bul(s.in.x),down:!!s.in.down,up:!!s.in.up};return r}),shots=D.shots.map(q=>{cat(q.A);return pQ(D,q)});
  return{S,shots,A:[...A.values()],items:D.items.map(q=>polos(q,[])),wk:D.t,frz:bul(D.frz),over:D.over,no:D.no||0,n:D.n||0}}
 const b=(o,...k)=>{for(const x of k)if(typeof o[x]==='number')o[x]=-o[x]},T=i=>i===0?1:i===1?0:i;
 const cA=a=>{a.by=T(a.by);b(a,'dir','tx','x0');return a},cQ=q=>{q.by=T(q.by);if('o'in q)q.o=T(q.o);b(q,'x','vx','off');return q};
@@ -24,7 +24,7 @@ function pasang(D,p){const deck=G.HPO_TP.DECK,lamaA=new Map,tanda=(a)=>{if(a&&a.
  const M=new Map;for(const a of p.A){let o=lamaA.get(a.$);if(!o&&tebakA[a.by]&&tebakA[a.by].k===a.k){o=tebakA[a.by];tebakA[a.by]=null}M.set(a.$,timpa(o||{},a,LIHAT.A))}
  const lamaQ=new Map(D.shots.filter(q=>q.$).map(q=>[q.$,q])),liar=D.shots.filter(q=>!q.$);
  D.shots=p.shots.filter(q=>M.has(q.A)).map(q=>{let o=lamaQ.get(q.$);if(!o){const i=liar.findIndex(z=>z.k===q.k&&z.by===q.by);if(i>=0)o=liar.splice(i,1)[0]}const n={...q,A:M.get(q.A)};if('o'in q){n.own=D.S[q.o];delete n.o}return timpa(o||{},n,LIHAT.q)});
- p.S.forEach((n,i)=>{const s=D.S[i],{atk,ivA,hand,buf,...r}=n;for(const k of['ice','lc','rd'])if(!(k in r))delete s[k];const inn=r.in;delete r.in;Object.assign(s,r);s.i=i;s.in={x:+inn.x||0,down:!!inn.down};s.atk=atk?M.get(atk)||null:null;s.invA=ivA?M.get(ivA)||lamaA.get(ivA)||{$:ivA}:null;s.hand=hand.filter(x=>deck.includes(x)).slice(0,5);s.buf=buf;if(s.st==='atk'&&!s.atk)s.st='idle'});
+ p.S.forEach((n,i)=>{const s=D.S[i],{atk,ivA,hand,buf,...r}=n;for(const k of['ice','lc','rd'])if(!(k in r))delete s[k];const inn=r.in;delete r.in;Object.assign(s,r);s.i=i;s.in={x:+inn.x||0,down:!!inn.down,up:!!inn.up};s.atk=atk?M.get(atk)||null:null;s.invA=ivA?M.get(ivA)||lamaA.get(ivA)||{$:ivA}:null;s.hand=hand.filter(x=>deck.includes(x)).slice(0,5);s.buf=buf;if(s.st==='atk'&&!s.atk)s.st='idle'});
  D.items=p.items.filter(q=>deck.includes(q.id));D.t=p.wk;D.frz=p.frz;D.over=p.over;D.no=p.no+1e6;D.n=p.n+1}
 /* kejadian (bunyi & efek) */
 const kemas=(D,n,e)=>{const r=polos(e,['A','q','p']);if(e.A)r.A=pA(D,e.A);if(e.B)r.B=pA(D,e.B);if(e.q)r.q=pQ(D,e.q);return[n,r]};
@@ -33,15 +33,15 @@ const TEKAN={atk:(D,i)=>D.attack(i),jump:(D,i)=>D.jump(i),jur:(D,i)=>D.jurus(i),
 /* ---- tuan: menerima tombol tamu, membuat paket ---- */
 function tuan(){let ack=0,ev=[],no=0,sq=0,akhir=0;return{
  catat(D,n,e){ev.push([++no,...kemas(D,n,e)]);if(ev.length>160)ev.shift()},
- terima(D,m,now){akhir=now;ev=ev.filter(x=>x[0]>(m.e||0));if(!(m.n>ack))return;if(!D.over){for(const[n,k,d]of m.p||[])if(n>ack&&TEKAN[k])TEKAN[k](D,1,d>0?-1:1);const s=D.S[1];s.in.x=-Math.max(-1,Math.min(1,+m.x||0));s.in.down=!!m.d}ack=m.n},
- diam(D,now){if(now-akhir>600){D.S[1].in.x=0;D.S[1].in.down=false}},
+ terima(D,m,now){akhir=now;ev=ev.filter(x=>x[0]>(m.e||0));if(!(m.n>ack))return;if(!D.over){for(const[n,k,d]of m.p||[])if(n>ack&&TEKAN[k])TEKAN[k](D,1,d>0?-1:1);const s=D.S[1];s.in.x=-Math.max(-1,Math.min(1,+m.x||0));s.in.down=!!m.d;s.in.up=!!m.u}ack=m.n},
+ diam(D,now){if(now-akhir>600){D.S[1].in.x=0;D.S[1].in.down=D.S[1].in.up=false}},
  kirim(D){return{t:'k',q:++sq,a:ack,e:ev.slice(0,40),...paket(D)}}}}
 /* ---- tamu: menebak gerak sendiri, membetulkan dengan paket ---- */
 function tamu(D,on){D.tebak=1;let n=0,sq=0,akhirE=0,his=[],ant=[],siap=false;const st={koreksi:0,jeda:0};
- const main1=h=>{const s=D.S[0];s.in.x=h.x;s.in.down=h.d;for(const[k,d]of h.p)TEKAN[k](D,0,d);D.step(1/60)};
+ const main1=h=>{const s=D.S[0];s.in.x=h.x;s.in.down=h.d;s.in.up=h.u;for(const[k,d]of h.p)TEKAN[k](D,0,d);D.step(1/60)};
  return{st,get siap(){return siap},tekan(k,d){ant.push([k,d])},
- tik(IN){n++;const h={n,x:bul(IN.x),d:!!IN.down,p:ant};ant=[];his.push(h);if(his.length>90)his.shift();D.bisu=0;if(siap)main1(h)},
- paket(){const p=[];for(const h of his)for(const[k,d]of h.p)p.push([h.n,k,d||0]);const h=his[his.length-1]||{x:0,d:false};return{t:'i',n,x:h.x,d:h.d,p:p.slice(-12),e:akhirE}},
+ tik(IN){n++;const h={n,x:bul(IN.x),d:!!IN.down,u:!!IN.up,p:ant};ant=[];his.push(h);if(his.length>90)his.shift();D.bisu=0;if(siap)main1(h)},
+ paket(){const p=[];for(const h of his)for(const[k,d]of h.p)p.push([h.n,k,d||0]);const h=his[his.length-1]||{x:0,d:false,u:false};return{t:'i',n,x:h.x,d:h.d,u:h.u,p:p.slice(-12),e:akhirE}},
  terima(m){if(!(m.q>sq))return null;sq=m.q;const l=D.S.map(s=>[s.x,s.y]);pasang(D,cermin(m));his=his.filter(h=>h.n>m.a);st.jeda=his.length;D.bisu=1;for(const h of his.slice(-40)){if(D.over)break;main1(h)}D.bisu=0;
   for(const x of m.e)if(x[0]>akhirE){akhirE=x[0];const[a,e]=buka([x[1],x[2]]);on(a,e,1)}
   const g=siap?D.S.map((s,i)=>[l[i][0]-s.x,l[i][1]-s.y]):[[0,0],[0,0]];siap=true;st.koreksi=Math.hypot(...g[0]);return g}}}
