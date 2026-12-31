@@ -15,13 +15,13 @@ function paket(D){const A=new Map,cat=a=>a&&(A.has(a.$)&&a.$||A.set(no(D,a),pA(D
  const S=D.S.map(s=>{const r=polos(s,SB);r.atk=cat(s.atk);r.ivA=s.invA?no(D,s.invA):0;r.hand=s.hand;r.buf=polos(s.buf,[]);r.in={x:bul(s.in.x),down:!!s.in.down,up:!!s.in.up};return r}),shots=D.shots.map(q=>{cat(q.A);return pQ(D,q)});
  return{S,shots,A:[...A.values()],items:D.items.map(q=>polos(q,[])),wk:D.t,frz:bul(D.frz),over:D.over,no:D.no||0,n:D.n||0}}
 const b=(o,...k)=>{for(const x of k)if(typeof o[x]==='number')o[x]=-o[x]},T=i=>i===0?1:i===1?0:i;
-const cA=a=>{a.by=T(a.by);b(a,'dir','tx','x0');return a},cQ=q=>{q.by=T(q.by);if('o'in q)q.o=T(q.o);b(q,'x','vx','off');return q};
+const cA=a=>{a.by=T(a.by);b(a,'dir','tx','x0','jd','d0');return a},cQ=q=>{q.by=T(q.by);if('o'in q)q.o=T(q.o);b(q,'x','vx','off');return q};
 /* cermin untuk tamu (mengubah p) */
-function cermin(p){p.S.forEach(s=>{s.i=T(s.i);b(s,'x','vx','dir','rd');b(s.in,'x')});p.S.reverse();p.shots.forEach(cQ);p.A.forEach(cA);p.items.forEach(q=>{q.by=T(q.by);b(q,'x','vx')});if(p.over)p.over={w:T(p.over.w)};return p}
+function cermin(p){p.S.forEach(s=>{s.i=T(s.i);b(s,'x','vx','dir','rd','jd');b(s.in,'x')});p.S.reverse();p.shots.forEach(cQ);p.A.forEach(cA);p.items.forEach(q=>{q.by=T(q.by);b(q,'x','vx')});if(p.over)p.over={w:T(p.over.w)};return p}
 const timpa=(o,n,simpan)=>{for(const k in o)if(!(k in n)&&!simpan.includes(k))delete o[k];return Object.assign(o,n)};
 /* data polos → keadaan pertarungan, benda lama dipakai lagi supaya tampilannya tidak berkedip */
 const tandaA=D=>{const m=new Map,t=a=>{if(a&&a.$)m.set(a.$,a)};D.S.forEach(s=>{t(s.atk);t(s.invA)});D.shots.forEach(q=>t(q.A));return m};
-function pasangS(D,n,i,M,lamaA){const deck=G.HPO_TP.DECK,s=D.S[i],{atk,ivA,hand,buf,...r}=n;for(const k of['ice','lc','rd'])if(!(k in r))delete s[k];const inn=r.in;delete r.in;Object.assign(s,r);s.i=i;s.in={x:+inn.x||0,down:!!inn.down,up:!!inn.up};s.atk=atk?M(atk)||null:null;s.invA=ivA?M(ivA)||lamaA.get(ivA)||{$:ivA}:null;s.hand=hand.filter(x=>deck.includes(x)).slice(0,5);s.buf={...buf};if(s.st==='atk'&&!s.atk)s.st='idle'}
+function pasangS(D,n,i,M,lamaA){const deck=G.HPO_TP.DECK,s=D.S[i],{atk,ivA,hand,buf,...r}=n;for(const k of['ice','lc','rd','jd'])if(!(k in r))delete s[k];const inn=r.in;delete r.in;Object.assign(s,r);s.i=i;s.in={x:+inn.x||0,down:!!inn.down,up:!!inn.up};s.atk=atk?M(atk)||null:null;s.invA=ivA?M(ivA)||lamaA.get(ivA)||{$:ivA}:null;s.hand=hand.filter(x=>deck.includes(x)).slice(0,5);s.buf={...buf};if(s.st==='atk'&&!s.atk)s.st='idle'}
 function pasangQ(D,L,M,lama,liar){return L.filter(q=>M(q.A)).map(q=>{let o=lama.get(q.$);if(!o&&liar){const i=liar.findIndex(z=>z.k===q.k&&z.by===q.by);if(i>=0)o=liar.splice(i,1)[0]}const n={...q,A:M(q.A)};if('o'in q){n.own=D.S[q.o];delete n.o}return timpa(o||{},n,LIHAT.q)})}
 /* Zaenal 31 Des 16.42 (jeda 291 ms): "sering tiba2 pindah tempat, tiba2 di atas tiba2 di bawah, kartu tidak terambil". Sebabnya dulu lawan ikut
    ditebak maju, dan langkah tamu dihitung dua kali. Sekarang: petku, seranganku, dan kartu = ditebak tepat per langkah; lawan & serangannya = rekaman
@@ -41,11 +41,11 @@ function lawan(D,a,b,w){const u=b.h>a.h?Math.max(0,Math.min(1,(w-a.h)/(b.h-a.h))
 /* kejadian (bunyi & efek) */
 const kemas=(D,n,e)=>{const r=polos(e,['A','q','p']);if(e.A)r.A=pA(D,e.A);if(e.B)r.B=pA(D,e.B);if(e.q)r.q=pQ(D,e.q);return[n,r]};
 const buka=([n,e])=>{for(const k of['i','by','to'])if(k in e)e[k]=T(e[k]);if('w'in e)e.w=T(e.w);b(e,'x0');if(e.A)cA(e.A);if(e.B)cA(e.B);if(e.q)cQ(e.q);return[n,e]};
-const TEKAN={atk:(D,i)=>D.attack(i),jump:(D,i)=>D.jump(i),jur:(D,i)=>D.jurus(i),next:(D,i)=>D.tembak(i),roll:(D,i,d)=>D.roll(i,d)};
+const TEKAN={atk:(D,i)=>D.attack(i),jump:(D,i)=>D.jump(i),jur:(D,i,d)=>D.jurus(i,d),next:(D,i)=>D.tembak(i),roll:(D,i,d)=>D.roll(i,d)};
 /* ---- tuan: menerima langkah tamu, membuat paket ----
    Tamu mengirim tombolnya per langkah (1/60 dtk). Tuan menjalankan satu langkah tamu untuk satu langkah pertarungan, jadi tebakan tamu persis sama. */
 const MAJU=new Set(['jump','atk','jur','next','roll']);
-function tuan(){let ack=0,ev=[],no=0,sq=0,akhir=0,h=0,mulai=false,lih=0,lihN=0,kering=0;const Q=new Map,tk=new Map,kn=new Map,arsip=new Map,jejak=[],isi=[],jalan=(D,n)=>{const q=Q.get(n);if(!q)return false;Q.delete(n);const s=D.S[1];s.in.x=-q[0];s.in.down=!!(q[1]&1);s.in.up=!!(q[1]&2);for(const[k,d]of tk.get(n)||[])TEKAN[k](D,1,d>0?-1:1);tk.delete(n);const c=kn.get(n);if(c){kn.delete(n);const q=arsip.get(c[0]);if(q&&!D.over)D.kena(1,q,c[1]>0?-1:1,!!c[2],n+1)}ack=n;return true};
+function tuan(){let ack=0,ev=[],no=0,sq=0,akhir=0,h=0,mulai=false,lih=0,lihN=0,kering=0;const Q=new Map,tk=new Map,kn=new Map,arsip=new Map,jejak=[],isi=[],jalan=(D,n)=>{const q=Q.get(n);if(!q)return false;Q.delete(n);const s=D.S[1];s.in.x=-q[0];s.in.down=!!(q[1]&1);s.in.up=!!(q[1]&2);for(const[k,d]of tk.get(n)||[])TEKAN[k](D,1,d?d>0?-1:1:0);tk.delete(n);const c=kn.get(n);if(c){kn.delete(n);const q=arsip.get(c[0]);if(q&&!D.over)D.kena(1,q,c[1]>0?-1:1,!!c[2],n+1)}ack=n;return true};
  return{get isi(){return Q.size},
  catat(D,n,e){ev.push([++no,...kemas(D,n,e),h]);if(ev.length>160)ev.shift()},
  terima(D,m,now){akhir=now;ev=ev.filter(x=>x[0]>(m.e||0));if(!Array.isArray(m.h))return;let n=m.n0|0;for(const[c,x,f]of m.h.slice(0,200))for(let i=0;i<Math.min(c,200);i++,n++)if(n>ack&&!Q.has(n)&&Q.size<240)Q.set(n,[Math.max(-1,Math.min(1,+x||0)),f|0]);
@@ -67,7 +67,7 @@ function tamu(D,on){D.tebak=1;let n=0,sq=0,akhirE=0,his=[],ant=[],siap=false,w=0
  const sasar=()=>{let o=1e9,g=2;for(const x of tl){if(x[0]<o)o=x[0];if(x[1]>g)g=x[1]}return n+o-Math.min(g,16)};
  function putar(){if(!snap.length)return;const t=sasar(),d=t-w;w=Math.abs(d)>40?t:w+1+Math.max(-.5,Math.min(.5,d*.06));const z=snap[snap.length-1];if(w>z.h)w=z.h;while(snap.length>2&&snap[1].h<=w)snap.shift();const a=snap[0],b=snap[1]||a;lawan(D,a,b,Math.max(w,a.h));
   while(nt.length&&(nt[0][3]<=w+1||nt.length>80)){const[,x,e]=nt.shift();on(x,e,1)}}
- return{st,get siap(){return siap},get tunda(){return snap.length?snap[snap.length-1].h-w:0},tekan(k,d){ant.push([k,d])},
+ return{st,get siap(){return siap},get tunda(){return snap.length?snap[snap.length-1].h-w:0},tekan(k,d){if(k==='jur'&&!d)d=D.S[1].x<D.S[0].x?-1:1;ant.push([k,d])},
  tik(IN){n++;const h={n,x:Math.round(Math.max(-1,Math.min(1,IN.x||0))*20)/20,d:!!IN.down,u:!!IN.up,p:ant,c:kena};ant=[];kena=null;his.push(h);if(his.length>120)his.shift();D.bisu=0;if(siap){main1(h);putar();const k=D.cekKena(catat);if(k){const q={...k.q,own:k.q.own};kena={q,sd:k.sd,habis:k.habis}}}},
  paket(){const p=[],r=[],c=[];for(const h of his){if(h.c)c.push([h.n,h.c.q.$,h.c.sd,h.c.habis?1:0]);for(const[k,d]of h.p)p.push([h.n,k,d||0]);const f=(h.d?1:0)|(h.u?2:0),l=r[r.length-1];l&&l[1]===h.x&&l[2]===f?l[0]++:r.push([1,h.x,f])}return{t:'i',n,n0:his.length?his[0].n:n,h:r,p:p.slice(-24),c:c.slice(-8),w:Math.round(w*10)/10,e:akhirE}},
  terima(m){if(!(m.q>sq))return null;sq=m.q;const l=[D.S[0].x,D.S[0].y];cermin(m);const z=snap[snap.length-1];tl.push([m.h-n,z?m.h-z.h:3]);if(tl.length>30)tl.shift();snap.push({h:m.h,S:m.S,shots:m.shots,A:m.A});if(snap.length>40)snap.shift();
