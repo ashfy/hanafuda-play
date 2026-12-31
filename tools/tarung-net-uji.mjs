@@ -3,8 +3,8 @@ import fs from 'fs';import vm from 'vm';import path from 'path';const dir=path.j
 globalThis.window=undefined;for(const f of['tarungpet.js','tarungnet.js'])vm.runInThisContext(fs.readFileSync(path.join(dir,f),'utf8'),f);
 const{HPO_TP:P,HPO_TPN:N}=globalThis,K=Object.keys(P.GAYA),R=+process.argv[2]||12,pct=(a,q)=>a.sort((x,y)=>x-y)[a.length*q|0]||0;let gagal=0;
 for(const[nama,jeda,goyang,hilang]of[['bagus',2,1,0],['biasa',5,3,.03],['jelek',10,8,.12]]){const kor=[],bd=[];let ukuran=0,nk=0,evH=0,evG=0,beda=0,lama=0;
- for(let g=0;g<R;g++){const pets=[K[g%K.length],K[(g*5+3)%K.length]],T=N.tuan(),hit=[0,0];
-  const H=P.duel({mode:2,pets,ai:['normal',null],on:(n,e)=>{T.catat(H,n,e);if(['hit','ambil','jurus','over'].includes(n))hit[0]++}}),B=P.duel({mode:2,pets:[pets[1],pets[0]],ai:[null,null]}),C=N.tamu(B,n=>{if(['hit','ambil','jurus','over'].includes(n))hit[1]++});
+ for(let g=0;g<R;g++){const pets=[K[g%K.length],K[(g*5+3)%K.length]],T=N.tuan(),hit=[0,0],arena=Object.keys(P.ARENA)[g%6];
+  const H=P.duel({mode:2,arena,pets,ai:['normal',null],on:(n,e)=>{T.catat(H,n,e);if(['hit','ambil','jurus','over'].includes(n))hit[0]++}}),B=P.duel({mode:2,arena,cermin:1,pets:[pets[1],pets[0]],ai:[null,null]}),C=N.tamu(B,n=>{if(['hit','ambil','jurus','over'].includes(n))hit[1]++});
   const pipa=[],kirim=(k,o,t)=>{if(Math.random()<hilang)return;pipa.push({k,t:t+jeda+Math.random()*goyang|0,s:JSON.stringify(o)})},IN={x:0,down:false};let sesudah=0;
   for(let t=0;t<60*170&&sesudah<120;t++){
    if(B.over||H.over)sesudah++;const s=B.S[0],f=B.S[1];if(t%9===0&&!B.over){const it=B.items[0],d=(it?it.x:f.x)-s.x;IN.x=Math.abs(d)>.5?Math.sign(d):0;const r=Math.random();IN.up=Math.random()<.2;if(r<.35)C.tekan('atk');else if(r<.5)C.tekan('jump');else if(r<.6)C.tekan('next');else if(r<.65)C.tekan('roll',Math.random()<.5?1:-1);if(s.hand.length>2)C.tekan('jur')}
