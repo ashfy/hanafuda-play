@@ -41,10 +41,10 @@ function lawan(D,a,b,w){const u=b.h>a.h?Math.max(0,Math.min(1,(w-a.h)/(b.h-a.h))
 /* kejadian (bunyi & efek) */
 const kemas=(D,n,e)=>{const r=polos(e,['A','q','p']);if(e.A)r.A=pA(D,e.A);if(e.B)r.B=pA(D,e.B);if(e.q)r.q=pQ(D,e.q);return[n,r]};
 const buka=([n,e])=>{for(const k of['i','by','to'])if(k in e)e[k]=T(e[k]);if('w'in e)e.w=T(e.w);b(e,'x0');if(e.A)cA(e.A);if(e.B)cA(e.B);if(e.q)cQ(e.q);return[n,e]};
-const TEKAN={atk:(D,i)=>D.attack(i),jump:(D,i)=>D.jump(i),jur:(D,i,d)=>D.jurus(i,d),next:(D,i)=>D.tembak(i),roll:(D,i,d)=>D.roll(i,d)};
+const TEKAN={akt:(D,i)=>D.angkat(i),atk:(D,i)=>D.attack(i),jump:(D,i)=>D.jump(i),jur:(D,i,d)=>D.jurus(i,d),next:(D,i)=>D.tembak(i),roll:(D,i,d)=>D.roll(i,d)};
 /* ---- tuan: menerima langkah tamu, membuat paket ----
    Tamu mengirim tombolnya per langkah (1/60 dtk). Tuan menjalankan satu langkah tamu untuk satu langkah pertarungan, jadi tebakan tamu persis sama. */
-const MAJU=new Set(['jump','atk','jur','next','roll']);
+const MAJU=new Set(['jump','akt','atk','jur','next','roll']);
 function tuan(){let ack=0,ev=[],no=0,sq=0,akhir=0,h=0,mulai=false,lih=0,lihN=0,kering=0;const Q=new Map,tk=new Map,kn=new Map,arsip=new Map,jejak=[],isi=[],jalan=(D,n)=>{const q=Q.get(n);if(!q)return false;Q.delete(n);const s=D.S[1];s.in.x=-q[0];s.in.down=!!(q[1]&1);s.in.up=!!(q[1]&2);for(const[k,d]of tk.get(n)||[])TEKAN[k](D,1,d?d>0?-1:1:0);tk.delete(n);const c=kn.get(n);if(c){kn.delete(n);const q=arsip.get(c[0]);if(q&&!D.over)D.kena(1,q,c[1]>0?-1:1,!!c[2],n+1)}ack=n;return true};
  return{get isi(){return Q.size},
  catat(D,n,e){ev.push([++no,...kemas(D,n,e),h]);if(ev.length>160)ev.shift()},
@@ -99,7 +99,7 @@ function sambung({kode,host,sig,masuk,pesan,putus}){const me=acak();let S=null,p
  const api={host,kode,ping:0,get lewat(){return !langsung()||lewat&&Date.now()-dengarL>2500},get ok(){return ok},sepi:()=>Date.now()-dengar,
   kirim(o){if(mati)return;const u=G.HPO_TPN.uji,f=()=>{if(mati)return;if(langsung()&&!api.lewat){try{if(dc.bufferedAmount<6e4)dc.send(JSON.stringify(o))}catch(e){}}else if(lewat)kirimS({t:'d',d:o})};if(u.hilang&&Math.random()<u.hilang)return;u.jeda?setTimeout(f,u.jeda*(1+Math.random()*.3)):f()},
   tutup(){if(mati)return;const o={t:'dadah'};try{if(langsung())dc.send(JSON.stringify(o))}catch(e){}if(peer)kirimS({t:'d',d:o});const x=mati;selesai();return x}};
- S=sig('tp4-'+kode,dariS,()=>{if(mati)return;if(!host){const h=()=>{if(!ok)kirimS({t:'hai'})};h();tm.push(setInterval(h,1200));tm.push(setInterval(()=>{if(!peer)selesai('kosong')},11000))}},()=>selesai('jaringan'));
+ S=sig('tp5-'+kode,dariS,()=>{if(mati)return;if(!host){const h=()=>{if(!ok)kirimS({t:'hai'})};h();tm.push(setInterval(h,1200));tm.push(setInterval(()=>{if(!peer)selesai('kosong')},11000))}},()=>selesai('jaringan'));
  tm.push(setInterval(()=>{const now=Date.now();
   /* 7 dtk belum tersambung langsung, atau sambungan langsung mendadak bisu 3 dtk → lewat Supabase */
   if(host&&peer&&!langsung()&&!lewat&&now-mulai>7000){lewat=true;kirimS({t:'lewat'})}if(ok&&!lewat&&now-dengarL>3000){lewat=true;kirimS({t:'lewat'})}
