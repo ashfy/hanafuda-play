@@ -1,7 +1,7 @@
 // Hanafuda Play Online — service worker
 // Cards & images: cache-first (instant after first visit).
 // Pages & scripts: network-first, falling back to cache (works offline).
-const V='hpo-v339' /* naikkan juga VER di index.html (dipakai Catatan error) */
+const V='hpo-v340' /* naikkan juga data-ver di baris <html> index.html (dipakai Catatan error & buka cepat) */
 /* Gambar, mp3 & file terenkripsi (.bin tema/skin/BGM, juga skin & Matsuri di storage Supabase) TIDAK ikut V:
    cache-nya tetap antar rilis, jadi pemain tidak unduh ulang tiap update atau tiap buka app.
    WAJIB naikkan IV kalau ada file gambar/mp3/.bin yang DIGANTI dengan nama sama (file baru bernama baru tidak perlu).
@@ -12,6 +12,13 @@ const CARDS=[...Array(48).keys(),'back'].map(i=>'cards/'+i+'.webp');
 const BACKS=[...Array(12).keys()].map(i=>'backs/'+(i+1)+'.webp');
 const RANKS=[0,1,2,3,4].map(i=>'ranks/'+i+'.webp');
 const SHELL=['./','index.html','game.html','sim.js','i18n.js','online.js','friends.js','sound.js','theme.js','arena.js','reward.js','oya.js','pixel.js','install.js','avatar.js','getar.js','yaku3d.js','bayar.js','qr.js','dev.js','pet.js','pet3d.js','manifest.webmanifest','hana-192.png','favicon.png'];
+
+/* Buka cepat: kalau index.html yang baru diterima masih rilis V ini (data-ver di tag <html>), semua skrip langsung diambil
+   dari simpanan HP dan diperiksa ulang di belakang. Ada rilis baru = network-first seperti biasa, jadi rilis tetap langsung tampil. */
+const SAMA='__sama';let sama=null;
+const cekSama=async res=>{let a='';try{const rd=res.clone().body.getReader(),d=new TextDecoder();for(let i=0;i<4&&!/data-ver="[^"]*"/.test(a);i++){const q=await rd.read();if(q.done)break;a+=d.decode(q.value,{stream:true})}rd.cancel().catch(()=>{})}catch(e){}
+  sama=(a.match(/data-ver="([^"]*)"/)||[])[1]===V.slice(4);caches.open(APP).then(c=>c.put(SAMA,new Response(sama?'1':''))).catch(()=>{})};
+const bacaSama=async()=>{if(sama===null){const h=await(await caches.open(APP)).match(SAMA);sama=!!h&&await h.text()==='1'}return sama};
 
 self.addEventListener('install',e=>{
   e.waitUntil(Promise.all([
@@ -35,11 +42,13 @@ const networkFirst=async(req,name)=>{
   const c=await caches.open(name);
   const key=req.url.split('?')[0].split('#')[0];
   const net=fetch(req.url,{cache:'no-cache',credentials:'same-origin'}).then(res=>{if(res.ok)c.put(key,res.clone());return res});
+  const utama=/\/(index\.html)?$/.test(new URL(key).pathname);
   const saved=async()=>await c.match(key)||await c.match(req,{ignoreSearch:true});
   const hit0=await saved();
   if(!hit0){try{return await net}catch(err){throw err}}
   net.catch(()=>{});
-  return Promise.race([net.catch(()=>hit0),new Promise(r=>setTimeout(()=>r(hit0),2500))]).then(res=>res.ok?res:hit0);
+  if(!utama&&name===APP&&await bacaSama())return hit0;
+  return Promise.race([net.catch(()=>hit0),new Promise(r=>setTimeout(()=>r(hit0),2500))]).then(res=>res.ok?res:hit0).then(async res=>{if(utama&&name===APP)await cekSama(res);return res});
 };
 
 self.addEventListener('fetch',e=>{
