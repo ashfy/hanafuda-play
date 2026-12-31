@@ -13,11 +13,11 @@ const SB=['g','ai','deck','used','stock','atk','invA','buf','in','hand','kocok',
 /* keadaan pertarungan → data polos */
 function paket(D){const A=new Map,cat=a=>a&&(A.has(a.$)&&a.$||A.set(no(D,a),pA(D,a)),a.$)||0;
  const S=D.S.map(s=>{const r=polos(s,SB);r.atk=cat(s.atk);r.ivA=s.invA?no(D,s.invA):0;r.hand=s.hand;r.buf=polos(s.buf,[]);r.in={x:bul(s.in.x),down:!!s.in.down,up:!!s.in.up};return r}),shots=D.shots.map(q=>{cat(q.A);return pQ(D,q)});
- return{S,shots,A:[...A.values()],items:D.items.map(q=>polos(q,[])),wk:D.t,frz:bul(D.frz),over:D.over,no:D.no||0,n:D.n||0}}
+ return{S,shots,A:[...A.values()],items:D.items.map(q=>polos(q,[])),bom:D.bom.map(q=>polos(q,[])),nb:D.nb,wk:D.t,frz:bul(D.frz),over:D.over,no:D.no||0,n:D.n||0}}
 const b=(o,...k)=>{for(const x of k)if(typeof o[x]==='number')o[x]=-o[x]},T=i=>i===0?1:i===1?0:i;
 const cA=a=>{a.by=T(a.by);b(a,'dir','tx','x0','jd','d0');return a},cQ=q=>{q.by=T(q.by);if('o'in q)q.o=T(q.o);b(q,'x','vx','off');return q};
 /* cermin untuk tamu (mengubah p) */
-function cermin(p){p.S.forEach(s=>{s.i=T(s.i);b(s,'x','vx','dir','rd','jd');b(s.in,'x')});p.S.reverse();p.shots.forEach(cQ);p.A.forEach(cA);p.items.forEach(q=>{q.by=T(q.by);b(q,'x','vx')});if(p.over)p.over={w:T(p.over.w)};return p}
+function cermin(p){p.S.forEach(s=>{s.i=T(s.i);b(s,'x','vx','dir','rd','jd');b(s.in,'x')});p.S.reverse();p.shots.forEach(cQ);p.A.forEach(cA);p.items.forEach(q=>{q.by=T(q.by);b(q,'x','vx')});(p.bom||[]).forEach(q=>{q.ow=T(q.ow);b(q,'x','vx')});if(p.over)p.over={w:T(p.over.w)};return p}
 const timpa=(o,n,simpan)=>{for(const k in o)if(!(k in n)&&!simpan.includes(k))delete o[k];return Object.assign(o,n)};
 /* data polos → keadaan pertarungan, benda lama dipakai lagi supaya tampilannya tidak berkedip */
 const tandaA=D=>{const m=new Map,t=a=>{if(a&&a.$)m.set(a.$,a)};D.S.forEach(s=>{t(s.atk);t(s.invA)});D.shots.forEach(q=>t(q.A));return m};
@@ -29,12 +29,12 @@ function pasangQ(D,L,M,lama,liar){return L.filter(q=>M(q.A)).map(q=>{let o=lama.
 function pasang(D,p){const deck=G.HPO_TP.DECK,lamaA=tandaA(D),s0=D.S[0],tebakA=s0.atk&&!s0.atk.$?s0.atk:null;let tb=tebakA;const X=new Map(p.A.map(a=>[a.$,a])),J=new Map,
  M=k=>{if(J.has(k))return J.get(k);const a=X.get(k);if(!a)return null;let o=lamaA.get(k);if(!o&&a.by===0&&tb&&tb.k===a.k){o=tb;tb=null}o=timpa(o||{},a,LIHAT.A);J.set(k,o);return o};
  const aku=D.shots.filter(q=>!q.by),dia=D.shots.filter(q=>q.by);pasangS(D,p.S[0],0,M,lamaA);D.shots=pasangQ(D,p.shots.filter(q=>!q.by),M,new Map(aku.filter(q=>q.$).map(q=>[q.$,q])),aku.filter(q=>!q.$)).concat(dia);
- D.items=p.items.filter(q=>deck.includes(q.id)).map(q=>({...q}));D.t=p.wk;D.frz=p.frz;D.over=p.over;D.no=p.no+1e6;D.n=p.n+1;D.tata&&D.tata()}
+ D.items=p.items.filter(q=>deck.includes(q.id)).map(q=>({...q}));{const L=new Map(D.bom.map(z=>[z.n,z]));D.bom=(p.bom||[]).map(z=>Object.assign(L.get(z.n)||{},z));D.nb=p.nb}D.t=p.wk;D.frz=p.frz;D.over=p.over;D.no=p.no+1e6;D.n=p.n+1;D.tata&&D.tata()}
 /* lawan pada langkah ke-w menurut dua catatan tuan room a (sebelum) dan b (sesudah) */
 function lawan(D,a,b,w){const u=b.h>a.h?Math.max(0,Math.min(1,(w-a.h)/(b.h-a.h))):1,A=a.S[1],B=b.S[1],sisa=Math.max(0,b.h-w)/60,lewat=Math.max(0,Math.min(w,b.h)-a.h)/60,beda=A.st!==B.st||A.atk!==B.atk,pakaiB=u>=1||beda&&B.t>=sisa,n={...(pakaiB?B:A)};
  n.t=pakaiB?Math.max(0,B.t-sisa):beda?A.t+lewat:A.t+(B.t-A.t)*u;const jauh=Math.hypot(B.x-A.x,B.y-A.y)>4.5;if(!jauh){n.x=A.x+(B.x-A.x)*u;n.y=A.y+(B.y-A.y)*u}n.gr=u<.5?A.gr:B.gr;
  const X=new Map([...a.A,...b.A].map(q=>[q.$,q])),lamaA=tandaA(D),J=new Map,M=k=>{if(J.has(k))return J.get(k);const q=X.get(k);if(!q)return null;const o=timpa(lamaA.get(k)||{},q,LIHAT.A);J.set(k,o);return o};
- pasangS(D,n,1,M,lamaA);/* lawan berdiri di pijakan yang bergerak: kakinya ikut pijakan yang kulihat */if(n.gr&&n.pf>=0&&D.pl&&D.pl[n.pf])D.S[1].y=D.pl[n.pf][2];
+ pasangS(D,n,1,M,lamaA);/* lawan berdiri di pijakan yang bergerak: kakinya ikut pijakan yang kulihat */if(n.gr&&n.pf>=0&&D.pl&&D.pl[n.pf])D.S[1].y=D.pl[n.pf][2];if(D.S[1].st==='gendong'&&D.S[0].st==='angkat'){D.S[1].x=D.S[0].x;D.S[1].y=D.S[0].y+1.42}
  const qa=new Map(a.shots.filter(q=>q.by).map(q=>[q.$,q])),L=[];for(const q of b.shots)if(q.by){const p=qa.get(q.$);if(p){qa.delete(q.$);L.push({...q,t:p.t+(q.t-p.t)*u,x:p.x+(q.x-p.x)*u,y:p.y+(q.y-p.y)*u,hit:u<1?p.hit:q.hit})}else if(q.t>=sisa)L.push({...q,t:q.t-sisa,x:q.x-(q.vx||0)*sisa,y:q.y-(q.vy||0)*sisa})}
  if(u<1)for(const q of qa.values())if(!('delay'in q)||q.t+lewat<q.delay+q.life)L.push({...q,t:q.t+lewat,x:q.x+(q.vx||0)*lewat,y:q.y+(q.vy||0)*lewat});
  const dia=D.shots.filter(q=>q.by);D.shots=D.shots.filter(q=>!q.by).concat(pasangQ(D,L,M,new Map(dia.map(q=>[q.$,q]))))}
@@ -99,7 +99,7 @@ function sambung({kode,host,sig,masuk,pesan,putus}){const me=acak();let S=null,p
  const api={host,kode,ping:0,get lewat(){return !langsung()||lewat&&Date.now()-dengarL>2500},get ok(){return ok},sepi:()=>Date.now()-dengar,
   kirim(o){if(mati)return;const u=G.HPO_TPN.uji,f=()=>{if(mati)return;if(langsung()&&!api.lewat){try{if(dc.bufferedAmount<6e4)dc.send(JSON.stringify(o))}catch(e){}}else if(lewat)kirimS({t:'d',d:o})};if(u.hilang&&Math.random()<u.hilang)return;u.jeda?setTimeout(f,u.jeda*(1+Math.random()*.3)):f()},
   tutup(){if(mati)return;const o={t:'dadah'};try{if(langsung())dc.send(JSON.stringify(o))}catch(e){}if(peer)kirimS({t:'d',d:o});const x=mati;selesai();return x}};
- S=sig('tp3-'+kode,dariS,()=>{if(mati)return;if(!host){const h=()=>{if(!ok)kirimS({t:'hai'})};h();tm.push(setInterval(h,1200));tm.push(setInterval(()=>{if(!peer)selesai('kosong')},11000))}},()=>selesai('jaringan'));
+ S=sig('tp4-'+kode,dariS,()=>{if(mati)return;if(!host){const h=()=>{if(!ok)kirimS({t:'hai'})};h();tm.push(setInterval(h,1200));tm.push(setInterval(()=>{if(!peer)selesai('kosong')},11000))}},()=>selesai('jaringan'));
  tm.push(setInterval(()=>{const now=Date.now();
   /* 7 dtk belum tersambung langsung, atau sambungan langsung mendadak bisu 3 dtk → lewat Supabase */
   if(host&&peer&&!langsung()&&!lewat&&now-mulai>7000){lewat=true;kirimS({t:'lewat'})}if(ok&&!lewat&&now-dengarL>3000){lewat=true;kirimS({t:'lewat'})}
