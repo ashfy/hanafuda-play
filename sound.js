@@ -136,6 +136,8 @@ let lastAt={};
 function play(name,delay=0){const c=ac();if(!c||!S.sfxOn||S.sfx<=0)return;if(c.state!=='running'){try{c.resume()}catch(e){}if(c.state==='closed')return}const f=FX[name];if(!f)return;const arg=play._arg;play._arg=undefined;
  const now=performance.now();if(name!=='deal'&&name!=='don'&&lastAt[name]&&now-lastAt[name]<45)return;lastAt[name]=now;
  try{f(c.currentTime+.01+delay,arg)}catch(e){}}
+/* bunyi buatan berkas lain (suarapet.js): f(ctx, keluaran efek, waktu) */
+function raw(f){const c=ac();if(!c||!S.sfxOn||S.sfx<=0)return;if(c.state!=='running'){try{c.resume()}catch(e){}if(c.state==='closed')return}try{f(c,mSfx,c.currentTime+.01)}catch(e){}}
 function playYaku(mine,pts){play._arg=pts>=5;play(mine?'yakuMe':'yakuOpp')}
 function vib(p){if(S.vib&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}}
 
@@ -303,5 +305,5 @@ function panel(root,{lang=true,dark=false}={}){const doc=root.ownerDocument;if(!
   else if(b.dataset.lg){[window.top&&window.top.HPO_I18N,window.HPO_I18N].forEach(x=>{try{x&&x.set(b.dataset.lg)}catch(err){}});play('tap');setTimeout(draw,30)}};
  draw();return draw}
 
-window.HPO_SET=SET;window.HPO_SND={running:()=>!!ctx&&ctx.state==='running',play,playArg:(n,a)=>{play._arg=a;play(n)},playYaku,vib,bgm,first:bgmFirst,koi:koiBgm,unlock,panel,render,renderFx,styles:()=>Object.entries({...FILES,...STYLES}).map(([k,v])=>[k,v.name])};
+window.HPO_SET=SET;window.HPO_SND={raw,running:()=>!!ctx&&ctx.state==='running',play,playArg:(n,a)=>{play._arg=a;play(n)},playYaku,vib,bgm,first:bgmFirst,koi:koiBgm,unlock,panel,render,renderFx,styles:()=>Object.entries({...FILES,...STYLES}).map(([k,v])=>[k,v.name])};
 })();
