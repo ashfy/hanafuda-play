@@ -110,7 +110,9 @@ async function boot(){
 function clean(){let h='';try{h=sessionStorage.getItem('hpo-ret')||'';sessionStorage.removeItem('hpo-ret')}catch(e){}
  if(location.search){history.replaceState(null,'',BASE+(h||location.hash||''));if(h)dispatchEvent(new HashChangeEvent('hashchange'))}}
 
-window.HPO_ON={setAv,avShow,avHide,avIsUp,client,call,shop,loginGoogle,logout,pull,push,reset,
+/* sambungan kedua tanpa login, untuk tes 2 orang di satu HP (tarungtes.js) */
+const kedua=async()=>(await load()).createClient(SB_URL,SB_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'hpo-kedua'}});
+window.HPO_ON={kedua,setAv,avShow,avHide,avIsUp,client,call,shop,loginGoogle,logout,pull,push,reset,
  user:()=>profileOf(USER),sync:()=>SYNC,on:f=>{listeners.push(f);return()=>{listeners=listeners.filter(x=>x!==f)}}};
 /* the Supabase library is only fetched after the page is shown, unless we are returning from a Google sign-in */
 const bootSoon=()=>{const q=location.search;if(/[?&](code|error|error_code)=/.test(q))return boot();(window.requestIdleCallback||(f=>setTimeout(f,600)))(()=>boot(),{timeout:1500})};

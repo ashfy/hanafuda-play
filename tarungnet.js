@@ -53,7 +53,7 @@ function sambung({kode,host,sig,masuk,pesan,putus}){const me=acak();let S=null,p
  const kirimS=o=>{try{S&&S.send({...o,dari:me,ke:peer})}catch(e){}},langsung=()=>!!dc&&dc.readyState==='open';
  const selesai=w=>{if(mati)return;mati=true;tm.forEach(clearInterval);try{dc&&dc.close()}catch(e){}try{pc&&pc.close()}catch(e){}const s=S;S=null;if(s)setTimeout(()=>{try{s.close()}catch(e){}},300);if(w)putus(w)};
  const hidup=()=>{if(ok||mati)return;ok=true;dengar=Date.now();masuk()};
- const terima=(m,l)=>{if(mati||!m||typeof m!=='object')return;dengar=Date.now();if(l)dengarL=dengar;hidup();if(m.t==='dadah')return selesai('keluar');if(m.t==='.')return;try{pesan(m)}catch(e){console.warn(e)}};
+ const terima=(m,l)=>{if(mati||!m||typeof m!=='object')return;dengar=Date.now();if(l)dengarL=dengar;hidup();if(m.t==='dadah')return selesai('keluar');if(m.t==='.')return;if(m.t==='p')return api.kirim({t:'P',n:m.n});if(m.t==='P'){const p=performance.now()-m.n;if(p>=0&&p<2e4)api.ping=api.ping?api.ping*.7+p*.3:p;return}try{pesan(m)}catch(e){console.warn(e)}};
  function pasangDc(c){dc=c;c.onopen=()=>{dengarL=Date.now();hidup();api.kirim({t:'.'})};c.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}terima(m,1)}}
  function buatPc(){if(typeof RTCPeerConnection==='undefined'||G.HPO_TPN.uji.tanpaP2P){lewat=host;return}
   try{pc=new RTCPeerConnection({iceServers:ICE});pc.onicecandidate=e=>{if(e.candidate)kirimS({t:'ice',c:e.candidate.toJSON()})};pc.ondatachannel=e=>pasangDc(e.channel)}catch(e){pc=null;lewat=host}}
@@ -67,14 +67,14 @@ function sambung({kode,host,sig,masuk,pesan,putus}){const me=acak();let S=null,p
   if(m.dari!==peer)return;
   if(m.t==='tawar'&&!host)jawab(m);else if(m.t==='jawab'&&host){if(pc&&!pc.remoteDescription)pc.setRemoteDescription({type:'answer',sdp:m.s}).then(pakaiIce).catch(e=>console.warn(e))}
   else if(m.t==='ice'){if(ices.length<60)ices.push(m.c);pakaiIce()}else if(m.t==='lewat'){if(!lewat){lewat=true;api.kirim({t:'.'})}}else if(m.t==='d'){lewat=lewat||!langsung();terima(m.d)}}
- const api={host,kode,get lewat(){return !langsung()||lewat&&Date.now()-dengarL>2500},get ok(){return ok},sepi:()=>Date.now()-dengar,
+ const api={host,kode,ping:0,get lewat(){return !langsung()||lewat&&Date.now()-dengarL>2500},get ok(){return ok},sepi:()=>Date.now()-dengar,
   kirim(o){if(mati)return;const u=G.HPO_TPN.uji,f=()=>{if(mati)return;if(langsung()&&!api.lewat){try{if(dc.bufferedAmount<6e4)dc.send(JSON.stringify(o))}catch(e){}}else if(lewat)kirimS({t:'d',d:o})};if(u.hilang&&Math.random()<u.hilang)return;u.jeda?setTimeout(f,u.jeda*(1+Math.random()*.3)):f()},
   tutup(){if(mati)return;const o={t:'dadah'};try{if(langsung())dc.send(JSON.stringify(o))}catch(e){}if(peer)kirimS({t:'d',d:o});const x=mati;selesai();return x}};
  S=sig('tp-'+kode,dariS,()=>{if(mati)return;if(!host){const h=()=>{if(!ok)kirimS({t:'hai'})};h();tm.push(setInterval(h,1200));tm.push(setInterval(()=>{if(!peer)selesai('kosong')},11000))}},()=>selesai('jaringan'));
  tm.push(setInterval(()=>{const now=Date.now();
   /* 7 dtk belum tersambung langsung, atau sambungan langsung mendadak bisu 3 dtk → lewat Supabase */
   if(host&&peer&&!langsung()&&!lewat&&now-mulai>7000){lewat=true;kirimS({t:'lewat'})}if(ok&&!lewat&&now-dengarL>3000){lewat=true;kirimS({t:'lewat'})}
-  if(ok&&now-dengar>15000)return selesai('putus');if(!ok&&mulai&&now-mulai>25000)return selesai('gagal');if(ok)api.kirim({t:'.'})},1000));
+  if(ok&&now-dengar>15000)return selesai('putus');if(!ok&&mulai&&now-mulai>25000)return selesai('gagal');if(ok){api.kirim({t:'.'});api.kirim({t:'p',n:performance.now()})}},1000));
  return api}
 /* perantara: saluran umum Supabase Realtime */
 const lewatSupabase=cl=>(topik,terima,siap,gagal)=>{const ch=cl.channel(topik,{config:{broadcast:{self:false}}}).on('broadcast',{event:'m'},m=>terima(m&&m.payload));let jadi=false;ch.subscribe(s=>{if(s==='SUBSCRIBED'){if(!jadi){jadi=true;siap()}}else if((s==='CHANNEL_ERROR'||s==='TIMED_OUT')&&!jadi)gagal()});return{send:o=>ch.send({type:'broadcast',event:'m',payload:o}),close:()=>cl.removeChannel(ch)}};
