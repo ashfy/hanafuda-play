@@ -354,7 +354,7 @@ const CSS=`#tp{position:fixed;inset:0;z-index:70;background:#160a1c;color:#fbf0d
 @media(min-aspect-ratio:1/1){#tp .jdl .bx{padding-bottom:calc(16px + env(safe-area-inset-bottom))}#tp .jdl nav{width:min(100%,620px);grid-template-columns:1fr 2fr 1fr}#tp .jdl .gh{min-height:52px}#tp .tg img{max-width:34px}#tp .sty h2{margin-bottom:4px}}`;
 /* gerak badan tiap pet. Titik kunci [saat, pose]: saat 0–1 siap-siap, 1–2 menyerang, 2–3 pulih.
    r salto (radian, searah hadap), spin putar badan, up angkat badan depan, nd kepala, fl fr kaki depan, bl br kaki belakang, tl ekor lurus, tw ekor ke samping, ox oy geser, sq gepeng */
-const PI2=6.283,Z0={r:0,spin:0,up:0,nd:0,hy:0,hz:0,fl:0,fr:0,bl:0,br:0,tl:0,tw:0,ox:0,oy:0,sq:1,wg:0,dr:0,sit:0,um:0,us:0,jk:0,kl:0};/* wg sayap Hisui, dr + sit tepuk perut Donguri */
+const PI2=6.283,Z0={r:0,spin:0,up:0,nd:0,hy:0,hz:0,fl:0,fr:0,bl:0,br:0,tl:0,tw:0,ox:0,oy:0,sq:1,wg:0,dr:0,sit:0,um:0,us:0,jk:0,kl:0,mg:0};/* wg sayap Hisui, dr + sit tepuk perut Donguri */
 const ball={nd:.75,fl:-1.5,fr:-1.5,bl:-1.3,br:-1.3,tl:-1},leap={fl:-1.6,fr:-1.35,bl:1.2,br:1,tl:1};
 const ANIM={yuki:{
  A:[/* terkam */[[.8,{up:-.35,nd:-.2,ox:-.25,sq:.86,tl:-.6}],[1.1,{...leap,r:-.12,oy:.35,sq:1.08}],[1.9,{...leap,fl:-.9,r:.2,oy:.15}],[2.3,{up:-.2,sq:.9}]],
@@ -443,6 +443,8 @@ function loncat(u,h,z){if(u<.24){const k=hls(u/.2);return{jk:k,nd:.22*k,up:-.12*
  if(u<.86){const f=(u-.66)/.2,k=Math.sin(Math.min(1,f*1.15)*3.1416);return{jk:.95*Math.max(0,k),up:-.3*(1-hls(f*2.2)),nd:.16*Math.max(0,k),tl:.8*(1-f)}}return{}}
 /* di udara saat bertarung: naik = badan depan terangkat & kaki belakang menolak; turun = kaki depan menjulur mencari tanah */
 const terbang=vy=>{const k=hls((1-Math.max(-1,Math.min(1,vy/9)))/2);return{up:lrp(.5,-.38,k),fl:lrp(-1.1,-.4,k),fr:lrp(-.8,-.25,k),bl:lrp(1,-.4,k),br:lrp(.75,-.2,k),nd:lrp(-.15,-.05,k),tl:lrp(-.15,.85,k)}};
+/* bersayap: badan condong searah terbang, tidak tegak (Zaenal 31 Des 23.27: Shion "bisa terbang tapi tegak"). d = seberapa mendatar: Shion tupai terbang, tengkurap penuh; burung condong */
+const luncur=(vy,d)=>{const k=hls((1-Math.max(-1,Math.min(1,vy/9)))/2),up=-d*lrp(d>1?.72:.45,1.12,k);return{wg:1,up,nd:up*.72,mg:1}};
 /* pose di luar menyerang: u = 0–1 atau detik; w = Math.sin, T = jam layar, s = petarung */
 const MOV={donguri:{
   win:(u,T,w)=>u<.5?{sit:1,dr:1}:{...loncat((u-.5)*2,.55),hz:.12*w(T*7)},
@@ -464,8 +466,8 @@ const MOV={donguri:{
   win:(u,T,w)=>u<.66?loncat(u/.66,1.2,()=>({wg:1})):{wg:.8,up:.1,nd:-.3,hz:.2*w(T*9)},
   
   jur:u=>u<1?{wg:1,oy:Math.min(1,u*1.5)*1.1,up:.35,nd:-.5,spin:u*u*PI2*3}:{wg:1,oy:.8,up:-.45,nd:.1,spin:PI2*3},
-  roll:u=>({spin:u*PI2,wg:.8,oy:.35*w0(u*3.14),up:-.7}),dbl:u=>({wg:1,up:.25,oy:.05}),
-  air:(s,T,w)=>({wg:s.vy<3?1:.6,up:cl(s.vy*.04,-.5,.4),nd:-.1}),
+  roll:u=>({spin:u*PI2,wg:.8,oy:.35*w0(u*3.14),up:-.7}),dbl:u=>luncur(4,.6),
+  air:s=>({...luncur(s.vy,.6),wg:s.vy<3?1:.6}),
   run:(T,w)=>({up:-.35,nd:.15+.2*w(T*14),wg:.3,oy:.07*Math.abs(w(T*9))}),
   idle:(t,T,w)=>t>1.3&&t%4<1.6?{hz:.45*w(T*4),nd:.1,hy:.3*w(T*2)}:{nd:.12*w(T*6),up:.03*w(T*3)}}};
 const w0=Math.sin;
@@ -501,7 +503,7 @@ Object.assign(ANIM,{
   R:[[[.8,{nd:.5,up:-.15,ox:-.2,sq:.9}],[1.3,{nd:-.75,up:.3,ox:.15,sq:1.08}],[2,{nd:-.7,up:.25,hz:.1}],[2.6,{}]]],B:[[[.4,{up:.7,fl:-1.6,fr:-1.6,oy:.2}],[1,{fl:-1.3,fr:-1.3,bl:1.1,br:1.1}],[1.2,{sq:.62}],[2.3,{sq:.92}]]],C:[[[.8,{up:1,fl:-1.5,fr:-1.5,oy:.35}],[1.15,{sq:.68,up:-.15}],[2.1,{sq:.9}]],put(1,{tl:1,tw:1,oy:.15,sq:.95})]}});
 /* pose lain: dasar per bentuk badan (E empat kaki, S bersayap, F katak), lalu ciri khas tiap pet menimpanya */
 const DSR={E:{roll:u=>({...ball,r:u*PI2,sq:.86}),dbl:u=>({r:-u*PI2,...leap}),air:s=>terbang(s.vy),run:(T,w)=>({up:.1*w(T*14),oy:.1*Math.abs(w(T*7)),nd:-.05,tl:.4,tw:.2*w(T*7)}),idle:(t,T,w)=>({nd:-.05+.05*w(T*2),tw:.4*w(T*2),up:.03*w(T*2.4)})},
- S:{roll:u=>({spin:u*PI2,wg:.8,oy:.35*w0(u*3.14),up:-.6}),dbl:u=>({wg:1,up:.25,spin:u*PI2}),air:(s,T,w)=>({wg:1,up:cl(s.vy*.04,-.5,.35)}),run:(T,w)=>({up:-.3,nd:.12+.12*w(T*13),wg:.25,oy:.07*Math.abs(w(T*8))}),idle:(t,T,w)=>({nd:.07*w(T*3),up:.03*w(T*2.4)})}};
+ S:{roll:u=>({spin:u*PI2,wg:.8,oy:.35*w0(u*3.14),up:-.6}),dbl:u=>luncur(4,.6),air:s=>luncur(s.vy,.6),run:(T,w)=>({up:-.3,nd:.12+.12*w(T*13),wg:.25,oy:.07*Math.abs(w(T*8))}),idle:(t,T,w)=>({nd:.07*w(T*3),up:.03*w(T*2.4)})}};
 const jurP=(a,b)=>(u,T,w)=>u<1?a(u,w0):b(u,w0);
 const mov=(d,o)=>({...DSR[d],...o});
 Object.assign(MOV,{
@@ -509,9 +511,9 @@ Object.assign(MOV,{
  homura:mov('S',{win:(u,T,w)=>({wg:1,oy:.65+.15*w(T*5),up:.2,nd:-.3,hz:.12*w(T*2.5)}),jur:jurP((u,w)=>({wg:1,oy:1.2*Math.min(1,u*1.5),spin:u*PI2*2,up:.3}),(u,w)=>({wg:1,up:-.6+.1*w(u*20),oy:.7,nd:.2})),idle:(t,T,w)=>t%5<1.4&&t>1?{wg:1,up:.2,oy:.12}:{nd:.05*w(T*2)}}),
  mikazuki:mov('E',{win:(u,T,w)=>loncat(u*2%1,1.15),jur:jurP((u,w)=>({up:1.15*Math.min(1,u*2),fl:-2.6,fr:-2.6,nd:-.6,oy:.25*w(u*6)}),(u,w)=>u<1.5?{up:1.1,fl:-2.6,fr:-2.6,nd:-.5,oy:.3}:{up:-.2,fl:.2,fr:.2,sq:.75}),run:(T,w)=>({oy:.5*Math.abs(w(T*6)),up:.22*Math.cos(T*12),fl:-.6,fr:-.6,bl:.6,br:.6}),roll:u=>({r:u*PI2,oy:.7*w0(u*3.14),...ball}),idle:(t,T,w)=>t>1&&t%3<1.5?{up:.9,fl:-1.1+.3*w(T*9),fr:-1.1-.3*w(T*9),nd:-.3}:{nd:.12*Math.abs(w(T*6))}}),
  kaede:mov('E',{win:(u,T,w)=>u<.5?loncat(u*2,.7):{up:.7*w0((u-.5)*6.28),fl:-1.1*w0((u-.5)*6.28)+.3*w(T*10)*w0((u-.5)*6.28),fr:-1.1*w0((u-.5)*6.28)-.3*w(T*10)*w0((u-.5)*6.28),nd:-.3*w0((u-.5)*6.28)},jur:jurP((u,w)=>({nd:.8,up:-.25,ox:-.4*u,fr:.6*w(u*24),sq:.92}),(u,w)=>u<1.75?{nd:.85,fl:-1.2*w(u*26),fr:-1.2*w(u*26+.6),bl:1.1*w(u*26),br:1.1*w(u*26+.6),oy:.15}:{up:.6,nd:-.4,fl:-1.1,fr:-.8}),idle:(t,T,w)=>t>1&&t%4<1.6?{nd:.45,fr:.5*w(T*9)}:{nd:-.1,hy:.25*w(T*1.3)}}),
- chitose:mov('S',{win:(u,T,w)=>({...loncat(u,.8),wg:1,hz:.15*w(T*4)}),jur:jurP((u,w)=>({wg:1,oy:Math.min(1,u*1.6)*.9,spin:u*PI2,nd:-.6,up:.3}),(u,w)=>({wg:1,oy:.8+.1*w(u*12),up:-.2,nd:-.1})),dbl:u=>({wg:1,up:.3}),idle:(t,T,w)=>t>1.4&&t%5<2.2?{wg:1,up:.15,nd:-.3,oy:.08+.06*w(T*4)}:{nd:.05*w(T*2)}}),
+ chitose:mov('S',{win:(u,T,w)=>({...loncat(u,.8),wg:1,hz:.15*w(T*4)}),jur:jurP((u,w)=>({wg:1,oy:Math.min(1,u*1.6)*.9,spin:u*PI2,nd:-.6,up:.3}),(u,w)=>({wg:1,oy:.8+.1*w(u*12),up:-.2,nd:-.1})),idle:(t,T,w)=>t>1.4&&t%5<2.2?{wg:1,up:.15,nd:-.3,oy:.08+.06*w(T*4)}:{nd:.05*w(T*2)}}),
  shigure:mov('S',{win:(u,T,w)=>({...loncat(u*2%1,.8),um:1,us:14}),jur:jurP((u,w)=>({um:1,us:30,up:.15,nd:-.4*u,oy:.3*w(u*3)}),(u,w)=>({um:1,us:22,nd:-.4,spin:.3*w(u*8)})),roll:u=>({r:u*PI2,sq:.8,oy:.2}),dbl:u=>({um:1,us:24,oy:.05}),air:(s,T,w)=>s.vy<0?{um:1,us:9}:{sq:1.1,up:-.2},run:(T,w)=>({oy:.3*Math.abs(w(T*7)),sq:1+.08*Math.cos(T*14)}),idle:(t,T,w)=>t>1.2&&t%5<2.4?{um:1,us:6,hz:.12*w(T*2)}:{sq:1+.025*w(T*4)}}),
- shion:mov('S',{win:(u,T,w)=>u<.7?loncat(u/.7,1.1,()=>({wg:1})):{wg:.3,hz:.25*w(T*9),nd:-.1},jur:jurP((u,w)=>({wg:1,oy:Math.min(1,u*1.4),spin:u*u*PI2*3,up:-.5*u}),(u,w)=>({wg:1,oy:.9+.1*w(u*9),spin:PI2*3,up:-.5})),idle:(t,T,w)=>t>1&&t%4<1.5?{up:.25,hz:.3*w(T*5),nd:.2}:{hy:.4*w(T*1.7),nd:.05*w(T*5)}}),
+ shion:mov('S',{air:s=>luncur(s.vy,1.25),dbl:u=>luncur(4-8*u,1.25),win:(u,T,w)=>u<.7?loncat(u/.7,1.1,f=>luncur(9-18*f,1.25*Math.min(1,f*5,(1-f)*4))):{wg:.3,hz:.25*w(T*9),nd:-.1},jur:jurP((u,w)=>({wg:1,mg:1,oy:Math.min(1,u*1.4),spin:u*u*PI2*3,up:-1.1*Math.min(1,u*2),nd:-.75*Math.min(1,u*2)}),(u,w)=>({wg:1,mg:1,oy:.9+.1*w(u*9),spin:PI2*3,up:-1.35,nd:-.95,hz:.12*w(u*7)})),idle:(t,T,w)=>t>1&&t%4<1.5?{up:.25,hz:.3*w(T*5),nd:.2}:{hy:.4*w(T*1.7),nd:.05*w(T*5)}}),
  koki:mov('E',{win:(u,T,w)=>u<.45?loncat(u/.45,.6):{up:.95*w0((u-.45)/.55*3.14),fl:(-1+.3*w(T*9))*w0((u-.45)/.55*3.14),fr:(-1.2-.3*w(T*9))*w0((u-.45)/.55*3.14),nd:-.5*w0((u-.45)/.55*3.14)},jur:jurP((u,w)=>({up:.9*u,nd:-.7*u,oy:.7*u,fl:-1.2,fr:-1.5}),(u,w)=>({up:.95,nd:-.8,oy:.75+.06*w(u*12),fl:-1.4,fr:-1.7})),idle:(t,T,w)=>t>1.4&&t%5<1.5?{up:.35,fr:-1.2,nd:-.2}:{nd:-.12,tw:.3*w(T*1.6)}}),
  mamori:mov('E',{win:(u,T,w)=>u<.5?loncat(u*2,.6):{nd:-.5*w0((u-.5)*6.28),up:.2*w0((u-.5)*6.28),sq:1+.03*w(T*30)*w0((u-.5)*6.28)},jur:jurP((u,w)=>({sit:1,nd:.3-.2*u,sq:1-.04*w(u*18)}),(u,w)=>({nd:-.8,up:.35,sq:1.08+.03*w(u*40)})),dbl:u=>({spin:u*PI2,...leap}),idle:(t,T,w)=>t>1.6&&t%5<2.6?{sit:1,nd:-.08}:{hy:.4*w(T*1.2),tw:.2*w(T*2)}})});
 const kf=(L,p)=>{let a=0,A=Z0;for(const[b,q]of L){const B={...Z0,...q};if(p<b){const u=(p-a)/(b-a),k=u*u*(3-2*u),o={};for(const n in Z0)o[n]=A[n]+(B[n]-A[n])*k;return o}a=b;A=B}if(a>=3)return A;const u=Math.min(1,(p-a)/(3-a)),k=u*u*(3-2*u),o={};for(const n in Z0)o[n]=A[n]+((/^(r|spin)$/.test(n)?Math.round(A[n]/PI2)*PI2:Z0[n])-A[n])*k;return o};
