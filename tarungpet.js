@@ -63,6 +63,8 @@ const clp=(x,a,b)=>Math.max(a,Math.min(b,x));
 /* mode 2 */
 const LV2={mudah:{react:.22,think:[.22,.42],atk:.4,smart:.25},normal:{react:.5,think:[.13,.27],atk:.6,smart:.55},sulit:LV.sulit};
 const PK={w:.08,a:.14,r:.15,d:4,kx:2.4,ky:2},M2={max:5,arena:5,hidup:11,jeda:1.25,tembak:1.1,jurus:1.5};
+/* penyeimbang mode 2 hasil simulasi (tools/tarung-setel.mjs): kali sakit [serangan biasa, jurus] */
+const IMB={yuki:[0.99,1.52],mikan:[0.96,1.44],donguri:[1.0,0.79],mochi:[1.05,0.58],hisui:[1.06,0.65],ryusei:[0.97,1.29],homura:[1.05,1.08],mikazuki:[0.97,1.23],kaede:[0.98,1.49],chitose:[1.08,0.64],shigure:[0.92,1.21],shion:[1.02,0.72],koki:[0.97,1.44],mamori:[0.99,1.21]};
 function duel(o){const r=o.rnd||Math.random,m2=o.mode===2,ev=o.on||(()=>{}),R=(a,b)=>a+r()*(b-a);
  const S=[0,1].map(i=>({i,g:GAYA[o.pets[i]],hp:HP,x:i?2.8:-2.8,y:0,vx:0,vy:0,dir:i?-1:1,gr:true,jn:0,st:'idle',t:0,dur:0,inv:0,invA:null,cd:0,drop:0,rel:0,atk:null,deck:urut(DECK,i),used:[],stock:[],cv:0,ce:-9,sc:0,tc:0,hand:[],kocok:0,rl:RELOAD,in:{x:0,down:false},buf:{},ai:o.ai&&o.ai[i]?{...(m2?LV2:LV)[o.ai[i]],next:R(.5,1),seen:null,mx:0}:null}));
  const D={S,m2,items:[],baru:.8,t:0,over:null,frz:0,shots:[],jump:i=>S[i].buf.jump=D.t,attack:i=>S[i].buf.atk=D.t,jurus:i=>S[i].buf.jur=D.t,tembak:i=>S[i].buf.tem=D.t,roll:(i,d)=>{S[i].buf.roll=D.t;S[i].rd=d},next,step,wins};
@@ -124,7 +126,7 @@ function duel(o){const r=o.rnd||Math.random,m2=o.mode===2,ev=o.on||(()=>{}),R=(a
  function broke(l,A,w){/* serangan l dipatahkan */l.atk=null;D.shots=D.shots.filter(q=>q.A!==A);l.vx=-l.dir*4;set(l,'stun',.75);l.inv=0;ev('break',{A,by:w})}
  function clash(a,b){const A=S[a.by],B=S[b.by],w=wins(a,b);if(!w){[[A,a],[B,b]].forEach(([s,q])=>{D.shots=D.shots.filter(z=>z.A!==q);if(s.atk===q){s.atk=null;s.vx=-s.dir*7;s.vy=4;set(s,'stun',.32)}});ev('clash',{A:a,B:b});return 0}
   const L=w>0?B:A,l=w>0?b:a,W=w>0?a:b;W.ctr=1;if(L.atk===l)broke(L,l,W.by);else{D.shots=D.shots.filter(q=>q.A!==l);ev('break',{A:l,by:W.by,far:1})}return w}
- function hurt(f,q){const A=q.A,s=S[q.by],d=Math.round(q.d*(A.ctr?1.25:1)*(m2&&A.j?M2.jurus*(s.g.jr?1:1.4):1)),side=q.k==='das'||q.vx?Math.sign(q.vx||A.dir):Math.sign(f.x-(q.own?q.own.x:q.x))||A.dir;f.hp=Math.max(0,f.hp-d);f.atk=null;f.vx=side*q.kx*(f.g.berat||1);f.vy=q.ky;f.gr=false;const T=q.ice||(A.cmb?.46:.26+q.ky*.018);set(f,'stun',T);f.ice=q.ice?D.t+T:0;f.inv=A.cmb?.02:T+(m2?.6:.35);f.invA=A;if(m2)jatuh(f,A.j||A.k==='C'||A.k==='B'?1:r()<.25?1:0);
+ function hurt(f,q){const A=q.A,s=S[q.by],d0=q.d*(A.ctr?1.25:1)*(m2?A.j?M2.jurus*IMB[s.g.id][1]:IMB[s.g.id][0]:1),d=Math.max(1,Math.round(d0)),side=q.k==='das'||q.vx?Math.sign(q.vx||A.dir):Math.sign(f.x-(q.own?q.own.x:q.x))||A.dir;f.hp=Math.max(0,f.hp-(m2?d0:d));if(f.hp<.5)f.hp=0;f.atk=null;f.vx=side*q.kx*(f.g.berat||1);f.vy=q.ky;f.gr=false;const T=q.ice||(A.cmb?.46:.26+q.ky*.018);set(f,'stun',T);f.ice=q.ice?D.t+T:0;f.inv=A.cmb?.02:T+(m2?.6:.35);f.invA=A;if(m2)jatuh(f,A.j||A.k==='C'||A.k==='B'?1:r()<.25?1:0);
   ev('hit',{q,A,to:f.i,d});if(f.hp<=0)end(s.i)}
  function end(w){D.over={w};D.shots=[];ev('over',{w})}
  const can=s=>s.st==='idle',buf=(s,k)=>{if(s.buf[k]!=null&&D.t-s.buf[k]<.16){s.buf[k]=null;return true}return false};
@@ -193,7 +195,7 @@ function duel(o){const r=o.rnd||Math.random,m2=o.mode===2,ev=o.on||(()=>{}),R=(a
   /* badan tidak saling menembus */{const[a,b]=S,dx=b.x-a.x;if(Math.abs(a.y-b.y)<1.2&&Math.abs(dx)<1.15&&a.st!=='roll'&&b.st!=='roll'){const q=(1.15-Math.abs(dx))*.5*Math.min(1,dt*14)*(dx<0?-1:1);a.x=clp(a.x-q,-EDGE,EDGE);b.x=clp(b.x+q,-EDGE,EDGE)}}
   if(m2)kartu2(dt);shots(dt);if(D.t>=LIMIT&&!D.over)end(S[0].hp===S[1].hp?-1:S[0].hp>S[1].hp?0:1)}
  return D}
-const TPX=G.HPO_TP={M2,DECK,grp,duel,val,typ,yakuOf,YAKU,GAYA,LV,HP,LIMIT,PLAT,EDGE};
+const TPX=G.HPO_TP={M2,IMB,DECK,grp,duel,val,typ,yakuOf,YAKU,GAYA,LV,HP,LIMIT,PLAT,EDGE};
 if(typeof document==='undefined')return;
 
 /* ================= TAMPILAN ================= */
