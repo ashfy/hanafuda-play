@@ -43,7 +43,7 @@ void main(){vec3 q=p*(32767./3000.),m=n;r=q;rn=n;a=am;
  if(part==0){float s=w.x+w.y+w.z+w.w;P*=1.-s;K*=1.-s;for(int i=0;i<4;i++){P+=w[i]*(L[i]*vec4(q,1.));K+=w[i]*(mat3(L[i])*m);}}
  N=K;gl_Position=V*P;}`;
 const FS=`#version 300 es
-precision highp float;precision highp int;in vec3 r,N,rn,a;uniform int part;uniform int sp3;uniform vec3 cW,cN,cB,cF,cA,cI,cR,E;uniform float cM,glow;uniform sampler2D F;out vec4 o;
+precision highp float;precision highp int;in vec3 r,N,rn,a;uniform int part;uniform int sp3;uniform vec3 cW,cN,cB,cF,cA,cI,cR,E;uniform float cM,glow,cine;uniform vec3 lK,lD,lF,lU,lR,lQ;uniform sampler2D F;out vec4 o;
 float zig(float x){return abs(fract(x)-.5)*2.;}
 float cut(float e){float d=fwidth(e)+.01;return smoothstep(-d,d,e);}
 float blob(vec3 p,vec3 c,vec3 s){vec3 q=(p-c)/s;return(1.-length(q))*min(s.x,min(s.y,s.z))+.05*zig(atan(q.y,q.x+q.z)*2.6);}
@@ -116,6 +116,8 @@ void main(){vec3 n=normalize(N),c=cF;float sp=.09,g=18.,ed;
  else if(part==5){c=cR;sp=.1;}
  else if(part==6){c=vec3(.95,.68,.2);sp=.9;g=40.;vec3 d=r-(sp3==7||sp3==10?vec3(0.,2.5,1.24):sp3==9?vec3(0.,2.72,1.42):sp3==8?vec3(0.,2.3,1.16):sp3==5?vec3(0.,2.44,1.2):sp3==12?vec3(0.,2.42,1.14):sp3==3?vec3(0.,2.42,1.32):vec3(0.,1.98,1.5));if(d.z>0.&&(length(d.xy-vec2(0.,-.1))<.07||abs(d.x)<.03&&d.y<-.1))c=vec3(.12,.05,.02);}
  vec3 l=normalize(vec3(-.45,.85,.6)),h=normalize(l+E);float df=dot(n,l)*.5+.5,ao=a.x,fr=pow(1.-max(dot(n,E),0.),3.);
+ /* cahaya arena (Hanafuda Fight): lK/lD lampu utama lembut, lF pengisi, lU dari bawah, lR/lQ cahaya tepi dari belakang */
+ if(cine>.5){vec3 kd=normalize(lD),kh=normalize(kd+E);float w=clamp(dot(n,kd)*.5+.5,0.,1.);float nl=(part==6||sp>.5)?.35:0.;vec3 L=lF+lK*smoothstep(.12,1.,w)+lU*pow(clamp(.5-n.y*.62,0.,1.),1.6);c*=L*mix(vec3(.5,.42,.5),vec3(1.),ao);if(sp3==6&&part==4)c=mix(c,vec3(1.,.95,.68),glow);float rm=pow(1.-max(dot(n,E),0.),1.7)*smoothstep(-.25,.65,dot(n,normalize(lQ)));c+=lR*rm*(.35+.65*ao)+lK*sp*pow(max(dot(n,kh),0.),g*.6)*ao*(1.+nl);o=vec4(min(c,1.),1.);return;}
  vec3 lit=mix(vec3(.7,.65,.66),vec3(1.05,1.03,1.),df*df*.75+df*.25);c*=lit*mix(vec3(.76,.67,.65),vec3(1.),ao);
  if(sp3==6&&part==4)c=mix(c,vec3(1.,.95,.68)*(.9+.12*ao),glow);c+=vec3(1.,.97,.92)*sp*pow(max(dot(n,h),0.),g)*ao+fr*.06;o=vec4(min(c,1.),1.);}`;
 const SV=`#version 300 es
@@ -271,7 +273,7 @@ async function make(box,o={}){HPO_PET.css();const e0=EN=EN||engine(),{gl,PR,PS,V
   /* kamera: hampir sejajar, dimiringkan dari atas */
   const c=Math.cos(tilt),n=Math.sin(tilt);E[0]=0;E[1]=n;E[2]=c;const e=2/10.6,oy=-.74*Math.min(1,(c-.2)/.6),V=M(T(0,1/1.35-1,0),SC(1,1/1.35,1),[e,0,0,0,0,e,0,0,0,0,-.045,0,0,oy,0,1],RX(tilt));
   gl.useProgram(PS.p);gl.bindVertexArray(VE);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.DEPTH_TEST);gl.uniformMatrix4fv(PS.u('V'),false,V);const lf=1-cl(hy/5)*.5;gl.uniform4f(PS.u('S'),0,0,1.75*lf,2.9*lf);gl.uniform3f(PS.u('D'),S.yaw+sy,o.drive?0:.75*lf,0);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
-  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.useProgram(PR.p);gl.uniformMatrix4fv(PR.u('V'),false,V);gl.uniform3f(PR.u('cF'),...C.f);gl.uniform3f(PR.u('cA'),...C.a);gl.uniform3f(PR.u('cI'),...C.i);gl.uniform3f(PR.u('cW'),...(C.w||C.f));gl.uniform3f(PR.u('cN'),...(C.n||[.09,.05,.06]));gl.uniform3f(PR.u('cB'),...(C.b||C.f));gl.uniform1i(PR.u('sp3'),C.sp||0);gl.uniform3f(PR.u('cR'),...C.r);gl.uniform1f(PR.u('cM'),C.m||0);gl.uniform1f(PR.u('glow'),.55+.45*S.gl);gl.uniform3f(PR.u('E'),...E);if(bird)gl.uniform3f(PR.u('bend'),0,0,0);else gl.uniform3f(PR.u('bend'),S.tx*-1.15+.1*br-pit*.35-Q.tl,wag+Q.tw,S.puff);
+  gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);gl.enable(gl.CULL_FACE);gl.useProgram(PR.p);gl.uniformMatrix4fv(PR.u('V'),false,V);gl.uniform3f(PR.u('cF'),...C.f);gl.uniform3f(PR.u('cA'),...C.a);gl.uniform3f(PR.u('cI'),...C.i);gl.uniform3f(PR.u('cW'),...(C.w||C.f));gl.uniform3f(PR.u('cN'),...(C.n||[.09,.05,.06]));gl.uniform3f(PR.u('cB'),...(C.b||C.f));gl.uniform1i(PR.u('sp3'),C.sp||0);gl.uniform3f(PR.u('cR'),...C.r);gl.uniform1f(PR.u('cM'),C.m||0);gl.uniform1f(PR.u('glow'),.55+.45*S.gl);gl.uniform3f(PR.u('E'),...E);{const q=o.drive&&DV&&DV.lt;gl.uniform1f(PR.u('cine'),q?1:0);if(q)for(const k in q)gl.uniform3f(PR.u(k),...q[k])}if(bird)gl.uniform3f(PR.u('bend'),0,0,0);else gl.uniform3f(PR.u('bend'),S.tx*-1.15+.1*br-pit*.35-Q.tl,wag+Q.tw,S.puff);
   gl.uniformMatrix4fv(PR.u('L[0]'),false,L.flat());gl.bindTexture(gl.TEXTURE_2D,e0.tex(fc||rest(),CN,C,FS_));
   const wing=sd=>M(body,at([sd*1.2,2.85,-.1],RZ(sd*(S.wg*(1.15+.62*Math.sin(s*24))+.05+.04*br+.1*j*Math.abs(Math.sin(ph)))),RY(-sd*S.wg*1.45),SC(1,1+.2*S.wg,1+.4*S.wg)));
   /* Chitose punya dua pasang sayap: terlipat dan terbuka lebar (dansa, terbang) */
