@@ -693,16 +693,16 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
   else if(n==='roll'){dust(s.x,s.y,5);snd('pachiSoft')}
   else if(n==='next'){if(!e.i)snd('tap')}
   else if(n==='atk'){if(!m2)main(e.A.by,[e.A.id],e.A.val);if(e.A.k==='B')fx('jurus','charge')}
-  else if(n==='fire'){const A=e.A;if(!A.j&&Math.random()<(A.k==='P'?.4:.85))suara(A.by,'s',.32);if(A.k==='A'||A.k==='P')snd('shuriken');else if(A.k==='B'){snd('burst');shake=Math.max(shake,5)}else if(A.k==='R'||A.k==='U')snd('shuriken');else if(A.k==='C')snd('pachiSoft');else snd('burst')}
+  else if(n==='fire'){const A=e.A;if(!A.j&&Math.random()<(A.k==='P'?.4:.85))suara(A.by,'s',.32);/* angin saja; 'shuriken' berdenting besi (Zaenal 31 Des 23.03) */if(A.k==='A')fx('ayun','flip');else if(A.k==='P')fx('tembak','pachiSoft');else if(A.k==='B'){snd('burst');shake=Math.max(shake,5)}else if(A.k==='R'||A.k==='U')fx('ayun','flip');else if(A.k==='C')snd('pachiSoft');else snd('burst')}
   else if(n==='jurus'){suara(e.A.by,'j',0,.12);const A=e.A,y=YAKU[A.y];main(A.by,A.cards,A.val);{const g=(JYK[PETS[A.by]]||0)[A.y]||GAYA[PETS[A.by]].jr;title(y?y.k:'三枚',m2&&g?g.n:y?y.n:'Jurus',COL[A.by][1])}fx('jurus','charge')}
-  else if(n==='kilat'){const c=COL[e.i];for(let k=0;k<9;k++){const u=k/8;add('puff',{x:mix(e.x0,s.x,u),y:mix(e.y0,s.y,u)+R(.4,1.2),l:.35,s:.2,c:c[0]})}snd('shuriken')}
+  else if(n==='kilat'){const c=COL[e.i];for(let k=0;k<9;k++){const u=k/8;add('puff',{x:mix(e.x0,s.x,u),y:mix(e.y0,s.y,u)+R(.4,1.2),l:.35,s:.2,c:c[0]})}fx('ayun','flip')}
   else if(n==='pantul'){dust(e.q.x,e.q.y-.4,3);snd('place')}
   else if(n==='heal'){const q=D.S[e.i];word(q.x,q.y+2,'+'+e.n,'#9dffb0',30);burst(q.x,q.y+.9,10,['#9dffb0','#fff'],3)}
   else if(n==='taiko'){pukulT[e.p]=T;const q=D.pl[e.p];ring(s.x,q[2]+.1,'#ffe28a',1.6,.3);burst(s.x,q[2]+.3,8,['#ffe28a','#ff8f80'],4);V[e.i].air=0;V[e.i].dbl=true;pop(e.i,4);snd('don');shake=Math.max(shake,3)}
-  else if(n==='bom'){suara(e.i,'s',.2);if(e.k==='ambil'){snd('tap');pop(e.i,-3);ring(s.x,s.y+.5,'#ffe28a',1,.22)}else{snd('shuriken');pop(e.i,4);dust(s.x,s.y,4)}}
+  else if(n==='bom'){suara(e.i,'s',.2);if(e.k==='ambil'){snd('tap');pop(e.i,-3);ring(s.x,s.y+.5,'#ffe28a',1,.22)}else{fx('tembak','pachiSoft');pop(e.i,4);dust(s.x,s.y,4)}}
   else if(n==='raih'){snd('pachiSoft');dust(s.x,s.y,3)}
   else if(n==='gendong'){snd('koi');suara(1-e.i,'x',0);pop(e.i,-4);ring(s.x,s.y+1.6,COL[e.i][0],1.7,.3);stop=Math.max(stop,.07);if(e.i)vib([20,20,20])}
-  else if(n==='buang'){snd('shuriken');suara(e.i,'s',0);pop(e.i,5);dust(s.x,s.y,6);shake=Math.max(shake,4)}
+  else if(n==='buang'){fx('tembak','pachiSoft');suara(e.i,'s',0);pop(e.i,5);dust(s.x,s.y,6);shake=Math.max(shake,4)}
   else if(n==='ronta'){pop(e.i,2.5);if(!e.i)snd('tap')}
   else if(n==='lepas'){snd('pachi');suara(e.i,'s',0);ring(s.x,s.y+.8,'#fff3c4',2,.3);burst(s.x,s.y+.8,10,['#fff',COL[e.i][0]],5)}
   else if(n==='alam'){suara(e.i,'x',.3);const c=e.k==='banting'?['#fff3c4','#ffb93c','#fff']:e.k==='api'?['#ffe08a','#ff7a22','#ff4a12']:['#ffe08a','#ff6f6f','#6fd0ff'];burst(s.x,s.y+.9,16,c,6);ring(s.x,s.y+.9,c[0],1.8);word(s.x,s.y+2,String(e.d),e.i?'#ffe28a':'#ff8f80',28);pop(e.i,-5);if(e.k==='banting')dust(s.x,s.y,12);fx(e.k==='banting'?'keras':'pukul','don');stop=Math.max(stop,e.k==='banting'?.09:.05);shake=Math.max(shake,e.k==='banting'?10:6);if(!e.i)vib(e.k==='banting'?50:25)}
