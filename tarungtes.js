@@ -6,10 +6,10 @@ const LV={mudah:'Mudah',normal:'Normal',sulit:'Sulit'},SINYAL={bagus:[0,0,'Bagus
 function teman({sig,kode,host,lv,putus}){const P=HPO_TP,N=HPO_TPN,K=Object.keys(P.GAYA);let r=0,ar='bulan',D=null,T=null,C=null,pet=K[Math.random()*K.length|0],la=null,RD,akhir=0,kt=0,tm=0,lama=performance.now(),acc=0,IN={x:0,down:false,up:false},mati=false,siapT=0;const st={over:0};
  const otak=()=>D.otak(0,lv),lobi=()=>l.kirim({t:'lobi',p:pet,s:performance.now()>siapT?r+1:0,r}),acakPet=()=>{do pet=K[Math.random()*K.length|0];while(la&&pet===la.p)};
  const usai=()=>{D=T=C=null;acakPet();siapT=performance.now()+900;kt=0};
- function ronde(){r++;T=N.tuan();const t=T;let d;if(RD.n===1){const L=Object.keys(P.ARENA);ar=L[Math.random()*L.length|0]}d=D=P.duel({mode:2,arena:ar,pets:[pet,la.p],ai:[lv,null],on:(n,e)=>{t.catat(d,n,e);if(n==='over'){st.over++;if(e.w<0){RD.m[0]++;RD.m[1]++}else RD.m[e.w]++;akhir=2.6}}});acc=0}
+ function ronde(){r++;T=N.tuan();const t=T;let d;if(RD.n===1){const L=Object.keys(P.ARENA);ar=L[Math.random()*L.length|0]}d=D=P.duel({mode:2,aba:P.SIAGA,arena:ar,pets:[pet,la.p],ai:[lv,null],on:(n,e)=>{t.catat(d,n,e);if(n==='over'){st.over++;if(e.w<0){RD.m[0]++;RD.m[1]++}else RD.m[e.w]++;akhir=2.6}}});acc=0}
  const l=N.sambung({kode,host,sig,masuk(){siapT=performance.now()+900;lobi()},putus:w=>{henti();putus&&putus(w)},pesan(m){
   if(m.t==='lobi'){if(!P.GAYA[m.p])return;la=m;if(host&&!D&&performance.now()>siapT&&m.s===r+1){RD={n:1,m:[0,0]};ronde()}}
-  else if(m.t==='k'&&!host){if(m.r>r&&Array.isArray(m.pt)){r=m.r;IN={x:0,down:false,up:false};D=P.duel({mode:2,arena:m.ar,cermin:1,pets:[m.pt[1],m.pt[0]],ai:[null,null]});C=N.tamu(D,n=>{if(n==='over'){st.over++;akhir=2.6}});acc=0}if(m.r===r&&C)C.terima(m)}
+  else if(m.t==='k'&&!host){if(m.r>r&&Array.isArray(m.pt)){r=m.r;IN={x:0,down:false,up:false};D=P.duel({mode:2,aba:P.SIAGA,arena:m.ar,cermin:1,pets:[m.pt[1],m.pt[0]],ai:[null,null]});C=N.tamu(D,n=>{if(n==='over'){st.over++;akhir=2.6}});acc=0}if(m.r===r&&C)C.terima(m)}
   else if(m.t==='i'&&host&&T&&m.r===r)T.terima(D,m,performance.now())}});
  function tik(){const now=performance.now(),dt=Math.min(.25,(now-lama)/1e3);lama=now;if(!l.ok)return;
   if(D){acc+=dt;while(D&&acc>=1/60){acc-=1/60;if(host){T.langkah(D);D.step(1/60)}else{if(C.siap&&!D.over){const o=otak();IN=o;for(const[k,d]of o.p)C.tekan(k,d)}C.tik(IN)}}
