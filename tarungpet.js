@@ -522,19 +522,19 @@ Object.assign(MOV,{
   run:(T,w)=>{const u=T*2.7%1;if(u<.3){const a=Math.abs(u/.3-.4)/.6;return{jk:.95*(1-.45*a),gd:1,up:-.25,nd:-.1,fl:-.3,fr:-.5,bl:-.5,br:-.5,fo:1,ps:1,pa:-1.1}}const f=(u-.3)/.7,k=hls(f*1.15);return{oy:3.4*f*(1-f),up:lrp(-.75,-.1,k),nd:lrp(-.45,-.1,k),fl:lrp(-.7,-.3,k),fr:lrp(-1.5,-1.2,k),bl:lrp(1.35,-.9,k),br:lrp(1.2,-.75,k),fo:1,ps:1,pa:-1.1}},
   kena:(s,v,T,w,dt)=>{const b=s.vx*s.dir>0?-1:1,k=hls(s.t/.06),f=w(T*26);if(s.lp)return{...ball,r:-T*13,fl:-1.4+.5*f,fr:-1.2-.5*f,bl:1+.4*f,br:.7-.4*f,ps:1,pa:-1.5,pl:1};
    if(s.gr&&s.dur>=.6)return{jk:.75,gd:1,ps:1,fo:1,pa:2.5,fl:-.9,fr:-.5,nd:.3,hz:w(T*7)*.35,r:w(T*9)*.05};
-   if(s.gr&&s.dur>=.4)return{jk:.9,gd:1,nd:.25,fl:-.9,fr:-.9,bl:-.4,br:-.4,ps:1,pa:-1.3,pl:.4};
+   if(s.gr&&v.hv)return{jk:.9,gd:1,nd:.25,fl:-.9,fr:-.9,bl:-.4,br:-.4,ps:1,pa:-1.3,pl:.4};
    if(b<0)return{up:.45*k,nd:-.5*k,fl:.8,fr:-1.4+.3*f,bl:.9,br:.6,r:.3*k,ps:1,pa:-.9,pl:.5};
-   const h=s.dur>=.4?1:.5;return{up:-.45*k,nd:-.5*k,fl:-1.3+.2*f,fr:-1.5-.2*f,bl:-1.25+.15*f*h,br:-1-.2*f*h,r:-(.15+.55*h)*k*(s.dur>=.4?1:.5),sq:1-.1*w0(k*3.14),ps:1,pa:-1.2,pl:h}},idle:(t,T,w)=>t>1.2&&t%5<2.4?{um:1,us:6,hz:.12*w(T*2)}:{sq:1+.025*w(T*4)}}),
+   const h=v.hv?1:.5;return{up:-.15*k,nd:-.6*k,hz:.2*k,fl:-1.3+.2*f,fr:-1.5-.2*f,bl:-1.25+.15*f*h,br:-1-.2*f*h,r:-k*(v.hv?.75:.75-.3*hls(s.t/.45)),sq:1-.1*w0(k*3.14),ps:1,pa:-1.2,pl:h}},idle:(t,T,w)=>t>1.2&&t%5<2.4?{um:1,us:6,hz:.12*w(T*2)}:{sq:1+.025*w(T*4)}}),
  shion:mov('S',{air:s=>({...luncur(s.vy,1.25),tl:-1.1+.25*w0(s.y*4),bl:.25,br:.05}),dbl:u=>({...luncur(4-8*u,1.25),tl:-1.2,bl:.3}),
   /* lari merangkak: badan mendatar, meregang dan mengumpul seperti tupai, ekor berkibar */
   run:(T,w)=>{const a=T*13,c=w(a);return{mg:1,gd:1,up:-1.5+.2*w(a+.6),nd:-1.12-.12*w(a+.6),oy:.34*Math.max(0,w(a+.5)),fl:-1.45-.8*c,fr:-1.45-.8*w(a-.45),bl:-1.3+.85*c,br:-1.3+.85*w(a-.35),tl:-1.35+.35*w(a-1.4),tw:.2*w(a*.5)}},
   /* bola berselimut ekor */
   roll:u=>({r:u*PI2,sq:.84,nd:.8,fl:-.8,fr:-.8,bl:-1.5,br:-1.5,tl:-1.3,ek:-2.6,oy:-.12*(1-Math.cos(u*PI2))}),
   /* kena pukul: terlipat di perut, kepala terlempar, ekor tertinggal; keras = jungkir balik lalu mendarat merangkak */
-  kena:(s,v,T,w,dt)=>{const b=s.vx*s.dir>0?-1:1,k=hls(s.t/.06),f=w(T*24),H=s.lp||s.dur>=.4;if(s.t<.05)v.kr=0;
-   if(s.gr&&s.dur>=.4)return{r:0,mg:1,gd:1,up:-1.1,nd:s.dur>=.6?-.35:-.7,hz:s.dur>=.6?w(T*7)*.35:0,fl:-1.5,fr:-1.1,bl:-1.3,br:-.9,tl:-.9,tw:.3*w(T*5)};
+  kena:(s,v,T,w,dt)=>{const b=s.vx*s.dir>0?-1:1,k=hls(s.t/.06),f=w(T*24),H=s.lp||v.hv;
+   if(s.gr&&(H||s.dur>=.6))return{r:0,mg:1,gd:1,up:-1.45,nd:-.55,hz:s.dur>=.6?w(T*7)*.35:0,fl:-1.5,fr:-1.1,bl:-1.3,br:-.9,tl:-.9,tw:.3*w(T*5)};
    if(H){const n=Math.round(v.kr/PI2)*PI2,t=s.lp?0:Math.max(hls((s.t/s.dur-.65)*4),s.vy<0&&s.y<.8?.6:0);v.kr=t?v.kr+(n-v.kr)*Math.min(1,dt*18*t):v.kr-b*dt*15;return{r:v.kr,up:-.35*b,nd:-.5,fl:-1.5+.6*f,fr:-1.2-.6*f,bl:-.7-.5*f,br:.4+.5*f,tl:.9*b,tw:.5*f}}
-   return b>0?{up:-.55*k,nd:-.95*k,fl:-1.5+.15*f,fr:-1.25-.15*f,bl:-.85*k,br:-.5*k,tl:.95*k,r:-.22*k,oy:.05}:{up:.5*k,nd:-.55*k,fl:.9,fr:.6,bl:.7,br:.4,tl:-1*k,r:.25*k}},win:(u,T,w)=>u<.7?loncat(u/.7,1.1,f=>luncur(9-18*f,1.25*Math.min(1,f*5,(1-f)*4))):{wg:.3,hz:.25*w(T*9),nd:-.1},jur:jurP((u,w)=>({wg:1,mg:1,oy:Math.min(1,u*1.4),spin:hls(u)*PI2,up:-1.1*Math.min(1,u*2),nd:-.75*Math.min(1,u*2)}),(u,w)=>({wg:1,mg:1,oy:.9+.1*w(u*9),spin:PI2,up:-1.35,nd:-.95,hz:.12*w(u*7)})),idle:(t,T,w)=>t>1&&t%4<1.5?{up:.25,hz:.3*w(T*5),nd:.2}:{hy:.4*w(T*1.7),nd:.05*w(T*5)}}),
+   return b>0?{up:-.15*k,nd:-.75*k,hz:.25*k,fl:-1.9+.35*f,fr:-1.3-.35*f,bl:-1.35+.2*f,br:-.75-.2*f,tl:-.4*k,tw:.3*k+.3*f,r:-k*(.85-.3*hls(s.t/.45)),ox:-.12*k,sq:1-.14*w0(k*3.14)}:{up:.5*k,nd:-.55*k,fl:.9,fr:.6,bl:.7,br:.4,tl:-1*k,r:.25*k}},win:(u,T,w)=>u<.7?loncat(u/.7,1.1,f=>luncur(9-18*f,1.25*Math.min(1,f*5,(1-f)*4))):{wg:.3,hz:.25*w(T*9),nd:-.1},jur:jurP((u,w)=>({wg:1,mg:1,oy:Math.min(1,u*1.4),spin:hls(u)*PI2,up:-1.1*Math.min(1,u*2),nd:-.75*Math.min(1,u*2)}),(u,w)=>({wg:1,mg:1,oy:.9+.1*w(u*9),spin:PI2,up:-1.35,nd:-.95,hz:.12*w(u*7)})),idle:(t,T,w)=>t>1&&t%4<1.5?{up:.25,hz:.3*w(T*5),nd:.2}:{hy:.4*w(T*1.7),nd:.05*w(T*5)}}),
  koki:mov('E',{win:(u,T,w)=>u<.45?loncat(u/.45,.6):{up:.95*w0((u-.45)/.55*3.14),fl:(-1+.3*w(T*9))*w0((u-.45)/.55*3.14),fr:(-1.2-.3*w(T*9))*w0((u-.45)/.55*3.14),nd:-.5*w0((u-.45)/.55*3.14)},jur:jurP((u,w)=>({up:.9*u,nd:-.7*u,oy:.7*u,fl:-1.2,fr:-1.5}),(u,w)=>({up:.95,nd:-.8,oy:.75+.06*w(u*12),fl:-1.4,fr:-1.7})),idle:(t,T,w)=>t>1.4&&t%5<1.5?{up:.35,fr:-1.2,nd:-.2}:{nd:-.12,tw:.3*w(T*1.6)}}),
  mamori:mov('E',{win:(u,T,w)=>u<.5?loncat(u*2,.6):{nd:-.5*w0((u-.5)*6.28),up:.2*w0((u-.5)*6.28),sq:1+.03*w(T*30)*w0((u-.5)*6.28)},jur:jurP((u,w)=>({sit:1,nd:.3-.2*u,sq:1-.04*w(u*18)}),(u,w)=>({nd:-.8,up:.35,sq:1.08+.03*w(u*40)})),dbl:u=>({spin:u*PI2,...leap}),idle:(t,T,w)=>t>1.6&&t%5<2.6?{sit:1,nd:-.08}:{hy:.4*w(T*1.2),tw:.2*w(T*2)}})});
 const kf=(L,p)=>{let a=0,A=Z0;for(const[b,q]of L){const B={...Z0,...q};if(p<b){const u=(p-a)/(b-a),k=u*u*(3-2*u),o={};for(const n in Z0)o[n]=A[n]+(B[n]-A[n])*k;return o}a=b;A=B}if(a>=3)return A;const u=Math.min(1,(p-a)/(3-a)),k=u*u*(3-2*u),o={};for(const n in Z0)o[n]=A[n]+((/^(r|spin)$/.test(n)?Math.round(A[n]/PI2)*PI2:Z0[n])-A[n])*k;return o};
@@ -703,7 +703,7 @@ function open(o={}){if(cur)cur.close();if(!document.getElementById('tpcss')){con
    else if(s.st==='raih'){const u=cl(s.t/.1);o={up:.3*u,fl:-1.75*u,fr:-1.75*u,nd:.15,hz:.3*u,oy:.12*w(cl(s.t/.42)*3.14)};free=1}
    else if(s.st==='ambil'){o={up:-.35,fl:-.7,fr:-.7,nd:.4,sq:.86};free=1}
    else if(s.st==='lempar'){const u=cl(s.t/.09);o={up:mix(.5,-.3,u),fl:mix(-2.8,-.7,u),fr:mix(-2.8,-.7,u),nd:.3*u,hz:.35*u,bl:.35*u};free=1}
-   else if(s.st==='stun'&&M&&M.kena&&!(s.ice>D.t)){o=M.kena(s,v,T,w,dt);free=1}
+   else if(s.st==='stun'&&M&&M.kena&&!(s.ice>D.t)){if(!(s.t>=v.kt)){v.hv=s.vy+33*s.t>5;v.kr=0}v.kt=s.t;/* hv = terlempar ke atas, bukan cuma tersentak */o=M.kena(s,v,T,w,dt);free=1}
    else if(s.st==='stun'&&s.lp){o={...ball,r:-T*15,fl:-1,bl:.9};free=1}
    else if(s.st==='stun'){const k=w(T*24);o=s.ice>D.t?{}:s.gr&&s.dur>=.7?{r:w(T*11)*.09,nd:.35,hz:w(T*7)*.35}:{r:(s.vx*s.dir>0?1:-1)*Math.min(1,s.t*5)*.6,fl:-1+k*.6,fr:-1-k*.6,bl:.9-k*.5,br:.9+k*.5,nd:-.5,tl:.5};free=1}
    else if(!s.gr){const u=cl(v.air/.42);o=M?v.dbl&&u<1?M.dbl(u):M.air(s,T,w):v.dbl&&u<1&&!yk?{r:u*PI2,...ball}:terbang(s.vy)}
